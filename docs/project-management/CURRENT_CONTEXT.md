@@ -20,49 +20,46 @@
 
 ## B. 当前开发阶段
 
-- **阶段**：阶段 0（工程初始化）与阶段 1（设计收口）已验收通过并推送（`v0.1.0`）；阶段 2（后端基础骨架）尚未开始。
-- **当前阶段名称**：阶段 1 设计收口（已交付，未验收）。
-- **阶段目标**：把数据库设计与功能需求转化为可执行契约（DDL + OpenAPI + 原型 + 规范），作为前后端开发的唯一依据。
-- **完成比例**：业务代码 0%；设计文档基本收口（SRS 与架构图仍缺）。
-- **已完成**：选题说明；竞品与功能清单；可行性分析；20 表数据模型；`schema.sql`、`sample_data.sql`、`OPENAPI.yaml`、`UI_SPEC.md`、`prototype.html`、`AI_PROMPT.md`；Git 仓库与骨架提交。
-- **未完成**：SRS 与用例、架构图、高保真视觉稿、前后端工程代码、测试、部署与答辩材料。
+- **阶段**：阶段 0、1 已验收并推送（`v0.1.0`）；**阶段 2（后端基础骨架）已完成，等待验收**；阶段 3 起未开始。
+- **当前阶段名称**：阶段 2 后端基础骨架（已交付，未验收）。
+- **阶段目标**：产出可启动的后端工程，打通"注册 → 登录 → 令牌 → 创建/查询本人档案与过敏记录"最小闭环。
+- **完成比例**：阶段 2 交付物已完成并通过本地验证（编译、10 个单元测试、23 项接口检查）；整体实现进度约 15%-20%（无量化基线，属估算）。
+- **已完成**：Spring Boot 3.2.5 工程（Java 17）；统一响应与全局异常；JWT 认证与 BCrypt；档案 CRUD 与权限校验；过敏记录 CRUD；过敏原查询；Swagger；单元测试 10 个；接口冒烟 23 项全部通过。
+- **未完成**：规则引擎与筛查、前端工程、AI 建议、管理端、系统测试、部署、答辩材料。
 
 ## C. 最近一次开发记录
 
 - **日期**：2026-11-25
-- **本次任务**：完成阶段 0（仓库初始化）与阶段 1（设计收口）
-- **新增文件**：
-  - `.gitignore`、`README.md`、`backend/` `frontend/` `deploy/`（占位目录）
-  - `docs/design/schema.sql`（20 表 DDL）、`sample_data.sql`（演示数据）
-  - `docs/design/OPENAPI.yaml`（18 路径、43 schema）
-  - `docs/design/UI_SPEC.md`、`docs/design/prototype.html`、`docs/design/AI_PROMPT.md`
-  - `docs/project-management/DEVELOPMENT_PLAN.md`（前一批次）
+- **本次任务**：完成阶段 2（后端基础骨架：认证 + 档案 + 过敏记录）
+- **新增文件**：`backend/pom.xml`、`application.yml`，Java 代码 25 个（启动类、common、security、user、profile、allergen、mapper 及 3 个测试类）
 - **删除文件**：无
-- **修改文件**：`PROJECT_PROGRESS.md`、`CURRENT_CONTEXT.md`、`PROJECT_OVERVIEW.md`、`DEVELOPMENT_LOG.md`
-- **数据库结构变化**：新增建表脚本；在隔离的临时 MySQL 8.0.34 实例中执行验证，未触碰本机既有 MySQL 数据
-- **接口变化**：首版 RESTful 契约落盘（认证、档案、过敏记录、药品、筛查、AI 建议、用药、管理端）
-- **关键技术决策**：默认分支 `develop`，阶段成果提交到 `feature/stage-1-design`；未验收前不推送、不合并；提交署名暂用 `202401020204@localhost` 占位
-- **版本库状态**：`develop` 已与远程同步，含合并提交与标签 `v0.1.0`；`feature/stage-1-design` 已推送；`main` 尚未创建（是否需要保护分支待确认）
+- **修改文件**：四份管理文档、`README.md`
+- **数据库结构变化**：无（复用已有 20 表）；冒烟测试新增了 `smoke_a_*`、`smoke_b_*` 等测试账号与档案，**尚未清理**（清理需用户授权）
+- **接口变化**：新增 11 个可用接口——注册、登录、当前用户、档案列表/创建/详情/更新/停用、过敏记录列表/新增/更新/删除、过敏原列表
+- **关键技术决策**：Service 采用单类实现，不拆接口/实现层；所有 Mapper 统一放 `com.hnucm.allergy.mapper`；JWT 密钥与数据库口令只经环境变量注入
+- **验证结果**：`mvn clean test` 通过（10/10）；打包后启动成功；接口冒烟 23/23 通过（含 401、403、409、400、404 与中文数据校验）
+- **版本库状态**：成果提交在 `feature/stage-2-backend` 分支，**未推送、未合并**（等待验收）
 
 ## D. 当前系统状态
 
 | 项 | 状态 |
 | --- | --- |
 | 前端工程可启动 | 否（不存在） |
-| 后端工程可启动 | 否（不存在） |
-| 数据库可连接 | 是：本机 MySQL 8.0.34（utf8mb4 / utf8mb4_0900_ai_ci），已创建 `allergy_llm` 库并导入 20 表与样例数据；开发期使用 root，密码不写入任何文件 |
-| 已实现功能 | 无业务代码（仅工程骨架与设计产物） |
-| 已验证功能 | `schema.sql`、`sample_data.sql` 已在目标库执行：20 表、3 用户、3 药品、3 条规则；样例链路查询返回“阿莫西林 / HIGH / 青霉素类” |
-| 已知 Bug | 无（无代码） |
-| 依赖服务 | 规划需要 MySQL 8.0、JDK 17、Node.js、大模型 API（均未配置、未验证） |
+| 后端工程可启动 | 是：`java -jar backend/target/allergy-platform-0.2.0.jar`，需环境变量 `DB_PASSWORD`、`JWT_SECRET`（≥32 字符） |
+| 数据库可连接 | 是：本机 MySQL 8.0.34（utf8mb4 / utf8mb4_0900_ai_ci），库 `allergy_llm` 已建；开发期使用 root，密码不写入任何文件 |
+| 已实现功能 | 注册、登录、JWT 鉴权、当前用户；档案列表/创建/详情/更新/停用；过敏记录 CRUD；过敏原列表；统一错误结构；Swagger UI |
+| 已验证功能 | 单元测试 10/10 通过；接口冒烟 23/23 通过：未登录 401、越权 403、重复用户名 409、弱密码 400、非法枚举 400、停用后 404、中文过敏原名称正常；`/v3/api-docs` 200 |
+| 已知 Bug | 样例账号 `alice/bob/admin` 的密码哈希是占位值，无法登录（预期行为，非缺陷） |
+| 遗留数据 | 冒烟测试生成 `smoke_a_*`、`smoke_b_*` 账号及 1 个档案、1 条过敏记录，尚未清理 |
+| 依赖服务 | JDK 17（`C:\Users\tom\.jdks\ms-17.0.19`）、Maven 3.9.9（`C:\Users\tom\.cache\maven\apache-maven-3.9.9`，镜像 `C:\Users\tom\.m2\settings.xml`）、MySQL 8.0.34；Node.js 与大模型 API 尚未配置 |
 
 不得将任何功能标记为"正常"——当前没有可运行系统。
 
 ## E. 当前任务断点
 
-- 上一个 Agent 完成到：阶段 0、阶段 1 全部交付物已交付、验收通过并推送远程。
-- 尚未完成：阶段 1 的用户验收；阶段 2 起的后端与前端工程。
-- 当前卡点：无阻塞。阶段 1 已合并 `develop`、打标签 `v0.1.0` 并推送；下一步从阶段 2 开始。
+- 上一个 Agent 完成到：阶段 2 全部交付物已完成并通过本地验证，提交在 `feature/stage-2-backend`（未推送）。
+- 尚未完成：阶段 2 的用户验收；阶段 3 起的规则引擎与后续阶段。
+- 当前卡点：**等待验收**。验收通过后才推送特性分支、合并 `develop`、打 `v0.2.0`。
 - **已确认，无需再问**：D3/D9 家属绑定（F09）纳入平台范围、D8 AI 建议范围以选题为准（见 `PROJECT_OVERVIEW.md` 12.1）；仓库为 `AllergyLLM.git`；凭证由 Windows 凭据管理器加密保存；本地数据库 `allergy_llm` 已建；每阶段完成后必须等待用户验收。
 - 仍需人工确认（详见 `PROJECT_OVERVIEW.md` 第 12.1 节）：
   1. 仓库地址已确认（`AllergyLLM.git`，空仓库）；推送凭证已由 Git Credential Manager 加密存储并通过 API 验证（200），**无需明文保存**。
@@ -70,34 +67,27 @@
   3. D4 Docker 是否列入交付物。
   4. D5 管理端"用户管理""数据统计"的具体功能与统计指标。
   5. D6 AI 助手正式名称、形象授权与视觉规范。
-  6. D7 接口文档形式（OpenAPI YAML 即可，还是需生成 Swagger UI）。
-  7. Git 提交署名（姓名与邮箱）待补充。
+  6. D7 已解决：接口文档采用 OpenAPI YAML + 运行期 Swagger UI 双份。
+  7. 是否授权清理库中冒烟测试数据（`smoke_a_*`、`smoke_b_*` 及其档案、过敏记录）。
+  8. Git 提交署名（姓名与邮箱）待补充；当前为 `202401020204@localhost` 占位。
 - 暂不可修改：根目录原始资料（5 份）与 `docs/project-management/` 之外的既有文件。
 
 ## F. 下一步开发任务
 
-**下一批次 = 阶段 2（后端基础骨架）**，验收标准见 `DEVELOPMENT_PLAN.md`。
+**下一批次 = 阶段 3（知识库查询与规则引擎）**，验收标准见 `DEVELOPMENT_PLAN.md`。
 
-**任务 T3：Spring Boot 3 工程骨架 + 登录鉴权 + 档案 CRUD**
+**任务 T4：药品查询 + 规则匹配 + 筛查落库（核心链路）**
 
-1. **目标**：产出可启动的后端工程，打通"注册 → 登录 → 取得令牌 → 创建/查询本人档案"最小闭环。
-2. **需要创建的文件**：
-   - `backend/pom.xml`：Java 17、Spring Boot 3.x、MyBatis-Plus、MySQL 驱动、springdoc-openapi、spring-security、validation、test。
-   - `backend/src/main/resources/application.yml`（不含明文密码，敏感项走环境变量）。
-   - 统一响应 `ApiResponse<T>`、全局异常处理、业务错误码。
-   - 认证：`/api/auth/register`、`/api/auth/login`、`/api/users/me`；密码 BCrypt。
-   - 档案：`/api/profiles` 与 `/api/profiles/{id}` 的查询/创建/更新/停用，按 owner 与 `profile_access` 校验权限。
-   - `/api/profiles/{id}/allergies` 的增删改查（依赖 `profile_allergy`）。
-   - Swagger UI 可访问。
-3. **数据库**：使用 `docs/design/schema.sql` + `sample_data.sql`；数据库账号由用户提供并只经环境变量注入。
-4. **验收标准**：
-   - `mvn -q clean package` 成功；应用可启动并连接数据库。
-   - 注册 → 登录 → 携带令牌访问 `/api/users/me` 成功。
-   - 未登录访问受保护接口返回 401；越权访问他人档案返回 403。
-   - 参数校验失败返回统一错误结构；密码字段不出现在任何响应与日志中。
-   - 至少 3 个测试类通过（认证、档案权限、档案 CRUD）。
-5. **风险**：本机 root 账号已可用（密码只在执行时经环境变量传入）；JWT 密钥必须走环境变量；MyBatis-Plus 与 Spring Boot 3 版本兼容性需在 `pom.xml` 中固定；阶段 8 前应改用最小权限数据库账号。
-6. **开发前必读**：`OPENAPI.yaml` 认证与档案部分；`PROJECT_OVERVIEW.md` 第 9、13 节；`DEVELOPMENT_PLAN.md` 阶段 2 验收条款。
+1. **目标**：打通"选档案 → 查药品 → 读成分 → 匹配 APPROVED 规则 → 生成可追溯筛查记录"。
+2. **需要新增**：实体与 Mapper（drug、drug_alias、ingredient、drug_ingredient、ingredient_allergen、knowledge_source、screening_record、screening_detail）；接口 `GET /api/drugs?keyword=`、`GET /api/drugs/{id}`、`POST /api/screenings`、`GET /api/screenings/{id}`、`GET /api/screenings?profileId=`。
+3. **规则要求**：
+   - 只使用 `review_status='APPROVED'` 的规则；`PENDING`/`REJECTED` 不参与判定。
+   - 风险等级取命中规则中的最高级别；无命中为 `UNKNOWN`（不得输出"安全"）。
+   - 药品未匹配 → `NOT_FOUND`；多候选 → `AMBIGUOUS` + 候选列表；成分缺失 → `INCOMPLETE`。
+   - 明细写入名称、依据、来源快照，保证历史可追溯。
+4. **验收标准**：3 类场景全部通过（直接命中 HIGH、无规则 UNKNOWN、药品未找到）；快照字段落库；越权筛查他人档案返回 403；新增测试 ≥5 个且全部通过；接口冒烟覆盖上述场景。
+5. **风险**：同名药与别名导致候选歧义，需先返回候选再由用户确认；AI 解释仍不参与本阶段。
+6. **开发前必读**：`OPENAPI.yaml` 药品与筛查部分；`PROJECT_OVERVIEW.md` 第 6、9 节；`AI_PROMPT.md` 仅作边界参考。
 
 **再后续**：阶段 3 规则引擎 → 阶段 4 前端主流程 → 阶段 5 家属绑定与 AI → 阶段 6 管理端 → 阶段 7 测试 → 阶段 8 云服务器部署 → 阶段 9 文档答辩。
 

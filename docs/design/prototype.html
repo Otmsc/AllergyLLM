@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>药物过敏筛查平台 · 低保真原型</title>
+<style>
+  :root{
+    --primary:#4FBF9F; --primary-dark:#2F8F76; --bg:#F7FAF9; --card:#FFFFFF;
+    --text:#1F2A28; --muted:#5C6B68; --line:#E3EBE8;
+    --high:#D64545; --mid:#E08A2E; --low:#3E8E5A; --unknown:#7A7A7A;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;font-size:14px;line-height:1.6}
+  header{background:var(--card);border-bottom:1px solid var(--line);padding:14px 24px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:5}
+  .logo{width:32px;height:32px;border-radius:10px;background:linear-gradient(135deg,var(--primary),var(--primary-dark));color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600}
+  header b{font-size:16px}
+  header nav{margin-left:auto;display:flex;gap:16px;color:var(--muted);font-size:13px}
+  main{max-width:1080px;margin:0 auto;padding:24px}
+  section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:20px;box-shadow:0 2px 8px rgba(31,42,40,.06)}
+  h2{font-size:16px;margin:0 0 4px}
+  .hint{color:var(--muted);font-size:12px;margin:0 0 16px}
+  .row{display:flex;gap:12px;flex-wrap:wrap}
+  .col{flex:1;min-width:220px}
+  .box{border:1px dashed var(--line);border-radius:8px;padding:12px;color:var(--muted);font-size:13px}
+  .btn{display:inline-block;padding:8px 16px;border-radius:8px;background:var(--primary);color:#fff;font-size:13px;border:none}
+  .btn.ghost{background:#fff;color:var(--primary-dark);border:1px solid var(--primary)}
+  .field{margin-bottom:12px}
+  .field label{display:block;font-size:13px;color:var(--muted);margin-bottom:4px}
+  .input{height:36px;border:1px solid var(--line);border-radius:8px;display:flex;align-items:center;padding:0 10px;color:#9AA5A2;font-size:13px}
+  .tag{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;border:1px solid currentColor}
+  .tag.high{color:var(--high)} .tag.mid{color:var(--mid)} .tag.low{color:var(--low)} .tag.unknown{color:var(--unknown)}
+  .tag.ok{color:var(--low)}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line)}
+  th{color:var(--muted);font-weight:500}
+  .avatar{width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,#CFEFE4,#8FD9C1);display:flex;align-items:center;justify-content:center;color:var(--primary-dark);font-size:12px;flex:none}
+  .card-inline{border:1px solid var(--line);border-radius:10px;padding:14px}
+  .disclaimer{background:#FFF6F6;border:1px solid #F3D2D2;color:var(--high);border-radius:8px;padding:12px;font-size:12px}
+  .note{background:#F4FBF8;border:1px solid #CFEFE4;color:var(--primary-dark);border-radius:8px;padding:12px;font-size:12px}
+  .muted{color:var(--muted)}
+  .stack>*{margin-bottom:10px}
+  footer{color:var(--muted);font-size:12px;text-align:center;padding:8px 0 32px}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">医</div>
+  <b>药安查 · 药物过敏风险筛查</b>
+  <nav><span>首页</span><span>过敏档案</span><span>药品查询</span><span>用药记录</span></nav>
+</header>
+<main>
+  <p class="muted" style="font-size:12px">低保真原型：仅表达布局、层级与状态，不代表最终视觉。覆盖 P0 页面 U1、U3–U7 及管理端 U9。</p>
+
+  <section>
+    <h2>U1 登录 / 注册</h2>
+    <p class="hint">左品牌区 + 右表单；错误定位到字段。</p>
+    <div class="row">
+      <div class="col box" style="min-height:180px">品牌区：平台名称、定位说明、AI 助手形象（96px）</div>
+      <div class="col">
+        <div class="field"><label>用户名 <span style="color:var(--high)">*</span></label><div class="input">请输入用户名</div></div>
+        <div class="field"><label>密码 <span style="color:var(--high)">*</span></label><div class="input">请输入密码</div></div>
+        <div class="row"><button class="btn">登录</button><button class="btn ghost">去注册</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>U2 首页</h2>
+    <p class="hint">快捷入口 + 最近筛查 + AI 引导；未登录不可见。</p>
+    <div class="row">
+      <div class="col card-inline">按钮：发起筛查</div>
+      <div class="col card-inline">按钮：管理过敏档案</div>
+      <div class="col card-inline">按钮：药品查询</div>
+    </div>
+    <div class="card-inline" style="margin-top:12px">最近一次筛查：药品名称 · 风险标签 · 时间 · 查看详情</div>
+  </section>
+
+  <section>
+    <h2>U3 健康档案列表</h2>
+    <p class="hint">本人档案与被授权档案分区；只读档案显示标识。</p>
+    <table>
+      <tr><th>档案名称</th><th>关系</th><th>过敏条目</th><th>权限</th><th>操作</th></tr>
+      <tr><td>Alice 本人</td><td>本人</td><td>2</td><td><span class="tag ok">可编辑</span></td><td>编辑 / 筛查</td></tr>
+      <tr><td>Alice 之子</td><td>子女</td><td>1</td><td><span class="tag unknown">只读共享</span></td><td>查看</td></tr>
+    </table>
+    <p class="note">空状态：尚未建立档案 → 引导创建（按钮）。</p>
+  </section>
+
+  <section>
+    <h2>U4 过敏记录编辑</h2>
+    <p class="hint">必填校验、严重程度、删除二次确认。</p>
+    <div class="row">
+      <div class="col">
+        <div class="field"><label>过敏原 <span style="color:var(--high)">*</span></label><div class="input">搜索或选择过敏原</div></div>
+        <div class="field"><label>严重程度 <span style="color:var(--high)">*</span></label><div class="input">高 / 中 / 低 / 未知</div></div>
+        <div class="field"><label>记录状态 <span style="color:var(--high)">*</span></label><div class="input">已确认 / 疑似 / 已排除</div></div>
+        <button class="btn">保存</button>
+      </div>
+      <div class="col">
+        <div class="field"><label>反应描述</label><div class="input" style="height:72px">如：服药后出现皮疹</div></div>
+        <div class="field"><label>补充备注</label><div class="input" style="height:56px">可选</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>U5 药品搜索</h2>
+    <p class="hint">支持通用名与别名；三态：加载骨架 / 空结果 / 错误重试。</p>
+    <div class="row"><div class="input" style="flex:1">输入药品名称，如：阿莫西林</div><button class="btn">搜索</button></div>
+    <table style="margin-top:12px">
+      <tr><th>通用名</th><th>商品名</th><th>剂型 / 规格</th><th>操作</th></tr>
+      <tr><td>阿莫西林胶囊</td><td>阿莫仙</td><td>胶囊剂 / 0.25g</td><td>查看详情</td></tr>
+      <tr><td>头孢克肟片</td><td>-</td><td>片剂 / 0.1g</td><td>查看详情</td></tr>
+    </table>
+  </section>
+
+  <section>
+    <h2>U6 药品详情</h2>
+    <p class="hint">成分表 + 来源标注 + 数据缺失提示。</p>
+    <div class="card-inline stack">
+      <div><b>阿莫西林胶囊</b> <span class="muted">· 示例制药有限公司 · 国药准字H00000001</span></div>
+      <table>
+        <tr><th>成分</th><th>角色</th><th>含量</th></tr>
+        <tr><td>阿莫西林</td><td>有效成分</td><td>0.25g/粒</td></tr>
+        <tr><td>淀粉</td><td>辅料</td><td>-</td></tr>
+      </table>
+      <div class="muted" style="font-size:12px">来源：国家药品监督管理局药品说明书（已核验）</div>
+      <div><button class="btn">用当前档案筛查</button></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>U7 筛查结果</h2>
+    <p class="hint">规则结果与 AI 解释视觉分离；未命中固定提示。</p>
+    <div class="stack">
+      <div class="row">
+        <div class="col card-inline"><div class="muted">药品</div><b>阿莫西林胶囊</b></div>
+        <div class="col card-inline"><div class="muted">档案</div><b>Alice 本人</b></div>
+        <div class="col card-inline"><div class="muted">风险等级</div><span class="tag high">高风险关联</span></div>
+        <div class="col card-inline"><div class="muted">命中条数</div><b>1</b></div>
+      </div>
+      <table>
+        <tr><th>成分</th><th>过敏原</th><th>匹配类型</th><th>依据</th><th>来源</th></tr>
+        <tr><td>阿莫西林</td><td>青霉素类</td><td>直接匹配</td><td>属青霉素类，与已确认过敏记录对应</td><td>说明书</td></tr>
+      </table>
+      <div class="card-inline">
+        <div style="display:flex;gap:10px;align-items:flex-start">
+          <div class="avatar">小医仙</div>
+          <div><b>AI 辅助解释（不构成诊断）</b><div class="muted">加载中 / 失败降级：规则筛查已完成，AI 解释暂时不可用…</div></div>
+        </div>
+      </div>
+      <div class="disclaimer">未命中已知规则不代表确认安全。本结果不构成诊断或处方，请咨询医生或药师；出现呼吸困难、面唇肿胀等情况请立即就医。</div>
+    </div>
+  </section>
+
+  <section>
+    <h2>U9 管理端 · 知识库</h2>
+    <p class="hint">规则默认待审核；仅已审核规则参与正式筛查。</p>
+    <table>
+      <tr><th>成分</th><th>过敏原</th><th>匹配类型</th><th>风险级别</th><th>状态</th><th>操作</th></tr>
+      <tr><td>阿莫西林</td><td>青霉素类</td><td>直接</td><td><span class="tag high">高</span></td><td>已通过</td><td>查看</td></tr>
+      <tr><td>头孢克肟</td><td>青霉素类</td><td>交叉反应</td><td><span class="tag mid">中</span></td><td>待审核</td><td>通过 / 驳回</td></tr>
+    </table>
+  </section>
+
+  <footer>原型版本 v0.1 · 阶段 1 交付 · 与 UI_SPEC.md、OPENAPI.yaml 配套使用</footer>
+</main>
+</body>
+</html>

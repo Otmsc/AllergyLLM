@@ -20,28 +20,29 @@
 
 ## B. 当前开发阶段
 
-- **阶段**：第一阶段已完成（文档层面），第二至第五阶段部分完成，第六至第十阶段尚未开始。
-- **当前阶段名称**：设计阶段收尾（准备进入工程实现）。
-- **阶段目标**：把已完成的数据库设计与功能需求转化为可执行的工程契约（DDL + OpenAPI），为前后端并行开发提供唯一依据。
-- **完成比例**：无可运行系统，实现进度 0%；设计文档整体约完成 60%-70%（无量化基线，属估算）。
-- **已完成**：选题说明；竞品与功能清单（F01-F10 + 优先级 + 边界）；可行性分析；20 表数据模型与 5 幅 E-R 图；AI 助手形象 1 张。
-- **未完成**：SRS 与用例、架构图、接口契约、DDL 与样例数据、页面原型与设计规范、前后端代码、测试、部署与答辩材料。
+- **阶段**：阶段 0（工程初始化）与阶段 1（设计收口）已完成，等待用户验收；第六至第十阶段尚未开始。
+- **当前阶段名称**：阶段 1 设计收口（已交付，未验收）。
+- **阶段目标**：把数据库设计与功能需求转化为可执行契约（DDL + OpenAPI + 原型 + 规范），作为前后端开发的唯一依据。
+- **完成比例**：业务代码 0%；设计文档基本收口（SRS 与架构图仍缺）。
+- **已完成**：选题说明；竞品与功能清单；可行性分析；20 表数据模型；`schema.sql`、`sample_data.sql`、`OPENAPI.yaml`、`UI_SPEC.md`、`prototype.html`、`AI_PROMPT.md`；Git 仓库与骨架提交。
+- **未完成**：SRS 与用例、架构图、高保真视觉稿、前后端工程代码、测试、部署与答辩材料。
 
 ## C. 最近一次开发记录
 
 - **日期**：2026-11-25
-- **本次任务**：项目资料全面梳理 + 项目管理体系初始化（未编写业务代码）
+- **本次任务**：完成阶段 0（仓库初始化）与阶段 1（设计收口）
 - **新增文件**：
-  - `docs/project-management/PROJECT_OVERVIEW.md`
-  - `docs/project-management/PROJECT_PROGRESS.md`
-  - `docs/project-management/DEVELOPMENT_LOG.md`
-  - `docs/project-management/CURRENT_CONTEXT.md`
-  - `docs/project-management/DEVELOPMENT_PLAN.md`（阶段划分、每阶段 Git 提交与部署要求）
-- **删除文件**：根目录旧版 `PROJECT_OVERVIEW.md`（内容已整合进新路径，避免双副本；详见 DEVELOPMENT_LOG ISSUE-002）
-- **修改文件**：无原始资料被修改
-- **数据库结构变化**：无（仅文档设计）
-- **接口变化**：无（接口尚未定义）
-- **关键技术决策**：确认四份管理文档为唯一项目管理依据；确定"先接口契约、后工程实现"的顺序；2026-11-25 按用户决定统一 D3/D8/D9——AI 建议（解释、替代药物方向、就医提醒、应急处理建议）与家属绑定（F09）均以选题为准，纳入范围，实现排序后置
+  - `.gitignore`、`README.md`、`backend/` `frontend/` `deploy/`（占位目录）
+  - `docs/design/schema.sql`（20 表 DDL）、`sample_data.sql`（演示数据）
+  - `docs/design/OPENAPI.yaml`（18 路径、43 schema）
+  - `docs/design/UI_SPEC.md`、`docs/design/prototype.html`、`docs/design/AI_PROMPT.md`
+  - `docs/project-management/DEVELOPMENT_PLAN.md`（前一批次）
+- **删除文件**：无
+- **修改文件**：`PROJECT_PROGRESS.md`、`CURRENT_CONTEXT.md`、`PROJECT_OVERVIEW.md`、`DEVELOPMENT_LOG.md`
+- **数据库结构变化**：新增建表脚本；在隔离的临时 MySQL 8.0.34 实例中执行验证，未触碰本机既有 MySQL 数据
+- **接口变化**：首版 RESTful 契约落盘（认证、档案、过敏记录、药品、筛查、AI 建议、用药、管理端）
+- **关键技术决策**：默认分支 `develop`，阶段成果提交到 `feature/stage-1-design`；未验收前不推送、不合并；提交署名暂用 `202401020204@localhost` 占位
+- **版本库状态**：`develop` 含首次提交 `eb058d8`；`feature/stage-1-design` 含阶段 1 提交（未推送）
 
 ## D. 当前系统状态
 
@@ -49,9 +50,9 @@
 | --- | --- |
 | 前端工程可启动 | 否（不存在） |
 | 后端工程可启动 | 否（不存在） |
-| 数据库可连接 | 未验证（本机 MySQL 环境未确认，无连接配置） |
-| 已实现功能 | 无 |
-| 已验证功能 | 无 |
+| 数据库可连接 | 本机 MySQL 8.0.34 服务运行中；root 密码未知，未使用既有实例；DDL 已在隔离的临时实例验证 |
+| 已实现功能 | 无业务代码（仅工程骨架与设计产物） |
+| 已验证功能 | `schema.sql` 与 `sample_data.sql` 在 MySQL 8.0.34 执行成功：20 表、38 外键、样例筛查链路可查询 |
 | 已知 Bug | 无（无代码） |
 | 依赖服务 | 规划需要 MySQL 8.0、JDK 17、Node.js、大模型 API（均未配置、未验证） |
 
@@ -59,10 +60,10 @@
 
 ## E. 当前任务断点
 
-- 上一个 Agent 完成到：资料审查、进度评估、四份管理文档初始化。
-- 尚未完成：第 6 节所列全部设计与工程任务。
-- 当前卡点：**接口契约缺失**，导致前端无法安全开工；数据库仅到文档层面，无 DDL。
-- **已确认，无需再问**：D3/D9 家属绑定（F09）纳入平台范围、D8 AI 建议范围以选题为准（均见 `PROJECT_OVERVIEW.md` 12.1）；仓库主机已提供，凭证采用 DPAPI 加密存储（不入库、不入文档）；每阶段完成后必须等待用户验收。
+- 上一个 Agent 完成到：阶段 0、阶段 1 全部交付物已落盘并本地提交。
+- 尚未完成：阶段 1 的用户验收；阶段 2 起的后端与前端工程。
+- 当前卡点：**等待验收**。验收通过后才推送 `feature/stage-1-design` 并合并 `develop`、打 `v0.1.0`。
+- **已确认，无需再问**：D3/D9 家属绑定（F09）纳入平台范围、D8 AI 建议范围以选题为准（见 `PROJECT_OVERVIEW.md` 12.1）；仓库为 `AllergyLLM.git`；凭证由 Windows 凭据管理器加密保存；每阶段完成后必须等待用户验收。
 - 仍需人工确认（详见 `PROJECT_OVERVIEW.md` 第 12.1 节）：
   1. 仓库地址已确认（`AllergyLLM.git`，空仓库）；推送凭证已由 Git Credential Manager 加密存储并通过 API 验证（200），**无需明文保存**。
   2. D2 文档时序差异下以哪份为范围基准（建议以选题 + 功能清单综合）。
@@ -75,24 +76,30 @@
 
 ## F. 下一步开发任务
 
-**当前批次 = 阶段 0（工程初始化）+ 阶段 1（设计收口）**，顺序与验收标准见 `DEVELOPMENT_PLAN.md`。其中阶段 1 的具体任务：
+**下一批次 = 阶段 2（后端基础骨架）**，验收标准见 `DEVELOPMENT_PLAN.md`。
 
-**任务 T1：固化数据层与接口契约（设计收口，不写业务代码）**
+**任务 T3：Spring Boot 3 工程骨架 + 登录鉴权 + 档案 CRUD**
 
-1. **目标**：产出可在 MySQL 8.0 一次执行成功的建表脚本，以及与之一一对应的 OpenAPI 契约。
+1. **目标**：产出可启动的后端工程，打通"注册 → 登录 → 取得令牌 → 创建/查询本人档案"最小闭环。
 2. **需要创建的文件**：
-   - `docs/design/schema.sql`：20 张表的 DDL（含主键、外键、唯一约束、索引、utf8mb4、表注释与字段注释）。
-   - `docs/design/sample_data.sql`：最小样例数据（≥5 种药品、≥8 种成分、≥5 种过敏原、≥2 条审核通过规则、1 个测试用户）。
-   - `docs/design/OPENAPI.yaml`：至少覆盖 8 个接口——注册、登录、过敏档案 CRUD、过敏原列表、药品搜索、药品详情、执行筛查、筛查历史。
-3. **预期结果**：字段名、类型、枚举值与数据库说明书完全一致；筛查状态枚举（NOT_FOUND / AMBIGUOUS / INCOMPLETE / NORMAL 或说明书实际取值）在 DDL 与契约中一致。
+   - `backend/pom.xml`：Java 17、Spring Boot 3.x、MyBatis-Plus、MySQL 驱动、springdoc-openapi、spring-security、validation、test。
+   - `backend/src/main/resources/application.yml`（不含明文密码，敏感项走环境变量）。
+   - 统一响应 `ApiResponse<T>`、全局异常处理、业务错误码。
+   - 认证：`/api/auth/register`、`/api/auth/login`、`/api/users/me`；密码 BCrypt。
+   - 档案：`/api/profiles` 与 `/api/profiles/{id}` 的查询/创建/更新/停用，按 owner 与 `profile_access` 校验权限。
+   - `/api/profiles/{id}/allergies` 的增删改查（依赖 `profile_allergy`）。
+   - Swagger UI 可访问。
+3. **数据库**：使用 `docs/design/schema.sql` + `sample_data.sql`；数据库账号由用户提供并只经环境变量注入。
 4. **验收标准**：
-   - `schema.sql` 在 MySQL 8.0 执行无报错，表数量为 20，外键与唯一约束生效。
-   - OpenAPI 通过语法校验；每个请求/响应字段都能在 DDL 中找到对应列。
-   - 样例数据可支撑一次完整的"档案 → 查药 → 匹配 → 结果"演示查询。
-5. **风险**：说明书字段细节可能需回查 PDF 原文；枚举取值以原文为准，不自行发明；若发现设计缺口（如统计所需字段），只记录不擅改。
-6. **开发前必读**：`PROJECT_OVERVIEW.md` 第 6、9、13 节；`数据库设计说明书.pdf` 第 8-18 页字段表；`竞品报告` F05/F06 状态要求。
+   - `mvn -q clean package` 成功；应用可启动并连接数据库。
+   - 注册 → 登录 → 携带令牌访问 `/api/users/me` 成功。
+   - 未登录访问受保护接口返回 401；越权访问他人档案返回 403。
+   - 参数校验失败返回统一错误结构；密码字段不出现在任何响应与日志中。
+   - 至少 3 个测试类通过（认证、档案权限、档案 CRUD）。
+5. **风险**：MySQL 账号未知，需用户提供；JWT 密钥必须走环境变量；MyBatis-Plus 与 Spring Boot 3 版本兼容性需在 `pom.xml` 中固定。
+6. **开发前必读**：`OPENAPI.yaml` 认证与档案部分；`PROJECT_OVERVIEW.md` 第 9、13 节；`DEVELOPMENT_PLAN.md` 阶段 2 验收条款。
 
-**任务 T2（T1 验收通过后）**：初始化 Git 仓库与工程目录结构，搭建 Spring Boot 骨架。Git 初始化与首次提交需用户明确同意后执行。后续按 P3 规则引擎 → P4 前端主流程 → P4b 家属绑定（F09）→ P5 AI 三类建议顺序推进，均以选题为准。
+**再后续**：阶段 3 规则引擎 → 阶段 4 前端主流程 → 阶段 5 家属绑定与 AI → 阶段 6 管理端 → 阶段 7 测试 → 阶段 8 云服务器部署 → 阶段 9 文档答辩。
 
 ## G. Agent 接力说明
 

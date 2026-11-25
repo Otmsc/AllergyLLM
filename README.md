@@ -38,14 +38,27 @@
 
 ## 快速开始
 
-工程代码尚未开始（当前处于阶段 1 设计收口）。数据库脚本位于 `docs/design/`：
+数据库脚本位于 `docs/design/`：
 
 ```bash
 mysql -u root -p < docs/design/schema.sql
 mysql -u root -p allergy_llm < docs/design/sample_data.sql
 ```
 
-后端与前端启动方式将在阶段 2、阶段 4 完成后补充。
+后端（阶段 2 已可启动，Java 17 + Maven）：
+
+```bash
+cd backend
+# 必填环境变量：DB_PASSWORD、JWT_SECRET（至少 32 字符）
+mvn clean package
+java -jar target/allergy-platform-0.2.0.jar
+```
+
+启动后接口文档：`http://localhost:8080/swagger-ui.html`；健康检查：`GET /api/users/me` 返回 401 表示服务正常。
+
+已实现接口：注册、登录、当前用户、档案 CRUD、过敏记录 CRUD、过敏原列表。
+
+前端启动方式将在阶段 4 完成后补充。
 
 ## 文档入口
 

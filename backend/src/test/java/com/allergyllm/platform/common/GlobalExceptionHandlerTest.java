@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.core.MethodParameter;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
 
 import java.time.LocalDate;
 
@@ -26,5 +27,18 @@ class GlobalExceptionHandlerTest {
         assertEquals(400, response.getStatusCode().value());
         assertEquals(ErrorCode.VALIDATION.code(), response.getBody().code());
         assertEquals("fromDate 参数格式不正确", response.getBody().message());
+    }
+
+    /** 阶段七回归：缺少必填请求参数（如审计接口 conversationId）应返回 400 而非 500。 */
+    @Test
+    void missingRequiredParamShouldReturnBadRequest() {
+        MissingServletRequestParameterException ex =
+                new MissingServletRequestParameterException("conversationId", "Long");
+
+        ResponseEntity<ApiResponse<Void>> response = handler.handleMissingParam(ex);
+
+        assertEquals(400, response.getStatusCode().value());
+        assertEquals(ErrorCode.VALIDATION.code(), response.getBody().code());
+        assertEquals("conversationId 参数不能为空", response.getBody().message());
     }
 }

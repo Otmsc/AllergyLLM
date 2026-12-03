@@ -3,7 +3,7 @@ import { ElMessage } from 'element-plus'
 import { clearAuth } from '../stores/auth'
 
 const http = axios.create({
-  baseURL: '/api',
+  baseURL: import.meta.env.VITE_API_BASE || '/api',
   timeout: 15000
 })
 
@@ -42,8 +42,9 @@ http.interceptors.response.use(
     }
     if (status === 401) {
       clearAuth()
-      if (window.location.pathname !== '/login') {
-        window.location.href = '/login'
+      const loginPath = `${import.meta.env.BASE_URL}login`
+      if (window.location.pathname !== loginPath) {
+        window.location.href = loginPath
       }
     } else {
       ElMessage.error(message)

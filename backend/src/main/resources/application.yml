@@ -1,6 +1,5 @@
 server:
   port: 8080
-JWT_SECRET: "your-super-secret-key-at-least-32-chars-long-2026"
 
 spring:
   application:

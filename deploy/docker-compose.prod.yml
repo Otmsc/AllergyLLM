@@ -1,0 +1,106 @@
+# 药安鉴生产编排：mysql + backend + nginx（前端产物）
+# 宿主机 Nginx 以 /yaoanjian/ 路径反代 127.0.0.1:8090；数据库不暴露公网
+name: yaoanjian
+
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  mysql:
+    image: mysql:8.0.34
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_0900_ai_ci
+      - --innodb-buffer-pool-size=128M
+      - --performance-schema=OFF
+      - --max-connections=80
+      - --slow-query-log=ON
+      - --long-query-time=1
+    environment:
+      MYSQL_DATABASE: allergy_llm
+      MYSQL_USER: allergy_app
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+      TZ: Asia/Shanghai
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./init/01-schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./init/02-migrations.sh:/docker-entrypoint-initdb.d/02-migrations.sh:ro
+      - ./init/03-seed.sh:/docker-entrypoint-initdb.d/03-seed.sh:ro
+      - ./migrations:/migrations:ro
+      - ./seed:/seed:ro
+    networks: [data]
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h127.0.0.1 -uroot -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 60s
+    restart: unless-stopped
+    mem_limit: 512m
+    logging: *default-logging
+
+  backend:
+    build: ./backend
+    image: yaoanjian-backend:${APP_VERSION:-0.8.0}
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      DB_URL: jdbc:mysql://mysql:3306/allergy_llm?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai
+      DB_USERNAME: allergy_app
+      DB_PASSWORD: ${DB_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET}
+      LLM_API_KEY: ${LLM_API_KEY}
+      LLM_BASE_URL: ${LLM_BASE_URL:-https://api.deepseek.com/v1}
+      LLM_MODEL: ${LLM_MODEL:-deepseek-chat}
+      APP_CORS_ORIGINS: ${APP_CORS_ORIGINS:-https://101.37.241.65,http://101.37.241.65}
+      TZ: Asia/Shanghai
+    volumes:
+      - app_logs:/app/logs
+      - rag_uploads:/app/data/rag/uploads
+    networks: [edge, data]
+    depends_on:
+      mysql:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8080 && printf 'GET /actuator/health HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n' >&3 && grep -q UP <&3"]
+      interval: 15s
+      timeout: 5s
+      retries: 8
+      start_period: 90s
+    restart: unless-stopped
+    mem_limit: 768m
+    logging: *default-logging
+
+  nginx:
+    build: ./frontend
+    image: yaoanjian-frontend:${APP_VERSION:-0.8.0}
+    ports:
+      - "127.0.0.1:8090:80"
+    volumes:
+      - nginx_logs:/var/log/nginx
+    networks: [edge]
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1/ || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+    mem_limit: 64m
+    logging: *default-logging
+
+volumes:
+  mysql_data:
+  app_logs:
+  nginx_logs:
+  rag_uploads:
+
+networks:
+  edge:
+  data:
+    internal: true

@@ -1,0 +1,36 @@
+# 药安鉴本地 -> 云服务器上传脚本（pwsh 7）
+# 前提：本地已完成 backend mvn package 与 frontend npm run build（VITE_BASE=/yaoanjian/ VITE_API_BASE=/yaoanjian/api）
+# 用法：pwsh -File deploy/local/upload.ps1 [-Server xiaomi-server] [-Version 0.8.0]
+# 注意：不上传 .env（密钥只在服务器端生成）；不上传任何用户数据
+param(
+    [string]$Server = "xiaomi-server",
+    [string]$Version = "0.8.0"
+)
+$ErrorActionPreference = "Stop"
+$repo = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
+Set-Location $repo
+
+$jar = "backend/target/allergy-platform-$Version.jar"
+if (-not (Test-Path $jar)) { throw "missing $jar; run mvn package first" }
+if (-not (Test-Path "frontend/dist/index.html")) { throw "missing frontend/dist; run npm run build first" }
+if (-not (Select-String -Path "frontend/dist/index.html" -Pattern "/yaoanjian/assets/" -Quiet)) {
+    throw "dist was not built with VITE_BASE=/yaoanjian/"
+}
+
+$remote = "${Server}:/opt/yaoanjian"
+ssh $Server "mkdir -p /opt/yaoanjian/{backend/target,frontend/dist,init,migrations,seed,scripts,nginx,backups,logs}"
+
+scp "$jar" "$remote/backend/target/"
+scp deploy/backend/Dockerfile "$remote/backend/"
+scp deploy/frontend/Dockerfile deploy/frontend/nginx.conf "$remote/frontend/"
+scp -r frontend/dist/* "$remote/frontend/dist/"
+scp deploy/docker-compose.prod.yml deploy/.env.example "$remote/"
+scp deploy/init/* "$remote/init/"
+scp deploy/migrations/* "$remote/migrations/"
+scp deploy/seed/knowledge_data.sql.gz "$remote/seed/"
+scp deploy/scripts/*.sh "$remote/scripts/"
+scp deploy/nginx/host-yaoanjian.conf "$remote/nginx/"
+
+# 统一 LF 与可执行权限
+ssh $Server "cd /opt/yaoanjian && find init scripts -name '*.sh' -exec sed -i 's/\r`$//' {} + && chmod +x scripts/*.sh init/*.sh"
+Write-Host "upload complete -> $remote (version $Version)"

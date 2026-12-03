@@ -618,4 +618,4 @@
   4. 脚本迭代（非产品缺陷）：init-accounts.sh 提权 SQL 改 heredoc stdin；`docker compose exec -T` 会吞管道 stdin 需 `</dev/null`；Windows PS 5.1 管道传远程脚本需去 CR 且末行加注释防 CRLF 粘连。
 - **已知限制（如实声明）**：无域名，HTTPS 复用宿主 TCM 自签名 IP 证书（浏览器不受信任，非正式域名 HTTPS）；未做 HTTP→HTTPS 强跳（80 与 MiShop 共存）；备份同盘无异地容灾；1.8GB 内存三项目共存（swap 已用约 1GB），并发容量面向课程演示；RAG 仍为本地哈希嵌入（BUG-022）；生产 DeepSeek Key 复用开发 Key，建议运营前更换。
 - **交付物**：`deploy/`（backend/frontend Dockerfile、frontend/nginx.conf、nginx/host-yaoanjian.conf、docker-compose.prod.yml、.env.example、init/01-03、migrations/V002-V007、seed/knowledge_data.sql.gz、scripts/server-setup|deploy|backup|restore|healthcheck|init-accounts.sh、local/upload.ps1|smoke-test.ps1|stage8-verify.sh）；`docs/deployment/DEPLOYMENT_GUIDE.md`、`SERVER_OPERATIONS.md`、`DEPLOYMENT_CHECKLIST.md`（全勾选）、`DEPLOYMENT_ACCEPTANCE.md`、`stage8_smoke_results.json`；必读文档 SKILL.md 新增 §〇（仓库/服务器/部署形态/AI 开发路径固定事实）。
-- **状态**：阶段八部署**实测验收通过**（16/16，P0=0，3 项部署缺陷全部修复回归）。本地提交在 `feature/stage-4-frontend`；**推送远程与 tag v1.0.0 待用户确认**。按要求阶段八结束后停止，不进入阶段九（文档与答辩）。
+- **状态**：阶段八部署**实测验收通过**（16/16，P0=0，3 项部署缺陷全部修复回归）。本地提交 `9aac98b`（55 文件，含阶段七交付）在 `feature/stage-4-frontend`；**推送远程与 tag v1.0.0 待用户确认**。按要求阶段八结束后停止，不进入阶段九（文档与答辩）。

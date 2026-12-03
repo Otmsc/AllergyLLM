@@ -1,140 +1,185 @@
 <template>
-  <div v-loading="loading">
-    <div class="section-head">
-      <div>
-        <h2 class="page-title">{{ drug.genericName || '药品详情' }}</h2>
-        <p class="page-desc">{{ drug.brandName ? `商品名：${drug.brandName}` : '未收录商品名' }}</p>
-      </div>
-      <div style="display: flex; gap: 8px">
-        <el-button @click="$router.push('/drugs')">返回查询</el-button>
-        <el-button type="primary" @click="openScreen">用该药筛查</el-button>
-      </div>
+  <div class="page">
+    <p class="eyebrow"><span>Screen 03 / 药品</span><span>详细信息</span></p>
+
+    <div class="detail-head">
+      <button class="back-link" type="button" @click="router.back()">← 返回药库</button>
+      <p class="lede-sub" style="margin: 10px 0 0">仅展示本地药库已收录的药品说明信息，未收录的字段留空。</p>
     </div>
 
-    <div class="section-card">
-      <div class="detail-grid">
-        <div class="detail-item"><div class="label">生产企业</div><div class="value">{{ drug.manufacturer || '—' }}</div></div>
-        <div class="detail-item"><div class="label">批准文号</div><div class="value">{{ drug.approvalNo || '—' }}</div></div>
-        <div class="detail-item"><div class="label">剂型</div><div class="value">{{ drug.dosageForm || '—' }}</div></div>
-        <div class="detail-item"><div class="label">规格</div><div class="value">{{ drug.strength || '—' }}</div></div>
-        <div class="detail-item"><div class="label">说明书版本</div><div class="value">{{ drug.labelVersion || '—' }}</div></div>
-        <div class="detail-item"><div class="label">地区</div><div class="value">{{ drug.regionCode || '—' }}</div></div>
-      </div>
-    </div>
+    <div v-if="loading" class="ledger-hint">正在加载药品信息…</div>
+    <div v-else-if="error" class="ledger-hint ledger-hint--err">{{ error }}</div>
 
-    <div class="section-card">
-      <div class="section-head"><h3>成分信息</h3></div>
-      <el-table v-if="drug.ingredients && drug.ingredients.length" :data="drug.ingredients" border>
-        <el-table-column prop="name" label="成分" min-width="150" />
-        <el-table-column prop="englishName" label="英文名" min-width="140">
-          <template #default="{ row }">{{ row.englishName || '—' }}</template>
-        </el-table-column>
-        <el-table-column label="角色" width="110">
-          <template #default="{ row }">
-            <el-tag :type="row.role === 'ACTIVE' ? 'success' : 'info'" size="small">
-              {{ row.role === 'ACTIVE' ? '有效成分' : '辅料' }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column prop="contentDesc" label="含量/配比" width="140">
-          <template #default="{ row }">{{ row.contentDesc || '—' }}</template>
-        </el-table-column>
-      </el-table>
-      <el-alert v-else type="warning" :closable="false" show-icon title="该药品暂无成分数据，无法完成规则筛查" />
-    </div>
+    <div v-else-if="drug" class="detail-grid">
+      <aside class="detail-side">
+        <div class="drug-photo">
+          <img :src="drug.imageUrl || PLACEHOLDER" :alt="drug.genericName || '药品'"
+               @error="onImgError" />
+          <span class="drug-photo__cap mono">{{ drug.genericName || '未记录' }}</span>
+        </div>
+        <p v-if="drug.imageUrl && drug.imageUrl.endsWith('.jpg')" class="img-src">
+          图片来源：DailyMed (NLM)　·　非本药实拍，仅供参考
+        </p>
+        <p v-else class="img-src">示意图 · 暂无实拍图片</p>
+        <div class="side-meta">
+          <p class="side-meta__row"><span>剂型</span><b>{{ drug.dosageForm || '' }}</b></p>
+          <p class="side-meta__row"><span>规格</span><b>{{ drug.strength || '' }}</b></p>
+          <p class="side-meta__row"><span>厂商</span><b>{{ drug.manufacturer || '' }}</b></p>
+        </div>
+      </aside>
 
-    <div class="section-card">
-      <div class="section-head"><h3>知识来源</h3></div>
-      <el-table v-if="drug.sources && drug.sources.length" :data="drug.sources" border>
-        <el-table-column prop="documentTitle" label="文件标题" min-width="200">
-          <template #default="{ row }">{{ row.documentTitle || row.sourceName }}</template>
-        </el-table-column>
-        <el-table-column prop="publisher" label="发布机构" min-width="150">
-          <template #default="{ row }">{{ row.publisher || '—' }}</template>
-        </el-table-column>
-        <el-table-column label="来源类型" width="140">
-          <template #default="{ row }">{{ sourceTypeLabel(row.sourceType) }}</template>
-        </el-table-column>
-        <el-table-column prop="documentNo" label="文件编号" width="150">
-          <template #default="{ row }">{{ row.documentNo || '—' }}</template>
-        </el-table-column>
-        <el-table-column label="核验状态" width="110">
-          <template #default="{ row }">
-            <el-tag :type="row.verifiedStatus === 'VERIFIED' ? 'success' : 'info'" size="small">
-              {{ row.verifiedStatus === 'VERIFIED' ? '已核验' : '待核验' }}
-            </el-tag>
-          </template>
-        </el-table-column>
-      </el-table>
-      <el-empty v-else description="暂无来源信息" :image-size="80" />
-    </div>
+      <section class="detail-main">
+        <h1 class="detail-title">{{ drug.genericName || '未记录' }}</h1>
+        <p class="detail-sub mono">
+          {{ drug.brandName ? '商品名 ' + drug.brandName + ' · ' : '' }}{{ drug.approvalNo || '批准文号未记录' }}
+        </p>
 
-    <el-dialog v-model="screenVisible" title="选择筛查档案" width="440px">
-      <el-select v-model="selectedProfileId" placeholder="请选择健康档案" style="width: 100%">
-        <el-option
-          v-for="item in profiles"
-          :key="item.profileId"
-          :label="`${item.profileName}（${RELATION_LABEL[item.relationToOwner] || item.relationToOwner}）`"
-          :value="item.profileId"
-        />
-      </el-select>
-      <template #footer>
-        <el-button @click="screenVisible = false">取消</el-button>
-        <el-button type="primary" :disabled="!selectedProfileId" @click="goScreen">开始筛查</el-button>
-      </template>
-    </el-dialog>
+        <h2 class="block-title">基本信息</h2>
+        <dl class="info-list">
+          <div class="info-row"><dt>通用名</dt><dd>{{ drug.genericName || '' }}</dd></div>
+          <div class="info-row"><dt>商品名</dt><dd>{{ drug.brandName || '' }}</dd></div>
+          <div class="info-row"><dt>全名</dt><dd>{{ drug.fullName || '' }}</dd></div>
+          <div class="info-row"><dt>英文名</dt><dd>{{ drug.englishName || '' }}</dd></div>
+          <div class="info-row"><dt>批准文号</dt><dd class="mono">{{ drug.approvalNo || '' }}</dd></div>
+          <div class="info-row"><dt>剂型</dt><dd>{{ drug.dosageForm || '' }}</dd></div>
+          <div class="info-row"><dt>规格</dt><dd>{{ drug.strength || '' }}</dd></div>
+          <div class="info-row"><dt>生产厂商</dt><dd>{{ drug.manufacturer || '' }}</dd></div>
+          <div class="info-row"><dt>成分</dt><dd>{{ ingredientText }}</dd></div>
+        </dl>
+
+        <h2 class="block-title">说明书信息</h2>
+        <p v-if="drug.labelVersion === 'openFDA'" class="api-note">
+          以下文字来自公开药品说明书资料（部分为英文原文），仅作信息展示，不作为用药依据；未收录项留空。
+        </p>
+        <dl class="info-list">
+          <div class="info-row"><dt>用法用量</dt><dd class="multiline">{{ drug.usageDosage || '' }}</dd></div>
+          <div class="info-row"><dt>功效 / 适应症</dt><dd class="multiline">{{ drug.indications || '' }}</dd></div>
+          <div class="info-row"><dt>禁忌</dt><dd class="multiline">{{ drug.contraindications || '' }}</dd></div>
+          <div class="info-row"><dt>不良反应</dt><dd class="multiline">{{ drug.adverseReactions || '' }}</dd></div>
+          <div class="info-row"><dt>贮藏</dt><dd>{{ drug.storage || '' }}</dd></div>
+          <div class="info-row">
+            <dt>说明书来源</dt>
+            <dd>
+              <template v-if="sourceLines.length">
+                <p v-for="(line, idx) in sourceLines" :key="idx" class="source-line">{{ line }}</p>
+              </template>
+              <template v-else>{{ drug.labelVersion || '' }}</template>
+            </dd>
+          </div>
+        </dl>
+
+        <p class="footer-note">
+          药安鉴为用药信息辅助工具，不提供诊断、处方与治疗建议，不替代医师或药师。用药请遵医嘱并阅读说明书。
+        </p>
+      </section>
+    </div>
   </div>
 </template>
 
 <script setup>
-import { onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { getDrug, listProfiles } from '../api'
-import { RELATION_LABEL } from '../utils/format'
+import { getDrug } from '../api'
 
+const PLACEHOLDER = '/img/drug-placeholder.svg'
 const route = useRoute()
 const router = useRouter()
-const drugId = Number(route.params.id)
-const loading = ref(false)
-const drug = ref({})
-const profiles = ref([])
-const screenVisible = ref(false)
-const selectedProfileId = ref(null)
 
-const SOURCE_TYPE = {
+const drug = ref(null)
+const loading = ref(false)
+const error = ref('')
+
+const ingredientText = computed(() => {
+  const list = drug.value?.ingredients || []
+  if (!list.length) return ''
+  return list.map((item) => item.name).join('、')
+})
+
+const sourceTypeLabel = {
   REGULATORY_LABEL: '监管说明书',
   OFFICIAL_DATABASE: '官方数据库',
-  PUBLIC_DATABASE: '公开数据库',
-  MANUAL_REVIEW: '人工审核',
+  PUBLIC_DATABASE: '公开药品数据库',
+  MANUAL_REVIEW: '人工核对',
   OTHER: '其他'
 }
 
-function sourceTypeLabel(code) {
-  return SOURCE_TYPE[code] || code || '—'
-}
+const sourceLines = computed(() => {
+  const list = drug.value?.sources || []
+  return list.slice(0, 5).map((item) => {
+    const name = item.publisher || item.sourceName || ''
+    const title = item.documentTitle || ''
+    const type = sourceTypeLabel[item.sourceType] || item.sourceType || ''
+    return [name, title, type].filter(Boolean).join(' · ')
+  })
+})
 
 async function load() {
   loading.value = true
+  error.value = ''
+  drug.value = null
   try {
-    drug.value = await getDrug(drugId)
+    drug.value = await getDrug(route.params.id)
+  } catch (e) {
+    error.value = e?.response?.data?.message || '药品不存在或加载失败'
   } finally {
     loading.value = false
   }
 }
 
-async function openScreen() {
-  if (!profiles.value.length) {
-    profiles.value = await listProfiles()
+function onImgError(e) {
+  if (e?.target && !e.target.dataset.fallback) {
+    e.target.dataset.fallback = '1'
+    e.target.src = PLACEHOLDER
   }
-  screenVisible.value = true
 }
 
-function goScreen() {
-  router.push({
-    path: '/screen',
-    query: { profileId: selectedProfileId.value, drugId, drugName: drug.value.genericName }
-  })
-}
-
+watch(() => route.params.id, load)
 onMounted(load)
 </script>
+
+<style scoped>
+.detail-head { margin-bottom: 22px; }
+.back-link { background: none; border: none; padding: 0; cursor: pointer; color: var(--ink-2); font-size: 13px; text-decoration: underline; text-underline-offset: 3px; }
+.back-link:hover { color: var(--red-deep); }
+
+.ledger-hint { padding: 14px 16px; border: 1px dashed var(--line-2); color: var(--ink-2); font-size: 14px; }
+.ledger-hint--err { border-color: var(--red); color: var(--red-deep); }
+
+.detail-grid { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 34px; align-items: start; }
+
+.detail-side { position: sticky; top: 88px; }
+.drug-photo { border: 1px solid var(--line); border-radius: 2px; overflow: hidden; background: var(--paper); }
+.drug-photo img { display: block; width: 100%; height: auto; }
+.drug-photo__cap { display: block; padding: 6px 10px; background: var(--ink); color: var(--paper); font-size: 11px; letter-spacing: .03em; }
+.img-src { margin: 8px 0 0; color: var(--ink-3); font-size: 11px; line-height: 1.6; }
+
+.side-meta { margin-top: 14px; border-top: 1px solid var(--line); }
+.side-meta__row { display: flex; justify-content: space-between; gap: 12px; margin: 0; padding: 8px 0; border-bottom: 1px dashed var(--line-2); font-size: 13px; }
+.side-meta__row span { color: var(--ink-3); }
+.side-meta__row b { font-weight: 600; color: var(--ink); text-align: right; }
+
+.detail-title { margin: 0; font-family: var(--f-display); font-size: 30px; letter-spacing: .02em; color: var(--ink); }
+.detail-sub { margin: 8px 0 0; color: var(--ink-3); font-size: 12px; }
+
+.block-title { margin: 30px 0 6px; font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); }
+.block-title::after { content: ""; display: block; height: 1px; background: var(--line); margin-top: 8px; }
+
+.info-list { margin: 4px 0 0; }
+.api-note { margin: 10px 0 12px; padding: 9px 12px; border-left: 3px solid var(--amber); background: var(--amber-wash); color: var(--ink-2); font-size: 12px; line-height: 1.7; }
+.source-line { margin: 0 0 4px; font-size: 13px; line-height: 1.7; color: var(--ink-2); }
+.source-line:last-child { margin-bottom: 0; }
+.info-row { display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 13px; line-height: 1.75; }
+.info-row dt { color: var(--ink-3); }
+.info-row dd { margin: 0; color: var(--ink-2); min-height: 1em; }
+.info-row dd.multiline { white-space: pre-wrap; }
+
+.footer-note { margin-top: 26px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--ink-3); font-size: 12px; line-height: 1.8; }
+
+@media (max-width: 860px) {
+  .detail-grid { grid-template-columns: 1fr; gap: 22px; }
+  .detail-side { position: static; }
+  .drug-photo { max-width: 320px; }
+  .detail-title { font-size: 24px; }
+  .info-row { grid-template-columns: 100px minmax(0, 1fr); gap: 12px; }
+}
+</style>

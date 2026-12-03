@@ -2,21 +2,24 @@
 
 > 文档性质：项目总体认知档案（所有 Agent 的第一入口）
 > 项目根目录：`c:\Users\tom\Desktop\软件工程课程设计`
-> 最后更新：2026-11-25
+> 最后更新：2026-12-03（追加现状修订说明；主体内容保留 2026-11-25 设计阶段快照）
 > 更新原则：仅在核心需求、技术架构、业务流程或重要设计约束变化时更新；日常开发进度请写入 `PROJECT_PROGRESS.md`
 > 证据约定：结论后标注资料来源；资料未覆盖的内容标注"待确认"，不做推测性补全
+
+> **现状修订（2026-12-03）**：第 1、5、12 节中“未开发/无代码/未接入”等表述是 2026-11-25 的设计阶段快照，已被实际实现取代。当前真实状态以 `CURRENT_CONTEXT.md` 为准：用户端 8 个路由、管理端 6 个页面、家属绑定、用药/反应记录、结果页 AI 建议、顶部导航 AI 助手基础版均已实现并通过测试。AI 助手的目标架构（知识图谱 + 混合 RAG + LLM + 单 Agent + 独立规则引擎）见 `docs/ai-assistant/AI_ASSISTANT_ARCHITECTURE.md`；阶段二知识图谱、阶段三混合 RAG、阶段四大模型服务与基础问答（DeepSeek + 会话 + SSE 流式）均已完成，34 项真实接口验证通过，阶段四等待人工审核。
 
 ## 1. 项目基本信息
 
 | 项目 | 内容 | 来源 |
 | --- | --- | --- |
+| 产品名称 | 药安鉴（Drug Allergy Check） | 2026-11-29 用户确定，替代旧名「药安查」 |
 | 项目名称 | 基于大模型与过敏原知识库的药物过敏风险智能筛查与安全用药平台 | 选题.txt；竞品与功能需求报告 p.1；可行性分析报告封面 |
 | 项目类型 | 大学计算机本科生软件工程课程设计 | 任务说明 |
 | 软件形式 | Web 平台，含**网站端**与**后台管理系统端**，适配桌面与手机浏览器 | 选题.txt；竞品报告 p.1 |
 | 目标数据库 | MySQL 8.0，共 20 张表 | 数据库设计说明书 p.1 |
 | 项目定位 | 辅助筛查与信息整理；**不作诊断、不代替医生或药师** | 选题.txt；竞品报告 p.2；可行性报告 p.4 |
 | 技术栈 | Vue 3 + Vite + Element Plus / Java 17 + Spring Boot 3 / MyBatis-Plus / MySQL 8.0 / RESTful + Swagger | 既定方案；可行性报告 p.6 |
-| 当前代码状态 | 无任何前后端代码、无数据库脚本、未初始化 Git | 工作区实际扫描（2026-11-25） |
+| 当前代码状态 | 用户端 8 个路由 + 管理端 6 个页面 + Spring Boot 后端 + 规则引擎 + 家属/用药/AI 建议/AI 助手基础版 + 知识图谱 + 混合 RAG + AI 基础问答（DeepSeek/SSE/会话）均已可运行（2026-12-03 现状，取代 2026-11-25 快照） | `CURRENT_CONTEXT.md`、`PROJECT_PROGRESS.md`、`AI_RAG_DESIGN.md`、`AI_LLM_SERVICE.md` |
 
 **一句话描述**：面向有明确药物过敏史的个人及家属，在查询药品时依据药品成分与个人过敏档案给出可解释的风险提示，并提供非诊断性质的辅助说明。
 
@@ -318,9 +321,16 @@ MySQL 8.0（知识库、档案、筛查记录、AI 记录、审计日志）
 | `docs/design/schema.sql` | 20 张表 DDL、38 个外键、索引与注释，utf8mb4 | 已在 MySQL 8.0.34 执行通过 |
 | `docs/design/sample_data.sql` | 3 用户、2 档案、4 过敏原、3 药品、5 成分、3 规则、1 条筛查链路 | 执行通过，中文数据正常 |
 | `docs/design/OPENAPI.yaml` | 18 个路径、43 个 schema，统一响应结构 | YAML 解析通过 |
-| `docs/design/UI_SPEC.md` | 色板、字体、间距、10 个页面与状态、响应式与可访问性 | 已产出 |
-| `docs/design/prototype.html` | 8 屏低保真原型（U1-U7、U9） | 已产出，静态可打开 |
+| `docs/design/design-direction.md` | 三方向比较、Evidence Ledger 决策与页面母题 | 已定稿 |
+| `docs/design/design-system.md` | Token、字体、形状、组件、状态、无障碍规范 | 已定稿并落地到 `tokens.css` / `ledger.css` |
+| `docs/design/page-design-spec.md` | 7 个用户端路由的逐页规格与验收清单 | 已定稿，前端已实现 |
+| `docs/design/ui-audit-report.md` | 旧版界面缺陷审计与风险分级 | 已产出 |
+| `docs/design/moodboard.html` | Evidence Ledger 高保真视觉稿 | 已产出并用于验收 |
+| `docs/design/archive/` | 旧 Clinical Editorial、v1.2 落地说明、旧 UI_SPEC 与低保真原型 | 归档，仅供追溯 |
 | `docs/design/AI_PROMPT.md` | 提示词 v0.1：边界、模板、降级、验证项 | 草案，未接入模型 |
+| `docs/ai-assistant/AI_ASSISTANT_ARCHITECTURE.md` 等 5 份文档 + 架构 SVG | AI 助手总体架构、技术选型、模块依赖、开发计划、部署设计 | 2026-12-03 阶段一完成 |
+| `docs/ai-assistant/AI_RAG_DESIGN.md`、`AI_RAG_API.md`、`AI_RAG_EVALUATION.md`、`deploy/migrations/V003__rag_documents.sql`、`scripts/evaluate_rag.ps1` | 混合 RAG 设计、接口契约、评测报告、文档/分段迁移与真实接口测试集 | 2026-12-03 阶段三完成，待人工审核 |
+| `docs/ai-assistant/AI_LLM_SERVICE.md`、`AI_PROMPT_DESIGN.md`、`AI_CONVERSATION_DESIGN.md`、`deploy/migrations/V004__ai_conversation.sql`、`scripts/verify_ai_chat.ps1` | DeepSeek 接入与降级、六类 Prompt、会话设计、SSE 流式与真实接口验证（34/34） | 2026-12-03 阶段四完成，待人工审核 |
 | `.gitignore`、`README.md` | 工程骨架与说明 | 已提交 |
 
 ## 13. 重要设计约束

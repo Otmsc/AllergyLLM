@@ -1,0 +1,68 @@
+package com.hnucm.allergy.agent.tool;
+
+import com.hnucm.allergy.agent.AgentSupport;
+import com.hnucm.allergy.agent.AgentTool;
+import com.hnucm.allergy.agent.PendingWriteService;
+import com.hnucm.allergy.agent.ToolRequest;
+import com.hnucm.allergy.agent.ToolResult;
+import com.hnucm.allergy.profile.dto.ProfileView;
+import org.springframework.stereotype.Component;
+
+import java.util.Map;
+
+/**
+ * 工具七：过敏反应记录整理。将用户描述整理为结构化待确认内容，
+ * 只有用户明确确认后才调用真实写入接口。
+ */
+@Component
+public class ReactionDraftTool implements AgentTool {
+
+    public static final String NAME = "REACTION_DRAFT";
+
+    private final AgentSupport support;
+    private final PendingWriteService pendingWriteService;
+
+    public ReactionDraftTool(AgentSupport support, PendingWriteService pendingWriteService) {
+        this.support = support;
+        this.pendingWriteService = pendingWriteService;
+    }
+
+    @Override
+    public String name() {
+        return NAME;
+    }
+
+    @Override
+    public String description() {
+        return "将用户描述的过敏反应整理为结构化待确认记录（需用户明确确认后才写入）";
+    }
+
+    @Override
+    public ToolResult execute(ToolRequest request, ToolContext context) {
+        ProfileView profile = support.resolveProfile(context.user(), request.longValue("profileId"));
+        if (profile == null) {
+            return ToolResult.fail(name(), "当前用户没有可用的过敏档案，请先创建档案");
+        }
+        String symptomDesc = request.string("symptomDesc");
+        if (symptomDesc == null || symptomDesc.isBlank()) {
+            return ToolResult.fail(name(), "缺少症状描述，请说明出现的过敏反应表现");
+        }
+        PendingWriteService.ReactionDraft draft = new PendingWriteService.ReactionDraft(
+                profile.profileId(), request.longValue("medicationId"),
+                request.string("drugName"), request.string("occurredAt"),
+                symptomDesc, request.string("severityCode"),
+                request.string("outcomeDesc"), request.string("reportSource"),
+                request.string("note"));
+        Long pendingId = pendingWriteService.createDraft(context.user().userId(),
+                context.conversationId(), PendingWriteService.REACTION, draft);
+        Map<String, Object> data = ToolResult.dataMap();
+        data.put("pendingId", pendingId);
+        data.put("profileId", profile.profileId());
+        data.put("symptomDesc", symptomDesc);
+        data.put("status", PendingWriteService.PENDING);
+        data.put("confirmRequired", true);
+        data.put("message", "已整理为待确认过敏反应记录：症状「" + symptomDesc + "」。"
+                + "回复「确认」才会写入档案；回复其他内容将放弃本记录。");
+        return ToolResult.ok(name(), data);
+    }
+}

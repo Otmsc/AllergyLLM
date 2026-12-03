@@ -1,0 +1,160 @@
+package com.hnucm.allergy.agent;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.hnucm.allergy.common.BizException;
+import com.hnucm.allergy.common.ErrorCode;
+import com.hnucm.allergy.mapper.AgentPendingWriteMapper;
+import com.hnucm.allergy.medication.MedicationService;
+import com.hnucm.allergy.medication.dto.MedicationRequest;
+import com.hnucm.allergy.medication.dto.ReactionRequest;
+import com.hnucm.allergy.profile.ProfileService;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.mockito.junit.jupiter.MockitoSettings;
+import org.mockito.quality.Strictness;
+
+import java.util.List;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+/**
+ * 待确认写入流程测试：草稿 → 明确确认 → 真实写入；未确认绝不写入。
+ */
+@ExtendWith(MockitoExtension.class)
+@MockitoSettings(strictness = Strictness.LENIENT)
+class PendingWriteServiceTest {
+
+    @Mock
+    private AgentPendingWriteMapper pendingMapper;
+    @Mock
+    private MedicationService medicationService;
+    @Mock
+    private ProfileService profileService;
+
+    private PendingWriteService service;
+
+    @BeforeEach
+    void setUp() {
+        service = new PendingWriteService(pendingMapper, medicationService, profileService,
+                new ObjectMapper());
+        when(pendingMapper.selectList(any())).thenReturn(List.of());
+    }
+
+    @Test
+    void createDraftCancelsOldPending() {
+        AgentPendingWrite old = new AgentPendingWrite();
+        old.setPendingId(1L);
+        old.setStatus(PendingWriteService.PENDING);
+        when(pendingMapper.selectList(any())).thenReturn(List.of(old));
+
+        service.createDraft(2L, 1L, PendingWriteService.MEDICATION,
+                new PendingWriteService.MedicationDraft(7L, 1L, "阿莫西林胶囊",
+                        null, null, null, null, "CURRENT", null));
+
+        verify(pendingMapper).updateById(old);
+        assertThat(old.getStatus()).isEqualTo(PendingWriteService.CANCELLED);
+        ArgumentCaptor<AgentPendingWrite> captor = ArgumentCaptor.forClass(AgentPendingWrite.class);
+        verify(pendingMapper).insert(captor.capture());
+        assertThat(captor.getValue().getStatus()).isEqualTo(PendingWriteService.PENDING);
+        assertThat(captor.getValue().getToolName()).isEqualTo(PendingWriteService.MEDICATION);
+        assertThat(captor.getValue().getUserId()).isEqualTo(2L);
+    }
+
+    @Test
+    void executeWithoutDraftIsRefused() {
+        when(pendingMapper.selectList(any())).thenReturn(List.of());
+
+        assertThatThrownBy(() -> service.executePending(2L, 1L))
+                .isInstanceOf(BizException.class)
+                .hasMessageContaining("没有待确认的写入草稿");
+        verify(medicationService, never()).createMedication(anyLong(), anyLong(), any());
+        verify(medicationService, never()).createReaction(anyLong(), anyLong(), any());
+    }
+
+    @Test
+    void confirmMedicationExecutesRealWrite() {
+        AgentPendingWrite pending = draft(PendingWriteService.MEDICATION,
+                "{\"profileId\":7,\"drugId\":1,\"drugName\":\"阿莫西林胶囊\",\"doseDesc\":null,"
+                        + "\"frequencyDesc\":\"每日两次\",\"startDate\":\"2026-12-01\",\"endDate\":null,"
+                        + "\"medicationStatus\":\"CURRENT\",\"note\":null}");
+        when(pendingMapper.selectList(any())).thenReturn(List.of(pending));
+
+        PendingWriteService.ExecutedWrite executed = service.executePending(2L, 1L);
+
+        assertThat(executed.toolName()).isEqualTo(PendingWriteService.MEDICATION);
+        ArgumentCaptor<MedicationRequest> captor = ArgumentCaptor.forClass(MedicationRequest.class);
+        verify(medicationService).createMedication(eq(2L), eq(7L), captor.capture());
+        assertThat(captor.getValue().drugName()).isEqualTo("阿莫西林胶囊");
+        assertThat(captor.getValue().frequencyDesc()).isEqualTo("每日两次");
+        assertThat(captor.getValue().startDate().toString()).isEqualTo("2026-12-01");
+        verify(pendingMapper).updateById(pending);
+        assertThat(pending.getStatus()).isEqualTo(PendingWriteService.EXECUTED);
+        assertThat(pending.getExecutedAt()).isNotNull();
+    }
+
+    @Test
+    void confirmReactionExecutesRealWrite() {
+        AgentPendingWrite pending = draft(PendingWriteService.REACTION,
+                "{\"profileId\":7,\"medicationId\":null,\"drugName\":\"阿莫西林胶囊\",\"occurredAt\":null,"
+                        + "\"symptomDesc\":\"全身起皮疹\",\"severityCode\":\"MEDIUM\",\"outcomeDesc\":null,"
+                        + "\"reportSource\":\"USER\",\"note\":null}");
+        when(pendingMapper.selectList(any())).thenReturn(List.of(pending));
+
+        PendingWriteService.ExecutedWrite executed = service.executePending(2L, 1L);
+
+        assertThat(executed.toolName()).isEqualTo(PendingWriteService.REACTION);
+        ArgumentCaptor<ReactionRequest> captor = ArgumentCaptor.forClass(ReactionRequest.class);
+        verify(medicationService).createReaction(eq(2L), eq(7L), captor.capture());
+        assertThat(captor.getValue().symptomDesc()).isEqualTo("全身起皮疹");
+        assertThat(captor.getValue().severityCode()).isEqualTo("MEDIUM");
+        assertThat(pending.getStatus()).isEqualTo(PendingWriteService.EXECUTED);
+    }
+
+    @Test
+    void writeToOthersProfileFailsAndDraftStaysPending() {
+        AgentPendingWrite pending = draft(PendingWriteService.MEDICATION,
+                "{\"profileId\":99,\"drugId\":1,\"drugName\":\"阿莫西林胶囊\",\"doseDesc\":null,"
+                        + "\"frequencyDesc\":null,\"startDate\":null,\"endDate\":null,"
+                        + "\"medicationStatus\":\"CURRENT\",\"note\":null}");
+        when(pendingMapper.selectList(any())).thenReturn(List.of(pending));
+        when(medicationService.createMedication(eq(2L), eq(99L), any()))
+                .thenThrow(new BizException(ErrorCode.FORBIDDEN, "无权访问该资源"));
+
+        assertThatThrownBy(() -> service.executePending(2L, 1L))
+                .isInstanceOf(BizException.class)
+                .hasMessageContaining("无权访问该资源");
+        assertThat(pending.getStatus()).isEqualTo(PendingWriteService.PENDING);
+    }
+
+    @Test
+    void latestPendingReturnsNewestOnly() {
+        when(pendingMapper.selectList(any())).thenReturn(List.of());
+
+        AgentPendingWrite latest = service.latestPending(2L, 1L);
+        assertThat(latest).isNull();
+        verify(pendingMapper, times(1)).selectList(any());
+    }
+
+    private AgentPendingWrite draft(String toolName, String json) {
+        AgentPendingWrite pending = new AgentPendingWrite();
+        pending.setPendingId(1L);
+        pending.setConversationId(1L);
+        pending.setUserId(2L);
+        pending.setToolName(toolName);
+        pending.setDraftJson(json);
+        pending.setStatus(PendingWriteService.PENDING);
+        return pending;
+    }
+}

@@ -1,0 +1,255 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2460" height="1600" viewBox="0 0 2460 1600" role="img" aria-labelledby="famTitle famDesc">
+  <title id="famTitle">用户与家庭协同子系统类图</title>
+  <desc id="famDesc">用户、家属、患者、医生、管理员及其绑定、健康档案、随访备注与数据授权关系，全部关联线均为直线。</desc>
+  <defs>
+    <marker id="tri" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="15" markerHeight="15" orient="auto-start-reverse">
+      <path d="M1 1 L11 6 L1 11 Z" fill="#FFFFFF" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" />
+    </marker>
+    <filter id="shadow" x="-8%" y="-8%" width="118%" height="122%">
+      <feDropShadow dx="3" dy="4" stdDeviation="3" flood-color="#000000" flood-opacity="0.15" />
+    </filter>
+    <style>
+      .bg { fill: #FFFFFF; }
+      .frame { fill: #FFFFFF; stroke: #000000; stroke-width: 1.5; }
+      .frame-title { font: 700 17px "Microsoft YaHei", "Noto Sans SC", sans-serif; fill: #111111; text-anchor: middle; }
+      .aline { fill: none; stroke: #000000; stroke-width: 1.2; }
+      .gline { fill: none; stroke: #000000; stroke-width: 1.2; marker-end: url(#tri); }
+      .mult { font: 400 12px "Consolas", "Microsoft YaHei", monospace; fill: #111111; paint-order: stroke; stroke: #FFFFFF; stroke-width: 3.5px; stroke-linejoin: round; }
+      .rel { font: 400 12px "Microsoft YaHei", "Noto Sans SC", sans-serif; fill: #111111; paint-order: stroke; stroke: #FFFFFF; stroke-width: 4px; stroke-linejoin: round; }
+      .cls { fill: #FFFFFF; stroke: #000000; stroke-width: 1.6; }
+      .cname { font: 700 16px "Microsoft YaHei", "Noto Sans SC", sans-serif; fill: #111111; text-anchor: middle; }
+      .cattr { font: 400 13px "Consolas", "Microsoft YaHei", monospace; fill: #111111; }
+      .sep { stroke: #000000; stroke-width: 1.1; }
+      .note { fill: #FFFFFF; stroke: #000000; stroke-width: 1.4; }
+      .note-text { font: 400 13px "Microsoft YaHei", "Noto Sans SC", sans-serif; fill: #111111; }
+      .dash { fill: none; stroke: #000000; stroke-width: 1; stroke-dasharray: 6 4; }
+    </style>
+  </defs>
+
+  <rect class="bg" width="2460" height="1600" />
+  <rect class="frame" x="30" y="30" width="2400" height="1530" rx="14" />
+  <rect class="frame" x="920" y="12" width="620" height="46" rx="8" />
+  <text class="frame-title" x="1230" y="42">用户与家庭协同子系统</text>
+
+  <!-- 关联线（直线） -->
+  <g class="aline">
+    <path d="M300 734 L250 900" />
+    <path d="M700 760 L400 900" />
+    <path d="M800 760 L640 900" />
+    <path d="M920 760 L1300 900" />
+    <path d="M880 760 L1000 900" />
+    <path d="M1250 786 L1100 900" />
+    <path d="M1410 786 L1720 900" />
+    <path d="M1780 760 L1810 900" />
+    <path d="M1580 1050 L1680 1050" />
+  </g>
+
+  <!-- 泛化线 -->
+  <g>
+    <path class="gline" d="M370 560 L1060 476" />
+    <path class="gline" d="M800 560 L1150 476" />
+    <path class="gline" d="M1270 560 L1300 476" />
+    <path class="gline" d="M1780 560 L1360 476" />
+    <path class="gline" d="M2210 900 L1900 760" />
+  </g>
+
+  <!-- 用户 -->
+  <g>
+    <rect class="cls" x="1060" y="120" width="320" height="356" filter="url(#shadow)" />
+    <text class="cname" x="1220" y="148">用户</text>
+    <line class="sep" x1="1060" y1="162" x2="1380" y2="162" />
+    <text class="cattr" x="1074" y="186">-userId : Long</text>
+    <text class="cattr" x="1074" y="212">-account : String</text>
+    <text class="cattr" x="1074" y="238">-passwordHash : String</text>
+    <text class="cattr" x="1074" y="264">-realName : String</text>
+    <text class="cattr" x="1074" y="290">-phone : String</text>
+    <text class="cattr" x="1074" y="316">-role : String</text>
+    <text class="cattr" x="1074" y="342">-status : int</text>
+    <line class="sep" x1="1060" y1="358" x2="1380" y2="358" />
+    <text class="cattr" x="1074" y="380">+login() : boolean</text>
+    <text class="cattr" x="1074" y="406">+logout() : void</text>
+    <text class="cattr" x="1074" y="432">+changePassword() : boolean</text>
+    <text class="cattr" x="1074" y="458">+resetPassword() : boolean</text>
+  </g>
+
+  <!-- 家属 -->
+  <g>
+    <rect class="cls" x="220" y="560" width="300" height="174" filter="url(#shadow)" />
+    <text class="cname" x="370" y="588">家属</text>
+    <line class="sep" x1="220" y1="602" x2="520" y2="602" />
+    <text class="cattr" x="234" y="626">-relation : String</text>
+    <line class="sep" x1="220" y1="642" x2="520" y2="642" />
+    <text class="cattr" x="234" y="664">+申请绑定(code, level) : void</text>
+    <text class="cattr" x="234" y="690">+确认预警(warnId) : void</text>
+    <text class="cattr" x="234" y="716">+解除绑定(bindId) : void</text>
+  </g>
+
+  <!-- 患者 -->
+  <g>
+    <rect class="cls" x="640" y="560" width="320" height="200" filter="url(#shadow)" />
+    <text class="cname" x="800" y="588">患者</text>
+    <line class="sep" x1="640" y1="602" x2="960" y2="602" />
+    <text class="cattr" x="654" y="626">-chronicTypes : String</text>
+    <text class="cattr" x="654" y="652">-riskTags : String</text>
+    <line class="sep" x1="640" y1="668" x2="960" y2="668" />
+    <text class="cattr" x="654" y="690">+生成绑定码() : String</text>
+    <text class="cattr" x="654" y="716">+确认绑定(bindId) : void</text>
+    <text class="cattr" x="654" y="742">+调整授权级别(bindId, level) : void</text>
+  </g>
+
+  <!-- 医生 -->
+  <g>
+    <rect class="cls" x="1100" y="560" width="340" height="226" filter="url(#shadow)" />
+    <text class="cname" x="1270" y="588">医生</text>
+    <line class="sep" x1="1100" y1="602" x2="1440" y2="602" />
+    <text class="cattr" x="1114" y="626">-doctorNo : String</text>
+    <text class="cattr" x="1114" y="652">-title : String</text>
+    <text class="cattr" x="1114" y="678">-organization : String</text>
+    <line class="sep" x1="1100" y1="694" x2="1440" y2="694" />
+    <text class="cattr" x="1114" y="716">+查看授权数据(patientId) : void</text>
+    <text class="cattr" x="1114" y="742">+添加随访备注(patientId, content) : void</text>
+    <text class="cattr" x="1114" y="768">+导出复诊摘要(patientId) : File</text>
+  </g>
+
+  <!-- 管理员 -->
+  <g>
+    <rect class="cls" x="1620" y="560" width="320" height="200" filter="url(#shadow)" />
+    <text class="cname" x="1780" y="588">管理员</text>
+    <line class="sep" x1="1620" y1="602" x2="1940" y2="602" />
+    <text class="cattr" x="1634" y="626">-adminNo : String</text>
+    <text class="cattr" x="1634" y="652">-department : String</text>
+    <line class="sep" x1="1620" y1="668" x2="1940" y2="668" />
+    <text class="cattr" x="1634" y="690">+管理用户(userId) : void</text>
+    <text class="cattr" x="1634" y="716">+审核内容(contentId) : void</text>
+    <text class="cattr" x="1634" y="742">+执行筛查(conditions) : List</text>
+  </g>
+
+  <!-- 家属绑定 -->
+  <g>
+    <rect class="cls" x="100" y="900" width="320" height="330" filter="url(#shadow)" />
+    <text class="cname" x="260" y="928">家属绑定</text>
+    <line class="sep" x1="100" y1="942" x2="420" y2="942" />
+    <text class="cattr" x="114" y="966">-bindId : Long</text>
+    <text class="cattr" x="114" y="992">-relation : String</text>
+    <text class="cattr" x="114" y="1018">-level : int</text>
+    <text class="cattr" x="114" y="1044">-status : int</text>
+    <text class="cattr" x="114" y="1070">-applyTime : Date</text>
+    <text class="cattr" x="114" y="1096">-confirmTime : Date</text>
+    <line class="sep" x1="100" y1="1112" x2="420" y2="1112" />
+    <text class="cattr" x="114" y="1134">+confirm() : void</text>
+    <text class="cattr" x="114" y="1160">+reject() : void</text>
+    <text class="cattr" x="114" y="1186">+changeLevel(level) : void</text>
+    <text class="cattr" x="114" y="1212">+unbind() : void</text>
+  </g>
+
+  <!-- 绑定码 -->
+  <g>
+    <rect class="cls" x="500" y="900" width="260" height="200" filter="url(#shadow)" />
+    <text class="cname" x="630" y="928">绑定码</text>
+    <line class="sep" x1="500" y1="942" x2="760" y2="942" />
+    <text class="cattr" x="514" y="966">-code : String</text>
+    <text class="cattr" x="514" y="992">-expireTime : Date</text>
+    <text class="cattr" x="514" y="1018">-used : boolean</text>
+    <line class="sep" x1="500" y1="1034" x2="760" y2="1034" />
+    <text class="cattr" x="514" y="1056">+generate() : String</text>
+    <text class="cattr" x="514" y="1082">+validate() : boolean</text>
+  </g>
+
+  <!-- 随访备注 -->
+  <g>
+    <rect class="cls" x="860" y="900" width="300" height="200" filter="url(#shadow)" />
+    <text class="cname" x="1010" y="928">随访备注</text>
+    <line class="sep" x1="860" y1="942" x2="1160" y2="942" />
+    <text class="cattr" x="874" y="966">-noteId : Long</text>
+    <text class="cattr" x="874" y="992">-content : String</text>
+    <text class="cattr" x="874" y="1018">-createTime : Date</text>
+    <line class="sep" x1="860" y1="1034" x2="1160" y2="1034" />
+    <text class="cattr" x="874" y="1056">+add() : void</text>
+    <text class="cattr" x="874" y="1082">+list() : List</text>
+  </g>
+
+  <!-- 健康档案 -->
+  <g>
+    <rect class="cls" x="1260" y="900" width="320" height="304" filter="url(#shadow)" />
+    <text class="cname" x="1420" y="928">健康档案</text>
+    <line class="sep" x1="1260" y1="942" x2="1580" y2="942" />
+    <text class="cattr" x="1274" y="966">-recordId : Long</text>
+    <text class="cattr" x="1274" y="992">-height : BigDecimal</text>
+    <text class="cattr" x="1274" y="1018">-weight : BigDecimal</text>
+    <text class="cattr" x="1274" y="1044">-bmi : BigDecimal</text>
+    <text class="cattr" x="1274" y="1070">-bloodType : String</text>
+    <text class="cattr" x="1274" y="1096">-allergy : String</text>
+    <text class="cattr" x="1274" y="1122">-chronic : String</text>
+    <line class="sep" x1="1260" y1="1138" x2="1580" y2="1138" />
+    <text class="cattr" x="1274" y="1160">+update() : void</text>
+    <text class="cattr" x="1274" y="1186">+calcBMI() : BigDecimal</text>
+  </g>
+
+  <!-- 数据授权 -->
+  <g>
+    <rect class="cls" x="1680" y="900" width="300" height="226" filter="url(#shadow)" />
+    <text class="cname" x="1830" y="928">数据授权</text>
+    <line class="sep" x1="1680" y1="942" x2="1980" y2="942" />
+    <text class="cattr" x="1694" y="966">-authId : Long</text>
+    <text class="cattr" x="1694" y="992">-grantTime : Date</text>
+    <text class="cattr" x="1694" y="1018">-revokeTime : Date</text>
+    <text class="cattr" x="1694" y="1044">-scope : String</text>
+    <line class="sep" x1="1680" y1="1060" x2="1980" y2="1060" />
+    <text class="cattr" x="1694" y="1082">+grant() : void</text>
+    <text class="cattr" x="1694" y="1108">+revoke() : void</text>
+  </g>
+
+  <!-- 超级管理员 -->
+  <g>
+    <rect class="cls" x="2060" y="900" width="300" height="148" filter="url(#shadow)" />
+    <text class="cname" x="2210" y="928">超级管理员</text>
+    <line class="sep" x1="2060" y1="942" x2="2360" y2="942" />
+    <text class="cattr" x="2074" y="964">+配置阈值(rule) : void</text>
+    <text class="cattr" x="2074" y="990">+配置参数(key, value) : void</text>
+    <text class="cattr" x="2074" y="1016">+分配角色(userId, role) : void</text>
+  </g>
+
+  <!-- 关联角色与多重度 -->
+  <g class="mult">
+    <text x="312" y="748">1</text>
+    <text x="238" y="890">0..5</text>
+    <text x="712" y="774">1</text>
+    <text x="392" y="890">0..5</text>
+    <text x="812" y="774">1</text>
+    <text x="650" y="890">0..*</text>
+    <text x="952" y="786">1</text>
+    <text x="1290" y="890">1</text>
+    <text x="866" y="782">1</text>
+    <text x="1005" y="890">0..*</text>
+    <text x="1258" y="800">1</text>
+    <text x="1090" y="890">0..*</text>
+    <text x="1418" y="800">1</text>
+    <text x="1728" y="890">0..*</text>
+    <text x="1765" y="774">1</text>
+    <text x="1815" y="890">0..*</text>
+    <text x="1590" y="1072">1</text>
+    <text x="1668" y="1072">0..*</text>
+  </g>
+  <g class="rel">
+    <text x="215" y="838">申请</text>
+    <text x="548" y="864">发起</text>
+    <text x="748" y="862">生成</text>
+    <text x="1090" y="845">拥有</text>
+    <text x="945" y="852">接收</text>
+    <text x="1188" y="876">撰写</text>
+    <text x="1565" y="862">被授权</text>
+    <text x="1842" y="832">授予</text>
+    <text x="1630" y="1034">授权</text>
+  </g>
+
+  <!-- 组合菱形（患者 ◆— 健康档案） -->
+  <polygon points="920,760 926.5,767.9 936.7,766.6 930.2,758.6" fill="#000000" stroke="#000000" stroke-width="1" />
+
+  <!-- 注释 -->
+  <path class="dash" d="M1880 1126 L1880 1320" />
+  <path class="note" d="M1620 1320 H2330 L2370 1360 V1470 H1620 Z" />
+  <path class="note" d="M2330 1320 V1360 H2370" />
+  <text class="note-text" x="1650" y="1360">医生仅能查看被授权患者的数据；</text>
+  <text class="note-text" x="1650" y="1392">管理员可随时撤回授权，撤回后立即生效。</text>
+
+</svg>

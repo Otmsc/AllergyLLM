@@ -55,4 +55,8 @@ public class JwtUtil {
     public long expireSeconds() {
         return expireSeconds;
     }
+
+    public SecretKey key() {
+        return key;
+    }
 }

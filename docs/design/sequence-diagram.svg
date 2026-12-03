@@ -1,0 +1,179 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1840" height="1440" viewBox="0 0 1840 1440" role="img" aria-labelledby="seqTitle seqDesc">
+  <title id="seqTitle">顺序图：发起用药过敏筛查（主成功场景）</title>
+  <desc id="seqDesc">普通用户选择药品后，前端调用筛查接口，后端校验档案权限、查询药品与过敏规则、保存筛查记录并返回高风险结论。</desc>
+  <defs>
+    <marker id="sync" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 Z" fill="#2F5D6B" />
+    </marker>
+    <marker id="ret" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+      <path d="M 2 2 L 10 6 L 2 10" fill="none" stroke="#6F8F9C" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+    </marker>
+    <style>
+      .bg { fill: #F7FAFB; }
+      .card { fill: #FFFFFF; stroke: #DCE8EE; stroke-width: 1.2; }
+      .header { fill: #F2F7FA; stroke: #D7E6EE; stroke-width: 1; }
+      .title { font: 700 26px "Microsoft YaHei", "Noto Sans SC", sans-serif; fill: #14211F; }
+      .subtitle { font: 400 12.5px "Microsoft YaHei", "Noto Sans SC", sans-serif; fill: #5B6B66; letter-spacing: .3px; }
+      .tab { font: 400 13px "Microsoft YaHei", "Noto Sans SC", sans-serif; fill: #7B9199; text-anchor: middle; }
+      .tab-active { font: 700 13px "Microsoft YaHei", "Noto Sans SC", sans-serif; fill: #FFFFFF; text-anchor: middle; }
+      .pill { fill: #2F6F82; }
+      .scene { font: 400 12.5px "Microsoft YaHei", "Noto Sans SC", sans-serif; fill: #45606B; }
+      .scene-strong { font-weight: 700; fill: #2F5D6B; }
+      .life { stroke: #A9BEC8; stroke-width: 1.1; stroke-dasharray: 4 5; }
+      .bar { fill: #DCEBF4; stroke: #7FA6B8; stroke-width: 1; }
+      .call { stroke: #2F5D6B; stroke-width: 1.5; fill: none; }
+      .ret { stroke: #7B96A1; stroke-width: 1.3; fill: none; stroke-dasharray: 5 4; }
+      .msg { font: 400 13px "Microsoft YaHei", "Noto Sans SC", sans-serif; fill: #1F3A44; text-anchor: middle; paint-order: stroke; stroke: #FFFFFF; stroke-width: 4px; stroke-linejoin: round; }
+      .num { font-weight: 700; fill: #2F5D6B; }
+      .msg-left { text-anchor: start; }
+      .p-box { fill: #EAF4FA; stroke: #2F6F82; stroke-width: 1.3; }
+      .p-actor { fill: #F4F7F6; stroke: #6F8F9C; stroke-width: 1.3; }
+      .p-class { font: 400 11.5px "IBM Plex Mono", Consolas, "Courier New", monospace; fill: #2F5D6B; text-anchor: middle; }
+      .p-role { font: 700 13px "Microsoft YaHei", "Noto Sans SC", sans-serif; fill: #17323B; text-anchor: middle; }
+      .p-stereo { font: 400 10px "IBM Plex Mono", Consolas, monospace; fill: #52717E; text-anchor: middle; }
+      .rule { stroke: #DCE8EE; stroke-width: 1; }
+      .legend { font: 400 12px "Microsoft YaHei", "Noto Sans SC", sans-serif; fill: #5B6B66; }
+      .legend-strong { font-weight: 700; fill: #334B45; }
+    </style>
+  </defs>
+
+  <rect class="bg" width="1840" height="1440" />
+  <rect class="card" x="24" y="24" width="1792" height="1392" rx="20" />
+
+  <!-- 标题栏 -->
+  <rect class="header" x="40" y="40" width="1760" height="96" rx="14" />
+  <rect x="64" y="58" width="42" height="42" rx="9" fill="#E4F0F7" stroke="#A9C8D8" />
+  <rect x="76" y="68" width="18" height="22" rx="2" fill="none" stroke="#2F6F82" stroke-width="1.6" />
+  <line x1="80" y1="74" x2="90" y2="74" stroke="#2F6F82" stroke-width="1.4" stroke-linecap="round" />
+  <line x1="80" y1="79" x2="90" y2="79" stroke="#2F6F82" stroke-width="1.4" stroke-linecap="round" />
+  <line x1="80" y1="84" x2="86" y2="84" stroke="#2F6F82" stroke-width="1.4" stroke-linecap="round" />
+  <text class="title" x="122" y="86">顺序图：发起用药过敏筛查</text>
+  <text class="subtitle" x="123" y="110">UML 2.5　·　主成功场景　·　高风险命中示例</text>
+
+  <rect class="pill" x="1258" y="58" width="120" height="34" rx="17" />
+  <text class="tab" x="1150" y="80">01 用例图</text>
+  <text class="tab-active" x="1318" y="80">02 顺序图</text>
+  <text class="tab" x="1432" y="80">03 活动图</text>
+  <text class="tab" x="1562" y="80">04 状态图</text>
+
+  <!-- 场景说明 -->
+  <text class="scene" x="64" y="160">
+    <tspan class="scene-strong">场景：</tspan>普通用户为「本人档案」选择阿莫西林胶囊，系统命中青霉素类过敏规则并返回 HIGH。</text>
+  <text class="scene" x="64" y="181">
+    <tspan class="scene-strong">前置条件：</tspan>已登录、已签署敏感信息同意书、档案存在过敏史记录。</text>
+  <text class="scene" x="64" y="202">
+    <tspan class="scene-strong">说明：</tspan>Axios 拦截器附加 Bearer Token；数据访问层将同一阶段的多次 Mapper 查询合并为一条消息，具体实现在 ScreeningService#screenDrug。</text>
+
+  <!-- 参与者 -->
+  <rect class="p-actor" x="55" y="220" width="150" height="56" rx="9" />
+  <text class="p-stereo" x="130" y="241">«actor»</text>
+  <text class="p-role" x="130" y="262">用户</text>
+
+  <rect class="p-box" x="285" y="220" width="230" height="56" rx="9" />
+  <text class="p-class" x="400" y="241">:CandidatesView</text>
+  <text class="p-role" x="400" y="262">查药候选页</text>
+
+  <rect class="p-box" x="575" y="220" width="230" height="56" rx="9" />
+  <text class="p-class" x="690" y="241">:ScreeningController</text>
+  <text class="p-role" x="690" y="262">筛查接口</text>
+
+  <rect class="p-box" x="865" y="220" width="230" height="56" rx="9" />
+  <text class="p-class" x="980" y="241">:ScreeningService</text>
+  <text class="p-role" x="980" y="262">筛查服务</text>
+
+  <rect class="p-box" x="1150" y="220" width="230" height="56" rx="9" />
+  <text class="p-class" x="1265" y="241">:ProfileService</text>
+  <text class="p-role" x="1265" y="262">档案服务</text>
+
+  <rect class="p-box" x="1435" y="220" width="230" height="56" rx="9" />
+  <text class="p-class" x="1550" y="241">:Mapper</text>
+  <text class="p-role" x="1550" y="262">数据访问层 · MySQL</text>
+
+  <!-- 生命线 -->
+  <g class="life">
+    <line x1="130" y1="276" x2="130" y2="1310" />
+    <line x1="400" y1="276" x2="400" y2="1310" />
+    <line x1="690" y1="276" x2="690" y2="1310" />
+    <line x1="980" y1="276" x2="980" y2="1310" />
+    <line x1="1265" y1="276" x2="1265" y2="1310" />
+    <line x1="1550" y1="276" x2="1550" y2="1310" />
+  </g>
+
+  <!-- 激活条 -->
+  <g class="bar">
+    <rect x="393" y="330" width="14" height="52" />
+    <rect x="393" y="1190" width="14" height="98" />
+    <rect x="683" y="380" width="14" height="815" />
+    <rect x="973" y="440" width="14" height="705" />
+    <rect x="1258" y="500" width="14" height="168" />
+    <rect x="1543" y="560" width="14" height="52" />
+    <rect x="1543" y="720" width="14" height="52" />
+    <rect x="1543" y="880" width="14" height="52" />
+    <rect x="1543" y="1040" width="14" height="52" />
+  </g>
+
+  <!-- 消息 -->
+  <g class="call">
+    <line x1="130" y1="330" x2="393" y2="330" marker-end="url(#sync)" />
+    <line x1="407" y1="380" x2="683" y2="380" marker-end="url(#sync)" />
+    <line x1="697" y1="440" x2="973" y2="440" marker-end="url(#sync)" />
+    <line x1="987" y1="500" x2="1258" y2="500" marker-end="url(#sync)" />
+    <line x1="1272" y1="560" x2="1543" y2="560" marker-end="url(#sync)" />
+    <line x1="987" y1="720" x2="1543" y2="720" marker-end="url(#sync)" />
+    <path d="M 987 820 H 1047 V 846 H 987" marker-end="url(#sync)" />
+    <line x1="987" y1="880" x2="1543" y2="880" marker-end="url(#sync)" />
+    <path d="M 987 980 H 1047 V 1006 H 987" marker-end="url(#sync)" />
+    <line x1="987" y1="1040" x2="1543" y2="1040" marker-end="url(#sync)" />
+    <path d="M 407 1230 H 467 V 1256 H 407" marker-end="url(#sync)" />
+  </g>
+
+  <g class="ret">
+    <line x1="1543" y1="610" x2="1272" y2="610" marker-end="url(#ret)" />
+    <line x1="1258" y1="660" x2="987" y2="660" marker-end="url(#ret)" />
+    <line x1="1543" y1="770" x2="987" y2="770" marker-end="url(#ret)" />
+    <line x1="1543" y1="930" x2="987" y2="930" marker-end="url(#ret)" />
+    <line x1="1543" y1="1090" x2="987" y2="1090" marker-end="url(#ret)" />
+    <line x1="987" y1="1140" x2="697" y2="1140" marker-end="url(#ret)" />
+    <line x1="697" y1="1190" x2="407" y2="1190" marker-end="url(#ret)" />
+    <line x1="393" y1="1280" x2="130" y2="1280" marker-end="url(#ret)" />
+  </g>
+
+  <!-- 消息标签 -->
+  <g>
+    <text class="msg" x="265" y="321"><tspan class="num">1:</tspan> 选择药品并确认筛查</text>
+    <text class="msg" x="545" y="371"><tspan class="num">2:</tspan> POST /api/screenings</text>
+    <text class="msg" x="835" y="431"><tspan class="num">3:</tspan> create(userId, request)</text>
+    <text class="msg" x="1122" y="491"><tspan class="num">4:</tspan> get(userId, profileId)</text>
+    <text class="msg" x="1407" y="551"><tspan class="num">5:</tspan> selectById(profileId)</text>
+    <text class="msg" x="1407" y="601"><tspan class="num">6:</tspan> UserProfile</text>
+    <text class="msg" x="1122" y="651"><tspan class="num">7:</tspan> ProfileView（校验通过）</text>
+    <text class="msg" x="1265" y="711"><tspan class="num">8:</tspan> selectById(drugId)</text>
+    <text class="msg" x="1265" y="761"><tspan class="num">9:</tspan> Drug（药品快照）</text>
+    <text class="msg msg-left" x="1055" y="812"><tspan class="num">10:</tspan> screenDrug</text>
+    <text class="msg msg-left" x="1055" y="828">（profileId, drug）</text>
+    <text class="msg" x="1265" y="871"><tspan class="num">11:</tspan> 查询成分 / 过敏史 / 已审核规则</text>
+    <text class="msg" x="1265" y="921"><tspan class="num">12:</tspan> 匹配数据集</text>
+    <text class="msg msg-left" x="1055" y="972"><tspan class="num">13:</tspan> 遍历规则，取最高风险</text>
+    <text class="msg" x="1265" y="1031"><tspan class="num">14:</tspan> 保存筛查记录与明细</text>
+    <text class="msg" x="1265" y="1081"><tspan class="num">15:</tspan> screeningId</text>
+    <text class="msg" x="842" y="1131"><tspan class="num">16:</tspan> ScreeningView（HIGH）</text>
+    <text class="msg" x="552" y="1181"><tspan class="num">17:</tspan> ApiResponse（code=0）</text>
+    <text class="msg msg-left" x="475" y="1222"><tspan class="num">18:</tspan> 跳转 /result/{id}</text>
+    <text class="msg" x="261" y="1271"><tspan class="num">19:</tspan> 展示高风险报告</text>
+  </g>
+
+  <!-- 图例与约束 -->
+  <line class="rule" x1="64" y1="1320" x2="1776" y2="1320" />
+  <line class="call" x1="80" y1="1348" x2="140" y2="1348" marker-end="url(#sync)" />
+  <text class="legend" x="150" y="1353">同步调用</text>
+  <line class="ret" x1="260" y1="1348" x2="320" y2="1348" marker-end="url(#ret)" />
+  <text class="legend" x="330" y="1353">返回</text>
+  <path class="call" d="M 430 1348 H 470 V 1358 H 430" marker-end="url(#sync)" />
+  <text class="legend" x="480" y="1353">内部处理 / 自消息</text>
+  <text class="legend" x="660" y="1353">激活条表示对象执行期；编号表示调用顺序</text>
+
+  <text class="legend" x="80" y="1378">
+    <tspan class="legend-strong">规则约束：</tspan>仅 review_status='APPROVED' 的规则参与匹配；RULED_OUT 过敏记录不参与；风险按 HIGH &gt; MEDIUM &gt; LOW &gt; UNKNOWN 取最高级。</text>
+  <text class="legend" x="80" y="1402">
+    <tspan class="legend-strong">异常分支：</tspan>无权访问 403　·　药品不存在 NOT_FOUND　·　同名多规格 AMBIGUOUS　·　成分缺失 INCOMPLETE　·　无已审核规则 UNKNOWN（均不视为安全）。</text>
+</svg>

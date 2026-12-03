@@ -91,24 +91,59 @@ public class ScreeningService {
     @Transactional
     public ScreeningView create(Long userId, ScreeningRequest request) {
         ProfileView profile = profileService.get(userId, request.profileId());
+        ScreeningRecord record = newRecord(profile.profileId(), userId);
+        List<ScreeningDetail> details = new ArrayList<>();
+        List<ScreeningCandidateView> candidates =
+                resolveAndScreen(profile, request.drugId(), request.drugName(), record, details);
 
-        String inputName = request.drugName() == null ? null : request.drugName().trim();
-        if (request.drugId() == null && (inputName == null || inputName.isEmpty())) {
+        screeningRecordMapper.insert(record);
+        for (ScreeningDetail detail : details) {
+            detail.setScreeningId(record.getScreeningId());
+            detail.setCreatedAt(LocalDateTime.now());
+            screeningDetailMapper.insert(detail);
+        }
+        return toView(record, profile.profileName(), details, candidates);
+    }
+
+    /**
+     * 只读评估：复用同一套规则比对，不写入筛查记录，供 AI 助手等场景使用。
+     * 返回的 screeningId 为空，其余状态与风险结论与正式筛查一致。
+     */
+    public ScreeningView evaluate(Long userId, Long profileId, Long drugId, String drugName) {
+        ProfileView profile = profileService.get(userId, profileId);
+        ScreeningRecord record = newRecord(profileId, userId);
+        List<ScreeningDetail> details = new ArrayList<>();
+        List<ScreeningCandidateView> candidates =
+                resolveAndScreen(profile, drugId, drugName, record, details);
+        return toView(record, profile.profileName(), details, candidates);
+    }
+
+    private ScreeningRecord newRecord(Long profileId, Long userId) {
+        ScreeningRecord record = new ScreeningRecord();
+        record.setProfileId(profileId);
+        record.setOperatorUserId(userId);
+        record.setCreatedAt(LocalDateTime.now());
+        return record;
+    }
+
+    private List<ScreeningCandidateView> resolveAndScreen(ProfileView profile, Long drugId, String rawName,
+                                                          ScreeningRecord record, List<ScreeningDetail> details) {
+        String inputName = rawName == null ? null : rawName.trim();
+        if (drugId == null && (inputName == null || inputName.isEmpty())) {
             throw new BizException(ErrorCode.VALIDATION, "请提供 drugId 或 drugName");
         }
 
-        ScreeningRecord record = new ScreeningRecord();
-        record.setProfileId(profile.profileId());
-        record.setOperatorUserId(userId);
-        record.setCreatedAt(LocalDateTime.now());
-
         Drug drug;
         List<ScreeningCandidateView> candidates = List.of();
-        if (request.drugId() != null) {
-            Drug found = drugMapper.selectById(request.drugId());
-            drug = isActive(found) ? found : null;
+        if (drugId != null) {
+            Drug found = drugMapper.selectById(drugId);
+            if (!isActive(found)) {
+                // 无效或已停用的药品直接拒绝，避免生成「药品#ID」占位名误导用户（BUG-011）
+                throw new BizException(ErrorCode.NOT_FOUND, "药品不存在或已停用，请重新选择");
+            }
+            drug = found;
             if (inputName == null || inputName.isEmpty()) {
-                inputName = drug != null ? drug.getGenericName() : "药品#" + request.drugId();
+                inputName = found.getGenericName();
             }
         } else {
             MatchResult match = matchByName(inputName);
@@ -117,7 +152,6 @@ public class ScreeningService {
         }
         record.setInputDrugName(inputName);
 
-        List<ScreeningDetail> details = new ArrayList<>();
         if (drug == null) {
             boolean ambiguous = !candidates.isEmpty();
             record.setMatchStatus(ambiguous ? STATUS_AMBIGUOUS : STATUS_NOT_FOUND);
@@ -135,14 +169,7 @@ public class ScreeningService {
             int hitCount = screenDrug(profile.profileId(), drug, record, details);
             record.setMatchedCount(hitCount);
         }
-
-        screeningRecordMapper.insert(record);
-        for (ScreeningDetail detail : details) {
-            detail.setScreeningId(record.getScreeningId());
-            detail.setCreatedAt(LocalDateTime.now());
-            screeningDetailMapper.insert(detail);
-        }
-        return toView(record, profile.profileName(), details, candidates);
+        return candidates;
     }
 
     public ScreeningView get(Long userId, Long screeningId) {

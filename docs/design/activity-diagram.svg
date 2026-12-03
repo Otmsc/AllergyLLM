@@ -1,0 +1,176 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" role="img" aria-labelledby="actTitle actDesc">
+  <title id="actTitle">用药过敏筛查活动图</title>
+  <desc id="actDesc">用户选择药品与档案，校验档案权限；权限不足返回 403 并终止；权限通过后并行读取档案过敏史与药品成分、审核规则，汇合后判定成分完整性；逐项匹配并判定是否命中规则，最终保存筛查记录与报告。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 Z" fill="#2F7D8C" />
+    </marker>
+    <marker id="grayarrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 Z" fill="#B9CBD4" />
+    </marker>
+    <style>
+      .bg { fill: #F2F8FA; }
+      .header { fill: #FBFDFE; }
+      .header-shape { fill: #EAF4F8; }
+      .title { font: 700 29px "Microsoft YaHei", "Noto Sans SC", sans-serif; fill: #234B57; }
+      .subtitle { font: 400 11px "Consolas", "Microsoft YaHei", monospace; fill: #6A8792; letter-spacing: .08em; }
+      .tab { font: 400 15px "Microsoft YaHei", "Noto Sans SC", sans-serif; fill: #58727C; text-anchor: middle; }
+      .tab-active { font: 700 15px "Microsoft YaHei", "Noto Sans SC", sans-serif; fill: #FFFFFF; text-anchor: middle; }
+      .card { fill: #FFFFFF; stroke: #D7E6EE; stroke-width: 1.4; }
+      .panel { fill: #FFFFFF; stroke: #D7E6EE; stroke-width: 1.3; }
+      .panel-head { font: 700 20px "Microsoft YaHei", "Noto Sans SC", sans-serif; fill: #234B57; }
+      .panel-text { font: 400 12.4px "Microsoft YaHei", "Noto Sans SC", sans-serif; fill: #3E5A64; }
+      .hl { fill: #2F7D8C; font-weight: 700; }
+      .bullet { font: 400 12.2px "Microsoft YaHei", "Noto Sans SC", sans-serif; fill: #3E5A64; }
+      .callout { fill: #EAF4F8; stroke: #D2E7EF; stroke-width: 1; }
+      .callout-text { font: 700 14px "Microsoft YaHei", "Noto Sans SC", sans-serif; fill: #246575; }
+      .note { font: 400 9.5px "Consolas", "Microsoft YaHei", monospace; fill: #6A8792; }
+      .act { fill: #EAF6F8; stroke: #2F7D8C; stroke-width: 1.6; }
+      .act-text { font: 700 14.5px "Microsoft YaHei", "Noto Sans SC", sans-serif; fill: #1E414C; text-anchor: middle; }
+      .flow { fill: none; stroke: #2F7D8C; stroke-width: 1.7; marker-end: url(#arrow); }
+      .bar { fill: #26424B; }
+      .decision { fill: #F7E8CF; stroke: #C49A5A; stroke-width: 1.6; }
+      .decision-text { font: 700 12.5px "Microsoft YaHei", "Noto Sans SC", sans-serif; fill: #6B4A12; text-anchor: middle; }
+      .guard { font: 700 11px "Consolas", "Microsoft YaHei", monospace; fill: #9A5B16; }
+      .init { fill: #26424B; }
+      .final-ring { fill: none; stroke: #26424B; stroke-width: 2; }
+      .final-core { fill: #26424B; }
+      .conn { fill: none; stroke: #B9CBD4; stroke-width: 1.2; stroke-dasharray: 5 4; marker-end: url(#grayarrow); }
+      .final-label { font: 700 10.5px "Microsoft YaHei", "Noto Sans SC", sans-serif; fill: #4A6B76; }
+    </style>
+  </defs>
+
+  <rect class="bg" width="1600" height="1000" />
+  <rect class="header" x="0" y="0" width="1600" height="92" />
+  <path class="header-shape" d="M0 0 H560 L500 92 H0 Z" />
+  <rect x="34" y="24" width="44" height="44" rx="9" fill="#E7F3F7" stroke="#8FBCCB" stroke-width="1.2" />
+  <circle cx="50" cy="39" r="4" fill="none" stroke="#2F7D8C" stroke-width="1.8" />
+  <path d="M54 43 L61 49 M58 52 H70 M64 46 V58 M64 58 L58 65 M64 58 L70 65" fill="none" stroke="#2F7D8C" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+  <text class="title" x="94" y="58">活动图实例分析</text>
+  <text class="subtitle" x="95" y="77">UML 2.5 · 用药过敏筛查流程 · 严格规范版</text>
+
+  <rect x="1175" y="30" width="110" height="36" rx="18" fill="#2F7D8C" />
+  <text class="tab" x="1115" y="53">01 状态图</text>
+  <text class="tab-active" x="1230" y="53">02 活动图</text>
+  <text class="tab" x="1350" y="53">03 顺序图</text>
+  <text class="tab" x="1470" y="53">04 通信图</text>
+
+  <rect class="card" x="24" y="110" width="1552" height="866" rx="14" />
+
+  <!-- 左侧判定说明 -->
+  <rect class="panel" x="48" y="140" width="320" height="770" rx="10" />
+  <rect x="70" y="164" width="4" height="25" fill="#2F7D8C" />
+  <text class="panel-head" x="86" y="184">判定</text>
+
+  <rect x="68" y="206" width="280" height="150" rx="7" fill="#F4FAFC" stroke="#D7E6EE" stroke-width="1" />
+  <text class="panel-text" x="82" y="238">
+    <tspan x="82" dy="0">用<tspan class="hl">菱形符号</tspan>来表示<tspan class="hl">判定</tspan>，</tspan>
+    <tspan x="82" dy="24">判定符号可以有一个或多个</tspan>
+    <tspan x="82" dy="24">进入转移，两个或更多的</tspan>
+    <tspan x="82" dy="24"><tspan class="hl">带有守护条件的发出转移</tspan>。</tspan>
+  </text>
+
+  <text class="bullet" x="68" y="392">
+    <tspan x="68" dy="0">• 本流程含 3 处判定：档案权限、</tspan>
+    <tspan x="68" dy="20">　成分完整性、是否命中规则。</tspan>
+    <tspan x="68" dy="30">• 分叉 fork 拆出两条并行读取，</tspan>
+    <tspan x="68" dy="20">　汇合 join 等待两边都完成。</tspan>
+    <tspan x="68" dy="30">• 判定为「否」不等于安全，</tspan>
+    <tspan x="68" dy="20">　必须在结论里写明原因。</tspan>
+  </text>
+
+  <text class="note" x="68" y="566">● 起始节点　　◉ 终止节点　　■ 分叉 / 汇合</text>
+  <text class="note" x="68" y="588">◆ 判定　　[是] / [否] 守护条件</text>
+
+  <rect class="callout" x="68" y="700" width="280" height="132" rx="7" />
+  <text class="panel-text" x="84" y="730">根据上述要求，</text>
+  <text class="callout-text" x="84" y="758">绘制用药过敏筛查的活动图。</text>
+  <text class="note" x="84" y="788">ACTIVITY DIAGRAM · SCREENING FLOW</text>
+  <text class="note" x="84" y="810">三处判定 · 一条并行读取分支</text>
+
+  <!-- 从说明指向判定的引线 -->
+  <path class="conn" d="M372 358 L922 314" />
+
+  <!-- 起始 -->
+  <circle class="init" cx="1000" cy="152" r="9" />
+  <path class="flow" d="M1000 161 V176" />
+
+  <!-- 选择药品与档案 -->
+  <rect class="act" x="860" y="176" width="280" height="56" rx="8" />
+  <text class="act-text" x="1000" y="210">选择药品与健康档案</text>
+  <path class="flow" d="M1000 232 V262" />
+
+  <!-- D1 档案权限 -->
+  <path class="decision" d="M1000 262 L1064 300 L1000 338 L936 300 Z" />
+  <text class="decision-text" x="1000" y="304">档案有权访问?</text>
+  <text class="guard" x="1102" y="290">[否]</text>
+  <path class="flow" d="M1064 300 H1160" />
+  <rect class="act" x="1160" y="272" width="240" height="56" rx="8" />
+  <text class="act-text" x="1280" y="306">返回 403 并终止</text>
+  <path class="flow" d="M1280 328 V370" />
+  <circle class="final-ring" cx="1280" cy="384" r="13" />
+  <circle class="final-core" cx="1280" cy="384" r="6" />
+  <text class="final-label" x="1300" y="389">流程终止</text>
+
+  <text class="guard" x="1012" y="358">[是]</text>
+  <path class="flow" d="M1000 338 V396" />
+
+  <!-- 分叉 -->
+  <rect class="bar" x="740" y="396" width="520" height="7" rx="3.5" />
+  <path class="flow" d="M870 403 V430" />
+  <path class="flow" d="M1130 403 V430" />
+
+  <rect class="act" x="760" y="430" width="220" height="56" rx="8" />
+  <text class="act-text" x="870" y="464">读取档案过敏史</text>
+  <rect class="act" x="1000" y="430" width="260" height="56" rx="8" />
+  <text class="act-text" x="1130" y="464">读取药品成分与审核规则</text>
+
+  <!-- 汇合 -->
+  <path class="flow" d="M870 486 V520" />
+  <path class="flow" d="M1130 486 V520" />
+  <rect class="bar" x="740" y="520" width="520" height="7" rx="3.5" />
+  <path class="flow" d="M1000 527 V548" />
+
+  <!-- D2 成分完整性 -->
+  <path class="decision" d="M1000 548 L1072 586 L1000 624 L928 586 Z" />
+  <text class="decision-text" x="1000" y="590">成分数据完整?</text>
+  <text class="guard" x="1102" y="576">[否]</text>
+  <path class="flow" d="M1072 586 H1160" />
+  <rect class="act" x="1160" y="558" width="270" height="56" rx="8" />
+  <text class="act-text" x="1295" y="592">生成 INCOMPLETE 结论</text>
+
+  <text class="guard" x="1012" y="638">[是]</text>
+  <path class="flow" d="M1000 624 V646" />
+
+  <!-- 逐项匹配 -->
+  <rect class="act" x="860" y="646" width="280" height="56" rx="8" />
+  <text class="act-text" x="1000" y="680">逐项匹配成分与过敏记录</text>
+  <path class="flow" d="M1000 702 V724" />
+
+  <!-- D3 是否命中 -->
+  <path class="decision" d="M1000 724 L1072 762 L1000 800 L928 762 Z" />
+  <text class="decision-text" x="1000" y="766">存在命中规则?</text>
+  <text class="guard" x="1102" y="752">[是]</text>
+  <path class="flow" d="M1072 762 H1160" />
+  <rect class="act" x="1160" y="734" width="270" height="56" rx="8" />
+  <text class="act-text" x="1295" y="768">取最高风险并生成明细</text>
+
+  <text class="guard" x="892" y="752" style="text-anchor:end">[否]</text>
+  <path class="flow" d="M928 762 H820" />
+  <rect class="act" x="560" y="734" width="260" height="56" rx="8" />
+  <text class="act-text" x="690" y="768">标记未命中（≠ 安全）</text>
+
+  <!-- 三路汇合 -->
+  <path class="flow" d="M1295 790 V826 H1022" />
+  <path class="flow" d="M690 790 V826 H978" />
+  <path class="flow" d="M1430 586 H1470 V899 H1150" />
+  <path class="decision" d="M1000 811 L1022 826 L1000 841 L978 826 Z" />
+
+  <path class="flow" d="M1000 841 V871" />
+  <rect class="act" x="850" y="871" width="300" height="56" rx="8" />
+  <text class="act-text" x="1000" y="905">保存筛查记录与报告</text>
+  <path class="flow" d="M1000 927 V938" />
+  <circle class="final-ring" cx="1000" cy="951" r="13" />
+  <circle class="final-core" cx="1000" cy="951" r="6" />
+  <text class="final-label" x="1022" y="956">流程结束</text>
+</svg>

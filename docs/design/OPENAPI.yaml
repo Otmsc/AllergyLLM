@@ -366,6 +366,43 @@ paths:
                 $ref: '#/components/schemas/ApiResponseAdvice'
         '403':
           $ref: '#/components/responses/Forbidden'
+  /api/assistant/status:
+    get:
+      tags: [AI 助手]
+      summary: 获取 AI 助手配置状态与建议问题
+      description: 未配置 app.ai.api-key 时 provider 为 TEMPLATE，前端据此如实标注本地知识库模板。
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponseAssistantStatus'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /api/assistant/chat:
+    post:
+      tags: [AI 助手]
+      summary: 与 AI 助手对话（本地知识库检索 + 规则引擎，模型失败自动降级）
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssistantChatRequest'
+      responses:
+        '200':
+          description: 成功；风险结论仅在 references 中由规则引擎提供
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponseAssistantReply'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
   /api/medications:
     post:
       tags: [用药记录]
@@ -1189,5 +1226,102 @@ components:
               type: array
               items:
                 $ref: '#/components/schemas/User'
+    AssistantChatRequest:
+      type: object
+      required: [message]
+      properties:
+        message:
+          type: string
+          maxLength: 500
+        profileId:
+          type: integer
+          format: int64
+          nullable: true
+          description: 可选；提供时按该档案做只读规则比对，不写入筛查记录
+        history:
+          type: array
+          maxItems: 8
+          items:
+            type: object
+            required: [role, content]
+            properties:
+              role:
+                type: string
+                enum: [user, assistant]
+              content:
+                type: string
+                maxLength: 500
+    AssistantReference:
+      type: object
+      properties:
+        type:
+          type: string
+          enum: [DRUG, ALLERGEN, RULE, PROFILE_RESULT]
+        title:
+          type: string
+        detail:
+          type: string
+        link:
+          type: string
+          nullable: true
+        tag:
+          type: string
+    AssistantReply:
+      type: object
+      properties:
+        answer:
+          type: string
+        provider:
+          type: string
+          enum: [OPENAI_COMPATIBLE, TEMPLATE]
+        modelName:
+          type: string
+        fallbackUsed:
+          type: boolean
+        latencyMs:
+          type: integer
+        grounded:
+          type: boolean
+        references:
+          type: array
+          items:
+            $ref: '#/components/schemas/AssistantReference'
+        suggestions:
+          type: array
+          items:
+            type: string
+        disclaimer:
+          type: string
+        modelConfigured:
+          type: boolean
+    AssistantStatus:
+      type: object
+      properties:
+        modelConfigured:
+          type: boolean
+        provider:
+          type: string
+        modelName:
+          type: string
+        disclaimer:
+          type: string
+        suggestions:
+          type: array
+          items:
+            type: string
+    ApiResponseAssistantStatus:
+      allOf:
+        - $ref: '#/components/schemas/ApiResponseVoid'
+        - type: object
+          properties:
+            data:
+              $ref: '#/components/schemas/AssistantStatus'
+    ApiResponseAssistantReply:
+      allOf:
+        - $ref: '#/components/schemas/ApiResponseVoid'
+        - type: object
+          properties:
+            data:
+              $ref: '#/components/schemas/AssistantReply'
 security:
   - bearerAuth: []

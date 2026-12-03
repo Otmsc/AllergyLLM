@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="450" viewBox="0 0 600 450" role="img" aria-label="暂无图片">
+  <rect width="600" height="450" fill="#EFEBE0"/>
+  <rect x="1" y="1" width="598" height="448" fill="none" stroke="#CFC8B8" stroke-width="2"/>
+  <g fill="none" stroke="#B9B2A2" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="246" y="150" width="108" height="86" rx="3"/>
+    <circle cx="276" cy="178" r="11"/>
+    <path d="M248 224l34-32 24 22 20-18 28 28"/>
+  </g>
+  <text x="300" y="292" text-anchor="middle" font-family="'Noto Sans SC','Microsoft YaHei',sans-serif"
+        font-size="26" letter-spacing="6" fill="#8C8578">暂无图片</text>
+  <text x="300" y="326" text-anchor="middle" font-family="'SFMono-Regular',Consolas,monospace"
+        font-size="13" letter-spacing="3" fill="#B9B2A2">NO IMAGE</text>
+</svg>

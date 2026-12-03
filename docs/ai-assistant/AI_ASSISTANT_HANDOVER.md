@@ -1,0 +1,205 @@
+# AI 助手子项目交接文档（Agent 快速接力手册）
+
+> 版本：V1.0（2026-12-03）
+> 定位：供接手的 AI Agent/开发人员快速接管「药安鉴 · AI 助手」子项目的唯一入口
+> 阅读顺序：第 1 节现状 → 第 5 节代码结构 → 第 7 节红线 → 第 9 节阶段五实施要点（已完成） → 第 12 节运行命令 → 第 13 节检查清单（阶段六入口）
+> 权威文档：`docs/project-management/CURRENT_CONTEXT.md`、`PROJECT_PROGRESS.md`、`DEVELOPMENT_LOG.md`（DEC-026~029）、本文档
+
+---
+
+## 1. 项目整体现状（一页摘要）
+
+| 项 | 内容 |
+| --- | --- |
+| 产品 | 药安鉴（Drug Allergy Check）：药物过敏风险智能筛查与安全用药平台（Web 双端） |
+| 技术栈 | Vue 3 + Vite + Element Plus（前端）；Java 17 + Spring Boot 3.2.5 + MyBatis-Plus 3.5.7 + MySQL 8.0.34 + JWT（后端） |
+| 前端 | 用户端 8 路由 + 管理端 6 页面，BLISTER v5 设计系统；`frontend/` |
+| 后端 | `backend/`，当前版本 **0.6.0**（`backend/target/allergy-platform-0.6.0.jar`，8080 运行中） |
+| 数据库 | MySQL 8.0.34，库 `allergy_llm`，**36 表**（20 业务原有 + 16 知识/AI 新增） |
+| 课程十阶段 | 阶段一/四/五/九已完成；阶段二/三/六/七/八部分完成；阶段十（部署/答辩）未开始 |
+| 核心业务闭环 | 登录 → 过敏档案 → 查药 → 候选 → 筛查（规则引擎）→ 结果（AI 建议）→ 用药/反应记录 → 家属绑定 → 管理端；全部经真实接口验证 |
+| 数据规模 | 139 药品、203 成分、122 过敏原、70 规则（APPROVED 3 / PENDING 67）、18+ 筛查、10 用户；101 篇 RAG 文档 / 1185 分段 |
+| 测试基线 | 后端 `mvn test` **173/173**；前端 `npm run build` 通过；真实接口脚本见第 11 节 |
+
+## 2. AI 助手子项目进度总览
+
+按用户重排后的阶段划分：
+
+| 阶段 | 内容 | 状态 | 关键交付 |
+| --- | --- | --- | --- |
+| 阶段一 | 项目分析与总体架构设计 | 已完成（未编码） | `AI_ASSISTANT_ARCHITECTURE.md` 等 5 份 + `ai-assistant-architecture.svg` |
+| 阶段二 | 药物知识库与知识图谱 | 已完成，待人工验收 | `V002__knowledge_graph.sql`（29 表）、`/api/knowledge/**` 10 接口、CSV/XLSX 导入、16/16 集成验证 |
+| 阶段三 | 药物知识混合 RAG 检索 | 已完成，待人工审核 | `V003__rag_documents.sql`（32 表）、BM25+向量+RRF+图谱增强、20/20 评测（Recall@5=1.0、P95=128ms） |
+| 阶段四 | 大模型服务与 AI 基础问答 | 已完成，待人工审核 | `V004__ai_conversation.sql`（34 表）、DeepSeek 接入、六类 Prompt、会话、SSE 流式、34/34 集成验证 |
+| **阶段五** | **药物过敏 AI Agent（单 Agent + 受控工具调用）** | **已完成（2026-12-03），待人工验收** | 交付：`AI_AGENT_ARCHITECTURE.md`、`AI_AGENT_TOOLS.md`、`AI_AGENT_SECURITY.md`、`V005__agent_tool_audit.sql`、`backend/.../agent/**`、`scripts/verify_agent.ps1`；验证：`mvn test` 173/173、真实接口 48/48 |
+| 阶段六 | 前端助手体验（流式/引用/会话） | 未开始 | 后端 SSE 已就绪 |
+| 阶段七 | 评测、安全与性能（金标/红队/压测） | 未开始 | 现有测试集为基础 |
+| 阶段八 | 部署与运维（Docker/Nginx/HTTPS/备份） | 未开始 | `AI_DEPLOYMENT_DESIGN.md` |
+
+**交接门禁**：阶段一~四的代码与文档均已完成并验证，但**尚未收到人工审核结论**；阶段五（药物过敏 AI Agent）已于 2026-12-03 完成并停止等待人工验收。下一任务为阶段六前端助手体验（需阶段五验收通过后启动）。
+
+## 3. AI 相关文档索引（docs/ai-assistant/）
+
+| 文档 | 内容 |
+| --- | --- |
+| `AI_ASSISTANT_ARCHITECTURE.md` | 目标架构（知识图谱 + 混合 RAG + LLM + 单 Agent + 独立规则引擎）、数据流、模块职责 |
+| `AI_TECH_STACK_EVALUATION.md` | Spring AI/BM25/向量/图谱/Agent/SSE/Docker 选型结论（第一版不引入 Neo4j/向量库/Redis/Spring AI） |
+| `AI_MODULE_DEPENDENCIES.md` | 模块依赖关系 |
+| `AI_DEVELOPMENT_PLAN.md` | 阶段总览（注意：用户已重排阶段，以第 2 节表格为准）+ 阶段五 Agent 原计划（第 6 节） |
+| `AI_DEPLOYMENT_DESIGN.md` | 部署设计（阶段八使用） |
+| `AI_KNOWLEDGE_GRAPH_DESIGN.md` / `AI_KNOWLEDGE_IMPORT_GUIDE.md` / `AI_KNOWLEDGE_DATA_DICTIONARY.md` | 阶段二知识图谱 |
+| `AI_RAG_DESIGN.md` / `AI_RAG_API.md` / `AI_RAG_EVALUATION.md` | 阶段三混合 RAG |
+| `AI_LLM_SERVICE.md` / `AI_PROMPT_DESIGN.md` / `AI_CONVERSATION_DESIGN.md` | 阶段四 LLM/会话/SSE |
+| 本文档 | 阶段五接手手册 |
+
+## 4. 数据库（36 表）
+
+- **20 业务原有**：sys_user、user_profile、profile_allergy、profile_access、allergen、allergen_alias、ingredient、ingredient_alias、drug、drug_alias、drug_ingredient、ingredient_allergen、knowledge_source、drug_source、screening_record、screening_detail、ai_advice_record、medication_record、adverse_reaction、knowledge_audit_log。
+- **阶段二新增（8+1）**：drug_category、ingredient_category、knowledge_reaction、allergen_reaction、drug_instruction、ingredient_source、knowledge_import_batch、knowledge_import_error + `knowledge_schema_version`。
+- **阶段三新增（2+1）**：ai_rag_document（文档/来源/版本/审核/原文）、ai_rag_chunk（分段/向量/模型版本）+ `rag_schema_version`。
+- **阶段四新增（2）**：ai_conversation（会话归属/软删除）、ai_conversation_message（问答/引用/风险快照）。
+- **阶段五已落地**：工具调用审计表 `ai_tool_call_log`（会话 ID、用户 ID、工具名、脱敏参数、调用时间、状态 SUCCESS/FAILED/DENIED、错误、耗时）与待确认写入草稿表 `agent_pending_write`（V005 迁移，2026-12-03 已执行，36 表）；`ai_conversation_message` 增 `tool_calls_json` 快照列。
+
+关键表语义红线：`ingredient_allergen.review_status=APPROVED` 才是正式规则；`ai_rag_document.review_status=APPROVED` 才是可检索文档；`drug_source.verified_status=VERIFIED` 才是已核验来源。
+
+## 5. AI 相关代码结构（backend/src/main/java/com/hnucm/allergy/）
+
+```
+assistant/       旧版 AI 助手（SQL 检索 + 可选模型改写；阶段六将被新版替代，勿删）
+ai/              结果页四段 AI 建议（AiAdviceService + OpenAiCompatibleProvider + 模板降级）
+kg/              阶段二知识图谱：KnowledgeQueryService（含 listDrugRelations /
+                 listIngredientRelations / listAllergenRelations 三个供 RAG 复用的方法）、
+                 KnowledgeGraphController、importer/（CSV/XLSX 导入）
+rag/             阶段三混合 RAG：
+  document/      解析(TXT/MD/CSV/DOCX/PDF)、清洗、分段、元数据、种子、文档服务
+  query/         KnowledgeDictionary(名称/别名词典) EntityRecognizer QueryUnderstandingService
+                 RagGraphEnhancer(图谱增强) ConflictDetector(矛盾证据)
+  retrieval/     ChineseTokenizer(二元组) Bm25Index Bm25Retriever VectorRetriever RrfFusionService
+  embedding/     EmbeddingProvider 抽象 + LocalHashEmbeddingProvider(离线兜底) +
+                 OpenAiCompatibleEmbeddingProvider + EmbeddingService
+  RagSearchService(统一入口) RagSearchController(/api/rag/search) RagAdminController RagStatusService
+llm/             阶段四大模型：LlmProvider(换模型接口) DeepSeekLlmProvider(JDK HttpClient + SSE)
+                 LlmService(重试) LlmException StreamHandle(可取消流) LlmProperties PromptRegistry
+chat/            阶段四问答编排：ChatService(意图→RAG→Prompt→模型→组装) ChatController
+conversation/    会话：AiConversation AiConversationMessage ConversationService ConversationController
+screening/       ★规则引擎（阶段五工具四必须复用）：ScreeningService.evaluate(userId, profileId,
+                 drugId, drugName) 只读评估，返回 matchStatus/riskLevel/matchedCount/resultSummary
+profile/         ★档案（阶段五工具二复用）：ProfileService（get 按 userId+profileId 校验归属）
+knowledge/       药品知识库：Drug DrugService DrugController Ingredient 等（阶段五工具一/三复用）
+medication/      用药/反应记录（阶段五工具六/七的最终写入接口，需用户确认后调用）
+mapper/          全部 MyBatis-Plus Mapper（含 Ai*、Rag*）
+```
+
+阶段五 Agent 代码已落地在 `com.hnucm.allergy.agent`：`ToolRegistry`（白名单）、`AgentTool` 接口（name/description/permission/execute）、`tool/` 下 7 个工具实现、`AgentOrchestrator`（确定性调度）、`ToolAuditService`（审计）、`PendingWriteService`（待确认写入）、`AgentController`（`/api/ai/agent/**`）+ `AgentAdminController`（`/api/admin/agent/audit`）。
+
+## 6. AI 相关接口清单（现网可调用）
+
+| 分组 | 接口 |
+| --- | --- |
+| 知识图谱（阶段二） | `/api/knowledge/drugs`、`/drugs/{id}`、`/drugs/{id}/ingredients`、`/ingredients/{id}`、`/ingredients/{id}/allergens`、`/allergens/{id}`、`/allergens/{id}/evidence`、`/drugs/{drugId}/allergens/{allergenId}/path`、`/relations/{id}`、`/categories` |
+| RAG（阶段三） | `POST /api/rag/search`、`GET /api/rag/status`；管理端 `GET /api/admin/rag/sources`、`POST/GET /api/admin/rag/documents`、`GET/DELETE /api/admin/rag/documents/{id}`、`PUT /api/admin/rag/documents/{id}/review`、`POST /api/admin/rag/seed`、`POST /api/admin/rag/reindex` |
+| 基础问答（阶段四） | `GET /api/ai/status`、`POST /api/ai/chat`（非流式）、`POST /api/ai/chat/stream`（SSE：meta→delta*→done/error）、`POST/GET /api/ai/conversations`、`GET /api/ai/conversations/{id}/messages`、`DELETE /api/ai/conversations/{id}` |
+| Agent（阶段五） | `POST /api/ai/agent/chat`（非流式）、`POST /api/ai/agent/chat/stream`（SSE）、`GET /api/ai/agent/tools`（白名单）、`GET /api/ai/agent/audit?conversationId=`（本人会话审计）、`GET /api/admin/agent/audit`（ADMIN 全量审计） |
+| 业务（Agent 工具要复用） | `/api/drugs`、`/api/drugs/{id}`、`/api/profiles`、`/api/profiles/{id}/allergies`、`/api/screenings`、`/api/profiles/{profileId}/medications`、`/api/profiles/{profileId}/reactions` |
+
+## 7. 关键设计决策与红线（接手 Agent 必须遵守）
+
+1. **规则引擎独立**：风险结果只能由 `ScreeningService.evaluate`（只读）产生，LLM 只解释不判定；模型输出永远不能填入风险等级。
+2. **证据不编造**：模型只能解释已检索到的 APPROVED 证据；`insufficientEvidence=true` 不得被解释为"安全"；PENDING/REJECTED 与 `formal=false` 不得作为正式结论。
+3. **身份由后端上下文提供**：档案类工具的用户 ID 只能来自 JWT（`SecurityUtils.currentUser()`），Agent 不得自行指定他人 ID；越权统一 404 不泄露存在性。
+4. **写操作必须用户确认**：用药/反应记录整理先产出"待确认草稿"，用户明确确认后才调用真实写入接口；禁止 Agent 直接执行 SQL/直连数据库/任意网络访问。
+5. **密钥安全**：LLM Key 只经环境变量 `LLM_API_KEY` 注入（本地已有用户提供的 DeepSeek Key，未写入任何文件）；日志不打印 Key；`/api/ai/status` 不返回 Key。
+6. **Embedding 现状**：无 `AI_EMBEDDING_API_KEY`，实际用 `local-hash-ngram-v1` 512 维兜底（词面哈希，非语义模型）；生产推荐 `BAAI/bge-m3`，切换后必须重跑评测。
+7. **紧急优先**：问题含呼吸困难/喉头水肿/晕厥/过敏性休克等急症词时，必须先输出「立即停药并拨打 120/急诊」，不得继续普通问答。
+8. **Prompt 体系**：六类场景模板在 `backend/src/main/resources/prompts.yml`（`spring.config.import` 引入），新增场景加模板+常量+选择分支+单测。
+9. **SSE 约定**：流式只发文本增量，结构化字段（引用/风险）只在 `done` 事件一次性给；响应头必须 `Connection: close`（否则终止分块缺失，curl 会报 18）。
+10. **兼容约束**：不破坏既有 `/api/**` 契约与 20 业务表；新表用新迁移（V005+）；`mvn test` 全量通过后才算完成。
+
+## 8. 阶段五工具与现有能力映射（已全部落地，2026-12-03）
+
+| 阶段五工具 | 落地实现（`agent/tool/`） | 直接复用 | 说明 |
+| --- | --- | --- | --- |
+| 工具一 药品查询 | `DrugLookupTool` | `kg/KnowledgeQueryService.getDrug` + `listDrugIngredients` | 已含通用名/商品名/成分/说明书段落/来源 |
+| 工具二 个人过敏档案查询 | `ProfileAllergyTool` | `profile/ProfileService.get/listAllergies` | 身份只取 `ToolContext.user`（JWT），不接受参数指定他人 ID |
+| 工具三 药物成分查询 | `IngredientLookupTool` | `kg/KnowledgeQueryService.listIngredientRelations` | 仅 APPROVED 关系 + 审核状态与来源 |
+| 工具四 过敏风险筛查 | `RiskScreeningTool` | `screening/ScreeningService.evaluate`（只读） | 四态映射：明确匹配/需核实（全交叉）/未发现已知匹配≠安全/信息不足 |
+| 工具五 知识库检索 | `KnowledgeSearchTool` | `rag/RagSearchService.search` | 文档/关系/置信度/insufficientEvidence |
+| 工具六 用药记录整理 | `MedicationDraftTool` | 草稿 `agent_pending_write`；确认后 `MedicationService.createMedication` | 两段式：草稿→用户确认→写入 |
+| 工具七 过敏反应记录 | `ReactionDraftTool` | 草稿同上；确认后 `MedicationService.createReaction` | 两段式 |
+| 工具选择 | **确定性路由（无 function calling）** | `EntityRecognizer` + 意图正则（`AgentOrchestrator`） | 模型不选工具不填风险 |
+| 会话/上下文 | `conversation/ConversationService` | 工具结果渲染为模型上下文 | 消息含 `tool_calls_json` 快照 |
+| 审计 | `agent/ToolAuditService` | V005 `ai_tool_call_log` | 会话/用户/工具名/脱敏参数/耗时/状态/错误 |
+
+## 9. 阶段五（AI Agent）实施要点（用户规范摘要 · 已全部实现）
+
+1. **单 Agent**：意图理解 → 补充信息判断 → 工具选择 → 参数校验 → 后端权限校验 → 调用 → 结果一致性校验 → LLM 解释 → 输出；不引入多 Agent。
+2. **七个工具**：见第 8 节映射；工具四必须走规则引擎（明确筛查请求不得仅凭模型回答）；工具六/七必须用户确认后写入。
+3. **调度**：明确风险筛查请求必须调工具四；缺药品/过敏史信息主动追问（多轮）。
+4. **安全**：白名单注册；参数严格校验（类型/长度/枚举/越权）；每个工具独立权限；禁止 SQL/直连 DB/任意网络；超时（3s/工具）+单次会话最大调用次数（5 次）+异常处理；输入与检索内容做注入防护；全部调用落审计日志。
+5. **风险四态**：已发现明确匹配 / 存在需进一步核实的关联 / 当前资料未发现已知匹配（≠安全，必须加提示）/ 信息不足无法判断。
+6. **测试（12 类）**：单工具、多工具顺序、多轮追问、参数错误、工具失败、无权限读档案、要求改他人档案、模型伪造工具返回、提示词注入、风险引擎与模型解释不一致（以引擎为准）、未确认就写记录（必须被拒绝）、紧急过敏场景。
+7. **交付**：`AI_AGENT_ARCHITECTURE.md`、`AI_AGENT_TOOLS.md`、`AI_AGENT_SECURITY.md`、Agent 调度、工具注册、7 个工具、权限校验、审计模块、测试报告；更新项目管理文档；**完成后停止等待人工验收**。
+
+> **实现状态（2026-12-03）**：以上要点已全部落地并验证——`mvn test` 173/173、`scripts/verify_agent.ps1` 48/48；接口 `/api/ai/agent/chat`、`/chat/stream`、`/tools`、`/audit`、`/api/admin/agent/audit`；后端 0.6.0；数据库 36 表。
+
+## 10. 环境与运行命令（本机）
+
+| 项 | 值 |
+| --- | --- |
+| JDK | `C:\Users\tom\.jdks\ms-17.0.19\bin\java.exe`（系统默认 java 异常，必须用此路径） |
+| Maven | `C:\Users\tom\.m2\wrapper\dists\apache-maven-3.9.16\56ba1f9f\bin\mvn.cmd` |
+| MySQL | 本机 3306，`root`，库 `allergy_llm`；本地口令经 `DB_PASSWORD` 注入 |
+| 前端 | `frontend/`，Vite 开发服务，官方实例 `http://localhost:5199`（本机另有一个 5174 实例，建议统一用 5199） |
+| 后端 | `http://127.0.0.1:8080`，当前运行 **0.6.0**（已配 DeepSeek Key；含阶段五 Agent 接口） |
+| 验证账号 | `admin/123456`、`user/123456`（档案 profileId=7 属 user） |
+
+启动后端（Key 不写入文件、不入库）：
+
+```powershell
+$env:DB_PASSWORD="<本地密码>"
+$env:JWT_SECRET="yaoanjian-local-dev-secret-key-2026-1234567890"
+$env:LLM_API_KEY="<DeepSeek Key（用户已提供，勿写入文件）>"
+# 可选：$env:AI_EMBEDDING_API_KEY="<Embedding Key>"（未配置则本地哈希兜底）
+C:\Users\tom\.jdks\ms-17.0.19\bin\java.exe -jar backend\target\allergy-platform-0.6.0.jar
+```
+
+启动前端：
+
+```powershell
+cd frontend
+npm run dev -- --host 127.0.0.1 --port 5199
+```
+
+执行迁移：`mysql -uroot -p allergy_llm < deploy/migrations/V00X_*.sql`（全部幂等，可重复执行）。
+
+## 11. 测试与验证基线
+
+| 验证 | 命令 | 当前结果 |
+| --- | --- | --- |
+| 后端全量单测 | `mvn -q test`（JAVA_HOME 指到上述 JDK） | **173/173** |
+| 前端构建 | `npm run build` | 通过 |
+| 知识图谱集成 | `scripts/verify_knowledge_graph.ps1`（需 DB_PASSWORD） | 16/16 |
+| RAG 评测 | `scripts/evaluate_rag.ps1`（可 `-VectorMinScore` 扫描） | 20/20，Recall@5=1.0、MRR=1.0、P95=128ms |
+| 基础问答集成 | `scripts/verify_ai_chat.ps1`（后端需配 LLM_API_KEY；未配则走降级分支） | 34/34 |
+| 阶段五 Agent 集成 | `scripts/verify_agent.ps1`（白名单/筛查/草稿确认写入/越权/紧急/审计/SSE） | **48/48** |
+
+测试数据清理约定：`TEST-*` 前缀数据用完即清；`ai_conversation*` 测试行清理后再交付。
+
+## 12. 已知限制与风险（阶段六需注意）
+
+1. 本机 Embedding 为词面哈希兜底，语义召回弱；工具五的结果质量以 BM25+实体约束为主。
+2. 历史上下文按字符截断（8 轮 × 400 字），非 token 计量。
+3. SSE 流式行级空闲超时依赖总超时兜底；前端 SSE 消费未接入（阶段六）。
+4. 模型输出无引用编号强校验与幻觉评测（阶段七）。
+5. 阶段一~五未收到人工审核/验收结论，验收后一并推进后续阶段。
+6. 知识库 70 条规则中仅 3 条 APPROVED，工具四的命中面取决于审核进度；测试时可用现有 APPROVED 规则（阿莫西林→青霉素类 DIRECT/HIGH、头孢克肟→头孢菌素类 DIRECT/MEDIUM、头孢克肟→青霉素类 CROSS_REACTIVITY/MEDIUM）。
+
+## 13. 接手检查清单（阶段六开工前）
+
+- [x] 阅读本文档 + `CURRENT_CONTEXT.md` + `AI_DEVELOPMENT_PLAN.md` 第 6 节（阶段五已完成）
+- [x] 确认后端 8080 / 前端 5199 在线，`GET /api/ai/status` 返回 modelConfigured=true
+- [x] 确认 36 表与数据量（139 药品 / 101 RAG 文档 / 3 条 APPROVED 规则）
+- [x] `mvn -q test` 173/173 基线通过
+- [x] 阶段五范围完成：Agent+工具+审计（确定性路由、两段式写入、四态风险、DENIED 审计）
+- [x] 写操作（工具六/七）"待确认草稿 → 用户确认 → 写入"两段式已实现
+- [x] 交付：三份文档 + 30 个单测 + 48/48 集成验证 + 更新项目管理文档 + 停止等待人工验收

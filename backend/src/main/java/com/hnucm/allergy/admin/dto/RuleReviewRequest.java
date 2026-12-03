@@ -1,0 +1,9 @@
+package com.hnucm.allergy.admin.dto;
+
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
+
+public record RuleReviewRequest(
+        @NotBlank(message = "reviewStatus 不能为空") String reviewStatus,
+        @Size(max = 500, message = "审核意见不能超过 500 字") String changeReason) {
+}

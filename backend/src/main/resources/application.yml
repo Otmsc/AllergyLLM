@@ -1,9 +1,12 @@
 server:
   port: 8080
+JWT_SECRET: "your-super-secret-key-at-least-32-chars-long-2026"
 
 spring:
   application:
     name: allergy-platform
+  config:
+    import: classpath:prompts.yml
   datasource:
     url: ${DB_URL:jdbc:mysql://127.0.0.1:3306/allergy_llm?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai}
     username: ${DB_USERNAME:root}
@@ -12,6 +15,10 @@ spring:
   jackson:
     time-zone: Asia/Shanghai
     default-property-inclusion: non_null
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 10MB
 
 mybatis-plus:
   configuration:
@@ -23,6 +30,60 @@ app:
   jwt:
     secret: ${JWT_SECRET:}
     expire-hours: 2
+  ai:
+    # 未配置 api-key 时自动使用本地规则模板降级，不影响规则筛查结果
+    base-url: ${AI_BASE_URL:https://api.openai.com/v1}
+    api-key: ${AI_API_KEY:}
+    model: ${AI_MODEL:gpt-4o-mini}
+    timeout-ms: ${AI_TIMEOUT_MS:8000}
+  llm:
+    # DeepSeek 基础问答服务；Key 只能通过环境变量注入，不得写入配置文件或仓库
+    base-url: ${LLM_BASE_URL:https://api.deepseek.com/v1}
+    api-key: ${LLM_API_KEY:${AI_API_KEY:}}
+    model: ${LLM_MODEL:deepseek-chat}
+    provider: ${LLM_PROVIDER:DEEPSEEK}
+    timeout-ms: ${LLM_TIMEOUT_MS:15000}
+    connect-timeout-ms: ${LLM_CONNECT_TIMEOUT_MS:5000}
+    max-retries: ${LLM_MAX_RETRIES:2}
+    retry-backoff-ms: ${LLM_RETRY_BACKOFF_MS:500}
+    temperature: 0.3
+    max-tokens: ${LLM_MAX_TOKENS:1024}
+    stream-read-timeout-ms: ${LLM_STREAM_READ_TIMEOUT_MS:30000}
+  agent:
+    # 单 Agent 调度安全限制：单次请求最大工具调用次数与单工具超时
+    max-tool-calls: ${AGENT_MAX_TOOL_CALLS:5}
+    tool-timeout-ms: ${AGENT_TOOL_TIMEOUT_MS:3000}
+  rag:
+    default-top-k: ${RAG_TOP_K:5}
+    max-top-k: 20
+    max-candidates: 60
+    chunk-size: 450
+    chunk-overlap: 80
+    upload-dir: ${RAG_UPLOAD_DIR:data/rag/uploads}
+    bm25:
+      k1: 1.2
+      b: 0.75
+      drug-exact-boost: 6.0
+      ingredient-exact-boost: 2.5
+      allergen-exact-boost: 2.0
+    fusion:
+      bm25-weight: ${RAG_BM25_WEIGHT:1.2}
+      vector-weight: ${RAG_VECTOR_WEIGHT:1.0}
+      rrf-k: 60
+      min-relative-score: ${RAG_MIN_RELATIVE_SCORE:0.20}
+      high-threshold: ${RAG_HIGH_THRESHOLD:0.55}
+      medium-threshold: ${RAG_MEDIUM_THRESHOLD:0.30}
+    embedding:
+      # 推荐配置 OpenAI 兼容的 BAAI/bge-m3；未配置 key 时使用本地哈希向量明确降级
+      base-url: ${AI_EMBEDDING_BASE_URL:${AI_BASE_URL:https://api.openai.com/v1}}
+      api-key: ${AI_EMBEDDING_API_KEY:${AI_API_KEY:}}
+      model: ${AI_EMBEDDING_MODEL:BAAI/bge-m3}
+      version: ${AI_EMBEDDING_VERSION:2024-01}
+      dimension: ${AI_EMBEDDING_DIM:1024}
+      timeout-ms: ${AI_EMBEDDING_TIMEOUT_MS:8000}
+      batch-size: 16
+      # 小于 0 时按提供方自动选择：本地哈希 0.10，远程语义模型 0.30
+      min-score: ${RAG_VECTOR_MIN_SCORE:-1}
 
 springdoc:
   api-docs:

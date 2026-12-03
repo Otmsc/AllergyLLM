@@ -1,0 +1,270 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2400" height="1500" viewBox="0 0 2400 1500" role="img" aria-labelledby="clsTitle clsDesc">
+  <title id="clsTitle">药物过敏风险智能筛查平台领域类图</title>
+  <desc id="clsDesc">用户、健康档案、过敏记录、药品、成分、过敏原、成分过敏原规则、知识来源与筛查记录、筛查明细、AI 建议之间的结构与关联。</desc>
+  <defs>
+    <filter id="shadow" x="-8%" y="-8%" width="118%" height="122%">
+      <feDropShadow dx="3" dy="4" stdDeviation="3" flood-color="#000000" flood-opacity="0.15" />
+    </filter>
+    <style>
+      .bg { fill: #FFFFFF; }
+      .assoc { fill: none; stroke: #000000; stroke-width: 1.2; }
+      .mult { font: 400 12px "Consolas", "Microsoft YaHei", monospace; fill: #111111; paint-order: stroke; stroke: #FFFFFF; stroke-width: 3.5px; stroke-linejoin: round; }
+      .cls { fill: #FFFFFF; stroke: #000000; stroke-width: 1.6; }
+      .cname { font: 700 16px "Microsoft YaHei", "Noto Sans SC", sans-serif; fill: #111111; text-anchor: middle; }
+      .cattr { font: 400 12.5px "Consolas", "Microsoft YaHei", monospace; fill: #111111; }
+      .sep { stroke: #000000; stroke-width: 1.1; }
+    </style>
+  </defs>
+
+  <rect class="bg" width="2400" height="1500" />
+
+  <!-- 关联线 -->
+  <g class="assoc">
+    <path d="M270 310 V420" />
+    <path d="M420 500 H520" />
+    <path d="M360 640 L600 700" />
+    <path d="M250 640 V760" />
+    <path d="M270 960 V1060" />
+    <path d="M420 620 H955 V500 H1000" />
+    <path d="M420 250 L1000 350" />
+    <path d="M1620 300 L1360 450" />
+    <path d="M1100 560 V900" />
+    <path d="M1000 450 H975 V1300 H1000" />
+    <path d="M1620 470 L1380 960" />
+    <path d="M1620 1120 H1380" />
+    <path d="M1960 580 H2000 V1000 H1980" />
+    <path d="M1780 860 V940" />
+    <path d="M1790 340 V400" />
+    <path d="M1960 230 H2020" />
+    <path d="M1980 1020 H2100 V320" />
+    <path d="M820 800 H1620" />
+  </g>
+
+  <!-- 多重度 -->
+  <g class="mult">
+    <text x="282" y="325">1</text>
+    <text x="282" y="412">0..*</text>
+    <text x="428" y="492">1</text>
+    <text x="512" y="492">0..*</text>
+    <text x="368" y="654">1</text>
+    <text x="604" y="696">0..*</text>
+    <text x="260" y="656">1</text>
+    <text x="260" y="752">0..*</text>
+    <text x="282" y="976">0..1</text>
+    <text x="282" y="1052">0..*</text>
+    <text x="430" y="612">1</text>
+    <text x="992" y="492">0..*</text>
+    <text x="430" y="244">1</text>
+    <text x="990" y="340" text-anchor="end">0..*</text>
+    <text x="1612" y="292" text-anchor="end">0..1</text>
+    <text x="1368" y="442">0..*</text>
+    <text x="1112" y="576">1</text>
+    <text x="1112" y="890">0..*</text>
+    <text x="992" y="442" text-anchor="end">1</text>
+    <text x="990" y="1312" text-anchor="end">0..*</text>
+    <text x="1612" y="462" text-anchor="end">0..1</text>
+    <text x="1390" y="950">0..*</text>
+    <text x="1612" y="1112" text-anchor="end">0..1</text>
+    <text x="1390" y="1112">0..*</text>
+    <text x="1968" y="572" text-anchor="end">1</text>
+    <text x="1988" y="992" text-anchor="end">0..*</text>
+    <text x="1792" y="876">1</text>
+    <text x="1792" y="932">0..*</text>
+    <text x="1802" y="356">1..*</text>
+    <text x="1802" y="394">1..*</text>
+    <text x="1972" y="222">1..*</text>
+    <text x="2008" y="222" text-anchor="end">0..*</text>
+    <text x="1988" y="1012" text-anchor="end">0..1</text>
+    <text x="2108" y="330">0..*</text>
+    <text x="828" y="792">0..*</text>
+    <text x="1612" y="792" text-anchor="end">1</text>
+  </g>
+
+  <!-- 用户与档案 -->
+  <g>
+    <rect class="cls" x="120" y="120" width="300" height="190" filter="url(#shadow)" />
+    <text class="cname" x="270" y="148">SysUser</text>
+    <line class="sep" x1="120" y1="160" x2="420" y2="160" />
+    <text class="cattr" x="134" y="184">- userId: Long</text>
+    <text class="cattr" x="134" y="204">- username: String</text>
+    <text class="cattr" x="134" y="224">- passwordHash: String</text>
+    <text class="cattr" x="134" y="244">- roleCode: String</text>
+    <line class="sep" x1="120" y1="258" x2="420" y2="258" />
+    <text class="cattr" x="134" y="278">+ login(): UserView</text>
+    <text class="cattr" x="134" y="298">+ isAdmin(): boolean</text>
+  </g>
+
+  <g>
+    <rect class="cls" x="120" y="420" width="300" height="220" filter="url(#shadow)" />
+    <text class="cname" x="270" y="448">UserProfile</text>
+    <line class="sep" x1="120" y1="460" x2="420" y2="460" />
+    <text class="cattr" x="134" y="484">- profileId: Long</text>
+    <text class="cattr" x="134" y="506">- ownerUserId: Long</text>
+    <text class="cattr" x="134" y="528">- linkedUserId: Long</text>
+    <text class="cattr" x="134" y="550">- profileName: String</text>
+    <text class="cattr" x="134" y="572">- relationToOwner: String</text>
+    <line class="sep" x1="120" y1="586" x2="420" y2="586" />
+    <text class="cattr" x="134" y="606">+ isSelf(): boolean</text>
+    <text class="cattr" x="134" y="626">+ canEdit(uid): boolean</text>
+  </g>
+
+  <g>
+    <rect class="cls" x="520" y="420" width="300" height="190" filter="url(#shadow)" />
+    <text class="cname" x="670" y="448">ProfileAccess</text>
+    <line class="sep" x1="520" y1="460" x2="820" y2="460" />
+    <text class="cattr" x="534" y="484">- accessId: Long</text>
+    <text class="cattr" x="534" y="504">- profileId: Long</text>
+    <text class="cattr" x="534" y="524">- userId: Long</text>
+    <text class="cattr" x="534" y="544">- permissionCode: String</text>
+    <line class="sep" x1="520" y1="558" x2="820" y2="558" />
+    <text class="cattr" x="534" y="578">+ isViewOnly(): boolean</text>
+    <text class="cattr" x="534" y="598">+ revoke(): void</text>
+  </g>
+
+  <g>
+    <rect class="cls" x="520" y="700" width="300" height="210" filter="url(#shadow)" />
+    <text class="cname" x="670" y="728">ProfileAllergy</text>
+    <line class="sep" x1="520" y1="740" x2="820" y2="740" />
+    <text class="cattr" x="534" y="764">- profileAllergyId: Long</text>
+    <text class="cattr" x="534" y="786">- profileId: Long</text>
+    <text class="cattr" x="534" y="808">- allergenId: Long</text>
+    <text class="cattr" x="534" y="830">- severityCode: String</text>
+    <text class="cattr" x="534" y="852">- recordStatus: String</text>
+    <line class="sep" x1="520" y1="866" x2="820" y2="866" />
+    <text class="cattr" x="534" y="886">+ isConfirmed(): boolean</text>
+  </g>
+
+  <g>
+    <rect class="cls" x="120" y="760" width="300" height="200" filter="url(#shadow)" />
+    <text class="cname" x="270" y="788">MedicationRecord</text>
+    <line class="sep" x1="120" y1="800" x2="420" y2="800" />
+    <text class="cattr" x="134" y="824">- medicationId: Long</text>
+    <text class="cattr" x="134" y="846">- profileId: Long</text>
+    <text class="cattr" x="134" y="868">- drugId: Long</text>
+    <text class="cattr" x="134" y="890">- medicationStatus: String</text>
+    <line class="sep" x1="120" y1="904" x2="420" y2="904" />
+    <text class="cattr" x="134" y="924">+ isCurrent(): boolean</text>
+  </g>
+
+  <g>
+    <rect class="cls" x="120" y="1060" width="300" height="190" filter="url(#shadow)" />
+    <text class="cname" x="270" y="1088">AdverseReaction</text>
+    <line class="sep" x1="120" y1="1100" x2="420" y2="1100" />
+    <text class="cattr" x="134" y="1124">- reactionId: Long</text>
+    <text class="cattr" x="134" y="1144">- profileId: Long</text>
+    <text class="cattr" x="134" y="1164">- medicationId: Long</text>
+    <text class="cattr" x="134" y="1184">- severityCode: String</text>
+    <line class="sep" x1="120" y1="1196" x2="420" y2="1196" />
+    <text class="cattr" x="134" y="1216">+ hasSevereSymptom(): boolean</text>
+  </g>
+
+  <!-- 筛查 -->
+  <g>
+    <rect class="cls" x="1000" y="300" width="360" height="260" filter="url(#shadow)" />
+    <text class="cname" x="1180" y="328">ScreeningRecord</text>
+    <line class="sep" x1="1000" y1="340" x2="1360" y2="340" />
+    <text class="cattr" x="1014" y="364">- screeningId: Long</text>
+    <text class="cattr" x="1014" y="386">- profileId: Long</text>
+    <text class="cattr" x="1014" y="408">- operatorUserId: Long</text>
+    <text class="cattr" x="1014" y="430">- drugId: Long</text>
+    <text class="cattr" x="1014" y="452">- matchStatus: String</text>
+    <text class="cattr" x="1014" y="474">- riskLevel: String</text>
+    <line class="sep" x1="1000" y1="490" x2="1360" y2="490" />
+    <text class="cattr" x="1014" y="510">+ isHit(): boolean</text>
+    <text class="cattr" x="1014" y="530">+ summarize(): String</text>
+  </g>
+
+  <g>
+    <rect class="cls" x="1000" y="900" width="380" height="280" filter="url(#shadow)" />
+    <text class="cname" x="1190" y="928">ScreeningDetail</text>
+    <line class="sep" x1="1000" y1="940" x2="1380" y2="940" />
+    <text class="cattr" x="1014" y="964">- detailId: Long</text>
+    <text class="cattr" x="1014" y="986">- screeningId: Long</text>
+    <text class="cattr" x="1014" y="1008">- ingredientId: Long</text>
+    <text class="cattr" x="1014" y="1030">- allergenId: Long</text>
+    <text class="cattr" x="1014" y="1052">- relationId: Long</text>
+    <text class="cattr" x="1014" y="1074">- matchStatus: String</text>
+    <line class="sep" x1="1000" y1="1090" x2="1380" y2="1090" />
+    <text class="cattr" x="1014" y="1110">+ isHit(): boolean</text>
+    <text class="cattr" x="1014" y="1130">+ reason(): String</text>
+  </g>
+
+  <g>
+    <rect class="cls" x="1000" y="1250" width="340" height="200" filter="url(#shadow)" />
+    <text class="cname" x="1170" y="1278">AiAdviceRecord</text>
+    <line class="sep" x1="1000" y1="1290" x2="1340" y2="1290" />
+    <text class="cattr" x="1014" y="1314">- adviceId: Long</text>
+    <text class="cattr" x="1014" y="1336">- screeningId: Long</text>
+    <text class="cattr" x="1014" y="1358">- provider: String</text>
+    <text class="cattr" x="1014" y="1380">- requestStatus: String</text>
+    <line class="sep" x1="1000" y1="1394" x2="1340" y2="1394" />
+    <text class="cattr" x="1014" y="1414">+ isSuccess(): boolean</text>
+  </g>
+
+  <!-- 知识库 -->
+  <g>
+    <rect class="cls" x="1620" y="120" width="340" height="220" filter="url(#shadow)" />
+    <text class="cname" x="1790" y="148">Drug</text>
+    <line class="sep" x1="1620" y1="160" x2="1960" y2="160" />
+    <text class="cattr" x="1634" y="184">- drugId: Long</text>
+    <text class="cattr" x="1634" y="206">- genericName: String</text>
+    <text class="cattr" x="1634" y="228">- brandName: String</text>
+    <text class="cattr" x="1634" y="250">- approvalNo: String</text>
+    <text class="cattr" x="1634" y="272">- drugStatus: Integer</text>
+    <line class="sep" x1="1620" y1="284" x2="1960" y2="284" />
+    <text class="cattr" x="1634" y="304">+ matches(kw): boolean</text>
+  </g>
+
+  <g>
+    <rect class="cls" x="1620" y="400" width="340" height="210" filter="url(#shadow)" />
+    <text class="cname" x="1790" y="428">Ingredient</text>
+    <line class="sep" x1="1620" y1="440" x2="1960" y2="440" />
+    <text class="cattr" x="1634" y="464">- ingredientId: Long</text>
+    <text class="cattr" x="1634" y="486">- standardName: String</text>
+    <text class="cattr" x="1634" y="508">- englishName: String</text>
+    <text class="cattr" x="1634" y="530">- ingredientType: String</text>
+    <line class="sep" x1="1620" y1="544" x2="1960" y2="544" />
+    <text class="cattr" x="1634" y="564">+ isActive(): boolean</text>
+  </g>
+
+  <g>
+    <rect class="cls" x="1620" y="660" width="320" height="200" filter="url(#shadow)" />
+    <text class="cname" x="1780" y="688">Allergen</text>
+    <line class="sep" x1="1620" y1="700" x2="1940" y2="700" />
+    <text class="cattr" x="1634" y="724">- allergenId: Long</text>
+    <text class="cattr" x="1634" y="746">- standardName: String</text>
+    <text class="cattr" x="1634" y="768">- categoryCode: String</text>
+    <text class="cattr" x="1634" y="790">- recordStatus: Integer</text>
+    <line class="sep" x1="1620" y1="804" x2="1940" y2="804" />
+    <text class="cattr" x="1634" y="824">+ isDrug(): boolean</text>
+  </g>
+
+  <g>
+    <rect class="cls" x="1620" y="940" width="360" height="270" filter="url(#shadow)" />
+    <text class="cname" x="1800" y="968">IngredientAllergen</text>
+    <line class="sep" x1="1620" y1="980" x2="1980" y2="980" />
+    <text class="cattr" x="1634" y="1004">- relationId: Long</text>
+    <text class="cattr" x="1634" y="1026">- ingredientId: Long</text>
+    <text class="cattr" x="1634" y="1048">- allergenId: Long</text>
+    <text class="cattr" x="1634" y="1070">- matchType: String</text>
+    <text class="cattr" x="1634" y="1092">- riskLevel: String</text>
+    <text class="cattr" x="1634" y="1114">- reviewStatus: String</text>
+    <line class="sep" x1="1620" y1="1130" x2="1980" y2="1130" />
+    <text class="cattr" x="1634" y="1150">+ isApproved(): boolean</text>
+    <text class="cattr" x="1634" y="1170">+ isHighRisk(): boolean</text>
+  </g>
+
+  <g>
+    <rect class="cls" x="2020" y="120" width="320" height="200" filter="url(#shadow)" />
+    <text class="cname" x="2180" y="148">KnowledgeSource</text>
+    <line class="sep" x1="2020" y1="160" x2="2340" y2="160" />
+    <text class="cattr" x="2034" y="184">- sourceId: Long</text>
+    <text class="cattr" x="2034" y="206">- sourceName: String</text>
+    <text class="cattr" x="2034" y="228">- sourceType: String</text>
+    <text class="cattr" x="2034" y="250">- publisher: String</text>
+    <line class="sep" x1="2020" y1="264" x2="2340" y2="264" />
+    <text class="cattr" x="2034" y="284">+ isUsable(): boolean</text>
+  </g>
+
+
+</svg>

@@ -9,23 +9,52 @@ const routes = [
     meta: { public: true }
   },
   {
-    path: '/',
-    component: () => import('../components/AppLayout.vue'),
+    path: '/consent',
+    name: 'consent',
+    component: () => import('../views/ConsentView.vue')
+  },
+  {
+    path: '/admin',
+    component: () => import('../components/AdminLayout.vue'),
+    meta: { requiresAdmin: true },
+    redirect: '/admin/overview',
     children: [
-      { path: '', name: 'home', component: () => import('../views/HomeView.vue') },
-      { path: 'profiles', name: 'profiles', component: () => import('../views/ProfilesView.vue') },
-      { path: 'profiles/:id', name: 'profile-detail', component: () => import('../views/ProfileDetailView.vue') },
-      { path: 'drugs', name: 'drugs', component: () => import('../views/DrugsView.vue') },
-      { path: 'drugs/:id', name: 'drug-detail', component: () => import('../views/DrugDetailView.vue') },
-      { path: 'screen', name: 'screen', component: () => import('../views/ScreenView.vue') },
-      { path: 'screenings', name: 'screenings', component: () => import('../views/ScreeningsView.vue') },
-      { path: 'screenings/:id', name: 'screening-detail', component: () => import('../views/ScreeningDetailView.vue') },
-      { path: 'assistant', name: 'assistant', component: () => import('../views/AssistantView.vue') }
+      { path: 'overview', name: 'admin-overview', component: () => import('../views/admin/AdminOverviewView.vue') },
+      { path: 'users', name: 'admin-users', component: () => import('../views/admin/AdminUsersView.vue') },
+      { path: 'drugs', name: 'admin-drugs', component: () => import('../views/admin/AdminDrugsView.vue') },
+      { path: 'rules', name: 'admin-rules', component: () => import('../views/admin/AdminRulesView.vue') },
+      { path: 'medications', name: 'admin-medications', component: () => import('../views/admin/AdminMedicationsView.vue') },
+      { path: 'reference', name: 'admin-reference', component: () => import('../views/admin/AdminReferenceView.vue') }
     ]
   },
-  { path: '/:pathMatch(.*)*', redirect: '/' }
+  {
+    path: '/',
+    component: () => import('../components/AppLayout.vue'),
+    redirect: '/profile',
+    children: [
+      { path: 'profile', name: 'profile', component: () => import('../views/ProfileView.vue') },
+      { path: 'search', name: 'search', component: () => import('../views/SearchView.vue') },
+      { path: 'common-drugs', name: 'common-drugs', component: () => import('../views/CommonDrugsView.vue') },
+      { path: 'assistant', name: 'assistant', component: () => import('../views/AssistantView.vue') },
+      { path: 'drugs/:id', name: 'drug-detail', component: () => import('../views/DrugDetailView.vue') },
+      { path: 'candidates', name: 'candidates', component: () => import('../views/CandidatesView.vue') },
+      { path: 'result/:id', name: 'result', component: () => import('../views/ResultView.vue') },
+      { path: 'records', name: 'records', component: () => import('../views/RecordsView.vue') }
+    ]
+  },
+  // 旧版路径保留重定向，避免书签失效
+  { path: '/profiles/:pathMatch(.*)*', redirect: '/profile' },
+  { path: '/profiles', redirect: '/profile' },
+  { path: '/drugs', redirect: '/common-drugs' },
+  { path: '/screen', redirect: '/search' },
+  { path: '/screenings', redirect: '/records' },
+  {
+    path: '/screenings/:id',
+    redirect: (to) => `/result/${to.params.id}`
+  },
+  { path: '/home', redirect: '/profile' },
+  { path: '/:pathMatch(.*)*', redirect: '/profile' }
 ]
-
 const router = createRouter({
   history: createWebHistory(),
   routes,
@@ -36,8 +65,11 @@ router.beforeEach((to) => {
   if (!to.meta.public && !auth.token) {
     return { path: '/login', query: { redirect: to.fullPath } }
   }
+  if (to.meta.requiresAdmin && auth.user?.roleCode !== 'ADMIN') {
+    return { path: '/profile' }
+  }
   if (to.path === '/login' && auth.token) {
-    return { path: '/' }
+    return { path: auth.user?.roleCode === 'ADMIN' ? '/admin/overview' : '/profile' }
   }
   return true
 })

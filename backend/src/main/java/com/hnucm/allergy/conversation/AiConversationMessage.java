@@ -1,0 +1,46 @@
+package com.hnucm.allergy.conversation;
+
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
+import lombok.Data;
+
+import java.time.LocalDateTime;
+
+@Data
+@TableName("ai_conversation_message")
+public class AiConversationMessage {
+
+    @TableId(value = "message_id", type = IdType.AUTO)
+    private Long messageId;
+
+    private Long conversationId;
+
+    private String role;
+
+    private String content;
+
+    private String citationsJson;
+
+    private String relatedDrugsJson;
+
+    private String riskResultJson;
+
+    private String toolCallsJson;
+
+    private String warning;
+
+    private String evidenceStatus;
+
+    private String llmProvider;
+
+    private String llmModel;
+
+    private Integer fallback;
+
+    private Integer tokenCount;
+
+    private Integer recordStatus;
+
+    private LocalDateTime createdAt;
+}

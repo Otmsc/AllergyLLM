@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>药安 · 药物过敏风险智能筛查平台 界面设计与功能说明书</title>
+<style>
+  @page { size: A4; margin: 16mm 15mm 18mm; }
+  :root {
+    --paper: #F3EEE3; --surface: #FBF8F0; --ink: #14211F; --ink2: #33423D;
+    --muted: #66736D; --line: #D5CCBA; --brand: #14332F; --interactive: #2C6E63;
+    --pencil: #2E5D73; --high: #A8231C; --medium: #9A4A12; --low: #7A5608; --unknown: #4F5B58;
+    --serif: "Songti SC", "Noto Serif SC", "SimSun", serif;
+    --sans: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", sans-serif;
+    --mono: "Consolas", "IBM Plex Mono", monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body { font-family: var(--sans); font-size: 10.2pt; line-height: 1.75; color: #1E2C27; background: #FFF; }
+  h1, h2, h3, h4 { color: var(--ink); }
+  h1.section {
+    page-break-before: always; margin: 0 0 12pt;
+    font-family: var(--serif); font-size: 21pt; font-weight: 700; letter-spacing: -.02em;
+    border-bottom: 1.5pt solid var(--ink); padding-bottom: 7pt;
+  }
+  h1.section .num { font-family: var(--mono); font-size: 9pt; color: var(--interactive); letter-spacing: .12em; display: block; margin-bottom: 4pt; }
+  h2 { font-family: var(--serif); font-size: 14.5pt; margin: 16pt 0 6pt; page-break-after: avoid; }
+  h3 { font-size: 11.5pt; margin: 12pt 0 4pt; page-break-after: avoid; }
+  h4 { font-size: 10.5pt; margin: 9pt 0 3pt; }
+  p { margin: 0 0 7pt; text-align: justify; }
+  ul, ol { margin: 4pt 0 8pt 17pt; padding: 0; }
+  li { margin: 2pt 0; }
+  .small { font-size: 9pt; color: var(--muted); }
+  .mono { font-family: var(--mono); font-size: 8.8pt; }
+  .muted { color: var(--muted); }
+  .tag { display: inline-block; padding: 0 4pt; border: .6pt solid var(--line); border-radius: 2pt; font-family: var(--mono); font-size: 7.8pt; color: var(--muted); }
+  .tag--done { color: var(--interactive); border-color: #A9C5BC; background: #EDF4F1; }
+  .tag--plan { color: var(--medium); border-color: #D8BE9A; background: #F8EEE0; }
+  .stamp { display: inline-block; border: 1.6pt solid currentColor; padding: 0 5pt; font-size: 8pt; font-weight: 700; letter-spacing: .08em; transform: rotate(-1.5deg); }
+  .stamp--plan { color: var(--medium); }
+  .stamp--done { color: var(--interactive); }
+  .callout { border-left: 2.5pt solid var(--pencil); background: #EDF3F6; padding: 8pt 10pt; margin: 9pt 0; font-size: 9.4pt; line-height: 1.7; page-break-inside: avoid; }
+  .callout--warn { border-left-color: var(--high); background: #F8EAE6; }
+  .callout b { color: var(--ink); }
+  table { width: 100%; border-collapse: collapse; margin: 7pt 0 10pt; font-size: 9pt; line-height: 1.55; page-break-inside: avoid; }
+  th, td { border-bottom: .6pt solid var(--line); padding: 5pt 6pt; vertical-align: top; text-align: left; }
+  thead th { background: #F2EBDD; font-family: var(--mono); font-size: 7.8pt; letter-spacing: .06em; color: #52615A; font-weight: 400; }
+  table.spec th { width: 21%; background: #F8F2E6; font-size: 8.6pt; color: #52615A; font-weight: 700; }
+  table.spec td { font-size: 9.3pt; }
+  table.spec ol { margin: 2pt 0 0 15pt; }
+  table.spec li { margin: 1pt 0; }
+  .figure { margin: 9pt 0 12pt; page-break-inside: avoid; }
+  .figure img { display: block; width: 100%; border: .6pt solid var(--line); }
+  .figure figcaption { margin-top: 4pt; font-size: 8.2pt; color: var(--muted); line-height: 1.5; }
+  .figure figcaption b { color: var(--ink2); }
+  .figure-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8pt; margin: 8pt 0 12pt; page-break-inside: avoid; }
+  .figure-grid .figure { margin: 0; }
+  .figure-grid--three { grid-template-columns: 1fr 1fr 1fr; }
+  .figure-grid img { width: 100%; border: .6pt solid var(--line); }
+  .figure-grid figcaption { font-size: 8pt; }
+  .cover {
+    page-break-after: always; height: 260mm; background: var(--brand); color: #F3EEE3;
+    padding: 24mm 20mm; position: relative; overflow: hidden;
+    background-image: repeating-linear-gradient(0deg, rgba(243,238,227,.055) 0 1px, transparent 1px 12mm);
+  }
+  .cover__top { font-family: var(--mono); font-size: 8pt; letter-spacing: .16em; color: #B7C9C1; }
+  .cover__mark {
+    width: 19mm; height: 22mm; background: #F3EEE3; color: var(--brand);
+    clip-path: polygon(50% 0, 100% 17%, 100% 61%, 50% 100%, 0 61%, 0 17%);
+    display: grid; place-items: center; font-family: var(--serif); font-size: 30pt; font-weight: 700;
+    margin: 26mm 0 10mm;
+  }
+  .cover h1 { color: #F3EEE3; font-family: var(--serif); font-size: 46pt; margin: 0; line-height: 1; letter-spacing: .06em; }
+  .cover h2 { color: #DCE7E2; font-family: var(--serif); font-size: 18pt; font-weight: 400; margin: 7mm 0 0; letter-spacing: .02em; }
+  .cover__line { width: 42mm; height: 2.2pt; background: #B08A3E; margin: 9mm 0; }
+  .cover__title { font-family: var(--serif); font-size: 25pt; margin: 0; color: #F3EEE3; }
+  .cover__sub { font-family: var(--mono); font-size: 9pt; letter-spacing: .12em; color: #AFC2BA; margin-top: 5mm; }
+  .cover__meta { position: absolute; left: 20mm; bottom: 30mm; font-family: var(--mono); font-size: 8pt; line-height: 2; color: #B7C9C1; }
+  .cover__foot { position: absolute; right: 20mm; bottom: 30mm; font-size: 9pt; color: #DCE7E2; text-align: right; line-height: 1.8; }
+  .cover__foot b { color: #F3EEE3; }
+  .doc-meta { margin: 4pt 0 12pt; }
+  .doc-meta th { width: 24%; }
+  .toc { margin: 6pt 0 0; padding: 0; list-style: none; }
+  .toc li { display: flex; align-items: baseline; gap: 8pt; padding: 4pt 0; border-bottom: .5pt dotted var(--line); font-size: 9.8pt; }
+  .toc .n { font-family: var(--mono); font-size: 8.4pt; color: var(--interactive); width: 15mm; flex: 0 0 auto; }
+  .toc .t { flex: 1; }
+  .toc .s { font-family: var(--mono); font-size: 7.6pt; color: var(--muted); }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 12pt; }
+  .kv-list { margin: 4pt 0 8pt; padding: 0; list-style: none; }
+  .kv-list li { display: flex; gap: 8pt; padding: 3pt 0; border-bottom: .5pt dotted var(--line); font-size: 9.4pt; }
+  .kv-list b { width: 30mm; flex: 0 0 auto; color: var(--muted); font-weight: 400; font-family: var(--mono); font-size: 8.2pt; }
+  .risk-table td:first-child { font-weight: 700; }
+  .risk-high { color: var(--high); }
+  .risk-medium { color: var(--medium); }
+  .risk-low { color: var(--low); }
+  .risk-unknown { color: var(--unknown); }
+  .checklist { list-style: none; margin: 6pt 0; padding: 0; }
+  .checklist li { padding: 4pt 0 4pt 16pt; border-bottom: .5pt solid var(--line); position: relative; font-size: 9.4pt; }
+  .checklist li::before { content: "□"; position: absolute; left: 0; color: var(--interactive); font-size: 10pt; }
+  .section-note { font-family: var(--mono); font-size: 7.8pt; letter-spacing: .08em; color: var(--muted); text-transform: uppercase; margin-bottom: 3pt; }
+  .avoid { page-break-inside: avoid; }
+</style>
+</head>
+<body>
+
+<!-- 封面 -->
+<section class="cover">
+  <div class="cover__top">软件工程课程设计　·　界面设计阶段　·　2026-11-27</div>
+  <div class="cover__mark">安</div>
+  <h1>药安</h1>
+  <h2>药物过敏风险智能筛查平台</h2>
+  <div class="cover__line"></div>
+  <p class="cover__title">界面设计与功能说明书</p>
+  <p class="cover__sub">USER WEB / ADMIN CONSOLE / MOBILE H5</p>
+  <div class="cover__meta">
+    文档版本　v1.0<br>
+    适用阶段　界面设计·原型与功能定义<br>
+    设计语言　Evidence Ledger · 药历卷宗
+  </div>
+  <div class="cover__foot">
+    交付材料<br>
+    <b>界面原型截图 · 功能文档 PDF</b>
+  </div>
+</section>
+
+<!-- 文档信息与目录 -->
+<section>
+  <p class="section-note">DOCUMENT CONTROL</p>
+  <h1 style="font-family:var(--serif);font-size:21pt;margin:0 0 10pt;border-bottom:1.5pt solid var(--ink);padding-bottom:7pt">文档信息与阅读说明</h1>
+
+  <table class="doc-meta">
+    <tr><th>项目名称</th><td>药安 · 药物过敏风险智能筛查平台</td><th>文档类型</th><td>界面设计与功能说明书</td></tr>
+    <tr><th>版本 / 日期</th><td>v1.0 / 2026-11-27</td><th>阶段</th><td>界面设计阶段（2026-11-27 至 2026-12-06）</td></tr>
+    <tr><th>覆盖端</th><td>用户 Web / 管理端 / 移动 H5</td><th>技术栈</th><td>Vue 3 + Vite + Element Plus / Spring Boot 3 + MyBatis-Plus + MySQL 8</td></tr>
+    <tr><th>截图说明</th><td colspan="3">用户端与移动端截图来自运行中的真实系统；管理端截图为高保真静态原型，未接入后端。规划功能均以「规划 / 未接入」明确标注，不把原型当作已实现功能。</td></tr>
+  </table>
+
+  <div class="callout">
+    <b>阅读约定：</b>「已实现」表示当前代码可运行、可验证；「规划」表示本期只完成界面与功能定义，尚未接入后端。风险结论只来自结构化规则引擎，AI 不参与判定；「未完成筛查」不等于安全。
+  </div>
+
+  <h2>章节导航</h2>
+  <ul class="toc">
+    <li><span class="n">01</span><span class="t">项目概述与设计目标</span><span class="s">背景 / 定位 / 设计语言</span></li>
+    <li><span class="n">02</span><span class="t">用户角色与权限</span><span class="s">普通用户 / 家属 / 管理员</span></li>
+    <li><span class="n">03</span><span class="t">信息架构与端划分</span><span class="s">模块地图 / 用例图</span></li>
+    <li><span class="n">04</span><span class="t">用户端功能详述</span><span class="s">U-01 至 U-11</span></li>
+    <li><span class="n">05</span><span class="t">管理端功能详述</span><span class="s">A-01 至 A-09</span></li>
+    <li><span class="n">06</span><span class="t">其他端与响应式设计</span><span class="s">移动 H5 / 家属只读规划</span></li>
+    <li><span class="n">07</span><span class="t">关键业务规则与状态</span><span class="s">四级风险 / 状态机 / 顺序图</span></li>
+    <li><span class="n">08</span><span class="t">数据与接口</span><span class="s">核心表 / 已实现接口 / 规划接口</span></li>
+    <li><span class="n">09</span><span class="t">非功能需求</span><span class="s">安全 / 无障碍 / 性能 / 兼容</span></li>
+    <li><span class="n">10</span><span class="t">界面原型索引</span><span class="s">截图清单与状态</span></li>
+    <li><span class="n">11</span><span class="t">实现范围与后续计划</span><span class="s">已完成 / P4b / P5 / F08</span></li>
+    <li><span class="n">12</span><span class="t">界面验收清单</span><span class="s">可逐项检查</span></li>
+  </ul>
+</section>
+
+<!-- 01 -->
+<h1 class="section"><span class="num">01 / OVERVIEW</span>项目概述与设计目标</h1>
+
+<h2>1.1 项目背景</h2>
+<p>药物过敏信息通常分散在病历、处方、家庭记忆和药品说明书中。同一种有效成分可能出现在几十个商品名里，辅料也可能引起反应；仅凭“我记得对某个药过敏”很难在购药或用药前快速判断风险。本项目将个人过敏史与药品成分、已审核的交叉反应规则做结构化比对，输出可解释的风险结论，并把每条结论回溯到具体规则与说明书来源。</p>
+
+<h2>1.2 产品定位</h2>
+<ul>
+  <li><b>是</b>：用药信息辅助工具，帮助用户在建档、查药、购药前发现已知的过敏风险。</li>
+  <li><b>不是</b>：诊断工具、处方工具或医生替代品；不提供剂量建议，不预测未收录的过敏。</li>
+  <li><b>结论边界</b>：只比对“档案中已记录”的过敏原与“知识库中已审核”的规则；未命中不等于安全，数据不足时明确返回「未完成筛查」。</li>
+</ul>
+
+<h2>1.3 设计目标</h2>
+<table>
+  <thead><tr><th style="width:22%">目标</th><th>设计回应</th></tr></thead>
+  <tbody>
+    <tr><td>可追溯</td><td>每条命中展示药品成分、过敏原、规则依据、说明书来源与规则版本；报告编号可回查。</td></tr>
+    <tr><td>可解释</td><td>不只给“高风险”三个字，还说明“哪个成分与哪个过敏原、依据哪条规则、为什么是最高级”。</td></tr>
+    <tr><td>不误导</td><td>「未完成」与「未命中」分开表达；缺数据时不推测为安全；AI 只做解释，不参与判定。</td></tr>
+    <tr><td>可控制</td><td>档案、过敏记录可增删改；家属授权可撤回（规划）；同意与操作留痕。</td></tr>
+    <tr><td>可阅读</td><td>四级风险同时使用颜色、文字、形状与字号；支持长辈模式、减弱动态、44px 触控目标。</td></tr>
+  </tbody>
+</table>
+
+<h2>1.4 设计语言：Evidence Ledger · 药历卷宗</h2>
+<p>界面借用“纸、墨、章、尺、线”的档案语义：用户端是个人卷宗，管理端是登记总簿。纸色底、墨色字、朱砂判定章、四段风险尺、账线表格共同构成品牌识别，避免模板化 Dashboard 与通用白卡。</p>
+<ul>
+  <li><b>纸</b>：米纸底 <span class="mono">#F3EEE3</span>，表面 <span class="mono">#FBF8F0</span>，不使用大面积纯白。</li>
+  <li><b>墨</b>：正文墨 <span class="mono">#14211F</span>，品牌深墨 <span class="mono">#14332F</span>，交互青 <span class="mono">#2C6E63</span>。</li>
+  <li><b>章</b>：判定印章 2px 边框、−1.5° 旋转，只用于“结论/状态”，不做装饰。</li>
+  <li><b>尺</b>：风险四段尺，纯色分段，不使用彩虹渐变；高风险朱砂 <span class="mono">#A8231C</span>。</li>
+  <li><b>线</b>：账线表与登记抬头，替代卡片堆叠；纸页圆角 2px，浮层才使用阴影。</li>
+</ul>
+
+<h2>1.5 术语</h2>
+<table>
+  <thead><tr><th style="width:20%">术语</th><th>含义</th></tr></thead>
+  <tbody>
+    <tr><td>健康档案</td><td>一个自然人的过敏史与基本信息集合，归属于某个账号；同一账号可代管多份档案。</td></tr>
+    <tr><td>过敏记录</td><td>档案中的一条过敏史，包含过敏原、反应描述、严重度、确认状态、来源与日期。</td></tr>
+    <tr><td>过敏原</td><td>标准化的过敏对象（如“青霉素类”），有唯一编码、别名与分类。</td></tr>
+    <tr><td>药品成分</td><td>药品的有效成分或辅料；成分与过敏原的关联由规则维护。</td></tr>
+    <tr><td>已审核规则</td><td><span class="mono">review_status = APPROVED</span> 的成分—过敏原关联，才可参与线上筛查。</td></tr>
+    <tr><td>命中</td><td>药品成分与档案过敏原通过规则建立关联，并生成一条命中明细。</td></tr>
+    <tr><td>四态</td><td>高风险 / 中风险 / 低风险 / 未完成筛查；低风险不等于确认安全。</td></tr>
+  </tbody>
+</table>
+
+<!-- 02 -->
+<h1 class="section"><span class="num">02 / ROLES</span>用户角色与权限</h1>
+
+<h2>2.1 角色定义</h2>
+<table>
+  <thead><tr><th style="width:18%">角色</th><th style="width:14%">状态</th><th>职责与边界</th></tr></thead>
+  <tbody>
+    <tr><td><b>普通用户</b><br><span class="mono">USER</span></td><td><span class="tag tag--done">已实现</span></td><td>注册登录、签署单独同意、管理本人档案与过敏史、查药、发起筛查、查看本人报告与记录、复制复诊摘要。不能查看他人档案，不能维护知识库。</td></tr>
+    <tr><td><b>家属成员</b><br><span class="mono">GUEST / VIEW</span></td><td><span class="tag tag--plan">规划 P4b</span></td><td>经档案所有者授权后，只读或可编辑指定档案；可查看该档案的筛查记录；不能修改授权、不能查看其他档案。当前尚未接入。</td></tr>
+    <tr><td><b>知识库管理员</b></td><td><span class="tag tag--plan">规划</span></td><td>维护药品、成分、过敏原、说明书来源；提交规则审核。不能审核自己提交的规则（双人复核）。</td></tr>
+    <tr><td><b>规则审核员</b></td><td><span class="tag tag--plan">规划</span></td><td>审核并发布/驳回交叉反应规则；查看证据链；不直接修改药品基础信息。</td></tr>
+    <tr><td><b>系统管理员</b><br><span class="mono">ADMIN</span></td><td><span class="tag tag--plan">部分</span></td><td>账号与角色、审计日志、系统配置。当前仅数据库存在 ADMIN 角色，管理端接口未接入。</td></tr>
+  </tbody>
+</table>
+
+<h2>2.2 权限矩阵</h2>
+<table>
+  <thead><tr><th style="width:30%">能力</th><th>普通用户</th><th>家属（规划）</th><th>知识库管理员（规划）</th><th>审核员（规划）</th></tr></thead>
+  <tbody>
+    <tr><td>本人档案增删改</td><td>✓</td><td>—</td><td>—</td><td>—</td></tr>
+    <tr><td>被授权档案只读</td><td>—</td><td>✓</td><td>—</td><td>—</td></tr>
+    <tr><td>被授权档案编辑</td><td>—</td><td>按授权</td><td>—</td><td>—</td></tr>
+    <tr><td>过敏史增删改</td><td>✓（本人）</td><td>按授权</td><td>—</td><td>—</td></tr>
+    <tr><td>查药 / 发起筛查</td><td>✓</td><td>✓（授权档案）</td><td>—</td><td>—</td></tr>
+    <tr><td>查看筛查报告 / 记录</td><td>✓（本人）</td><td>✓（授权档案）</td><td>只读（审计用途）</td><td>只读（审计用途）</td></tr>
+    <tr><td>维护药品 / 过敏原</td><td>—</td><td>—</td><td>✓</td><td>—</td></tr>
+    <tr><td>提交 / 审核规则</td><td>—</td><td>—</td><td>提交</td><td>审核发布</td></tr>
+    <tr><td>查看操作日志</td><td>—</td><td>—</td><td>—</td><td>✓（只读）</td></tr>
+  </tbody>
+</table>
+
+<div class="callout">
+  <b>当前实现状态：</b>系统只有普通用户端可运行；家属授权、管理端接口、规则审核工作流仍处于规划阶段。数据库中已预留 <span class="mono">profile_access</span>（VIEW/EDIT）与 <span class="mono">linked_user_id</span>，服务层已具备“本人档案 + 被授权档案”的读取与越权校验底座，但尚无授权管理接口与界面。
+</div>
+
+<!-- 03 -->
+<h1 class="section"><span class="num">03 / ARCHITECTURE</span>信息架构与端划分</h1>
+
+<h2>3.1 三端职责</h2>
+<table>
+  <thead><tr><th style="width:16%">端</th><th style="width:26%">核心任务</th><th>页面 / 模块</th></tr></thead>
+  <tbody>
+    <tr><td><b>用户 Web</b></td><td>建档、查药、看结论、留记录</td><td>登录 / 同意 / 我的档案 / 查药 / 候选 / 筛查报告 / 筛查记录 / 工具抽屉</td></tr>
+    <tr><td><b>管理端</b></td><td>维护知识、审核规则、追溯记录</td><td>运行总览 / 药品知识库 / 过敏原字典 / 交叉反应规则 / 筛查记录 / 用户与档案 / 操作日志 / 管理员登录</td></tr>
+    <tr><td><b>移动 H5</b></td><td>在手机上完成同一用户流程</td><td>登录 / 档案 / 查药 / 结果 / 记录；底部标签栏与 44px 触控目标</td></tr>
+    <tr><td><b>家属只读（规划）</b></td><td>被授权查看家人档案与报告</td><td>授权档案列表 / 只读报告 / 撤回提示；P4b 接入</td></tr>
+  </tbody>
+</table>
+
+<h2>3.2 模块地图</h2>
+<ul>
+  <li><b>用户端主链路：</b>登录 → 单独同意 → 建档 → 添加过敏史 → 查药 → 选择规格 → 发起筛查 → 查看报告 → 记录留档。</li>
+  <li><b>知识库链路：</b>药品基础信息 → 成分登记 → 说明书来源 → 过敏原字典 → 交叉规则 → 双人审核 → 发布。</li>
+  <li><b>审计链路：</b>登录 / 查询 / 导出 / 规则变更 / 授权变更 → 操作日志 → 按时间与对象追溯。</li>
+</ul>
+
+<h2>3.3 端间数据边界</h2>
+<table>
+  <thead><tr><th style="width:16%">端</th><th style="width:30%">可写</th><th>不可写 / 约束</th></tr></thead>
+  <tbody>
+    <tr><td>用户 Web / H5</td><td>本人或被授权档案、过敏记录、筛查记录</td><td>不写药品、过敏原、规则与来源；不修改历史报告快照。</td></tr>
+    <tr><td>管理端</td><td>药品、成分、过敏原字典、说明书来源、规则草稿与审核结论</td><td>不修改用户报告与过敏记录；规则必须经第二人审核才可发布。</td></tr>
+    <tr><td>家属只读端（规划）</td><td>无业务写入</td><td>只能读取被授权档案与记录；查看行为写入审计日志；撤回后立即失效。</td></tr>
+    <tr><td>审计日志</td><td>系统追加</td><td>只追加、不提供删除入口；导出与失败操作同样记录。</td></tr>
+  </tbody>
+</table>
+
+<h2>3.4 系统用例图</h2>
+<p>下图采用严格 UML 规范版：参与者关联一律实线无箭头，虚线只用于 <span class="mono">«include»</span> / <span class="mono">«extend»</span>，规划用例仅用填充色区分。图中“家属查看授权档案 / 记录”“管理端知识库与审核”均为规划项。</p>
+<figure class="figure">
+  <img src="screenshots/diagram-use-case.png" alt="系统用例图">
+  <figcaption><b>图 3-1</b>　系统用例图（严格 UML 规范版）。普通用户 7 个已实现用例，管理端与家属端为规划用例。</figcaption>
+</figure>
+
+<!-- 04 -->
+<h1 class="section"><span class="num">04 / USER APP</span>用户端功能详述</h1>
+<p>用户端当前为可运行系统，以下功能均可在浏览器中复现。功能编号用于后续需求追踪与验收。</p>
+
+<h2>4.1 U-01 注册与登录</h2>
+<table class="spec">
+  <tr><th>目标</th><td>让用户以账号密码进入系统；首次使用可注册；登录后进入建档或档案页。</td></tr>
+  <tr><th>入口 / 前置</th><td>未登录访问任意业务路由时自动跳转登录页；已登录访问登录页则回到档案页。</td></tr>
+  <tr><th>主流程</th><td>
+    <ol>
+      <li>输入用户名与密码（注册时至少 8 位），勾选《用户协议》《隐私政策》《敏感个人信息处理规则》。</li>
+      <li>提交后调用登录/注册接口，成功后保存 JWT 与用户信息。</li>
+      <li>若尚未签署单独同意，跳转同意页；否则进入“我的档案”。</li>
+    </ol>
+  </td></tr>
+  <tr><th>异常与边界</th><td>账号或密码错误、账号停用、网络失败均给出明确提示；密码不回显；未勾选协议不能提交；注册用户名重复时提示更换。</td></tr>
+  <tr><th>数据 / 接口</th><td><span class="mono">POST /api/auth/login</span>、<span class="mono">POST /api/auth/register</span>；返回 token、expiresIn、user（userId / username / roleCode / accountStatus）。</td></tr>
+  <tr><th>界面要点</th><td>左侧品牌宣言与三条价值说明，右侧登录纸页；不使用居中白卡模板；错误提示贴近字段。</td></tr>
+</table>
+<figure class="figure">
+  <img src="screenshots/user-login.png" alt="用户端登录页">
+  <figcaption><b>图 4-1</b>　用户端登录页（1440px）。左侧说明“为什么需要这份药历”，右侧为登录纸页。</figcaption>
+</figure>
+
+<h2>4.2 U-02 敏感个人信息单独同意</h2>
+<table class="spec">
+  <tr><th>目标</th><td>在采集过敏史之前，就“过敏史用于药品成分比对”取得单独、明确、可撤回的同意。</td></tr>
+  <tr><th>入口 / 前置</th><td>首次登录后自动进入；未同意不能开始建档。</td></tr>
+  <tr><th>主流程</th><td>
+    <ol>
+      <li>展示同意书编号、版本、生效日期与处理目的、范围、保存期限、用户权利。</li>
+      <li>用户勾选“我已阅读并同意《敏感个人信息处理规则》v1.0”。</li>
+      <li>点击“同意并开始建档”，记录同意状态并进入档案页。</li>
+    </ol>
+  </td></tr>
+  <tr><th>异常与边界</th><td>未勾选时按钮不可用并说明法规原因；可“暂不建档，先看看”；撤回同意不影响撤回前已完成的处理。</td></tr>
+  <tr><th>数据 / 接口</th><td>当前实现为前端单独同意页 + 本地同意标记（<span class="mono">allergy.consent.v1</span>）；服务端同意记录表与接口属于规划项，管理端原型中的“同意记录”为规划展示。</td></tr>
+  <tr><th>界面要点</th><td>像一份可阅读的纸页，而不是弹窗；明确“与注册协议分开”；状态栏显示“已勾选 / 已签署日期”。</td></tr>
+</table>
+<figure class="figure">
+  <img src="screenshots/user-consent.png" alt="敏感信息单独同意页">
+  <figcaption><b>图 4-2</b>　单独同意页（1440px）。同意书编号、版本、处理目的、保存期限、用户权利与勾选状态完整呈现。</figcaption>
+</figure>
+
+<h2>4.3 U-03 档案管理</h2>
+<table class="spec">
+  <tr><th>目标</th><td>让用户建立并切换健康档案；支持新建、重命名、修改关系与备注、停用；同一账号可代管多份家属档案。</td></tr>
+  <tr><th>入口 / 前置</th><td>顶部“我的档案”或档案切换器；需登录并已同意。</td></tr>
+  <tr><th>主流程</th><td>
+    <ol>
+      <li>查看档案列表与当前档案；展示档案编号、与所有者关系、默认档案、完整度。</li>
+      <li>新建档案：填写档案名称、关系（本人/父母/子女/配偶/其他）、备注；本人档案默认唯一。</li>
+      <li>编辑或停用档案；停用前提示历史筛查记录仍保留。</li>
+      <li>切换档案后，查药与筛查均使用当前档案的过敏史。</li>
+    </ol>
+  </td></tr>
+  <tr><th>异常与边界</th><td>至少保留一份可用档案；不能删除本人默认档案；档案名称重复时提示；停用档案不参与新筛查。</td></tr>
+  <tr><th>数据 / 接口</th><td><span class="mono">GET/POST /api/profiles</span>、<span class="mono">PUT/DELETE /api/profiles/{id}</span>；字段 profileId、profileName、relationToOwner、isDefault、profileStatus、permission。</td></tr>
+  <tr><th>界面要点</th><td>左侧档案身份栏（印章式“仅本人可见”），右侧“身份与状态”“过敏史账页”“家庭档案”三段；家庭档案标注“未接入”，不伪造授权入口。</td></tr>
+</table>
+<figure class="figure">
+  <img src="screenshots/user-profile.png" alt="我的档案页">
+  <figcaption><b>图 4-3</b>　我的档案（1440px）。身份与状态、过敏史账页、家庭档案未接入提示、右侧风险谱与最近筛查。</figcaption>
+</figure>
+
+<h2>4.4 U-04 过敏史管理</h2>
+<table class="spec">
+  <tr><th>目标</th><td>让用户准确记录“对什么过敏、反应是什么、严重程度、是否医生确认”，作为筛查的唯一个人依据。</td></tr>
+  <tr><th>入口 / 前置</th><td>档案页“添加过敏原”或过敏史账页“编辑 / 删除”；需有可用档案。</td></tr>
+  <tr><th>主流程</th><td>
+    <ol>
+      <li>搜索并选择标准过敏原（如“青霉素类”），支持按名称/别名检索。</li>
+      <li>填写反应描述、严重程度（轻/中/重/未知）、记录状态（医生已确认/疑似/已排除）、来源（自述/临床记录/其他）、确认日期与备注。</li>
+      <li>保存后在账页展示；可编辑或删除；删除前二次确认。</li>
+    </ol>
+  </td></tr>
+  <tr><th>异常与边界</th><td>同一档案同一过敏原不建议重复；未选过敏原不能保存；反应描述为空时提示但允许保存；已排除记录不参与规则匹配。</td></tr>
+  <tr><th>数据 / 接口</th><td><span class="mono">GET/POST /api/profiles/{id}/allergies</span>、<span class="mono">PUT/DELETE .../{allergyId}</span>；<span class="mono">GET /api/allergens?keyword=</span>。字段：allergenId、allergenName、reactionDesc、severityCode、recordStatus、sourceType、confirmedDate、note。</td></tr>
+  <tr><th>界面要点</th><td>账页逐条列出，严重度用短标尺；记录状态用文字标签；删除为文字按钮而非危险大红块，避免误触。</td></tr>
+</table>
+
+<h2>4.5 U-05 药品检索</h2>
+<table class="spec">
+  <tr><th>目标</th><td>按通用名、商品名或别名检索药品，展示剂型、规格、厂商、说明书版本，并进入候选确认。</td></tr>
+  <tr><th>入口 / 前置</th><td>顶部“查药品”或结果页“去查一盒药”；至少输入 2 个字符。</td></tr>
+  <tr><th>主流程</th><td>
+    <ol>
+      <li>输入关键词，提交检索。</li>
+      <li>系统返回匹配药品列表；同名不同规格分别列出。</li>
+      <li>用户选择具体药品，进入候选页确认规格与厂商。</li>
+    </ol>
+  </td></tr>
+  <tr><th>异常与边界</th><td>少于 2 字不检索；无结果时明确“没找到 ≠ 安全”；接口失败可重试；最近查询保留最近 8 条，可清空。</td></tr>
+  <tr><th>数据 / 接口</th><td><span class="mono">GET /api/drugs?keyword=&amp;page=&amp;size=</span>；返回 total 与 items（drugId、genericName、brandName、manufacturer、dosageForm、strength、labelVersion）。</td></tr>
+  <tr><th>界面要点</th><td>“柜台”构图：大标题 + 检索台 + 最近查询票据 + 最近筛查药品；不做通用搜索框白卡。</td></tr>
+</table>
+<figure class="figure">
+  <img src="screenshots/user-search.png" alt="查药品页">
+  <figcaption><b>图 4-4</b>　查药品页（1440px）。检索台、最近查询票据、最近筛查药品与风险标签。</figcaption>
+</figure>
+
+<h2>4.6 U-06 候选确认</h2>
+<table class="spec">
+  <tr><th>目标</th><td>在发起筛查前确认“具体是哪一盒药”，避免同名不同规格/厂商导致的错配。</td></tr>
+  <tr><th>入口 / 前置</th><td>检索后进入；关键词至少 2 字。</td></tr>
+  <tr><th>主流程</th><td>
+    <ol>
+      <li>展示命中数量、关键词、覆盖范围（标准名/通用名/商品名/别名）。</li>
+      <li>左侧索引按剂型、厂商筛选；右侧货架行展示药品名、商品名、规格、厂商、说明书版本。</li>
+      <li>行尾显示“上次 · 高风险 / 未完成筛查”等历史提示；点击“选择”发起筛查。</li>
+    </ol>
+  </td></tr>
+  <tr><th>异常与边界</th><td>无结果时提示改用通用名或核对包装；同名多规格必须逐条选择；选择前不展示风险结论，避免先入为主。</td></tr>
+  <tr><th>数据 / 接口</th><td><span class="mono">GET /api/drugs?keyword=</span>；可选 <span class="mono">GET /api/screenings?profileId=</span> 读取历史提示。</td></tr>
+  <tr><th>界面要点</th><td>像货架而非卡片网格；索引栏用账线分组；风险历史标签在行尾，不抢主信息。</td></tr>
+</table>
+<figure class="figure">
+  <img src="screenshots/user-candidates-list.png" alt="候选药品列表">
+  <figcaption><b>图 4-5</b>　候选药品（1440px，关键词“胶囊”）。同名不同规格分列，左侧按剂型/厂商筛选，行尾显示历史结论。</figcaption>
+</figure>
+
+<h2>4.7 U-07 发起筛查</h2>
+<table class="spec">
+  <tr><th>目标</th><td>将选定药品的成分与当前档案的过敏史做结构化比对，生成可追溯的筛查记录。</td></tr>
+  <tr><th>入口 / 前置</th><td>候选页点击“选择”；需登录、有可用档案、至少一条过敏记录。</td></tr>
+  <tr><th>主流程</th><td>
+    <ol>
+      <li>前端提交 profileId 与 drugId 到筛查接口。</li>
+      <li>后端校验档案访问权限，读取药品、成分、过敏史与已审核规则。</li>
+      <li>逐项匹配，生成命中明细；按 HIGH &gt; MEDIUM &gt; LOW &gt; UNKNOWN 取最高风险。</li>
+      <li>保存筛查主记录与命中明细，返回 ScreeningView；前端跳转结果页。</li>
+    </ol>
+  </td></tr>
+  <tr><th>异常与边界</th><td>档案无权访问 403；药品不存在 NOT_FOUND；同名多规格 AMBIGUOUS；成分缺失 INCOMPLETE；无已审核规则 UNKNOWN。任何异常都不返回“安全”。</td></tr>
+  <tr><th>数据 / 接口</th><td><span class="mono">POST /api/screenings</span>（profileId、drugId）；返回 screeningId、riskLevel、matchStatus、matchedCount、details、candidates。规则查询仅使用 <span class="mono">review_status = APPROVED</span>。</td></tr>
+  <tr><th>界面要点</th><td>完整模式可播放“检验灯箱”比对仪式，可跳过、可重播；默认模式直接进入报告，不强迫观看动画。</td></tr>
+</table>
+
+<h2>4.8 U-08 筛查报告</h2>
+<table class="spec">
+  <tr><th>目标</th><td>让用户在首屏看懂“能不能吃、为什么、下一步怎么做”，并能把证据带给医生。</td></tr>
+  <tr><th>入口 / 前置</th><td>筛查完成后跳转 <span class="mono">/result/{id}</span>；或从记录页“查看”。</td></tr>
+  <tr><th>主流程</th><td>
+    <ol>
+      <li>报告抬头：药品名、规格、剂型、厂商、批准文号、说明书版本、筛查时间。</li>
+      <li>判定区：四档风险标尺、判定印章（建议停用/需确认后使用/留意观察/未完成比对）、一句话结论与行动建议。</li>
+      <li>命中明细：成分 → 你的过敏原 → 你的记录 → 规则依据 → 说明书来源。</li>
+      <li>交叉过敏链路、全部成分比对、AI 边注（未接入）、急救呼吸提示、免责声明。</li>
+      <li>可复制复诊摘要、查看说明书来源、重播比对（完整模式）。</li>
+    </ol>
+  </td></tr>
+  <tr><th>异常与边界</th><td>未完成筛查时先展示“缺了什么”，不展示推测结论；候选歧义时提供“用这个药品重新筛查”；无命中时明确“未命中 ≠ 安全”。</td></tr>
+  <tr><th>数据 / 接口</th><td><span class="mono">GET /api/screenings/{id}</span>；details 含 ingredientName、allergenName、allergyRecord、matchBasis、sourceTitle、matchType、reason。</td></tr>
+  <tr><th>界面要点</th><td>墨色报告抬头 + 朱砂判定 + 账线证据表；风险四重编码（颜色、文字、形状、字号）；急救信息独立红块；AI 边注用铅笔蓝，明确“不参与判定”。</td></tr>
+</table>
+<figure class="figure">
+  <img src="screenshots/user-result.png" alt="高风险筛查报告">
+  <figcaption><b>图 4-6</b>　高风险筛查报告（1440px）。判定印章、四段标尺、命中明细、急救提示与 AI 未接入说明。</figcaption>
+</figure>
+
+<h2>4.9 U-09 筛查记录</h2>
+<table class="spec">
+  <tr><th>目标</th><td>按时间回看历史筛查，支持复诊时生成可读摘要；区分“已匹配/未完成”，避免把未完成当成安全。</td></tr>
+  <tr><th>入口 / 前置</th><td>顶部“筛查记录”；需登录并有当前档案。</td></tr>
+  <tr><th>主流程</th><td>
+    <ol>
+      <li>展示近 90 天筛查次数、高风险数、未完成数。</li>
+      <li>按日期分组列出台账：时间、药品、结论、命中数、匹配状态、查看入口。</li>
+      <li>可生成复诊摘要（纯文本，不含姓名、手机号），可复制给医生。</li>
+      <li>分页加载更早记录；可切换档案。</li>
+    </ol>
+  </td></tr>
+  <tr><th>异常与边界</th><td>无记录时显示空状态与“去查一盒药”；接口失败可重试；用药记录/反应日志标注“未接入”，不伪造时间线。</td></tr>
+  <tr><th>数据 / 接口</th><td><span class="mono">GET /api/screenings?profileId=&amp;page=&amp;size=</span>；摘要由前端根据报告与记录生成。</td></tr>
+  <tr><th>界面要点</th><td>日期栏账页而非卡片流；右侧“复诊摘要”与“最近筛查”固定栏；未接入功能用蓝色说明条明确标注。</td></tr>
+</table>
+<figure class="figure">
+  <img src="screenshots/user-records.png" alt="筛查记录页">
+  <figcaption><b>图 4-7</b>　筛查记录（1440px）。台账按日期分组，右侧为复诊摘要与最近筛查；用药记录明确标注未接入。</figcaption>
+</figure>
+
+<h2>4.10 U-10 工具与无障碍</h2>
+<table class="spec">
+  <tr><th>目标</th><td>让不同年龄、不同视觉与操作能力的用户都能完成建档与查药。</td></tr>
+  <tr><th>功能</th><td>
+    <ul>
+      <li><b>界面模式：</b>默认 / 完整。默认隐藏 3D 与比对动画，完整模式提供检验灯箱与重播。</li>
+      <li><b>减弱动态：</b>关闭扫描、呼吸与过渡动画，保留终态。</li>
+      <li><b>长辈模式：</b>放大字号与行高、增大触控目标、减少装饰。</li>
+      <li><b>导航收起：</b>桌面端可收起顶栏信息，保留品牌、导航与档案切换；可恢复。</li>
+      <li><b>工具抽屉：</b>集中界面模式、视觉辅助、同意记录（规划）与退出登录。</li>
+    </ul>
+  </td></tr>
+  <tr><th>异常与边界</th><td>偏好写入本地存储，刷新后保留；无障碍设置不改变业务数据；减弱动态不影响结论。</td></tr>
+  <tr><th>界面要点</th><td>焦点可见、44px 触控目标、风险不只靠颜色；移动端底部标签栏“档案/查药/记录/工具”。</td></tr>
+</table>
+
+<h2>4.11 U-11 用药记录与 AI 提示（规划）</h2>
+<table class="spec">
+  <tr><th>状态</th><td><span class="stamp stamp--plan">规划</span>　本期未接入后端，界面只在结果页与记录页保留说明位，不伪造数据。</td></tr>
+  <tr><th>规划目标</th><td>记录实际用药、剂量与不良反应，形成“筛查—用药—反应”闭环；AI 仅用自然语言解释已有规则与证据，不参与风险判定，不提供替代用药建议。</td></tr>
+  <tr><th>边界</th><td>AI 不得生成“可以吃/安全”的结论；不得在缺少规则时推测；所有解释必须引用已有命中明细与说明书来源。</td></tr>
+</table>
+
+<!-- 05 -->
+<h1 class="section"><span class="num">05 / ADMIN</span>管理端功能详述</h1>
+
+<div class="callout">
+  <b>说明：</b>管理端为高保真静态原型，用于定义界面与功能范围，尚未接入真实后端。截图中的数字、账号与日志为演示数据；规划接口在第八章单独标注。
+</div>
+
+<h2>5.1 A-01 管理员登录与审计</h2>
+<table class="spec">
+  <tr><th>目标</th><td>只允许授权管理员进入；登录、查询、导出与规则变更全部留痕。</td></tr>
+  <tr><th>主流程</th><td>输入管理员账号与密码 → 校验角色与状态 → 写入登录日志 → 进入运行总览。连续失败 5 次锁定 15 分钟（规划）。</td></tr>
+  <tr><th>异常与边界</th><td>非 ADMIN 角色拒绝；停用账号拒绝；密码错误不提示账号是否存在；登录失败同样记录 IP 与时间。</td></tr>
+  <tr><th>界面要点</th><td>左侧深墨品牌区 + 右侧登录纸页；明确“仅限授权管理员”和审计提示；不与用户端登录混用。</td></tr>
+</table>
+<figure class="figure">
+  <img src="screenshots/admin-login.png" alt="管理端登录页">
+  <figcaption><b>图 5-1</b>　管理端登录（1440px）。品牌区强调“每条规则都要有出处，每个结论都要能回溯”。</figcaption>
+</figure>
+
+<h2>5.2 A-02 运行总览</h2>
+<table class="spec">
+  <tr><th>目标</th><td>在一屏内回答“今天有什么要处理、风险分布是否异常、数据质量有没有坑”。</td></tr>
+  <tr><th>核心内容</th><td>7 日筛查量、高风险命中、待审规则、知识库覆盖率；近 7 日筛查台账；待处理队列；结论分布（高风险/中风险/低风险/未完成）；数据质量提醒。</td></tr>
+  <tr><th>异常与边界</th><td>「未完成」单独统计，不与低风险合并；数字可下钻到具体记录；无数据时显示空状态，不填演示值。</td></tr>
+  <tr><th>界面要点</th><td>指标为账线分隔的大字，不使用四张圆角白卡；结论分布为四段纯色尺；待处理项直接给“去审核/去补全/去校验”入口。</td></tr>
+</table>
+<figure class="figure">
+  <img src="screenshots/admin-dashboard.png" alt="管理端运行总览">
+  <figcaption><b>图 5-2</b>　运行总览（1440px）。指标、筛查台账、待处理、结论分布与数据质量提醒。</figcaption>
+</figure>
+
+<h2>5.3 A-03 药品知识库</h2>
+<table class="spec">
+  <tr><th>目标</th><td>维护药品基础信息、有效成分、辅料与说明书来源，保证筛查有可用的药品数据。</td></tr>
+  <tr><th>核心操作</th><td>按药品名/批准文号/厂商检索；按剂型、状态、来源筛选；查看/新增/编辑药品；维护成分（有效成分/辅料）；登记说明书来源与版本；版本变更触发关联规则复核。</td></tr>
+  <tr><th>字段</th><td>通用名、商品名、厂商、剂型、规格、批准文号、说明书版本、成分列表、来源文档、状态（已发布/待校验/停用）。</td></tr>
+  <tr><th>异常与边界</th><td>批准文号唯一；成分缺失的药品不得标记“已发布”；删除药品前检查是否被筛查记录引用；版本更新保留历史快照。</td></tr>
+  <tr><th>界面要点</th><td>左侧筛选+账线表，右侧固定登记卡；成分与来源分组；最近变更表提供操作追溯；状态用印章而非彩色圆点。</td></tr>
+</table>
+<figure class="figure">
+  <img src="screenshots/admin-drugs.png" alt="管理端药品知识库">
+  <figcaption><b>图 5-3</b>　药品知识库（1440px）。筛选、药品台账、右侧成分/来源登记卡与最近变更。</figcaption>
+</figure>
+
+<h2>5.4 A-04 过敏原字典</h2>
+<table class="spec">
+  <tr><th>目标</th><td>统一过敏原名称、别名与分类，保证档案、药品成分与规则使用同一套编码。</td></tr>
+  <tr><th>核心操作</th><td>检索名称/别名/编码；新增、编辑、启停用；查看关联规则与关联档案数量；停用前检查引用。</td></tr>
+  <tr><th>字段</th><td>过敏原编码（ALG-*）、标准名称、别名、类别（药物类别/具体成分）、说明、状态、维护人、更新时间。</td></tr>
+  <tr><th>异常与边界</th><td>编码唯一且不可随意变更；有已发布规则引用时禁止停用；合并重复过敏原需迁移规则与档案记录（规划）。</td></tr>
+  <tr><th>界面要点</th><td>字典表 + 右侧档案卡；别名单独列出；关联规则与关联档案分组，避免把“规则数”与“档案数”混在一起。</td></tr>
+</table>
+<figure class="figure">
+  <img src="screenshots/admin-allergens.png" alt="管理端过敏原字典">
+  <figcaption><b>图 5-4</b>　过敏原字典（1440px）。标准名称、别名、关联规则/档案与右侧说明卡。</figcaption>
+</figure>
+
+<h2>5.5 A-05 交叉反应规则</h2>
+<table class="spec">
+  <tr><th>目标</th><td>维护“药品成分 → 过敏原”的关联规则，并通过双人审核保证进入线上筛查的规则有证据、可追溯。</td></tr>
+  <tr><th>核心操作</th><td>按状态/类型/证据等级筛选；新建规则；提交审核；审核通过并发布或驳回；停用；查看证据链与审核记录。</td></tr>
+  <tr><th>字段</th><td>规则编号、来源成分、目标过敏原、匹配类型（DIRECT/CROSS_REACTIVITY/RELATED/UNCERTAIN）、风险等级、证据等级（A 说明书/B 指南/C 文献）、证据来源、审核状态（PENDING/APPROVED/REJECTED）、审核人、发布时间。</td></tr>
+  <tr><th>业务规则</th><td>只有 <span class="mono">APPROVED</span> 规则参与线上筛查；提交人与审核人不得为同一人；规则变更需重新审核；驳回必须填写原因。</td></tr>
+  <tr><th>界面要点</th><td>待审数量用印章置顶；表格展示证据等级与审核人；右侧详情给出“通过并发布/驳回”两个明确动作；审核记录按时间倒序。</td></tr>
+</table>
+<figure class="figure">
+  <img src="screenshots/admin-rules.png" alt="管理端交叉反应规则">
+  <figcaption><b>图 5-5</b>　交叉反应规则（1440px）。待审筛选、证据等级、审核人与右侧规则证据链、审核动作。</figcaption>
+</figure>
+
+<h2>5.6 A-06 筛查记录</h2>
+<table class="spec">
+  <tr><th>目标</th><td>让管理员/审核员追溯某次筛查使用了哪版规则、哪版说明书、哪份档案快照；只读，不修改用户结论。</td></tr>
+  <tr><th>核心操作</th><td>按档案、药品、结论、时间检索；查看命中证据、规则依据、档案快照、说明书版本；导出报告。</td></tr>
+  <tr><th>异常与边界</th><td>管理端不得编辑或删除用户报告；导出需记录操作日志；敏感字段按最小必要原则脱敏。</td></tr>
+  <tr><th>界面要点</th><td>与用户端共用风险四态；右侧证据卡突出“结论来源=结构化规则引擎（非 AI）”；明确“只读”。</td></tr>
+</table>
+<figure class="figure">
+  <img src="screenshots/admin-screenings.png" alt="管理端筛查记录">
+  <figcaption><b>图 5-6</b>　筛查记录（1440px）。台账检索与右侧 #10 高风险证据卡、规则版本与追溯信息。</figcaption>
+</figure>
+
+<h2>5.7 A-07 用户与档案</h2>
+<table class="spec">
+  <tr><th>目标</th><td>查询账号、档案数量、同意状态与最近登录；为后续家属授权管理预留入口。</td></tr>
+  <tr><th>核心操作</th><td>按账号/用户ID检索；按角色/状态筛选；查看用户详情与档案列表；停用账号（规划）；授权管理（规划）。</td></tr>
+  <tr><th>异常与边界</th><td>停用账号不影响历史筛查记录；管理员不能查看用户密码；敏感字段脱敏；授权管理未接入时按钮禁用并说明。</td></tr>
+  <tr><th>界面要点</th><td>用户表 + 右侧档案卡；“家属授权”用虚线区标注 P4b 规划，不伪造已授权数据。</td></tr>
+</table>
+<figure class="figure">
+  <img src="screenshots/admin-users.png" alt="管理端用户与档案">
+  <figcaption><b>图 5-7</b>　用户与档案（1440px）。账号状态、档案数量、同意记录与家属授权规划提示。</figcaption>
+</figure>
+
+<h2>5.8 A-08 操作日志</h2>
+<table class="spec">
+  <tr><th>目标</th><td>记录知识库变更、规则审核、用户查询、导出与登录行为；只追加，不提供删除入口。</td></tr>
+  <tr><th>核心操作</th><td>按操作人/对象/IP、动作、结果、时间筛选；导出日志；查看失败原因。</td></tr>
+  <tr><th>字段</th><td>时间、操作人、动作、对象、IP、结果（成功/拒绝）、失败原因（如有）。</td></tr>
+  <tr><th>异常与边界</th><td>日志保留 180 天（规划）；失败操作同样记录；导出本身也写日志；不记录密码与完整敏感信息。</td></tr>
+  <tr><th>界面要点</th><td>账线表 + 顶部“今日 126 条 · 失败 2 条”；拒绝操作使用朱砂印章；不做可点击删除。</td></tr>
+</table>
+<figure class="figure">
+  <img src="screenshots/admin-logs.png" alt="管理端操作日志">
+  <figcaption><b>图 5-8</b>　操作日志（1440px）。登录、规则提交、药品更新、查询与拒绝操作均有记录。</figcaption>
+</figure>
+
+<h2>5.9 A-09 角色与权限（规划）</h2>
+<table class="spec">
+  <tr><th>目标</th><td>将“知识库管理员 / 规则审核员 / 系统管理员”拆分为最小权限角色，支持双人复核与职责分离。</td></tr>
+  <tr><th>边界</th><td>角色变更、授权变更、导出权限均需审计；不允许管理员给自己提权；关键操作需二次确认。</td></tr>
+</table>
+
+<!-- 06 -->
+<h1 class="section"><span class="num">06 / MOBILE</span>其他端与响应式设计</h1>
+
+<h2>6.1 移动 H5</h2>
+<p>用户端采用同一套响应式代码：1440 / 1024 / 768 / 390 四档布局。移动端保留核心链路，收起桌面导航，使用底部标签栏“档案 / 查药 / 记录 / 工具”；表格改为账页行，按钮触控目标不小于 44px。</p>
+<div class="figure-grid figure-grid--three">
+  <figure class="figure"><img src="screenshots/mobile-login.png" alt="移动端登录"><figcaption><b>图 6-1a</b>　登录：单列品牌 + 登录纸页。</figcaption></figure>
+  <figure class="figure"><img src="screenshots/mobile-profile.png" alt="移动端档案"><figcaption><b>图 6-1b</b>　档案：身份、完整度、过敏账页与底部标签栏。</figcaption></figure>
+  <figure class="figure"><img src="screenshots/mobile-result.png" alt="移动端结果"><figcaption><b>图 6-1c</b>　结果：高风险判定、标尺与行动建议。</figcaption></figure>
+</div>
+<p class="small">移动端另提供查药与筛查记录截图（<span class="mono">mobile-search.png</span>、<span class="mono">mobile-records.png</span>），见第十章索引。三档宽度均无横向滚动；底部标签栏不遮挡主操作。</p>
+
+<h2>6.2 家属只读端（规划）</h2>
+<table class="spec">
+  <tr><th>状态</th><td><span class="stamp stamp--plan">P4b 规划</span>　当前未接入，未提供可运行截图；以下为界面与功能定义。</td></tr>
+  <tr><th>入口</th><td>家属用自己的账号登录，在档案切换器中看到“共享给我的档案”。</td></tr>
+  <tr><th>核心界面</th><td>授权档案列表（所有者、权限、授权时间）；只读报告（与用户端同结构，顶部标注“只读 · 由某某授权”）；“联系档案所有者”“复制摘要”。</td></tr>
+  <tr><th>权限边界</th><td>只读授权不能编辑档案或新增过敏记录；不能查看未授权档案；所有者撤回后立即失效；所有查看写入审计日志。</td></tr>
+  <tr><th>实现方式</th><td>复用 <span class="mono">profile_access</span>（VIEW/EDIT）与现有 <span class="mono">listAccessible</span> / <span class="mono">requireAccess</span> 校验；补充邀请、权限变更、撤回接口与前端入口。</td></tr>
+</table>
+
+<!-- 07 -->
+<h1 class="section"><span class="num">07 / RULES</span>关键业务规则与状态</h1>
+
+<h2>7.1 风险四级</h2>
+<table class="risk-table">
+  <thead><tr><th style="width:16%">等级</th><th style="width:16%">文字</th><th>触发条件</th><th style="width:22%">行动建议</th></tr></thead>
+  <tbody>
+    <tr><td class="risk-high">HIGH</td><td>高风险 / 建议停用</td><td>命中规则的最高提示级别为 HIGH，或命中记录严重度为重度且规则等级为 HIGH。</td><td>请勿自行服用，携带报告咨询医师/药师。</td></tr>
+    <tr><td class="risk-medium">MEDIUM</td><td>中风险 / 需确认后使用</td><td>命中规则为 MEDIUM，需要结合临床判断。</td><td>先咨询医师/药师，确认后再使用。</td></tr>
+    <tr><td class="risk-low">LOW</td><td>低风险 / 留意观察</td><td>命中规则为 LOW，或仅存在较弱关联。</td><td>低风险不等于确认安全，仍需留意观察。</td></tr>
+    <tr><td class="risk-unknown">UNKNOWN</td><td>未完成筛查</td><td>药品不存在、多规格歧义、成分缺失、无已审核规则、档案无权访问等。</td><td>明确“缺了什么”，补齐后重筛；不视为安全。</td></tr>
+  </tbody>
+</table>
+<p><b>合并规则：</b>一次筛查可能命中多条规则，最终等级取最高级（HIGH &gt; MEDIUM &gt; LOW &gt; UNKNOWN）；命中明细保留每一条，不能只留最高级而丢失证据。</p>
+
+<h2>7.2 过敏记录状态</h2>
+<table>
+  <thead><tr><th style="width:18%">状态</th><th style="width:20%">中文</th><th>参与匹配</th><th>说明</th></tr></thead>
+  <tbody>
+    <tr><td class="mono">CONFIRMED</td><td>医生已确认</td><td>是</td><td>有临床记录或医生确认，证据最强。</td></tr>
+    <tr><td class="mono">SUSPECTED</td><td>疑似</td><td>是</td><td>用户自述或未确认，参与匹配但需在报告中标注。</td></tr>
+    <tr><td class="mono">RULED_OUT</td><td>已排除</td><td>否</td><td>已排除的过敏不参与规则匹配，避免过度报警。</td></tr>
+    <tr><td class="mono">UNKNOWN</td><td>程度未填</td><td>按记录状态</td><td>严重度未知时按最低可信度参与，不提升等级。</td></tr>
+  </tbody>
+</table>
+
+<h2>7.3 规则与筛查状态</h2>
+<table>
+  <thead><tr><th style="width:26%">对象</th><th>状态 / 取值</th><th>说明</th></tr></thead>
+  <tbody>
+    <tr><td>规则审核</td><td class="mono">PENDING / APPROVED / REJECTED</td><td>仅 APPROVED 进入线上筛查；驳回需原因；变更后重新审核。</td></tr>
+    <tr><td>匹配状态</td><td class="mono">MATCHED / AMBIGUOUS / NOT_FOUND / INCOMPLETE</td><td>已匹配 / 药品歧义 / 未找到 / 成分数据缺失；后三者均为未完成。</td></tr>
+    <tr><td>命中明细</td><td class="mono">HIT / NO_HIT / UNCERTAIN / DATA_MISSING</td><td>命中 / 未命中 / 不确定 / 数据缺失；未命中明细也保留，便于解释。</td></tr>
+    <tr><td>匹配类型</td><td class="mono">DIRECT / CROSS_REACTIVITY / RELATED / UNCERTAIN</td><td>直接匹配 / 交叉反应 / 相关 / 不确定。</td></tr>
+    <tr><td>成分类型</td><td class="mono">ACTIVE / EXCIPIENT</td><td>有效成分 / 辅料；辅料同样参与匹配。</td></tr>
+    <tr><td>来源类型</td><td class="mono">REGULATORY_LABEL / OFFICIAL_DATABASE / PUBLIC_DATABASE / MANUAL_REVIEW / OTHER</td><td>说明书 / 官方数据库 / 公共数据库 / 人工复核 / 其他。</td></tr>
+  </tbody>
+</table>
+
+<h2>7.4 档案访问权限</h2>
+<table>
+  <thead><tr><th style="width:18%">权限</th><th>来源</th><th>能力</th></tr></thead>
+  <tbody>
+    <tr><td>OWNER</td><td><span class="mono">user_profile.owner_user_id = 当前用户</span></td><td>读写档案、过敏史、发起筛查、查看记录、停用档案。</td></tr>
+    <tr><td>VIEW</td><td><span class="mono">profile_access.permission_code = VIEW</span></td><td>只读档案与该档案筛查记录；不能编辑、不能停用。</td></tr>
+    <tr><td>EDIT</td><td><span class="mono">profile_access.permission_code = EDIT</span></td><td>可编辑档案与过敏史；不能转移所有权、不能管理授权。</td></tr>
+    <tr><td>无权限</td><td>无 owner 关系且无有效授权</td><td>返回 403，不泄露档案是否存在。</td></tr>
+  </tbody>
+</table>
+
+<h2>7.5 判定流程（顺序图）</h2>
+<p>主成功场景：用户选择药品 → 前端提交筛查 → 校验档案权限 → 读取药品/成分/过敏史/已审核规则 → 取最高风险并保存 → 返回报告。异常分支在页脚列出，均不返回“安全”。</p>
+<figure class="figure">
+  <img src="screenshots/diagram-sequence.png" alt="发起用药过敏筛查顺序图">
+  <figcaption><b>图 7-1</b>　发起用药过敏筛查顺序图（主成功场景）。实线同步调用、虚线返回、激活条与编号消息符合 UML 规范。</figcaption>
+</figure>
+
+<h2>7.6 数据红线</h2>
+<ul>
+  <li><b>不把未完成当安全：</b>UNKNOWN / INCOMPLETE / NOT_FOUND 必须显式展示“缺什么”，不能显示绿色“安全”。</li>
+  <li><b>不推测：</b>缺失成分、缺失规则、缺失过敏记录时不补默认值，不降低风险等级。</li>
+  <li><b>AI 不判定：</b>AI 只解释已有证据，不得生成“可以吃/不能吃”的新结论，不得替代说明书。</li>
+  <li><b>可追溯：</b>每条命中必须带规则编号、说明书来源、规则版本与报告编号。</li>
+  <li><b>最小必要：</b>只采集完成比对所需的过敏史信息；复诊摘要不含姓名、手机号。</li>
+</ul>
+
+<!-- 08 -->
+<h1 class="section"><span class="num">08 / DATA &amp; API</span>数据与接口</h1>
+
+<h2>8.1 核心数据表</h2>
+<table>
+  <thead><tr><th style="width:24%">表</th><th>用途</th><th style="width:30%">关键字段</th></tr></thead>
+  <tbody>
+    <tr><td class="mono">sys_user</td><td>账号与角色</td><td>user_id、username、password_hash、role_code、account_status</td></tr>
+    <tr><td class="mono">user_profile</td><td>健康档案与归属</td><td>profile_id、owner_user_id、linked_user_id、relation_to_owner、is_default、profile_status</td></tr>
+    <tr><td class="mono">profile_access</td><td>家属/他人授权</td><td>profile_id、user_id、permission_code(VIEW/EDIT)、access_status、granted_by_user_id</td></tr>
+    <tr><td class="mono">profile_allergy</td><td>档案过敏记录</td><td>allergen_id、reaction_desc、severity_code、record_status、source_type、confirmed_date</td></tr>
+    <tr><td class="mono">allergen</td><td>过敏原字典</td><td>allergen_id、allergen_name、category、status</td></tr>
+    <tr><td class="mono">drug</td><td>药品基础信息</td><td>drug_id、generic_name、brand_name、manufacturer、dosage_form、strength、approval_no、label_version</td></tr>
+    <tr><td class="mono">drug_ingredient</td><td>药品成分</td><td>drug_id、ingredient_id、ingredient_type(ACTIVE/EXCIPIENT)、content_desc</td></tr>
+    <tr><td class="mono">ingredient_allergen</td><td>成分—过敏原规则</td><td>rule_id、ingredient_id、allergen_id、match_type、risk_level、review_status、source_id</td></tr>
+    <tr><td class="mono">label_source</td><td>说明书/证据来源</td><td>source_id、document_title、source_type、publisher、revision_date</td></tr>
+    <tr><td class="mono">screening_record</td><td>筛查主记录</td><td>screening_id、profile_id、drug_id、risk_level、match_status、matched_count、created_at</td></tr>
+    <tr><td class="mono">screening_detail</td><td>命中/未命中明细</td><td>detail_id、screening_id、ingredient_name、allergen_name、match_basis、source_title、match_status</td></tr>
+    <tr><td class="mono">audit_log（规划）</td><td>管理端审计</td><td>actor、action、object、ip、result、created_at</td></tr>
+  </tbody>
+</table>
+
+<h2>8.2 已实现接口</h2>
+<table>
+  <thead><tr><th style="width:24%">方法 / 路径</th><th>用途</th><th style="width:30%">鉴权</th></tr></thead>
+  <tbody>
+    <tr><td class="mono">POST /api/auth/login</td><td>登录，返回 JWT 与用户信息</td><td>公开</td></tr>
+    <tr><td class="mono">POST /api/auth/register</td><td>注册并登录</td><td>公开</td></tr>
+    <tr><td class="mono">GET /api/users/me</td><td>当前用户信息</td><td>Bearer Token</td></tr>
+    <tr><td class="mono">GET /api/profiles</td><td>本人档案 + 被授权档案</td><td>Bearer Token</td></tr>
+    <tr><td class="mono">POST /api/profiles</td><td>新建档案</td><td>Bearer Token</td></tr>
+    <tr><td class="mono">GET/PUT/DELETE /api/profiles/{id}</td><td>档案详情、修改、停用</td><td>见权限校验</td></tr>
+    <tr><td class="mono">GET/POST /api/profiles/{id}/allergies</td><td>过敏记录列表、新增</td><td>OWNER / EDIT</td></tr>
+    <tr><td class="mono">PUT/DELETE /api/profiles/{id}/allergies/{aid}</td><td>修改、删除过敏记录</td><td>OWNER / EDIT</td></tr>
+    <tr><td class="mono">GET /api/allergens?keyword=</td><td>过敏原检索</td><td>Bearer Token</td></tr>
+    <tr><td class="mono">GET /api/drugs?keyword=&amp;page=&amp;size=</td><td>药品分页检索</td><td>Bearer Token</td></tr>
+    <tr><td class="mono">GET /api/drugs/{id}</td><td>药品详情、成分、来源</td><td>Bearer Token</td></tr>
+    <tr><td class="mono">POST /api/screenings</td><td>发起筛查</td><td>Bearer Token + 档案权限</td></tr>
+    <tr><td class="mono">GET /api/screenings/{id}</td><td>筛查详情</td><td>Bearer Token + 档案权限</td></tr>
+    <tr><td class="mono">GET /api/screenings?profileId=&amp;page=&amp;size=</td><td>筛查记录分页</td><td>Bearer Token + 档案权限</td></tr>
+  </tbody>
+</table>
+
+<h2>8.3 规划接口（管理端 / 家属授权）</h2>
+<table>
+  <thead><tr><th style="width:34%">建议接口</th><th>用途</th><th style="width:18%">状态</th></tr></thead>
+  <tbody>
+    <tr><td class="mono">GET/POST/PUT /api/admin/drugs</td><td>药品与成分维护</td><td><span class="tag tag--plan">规划</span></td></tr>
+    <tr><td class="mono">GET/POST/PUT /api/admin/allergens</td><td>过敏原字典维护</td><td><span class="tag tag--plan">规划</span></td></tr>
+    <tr><td class="mono">GET/POST/PUT /api/admin/rules</td><td>规则创建、审核、发布</td><td><span class="tag tag--plan">规划</span></td></tr>
+    <tr><td class="mono">GET /api/admin/screenings</td><td>筛查记录只读检索</td><td><span class="tag tag--plan">规划</span></td></tr>
+    <tr><td class="mono">GET /api/admin/logs</td><td>操作日志</td><td><span class="tag tag--plan">规划</span></td></tr>
+    <tr><td class="mono">POST /api/profiles/{id}/access</td><td>按手机号/用户名邀请家属，指定 VIEW/EDIT</td><td><span class="tag tag--plan">规划 P4b</span></td></tr>
+    <tr><td class="mono">GET /api/profiles/{id}/access</td><td>授权列表</td><td><span class="tag tag--plan">规划 P4b</span></td></tr>
+    <tr><td class="mono">DELETE /api/profiles/{id}/access/{accessId}</td><td>撤回授权</td><td><span class="tag tag--plan">规划 P4b</span></td></tr>
+  </tbody>
+</table>
+
+<h2>8.4 关键数据流</h2>
+<ol>
+  <li>用户端 Axios 拦截器附加 <span class="mono">Authorization: Bearer &lt;token&gt;</span>。</li>
+  <li>后端解析 JWT，得到当前 userId；服务层校验档案所有权或 <span class="mono">profile_access</span>。</li>
+  <li>筛查服务读取药品、成分、过敏记录与 APPROVED 规则，生成主记录与明细。</li>
+  <li>返回 ScreeningView；前端渲染报告，不自行计算风险等级。</li>
+</ol>
+
+<h2>8.5 统一错误与前端处理</h2>
+<table>
+  <thead><tr><th style="width:12%">状态码</th><th style="width:30%">场景</th><th>前端处理</th></tr></thead>
+  <tbody>
+    <tr><td class="mono">400</td><td>参数格式错误、缺少必填字段</td><td>字段级提示，保留已输入内容，不整页报错。</td></tr>
+    <tr><td class="mono">401</td><td>未登录、Token 过期</td><td>清除本地会话，跳转登录页，登录后回到原页面。</td></tr>
+    <tr><td class="mono">403</td><td>无档案权限、非管理员访问管理接口</td><td>提示“无权查看该档案”，不展示任何档案内容，不泄露存在性。</td></tr>
+    <tr><td class="mono">404</td><td>药品/筛查记录不存在</td><td>显示空状态与返回入口；不推测为“安全”。</td></tr>
+    <tr><td class="mono">409</td><td>重复档案、规则已被审核、状态冲突</td><td>说明冲突原因，提示刷新或改用其他名称/操作。</td></tr>
+    <tr><td class="mono">422</td><td>药品歧义、成分缺失、无已审核规则</td><td>展示具体缺失项与候选药品，允许重新筛查。</td></tr>
+    <tr><td class="mono">500</td><td>服务异常</td><td>通用错误 + 重试按钮；不展示缓存中的旧结论冒充新结果。</td></tr>
+  </tbody>
+</table>
+
+<!-- 09 -->
+<h1 class="section"><span class="num">09 / NON-FUNCTIONAL</span>非功能需求</h1>
+
+<h2>9.1 安全与隐私</h2>
+<ul>
+  <li>密码使用 BCrypt 哈希存储；JWT 有效期 2 小时；接口统一 Bearer Token 鉴权。</li>
+  <li>过敏史属于敏感个人信息：采集前单独同意；仅用于成分比对；不向第三方提供；不用于广告或用户画像。</li>
+  <li>档案、过敏记录、筛查详情均做所有权/授权校验；越权返回 403，不泄露资源存在性。</li>
+  <li>管理端查询、导出、规则变更与授权变更写入审计日志；日志只追加。</li>
+  <li>复诊摘要不包含姓名、手机号等身份信息；导出的报告需用户主动触发。</li>
+</ul>
+
+<h2>9.2 可用性与无障碍</h2>
+<ul>
+  <li>风险四重编码：颜色 + 文字 + 形状 + 字号；不依赖单一颜色传达风险。</li>
+  <li>触控目标不小于 44×44px；键盘焦点可见；链接与按钮有明确 hover/focus 状态。</li>
+  <li>支持“减弱动态”与“长辈模式”；动画可跳过，终态信息完整。</li>
+  <li>空状态、加载状态、错误状态均有明确文案；错误不吞掉，给出下一步操作。</li>
+</ul>
+
+<h2>9.3 性能与兼容</h2>
+<ul>
+  <li>列表分页：药品每页 10 条、筛查记录每页 10 条；候选最多 20 条，避免一次渲染过多。</li>
+  <li>首屏优先展示结论与证据；非关键图表延后加载。</li>
+  <li>兼容 Chrome / Edge 最近两个大版本；断点 1440 / 1024 / 768 / 390。</li>
+  <li>目标：本地环境接口 P95 小于 500ms；页面无横向滚动；控制台无红色错误。</li>
+</ul>
+
+<h2>9.4 可维护与可追溯</h2>
+<ul>
+  <li>规则、说明书来源、筛查记录均保留版本或快照；历史报告不因知识库更新而改变。</li>
+  <li>风险文案、颜色、形状统一由前端映射表维护，禁止页面内散落硬编码。</li>
+  <li>管理端与用户端共用风险四态语义，避免同一等级出现两套说法。</li>
+</ul>
+
+<!-- 10 -->
+<h1 class="section"><span class="num">10 / SCREEN INDEX</span>界面原型索引</h1>
+<p>以下截图均位于 <span class="mono">docs/interface-design/screenshots/</span>。用户端与移动端为真实运行截图；管理端为高保真原型截图。</p>
+<table>
+  <thead><tr><th style="width:10%">编号</th><th style="width:12%">端</th><th style="width:26%">页面</th><th style="width:30%">文件</th><th>状态</th></tr></thead>
+  <tbody>
+    <tr><td>图 4-1</td><td>用户 Web</td><td>登录</td><td class="mono">user-login.png</td><td><span class="tag tag--done">已实现</span></td></tr>
+    <tr><td>图 4-2</td><td>用户 Web</td><td>单独同意</td><td class="mono">user-consent.png</td><td><span class="tag tag--done">已实现</span></td></tr>
+    <tr><td>图 4-3</td><td>用户 Web</td><td>我的档案</td><td class="mono">user-profile.png</td><td><span class="tag tag--done">已实现</span></td></tr>
+    <tr><td>图 4-4</td><td>用户 Web</td><td>查药品</td><td class="mono">user-search.png</td><td><span class="tag tag--done">已实现</span></td></tr>
+    <tr><td>图 4-5</td><td>用户 Web</td><td>候选药品</td><td class="mono">user-candidates-list.png</td><td><span class="tag tag--done">已实现</span></td></tr>
+    <tr><td>图 4-6</td><td>用户 Web</td><td>筛查报告</td><td class="mono">user-result.png</td><td><span class="tag tag--done">已实现</span></td></tr>
+    <tr><td>图 4-7</td><td>用户 Web</td><td>筛查记录</td><td class="mono">user-records.png</td><td><span class="tag tag--done">已实现</span></td></tr>
+    <tr><td>图 5-1</td><td>管理端</td><td>管理员登录</td><td class="mono">admin-login.png</td><td><span class="tag tag--plan">原型</span></td></tr>
+    <tr><td>图 5-2</td><td>管理端</td><td>运行总览</td><td class="mono">admin-dashboard.png</td><td><span class="tag tag--plan">原型</span></td></tr>
+    <tr><td>图 5-3</td><td>管理端</td><td>药品知识库</td><td class="mono">admin-drugs.png</td><td><span class="tag tag--plan">原型</span></td></tr>
+    <tr><td>图 5-4</td><td>管理端</td><td>过敏原字典</td><td class="mono">admin-allergens.png</td><td><span class="tag tag--plan">原型</span></td></tr>
+    <tr><td>图 5-5</td><td>管理端</td><td>交叉反应规则</td><td class="mono">admin-rules.png</td><td><span class="tag tag--plan">原型</span></td></tr>
+    <tr><td>图 5-6</td><td>管理端</td><td>筛查记录</td><td class="mono">admin-screenings.png</td><td><span class="tag tag--plan">原型</span></td></tr>
+    <tr><td>图 5-7</td><td>管理端</td><td>用户与档案</td><td class="mono">admin-users.png</td><td><span class="tag tag--plan">原型</span></td></tr>
+    <tr><td>图 5-8</td><td>管理端</td><td>操作日志</td><td class="mono">admin-logs.png</td><td><span class="tag tag--plan">原型</span></td></tr>
+    <tr><td>图 6-1a</td><td>移动 H5</td><td>登录</td><td class="mono">mobile-login.png</td><td><span class="tag tag--done">已实现</span></td></tr>
+    <tr><td>图 6-1b</td><td>移动 H5</td><td>我的档案</td><td class="mono">mobile-profile.png</td><td><span class="tag tag--done">已实现</span></td></tr>
+    <tr><td>图 6-1c</td><td>移动 H5</td><td>筛查报告</td><td class="mono">mobile-result.png</td><td><span class="tag tag--done">已实现</span></td></tr>
+    <tr><td>—</td><td>移动 H5</td><td>查药 / 记录</td><td class="mono">mobile-search.png / mobile-records.png</td><td><span class="tag tag--done">已实现</span></td></tr>
+  </tbody>
+</table>
+
+<!-- 11 -->
+<h1 class="section"><span class="num">11 / ROADMAP</span>实现范围与后续计划</h1>
+
+<h2>11.1 本期已完成</h2>
+<ul>
+  <li>用户端完整链路：登录/注册、单独同意、档案、过敏史、查药、候选、筛查、报告、记录。</li>
+  <li>结构化规则筛查：APPROVED 规则、四态结论、命中明细、交叉链路、说明书来源、报告编号。</li>
+  <li>Evidence Ledger 设计系统：纸墨色、四段风险尺、判定印章、账线表、AI 边注、移动底栏。</li>
+  <li>无障碍与偏好：默认/完整、减弱动态、长辈模式、导航收起、工具抽屉。</li>
+  <li>管理端高保真原型：总览、药品、过敏原、规则、筛查、用户、日志、登录（未接后端）。</li>
+</ul>
+
+<h2>11.2 规划</h2>
+<table>
+  <thead><tr><th style="width:14%">阶段</th><th style="width:26%">内容</th><th>验收要点</th></tr></thead>
+  <tbody>
+    <tr><td>P4b</td><td>家属授权</td><td>按手机号邀请、VIEW/EDIT、撤回即时生效、越权 403、查看审计。</td></tr>
+    <tr><td>P5</td><td>管理端接口</td><td>药品/过敏原/规则 CRUD、双人审核、筛查只读追溯、操作日志。</td></tr>
+    <tr><td>P6</td><td>用药记录与 AI 解释</td><td>记录实际用药与反应；AI 只解释已有证据，不参与判定。</td></tr>
+    <tr><td>F08</td><td>同意记录服务端化</td><td>同意版本、签署时间、撤回记录可审计。</td></tr>
+  </tbody>
+</table>
+
+<h2>11.3 明确不做</h2>
+<ul>
+  <li>不做诊断、处方、剂量推荐；不替代医生或药师。</li>
+  <li>不声称覆盖全部过敏原；未收录/未命中明确说明。</li>
+  <li>不让 AI 生成风险结论；不做“AI 说可以吃”的表达。</li>
+</ul>
+
+<!-- 12 -->
+<h1 class="section"><span class="num">12 / ACCEPTANCE</span>界面验收清单</h1>
+<p>以下清单用于本阶段交付前的自检，也可作为教师验收时的逐项依据。</p>
+<ul class="checklist">
+  <li>用户端 7 个核心页面（登录、同意、档案、查药、候选、结果、记录）均可打开，无控制台红色错误。</li>
+  <li>1440 / 1024 / 390 三档无横向滚动；移动端底部标签栏不遮挡主操作。</li>
+  <li>风险四级颜色、文字、形状、字号一致；「未完成」不被写成「安全」。</li>
+  <li>结果页首屏可见判定、标尺与命中证据；每条证据可回溯到说明书来源与规则编号。</li>
+  <li>档案页明确标注家属授权未接入；不伪造已授权成员或权限。</li>
+  <li>结果页与记录页明确标注用药记录、AI 未接入；不展示伪造数据。</li>
+  <li>管理端 8 张截图完整：登录、总览、药品、过敏原、规则、筛查、用户、日志。</li>
+  <li>管理端原型与用户端设计语言一致：纸墨、印章、账线、四段尺；不是通用 Dashboard 模板。</li>
+  <li>管理端「待审规则」「数据质量」「权限/授权」状态标注清楚，不把原型当已实现。</li>
+  <li>PDF 中图片清晰、无拉伸；表格不跨页断裂；章节编号连续；截图索引与实际文件一致。</li>
+  <li>文档明确已实现/规划边界；不夸大 AI 能力；不给出诊断或剂量建议。</li>
+</ul>
+
+<p class="small" style="margin-top:14pt">— 文档结束 —</p>
+
+</body>
+</html>

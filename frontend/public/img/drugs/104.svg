@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="450" viewBox="0 0 600 450" role="img" aria-label="青霉素V钾片">
+  <rect width="600" height="450" fill="#F2EFE6"/>
+  <rect x="1" y="1" width="598" height="448" fill="none" stroke="#D9D2C2" stroke-width="2"/>
+  <rect x="1" y="1" width="598" height="46" fill="#191E1B"/>
+  <text x="26" y="30" font-family="'SFMono-Regular',Consolas,monospace" font-size="13" letter-spacing="3" fill="#F2EFE6">药安鉴 · 药盒示意</text>
+  <text x="574" y="30" text-anchor="end" font-family="'SFMono-Regular',Consolas,monospace" font-size="12" letter-spacing="2" fill="#8E968F">NO.104</text>
+  <g font-family="'Noto Sans SC','Microsoft YaHei','PingFang SC',sans-serif" font-weight="700" font-size="38" fill="#191E1B" text-anchor="middle">
+    <text x="300" y="210"><tspan x="300" dy="0">青霉素V钾片</tspan></text>
+  </g>
+  <text x="300" y="292" text-anchor="middle" font-family="'Noto Sans SC','Microsoft YaHei',sans-serif" font-size="17" letter-spacing="2" fill="#5E6A61">苯氧甲基青霉素</text>
+  <text x="300" y="326" text-anchor="middle" font-family="'SFMono-Regular',Consolas,monospace" font-size="13" letter-spacing="1" fill="#8C8578">片剂　·　0.25g*24片</text>
+  <line x1="60" y1="352" x2="540" y2="352" stroke="#D9D2C2" stroke-width="1"/>
+  <text x="300" y="392" text-anchor="middle" font-family="'Noto Sans SC','Microsoft YaHei',sans-serif" font-size="13" letter-spacing="6" fill="#B32E24">示意图片 · 非实拍</text>
+</svg>

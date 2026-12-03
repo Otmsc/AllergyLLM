@@ -27,14 +27,14 @@
 | 第七阶段 | 后端工程开发 | **部分完成** | 阶段 2 交付认证/档案/过敏记录；阶段 3 交付药品知识库查询、规则引擎与筛查落库；2026-12-01 交付用药记录与过敏反应日志接口、家属绑定接口与 AI 辅助建议接口；同日交付管理端 `/api/admin/**`（用户分页与启停、药品分页/新增/编辑、药品-成分关联、成分与过敏原查询、规则列表/新建/审核、统计），所有知识库写操作写入 `knowledge_audit_log`；2026-12-02 新增 `/api/assistant/status`、`/api/assistant/chat`（知识库检索 + `ScreeningService.evaluate` 只读比对 + 可选模型降级）；缺外部模型真实调用复验（无 API Key） |
 | 第八阶段 | 前后端联调与 AI 功能接入 | **部分完成** | 核心链路（登录→单独同意→档案→查药→候选→结果→记录）已在 1440/1024/390 三档浏览器实测通过，无横向滚动；用药/反应记录、家属绑定与 AI 建议均通过真实接口冒烟；2026-12-01 管理端真实接口闭环通过（8084）：普通用户访问 `/api/admin/**` 返回 403、匿名 401；新增药品→关联成分→新建规则审核前筛查 UNKNOWN→审核通过后 MATCHED/HIGH→驳回正常；2026-12-02 AI 助手真实接口与 1440/390 浏览器验收通过（无 Key 降级为本地模板，外部模型未真实调用）；管理端页面浏览器验收尚未执行 |
 | 第九阶段 | 系统测试与优化 | **已完成** | 2026-12-02 交付 `docs/testing/TEST_REPORT.md`：`mvn test` 76/76、前端 `npm run build` 通过、真实接口回归 53/53、数据库一致性核查通过、用户端与管理端 6 个页面浏览器验收通过；修复非法日期 500、共享档案权限视角、管理端表格溢出 3 个 P2 缺陷并复测 |
-| 第十阶段 | 部署、文档整理与答辩 | **尚未开始** | 无 Docker 配置、无部署验证、无答辩材料 |
+| 第十阶段 | 部署、文档整理与答辩 | **部分完成**（部署已完成并实测验收，文档整理/答辩未开始） | 2026-12-03 AI 阶段八完成云服务器部署：Docker Compose 三容器（mysql/backend/nginx）上线阿里云 101.37.241.65，公网 `http(s)://101.37.241.65/yaoanjian/` 可访问，上线检查 16/16 通过，备份恢复演练与回滚演练通过，见 `docs/deployment/DEPLOYMENT_ACCEPTANCE.md`；仍缺课程报告整合与答辩材料 |
 
 **阶段 0（工程初始化）已完成并通过验收**：Git 仓库、目录骨架 `backend/ frontend/ deploy/ docs/`、`.gitignore`、`README.md`；首次提交 `eb058d8`。阶段 1 成果已合并入 `develop` 并打标签 `v0.1.0`，2026-11-25 推送至远程仓库（`develop`、`feature/stage-1-design`、`v0.1.0` 已同步；`main` 尚未创建，待确认是否启用保护分支）。
 
 ## 3. 当前整体进度
 
-- **所处阶段**：用户端核心闭环、v5 BLISTER 视觉、用药/反应记录、家属绑定、AI 辅助建议、管理端与阶段九系统测试均已完成并通过真实接口与浏览器验证；当前进入「Docker 化与部署文档 → 答辩材料」推进阶段（云服务器信息待提供，未执行远程操作），残余问题统一登记在 `BUG_TRACKER.md`。2026-12-03 另完成 AI 助手阶段一架构设计、阶段二知识图谱、阶段三混合 RAG、阶段四大模型服务/基础问答、**阶段五药物过敏 AI Agent（单 Agent + 受控工具调用）与阶段六前端助手体验（流式对话/风险卡片/证据/确认写入/历史会话）**；阶段五已交付 7 个白名单工具、确定性调度、审计与待确认写入（173/173 单测 + 48/48 真实接口），阶段六已交付前端页面与三组件（25/25 前端单测 + 三组浏览器验收），**等待人工验收**，审核前不进入阶段七评测与安全。
-- **完成比例（按阶段计）**：10 个阶段中 4 个已完成（第一、第四、第五、第九）、4 个部分完成、2 个未开始（第八阶段部署联调已具备本地验收证据，第十阶段未开始）；核心闭环与管理端均已可运行，系统测试已通过，仍缺部署与答辩交付物。
+- **所处阶段**：用户端核心闭环、v5 BLISTER 视觉、用药/反应记录、家属绑定、AI 辅助建议、管理端与阶段九系统测试均已完成；AI 助手阶段一~八全部完成（2026-12-03）：阶段七全链路测试 169/169 通过（P0=0），**阶段八云服务器部署已完成并实测验收**（后端 0.8.0，Docker Compose 三容器上线阿里云 101.37.241.65，上线检查 16/16，备份恢复/回滚演练通过，共存服务无影响）。当前断点：课程阶段十的「文档整理与答辩」未开始；Git 推送与 tag v1.0.0 待用户确认。残余问题统一登记在 `BUG_TRACKER.md`。
+- **完成比例（按阶段计）**：10 个阶段中 4 个已完成（第一、第四、第五、第九）、6 个部分完成（第二、第三、第六、第七、第八、第十；其中第八阶段联调已具备本地与公网验收证据，第十阶段的部署部分已完成并实测验收）；核心闭环、管理端、AI 助手与生产部署均已可运行，仍缺 SRS/架构图与答辩交付物。
 - **对应可行性报告 8 周计划**：约等于第 1 周（需求、数据库、接口设计）基本完成——数据库与接口契约已落地，SRS 与架构图仍缺。
 
 ## 4. 已完成成果（按类型严格区分）
@@ -46,7 +46,7 @@
 | 视觉成果 | AI 助手形象 1 张 | `ai助手小医仙人物形象.png` |
 | 代码成果 | 后端工程 + 前端工程 | 后端 `backend/`（认证、档案、过敏记录、药品知识库、规则引擎与筛查）；前端 `frontend/`（Vue 3 + Vite + Element Plus，7 个用户端路由，当前为 **BLISTER 药板 v5** 设计系统） |
 | 测试成果 | 数据库脚本 + 后端测试 + 接口冒烟 + 浏览器验证 | 历史：库已建（20 表）、`mvn test` 17/17、阶段 2 冒烟 23/23、阶段 3 冒烟 18/18；2026-11-29 Calm Care 新 UI 最终 `npm run build` 通过，真实 API + UI 跑通搜索→筛选→筛查，1440/390 共 14 个页面状态无横向滚动、无控制台错误；同日 BLISTER v5 再次构建通过，真实 API 验证命中与未命中两类样本，1440/430 截图核查通过；2026-12-02 阶段九 `mvn test` 76/76、真实接口回归 53/53、6 个页面浏览器验收通过，详见 `docs/testing/TEST_REPORT.md`；2026-12-03 阶段三 RAG 新增 16 个单测（全量 116/116）、20 条领域测试集 20/20、Recall@5=1.0、MRR=1.0、准确率=1.0、P95=128ms，详见 `AI_RAG_EVALUATION.md` |
-| 部署成果 | **无** | 无 Dockerfile / compose / 部署说明 |
+| 部署成果 | 生产环境 Docker 化部署 + 运维脚本 + 部署文档（2026-12-03，AI 阶段八） | `deploy/`（backend/frontend Dockerfile、docker-compose.prod.yml、宿主 nginx 增量片段、.env.example、init/migrations V002-V007、知识种子、server-setup/deploy/backup/restore/healthcheck 脚本、本地 upload/smoke-test）；`docs/deployment/DEPLOYMENT_GUIDE.md`、`SERVER_OPERATIONS.md`、`DEPLOYMENT_CHECKLIST.md`（全勾选）、`DEPLOYMENT_ACCEPTANCE.md`、`stage8_smoke_results.json`；公网 `http(s)://101.37.241.65/yaoanjian/` 实测 16/16 通过 |
 
 ## 5. 尚未完成的任务
 
@@ -60,9 +60,9 @@
 8. ~~AI 接入（API 封装、提示词模板、降级、调用记录）~~（2026-12-01 已完成：模板降级 + 可选 OpenAI 兼容模型 + `ai_advice_record` 留痕）。
 9. ~~测试用例与执行记录（功能、异常、越权、边界）~~（2026-12-02 已完成，见 `docs/testing/TEST_REPORT.md`）。
 10. ~~家属账号绑定与授权（F09）~~（2026-12-01 已完成：无状态邀请码、成员管理、权限变更与撤销）。
-11. Docker 化、部署演练、备份恢复验证。
+11. ~~Docker 化、部署演练、备份恢复验证~~（2026-12-03 AI 阶段八已完成：生产部署 + 备份恢复演练 + 回滚演练，见 `docs/deployment/DEPLOYMENT_ACCEPTANCE.md`）。
 12. 课程报告整合、答辩 PPT、演示脚本。
-13. AI 助手阶段四 Agent 与工具层（阶段四基础问答审核通过后启动）；后续为阶段六前端助手体验、阶段七独立金标评测、阶段八部署运维。
+13. ~~AI 助手阶段四~八~~（2026-12-03 全部完成：基础问答、Agent、前端助手体验、阶段七测试验收 169/169、阶段八云部署）；后续为课程阶段九文档与答辩、BUG-021/022 覆盖缺口补充。
 
 ## 6. 后续开发路线
 
@@ -115,8 +115,8 @@
 | 阶段五（用户重排） | 药物过敏 AI Agent（单 Agent + 受控工具调用） | **已完成，待人工验收** | `AI_AGENT_ARCHITECTURE.md`、`AI_AGENT_TOOLS.md`、`AI_AGENT_SECURITY.md`、`V005__agent_tool_audit.sql`、`backend/src/main/java/com/hnucm/allergy/agent/**`、`scripts/verify_agent.ps1`、`mvn test` 173/173、真实接口 48/48 |
 | 阶段五 | 会话、LLM 编排与流式（SSE） | **部分完成**（会话/编排/SSE/降级已在重排后的阶段四交付；引用编号校验与幻觉评测留待后续） | 第 7 节 |
 | 阶段六 | 前端助手体验（流式、引用、会话） | **已完成（2026-12-03），待人工验收** | `AssistantView.vue` 重写（对话首页/流式对话/风险卡片/证据/确认写入/历史会话）、`frontend/src/api/ai.js`（SSE fetch 流式+取消/超时/重试）、`components/assistant/*` 三组件、25 个前端单测、浏览器三组验收通过；后端 V006 增 `risk_details_json`/`evidence_json` 结构化风险与证据快照，版本 0.7.0 |
-| 阶段七 | 评测、安全与性能（金标、红队、压测） | 未开始 | 第 9 节 |
-| 阶段八 | 部署与运维（Docker/Nginx/HTTPS/备份） | 未开始 | 第 10 节 |
+| 阶段七 | 评测、安全与性能（金标、红队、压测） | **已完成，验收通过（2026-12-03）** | 真实接口断言 169/169、P0=0/P1=0、BUG-020 修复后 0.7.1；`docs/testing/AI_TEST_PLAN/AI_TEST_REPORT/AI_SECURITY_REVIEW/AI_MEDICAL_SAFETY_REVIEW.md`、DEC-033 |
+| 阶段八 | 部署与运维（Docker/Nginx/HTTPS/备份） | **已完成，部署实测验收通过（2026-12-03）** | 后端 0.8.0 三容器上线阿里云 101.37.241.65（增量共存，不破坏 MiShop/TCM）；上线检查 16/16、备份恢复演练与回滚演练通过、日志密钥 0 泄露；HTTPS 为自签名 IP 证书（无域名，如实标注）；`docs/deployment/DEPLOYMENT_ACCEPTANCE.md`、DEC-034；推送与 tag v1.0.0 待用户确认 |
 
 ## 9. 更新记录
 
@@ -160,3 +160,6 @@
 | 2026-12-03 | 按用户要求提交本地与远程仓库：`.gitignore` 补充工作区临时目录与非本项目文件（600 个文件入库）；`feature/stage-4-frontend` 推送 origin 并 `develop` 快进至 `22abf66`（阶段 5-9 + AI 助手阶段一~五全部成果）。随后启动阶段六 |
 | 2026-12-03 | 完成 AI 助手阶段六「Vue 3 AI 助手前端开发与业务集成」：后端 V006 迁移增 `risk_details_json`/`evidence_json`（36 表不变，消息表增两列），`AgentReplyView` 增 `riskDetails`/`evidence`/工具调用明细 data，`MessageView` 同步暴露历史风险卡片与证据，版本 0.7.0（`mvn test` 173/173 保持全绿）；前端重写 `AssistantView.vue`（对话首页：欢迎语/常见问题/药品查询与风险筛查快捷入口/输入框/对话历史入口；对话界面：流式输出/Markdown（marked+DOMPurify 消毒）/复制/重新生成/停止生成/错误重试/历史会话切换）、新增 `components/assistant/RiskResultCard.vue`（四态风险卡片：命中成分/关联过敏原/依据/来源/需核实信息/「未命中≠安全」）、`EvidencePanel.vue`（可展开证据：来源/标题/片段/审核状态）、`ConfirmCard.vue`（待确认内容展示→明确确认→已写入/失败结果）、`api/ai.js`（统一封装：Agent chat/SSE fetch 流式（AbortController 停止、180s 超时、断线错误重试）/会话 CRUD/工具列表/审计）、`utils/markdown.js`（XSS 消毒）；vitest 前端测试 25/25（SSE 解析 6、Markdown 消毒 4、风险卡片 5、证据 3、确认卡片 5）；`npm run build` 通过；浏览器验收三组全过（首页六元素、流式对话与工具摘要、风险卡片四要素、证据展开、待确认→确认写入 WRITE SUCCESS、历史抽屉与切换、控制台无报错、390px 断点样式核实无横向溢出）；测试数据已清理（会话/审计/草稿/用药记录归零）。**完成后停止，等待人工验收** |
 | 2026-12-03 | 阶段六代码提交并推送远程仓库：提交 `64b7489`（V006 迁移、后端 riskDetails/evidence 扩展、前端页面与三组件、API/SSE 封装、vitest 测试与文档，共 26 个文件）；`feature/stage-4-frontend` 与 `develop`（快进 `22abf66..64b7489`）均推送 origin 成功。工作区干净，等待人工验收 |
+| 2026-12-03 | 「开发前构思说明」规则写入必读文档 `.trae/skills/project-handover/SKILL.md` §1b：每次功能开发前必须先说明方案、技术选型、环境配置、新建/修改文件及位置、技术原理，再进入编码 |
+| 2026-12-03 | 完成 AI 助手阶段七「全链路测试与安全验收」（验收通过）：真实接口断言 **169/169**——`mvn test` **174/174**、`verify_agent` 48/48（0.7.1 回归）、`verify_knowledge_graph` 16/16、`verify_ai_chat` 34/34、`evaluate_rag` 20/20（Recall@5=1.0、MRR=1.0、P95=137ms，阈值对比 0.05/0.10/0.20/0.30 后保留默认 0.10）、`verify_stage7` **35/35**（医疗 M01-M10 15 断言 + 安全 S01-S09 + 性能 P01-P08 实采 + 异常）、`verify_stage7_exceptions` **16/16**（LLM 不可达/错误 Key/无 Key/Embedding 不可达故障注入，规则引擎均不受影响）。发现并修复唯一产品缺陷 **BUG-020**（P2：缺必填参数 500→400，`GlobalExceptionHandler`，版本 **0.7.1**，含单测+S09 回归）；P0=0、P1=0。性能实采：药品查询 P95=57ms、LLM P95≈1.7s、并发 20 错误 0、内存 <700MB。测试数据清理：TEST-KG 残留物理删除（含 1 篇污染索引的 APPROVED 文档）、236 条测试会话软删除，`TEST-%` 归零。交付 `docs/testing/AI_TEST_PLAN/AI_TEST_REPORT/AI_SECURITY_REVIEW/AI_MEDICAL_SAFETY_REVIEW.md` + 明细 JSON + 2 个可重复验证脚本；覆盖缺口与已知限制登记 BUG-021/022。**阶段七结束按要求停止，不部署** |
+| 2026-12-03 | 完成 AI 助手阶段八「云服务器部署」（部署实测验收通过）：确认仓库 `http://106.53.194.250:90/202401020204/AllergyLLM.git` 与服务器阿里云 ECS 101.37.241.65（Alibaba Cloud Linux 3，2vCPU/1.8GB+2GB swap，ssh 别名 xiaomi-server），固定事实写入必读文档 SKILL.md §〇。后端升级 **0.8.0**（引入 actuator 健康检查、移除 JWT 默认密钥、新增 application-prod.yml、CORS 环境变量化）；前端支持 `/yaoanjian/` 子路径构建。交付 `deploy/` 全套（Dockerfile x2、docker-compose.prod.yml、宿主 nginx 增量片段、.env.example、init+V002-V007 迁移、知识种子 gz、server-setup/deploy/backup/restore/healthcheck/init-accounts 脚本、本地 upload/smoke-test）与 `docs/deployment/` 四份文档。生产三容器（mysql:8.0.34 仅内网 / backend / nginx）healthy，公网 `http(s)://101.37.241.65/yaoanjian/` 上线检查 **16/16** 通过（登录/健康/药品/DeepSeek 真实调用/RAG/Agent+审计/越权 401-403-404/筛查 MATCHED-HIGH/SSE done/HTTPS）；36 表、知识种子与本地逐表一致（139 药/203 成分/122 过敏原/101 文档/1185 分段）；备份 cron + 独立库恢复演练（8 表行数相等）+ 回滚演练通过；日志密钥 0 泄露；MiShop/TCM 共存服务回归正常。修复 BUG-023（P1 schema 漂移→V007）、BUG-024（P2 dash 健康检查）、BUG-025（P2 restore.sh 引号）；已知限制如实登记（自签名 IP 证书无域名 HTTPS、备份同盘无异地、1.8GB 共享内存、本地哈希嵌入）。本地提交完成，**推送与 tag v1.0.0 待用户确认**；按要求阶段八结束后停止 |

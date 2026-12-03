@@ -56,7 +56,7 @@ export function agentChatStream(payload, callbacks) {
     }
   }
 
-  fetch('/api/ai/agent/chat/stream', {
+  fetch(`${import.meta.env.VITE_API_BASE || '/api'}/ai/agent/chat/stream`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -68,7 +68,7 @@ export function agentChatStream(payload, callbacks) {
     .then((response) => {
       if (!response.ok) {
         if (response.status === 401) {
-          window.location.href = '/login'
+          window.location.href = `${import.meta.env.BASE_URL}login`
           return
         }
         return response.json().then((body) => fail(body?.message || `服务返回 ${response.status}`))

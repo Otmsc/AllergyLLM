@@ -1,7 +1,7 @@
 # 当前交接上下文（CURRENT_CONTEXT）
 
 > 更新时间：2026-12-03
-> 当前阶段：阶段九「系统测试与优化」已完成并通过验收；AI 助手阶段一架构设计、阶段二药物知识库与知识图谱、阶段三混合 RAG 已完成；AI 助手阶段四「大模型服务与 AI 基础问答」已完成、**等待人工审核**；AI 助手阶段五「药物过敏 AI Agent（单 Agent + 受控工具调用）」已完成、**等待人工验收**；AI 助手阶段六「Vue 3 AI 助手前端开发与业务集成」已完成（2026-12-03）、**等待人工验收**；阶段十「部署、文档整理与答辩」待推进（云服务器信息待提供）
+> 当前阶段：AI 助手阶段一~八**全部完成**（2026-12-03）。阶段七全链路测试验收通过（169/169，P0=0）；**阶段八云服务器部署已完成并实测验收**（后端 **0.8.0**，Docker Compose 三容器上线阿里云 101.37.241.65，公网上线检查 16/16，备份恢复/回滚演练通过，见 `docs/deployment/DEPLOYMENT_ACCEPTANCE.md`、DEC-034）。课程阶段十的「文档整理与答辩」未开始；Git 推送与 tag v1.0.0 待用户确认。按要求阶段八结束后停止
 > 权威依据：`PROJECT_OVERVIEW.md`、`PROJECT_PROGRESS.md`、本文件、`DEVELOPMENT_LOG.md`、`BUG_TRACKER.md`
 > 系统名称：**药安鉴**（2026-11-29 由「药安查」更名）
 
@@ -9,10 +9,15 @@
 
 项目 Vue 3 前端（用户端 8 路由 + 管理端 6 页面）已按 BLISTER 原型完成，保留 Spring Boot、MySQL、JWT 与全部业务逻辑。2026-12-01 依次补齐 F08 用药/反应记录、P4b 家属绑定、P5 AI 辅助建议与 P6 管理端：管理员可完成「新增药品 → 关联成分 → 审核规则 → 用户端生效」闭环；2026-12-02 管理端概览增加 ECharts 饼图并新增跨档案「用药记录」查询页；同日完成阶段九系统测试：后端单测 76/76、真实接口回归 53/53、数据库一致性核查与 6 个页面浏览器验收全部通过，修复 3 个 P2 缺陷，报告见 `docs/testing/TEST_REPORT.md`。同日交付《界面设计文档》`docs/interface-design/药安鉴_界面设计文档.docx`（V1.1：37 页、9 章、19 张真实运行截图，已含 AI 助手页，见 DEC-023/025）。2026-12-02 新增顶部导航「AI 助手」：本地知识库检索 + 规则引擎只读比对，可选外部大模型改写，未配置或调用失败时自动降级为知识库模板（DEC-024）。2026-12-03 完成 AI 助手阶段一「项目分析与总体架构设计」（5 份文档 + 架构图，待人工审核，**未编码**），目标架构为知识图谱 + 混合 RAG + LLM + 单 Agent + 独立规则引擎，见 `docs/ai-assistant/`。2026-12-03 完成 AI 助手阶段二「药物知识库与知识图谱开发」：V002 迁移新增 8 张知识表，10 个 `/api/knowledge/**` 查询接口，CSV/XLSX 导入与错误导出，11 个单测与 16 项真实接口集成断言。同日完成 AI 助手阶段三「药物知识混合 RAG 检索系统」：V003 迁移新增 RAG 文档/分段/版本表，文档上传/解析/清洗/分段/元数据/版本/审核，101 篇种子文档/1185 个分段；BM25 + 向量 + RRF + 图谱增强 + 证据不足与矛盾提示；`POST /api/rag/search`、`GET /api/rag/status` 与 8 个管理端接口；20 条领域测试集 **20/20**、Recall@5=1.0、MRR=1.0、准确率=1.0、P95=128ms。同日完成 AI 助手阶段四「大模型服务与 AI 基础问答」：DeepSeek 接入（Key 仅环境变量、可配置模型/地址/超时、重试与降级）、六类场景 Prompt 独立管理（`prompts.yml`）、V004 会话与消息表、会话 CRUD 与归属校验、`POST /api/ai/chat` 与 SSE 流式 `/api/ai/chat/stream`、回答统一返回 answer/citations/relatedDrugs/riskResult/warning/conversationId；新增 27 个单测（全量 **143/143**），`scripts/verify_ai_chat.ps1` 真实接口 **34/34**（含真实 DeepSeek 多轮问答、无效 Key 降级、注入、SSE），**待人工审核**。同日完成 AI 助手阶段五「药物过敏 AI Agent」：V005 迁移新增工具审计表 `ai_tool_call_log` 与待确认写入草稿表 `agent_pending_write`（数据库 **36 表**），`agent` 包实现 `AgentTool` 统一接口 + `ToolRegistry` 白名单 + 7 个业务工具（药品查询/个人过敏档案/药物成分/风险筛查/知识库检索/用药记录整理/过敏反应记录整理）+ `AgentOrchestrator` 确定性调度（紧急短路、确认写入、注入防护、意图路由、超时/限额、审计、风险一致性）+ 待确认写入两段式流程；接口 `POST /api/ai/agent/chat`、`/chat/stream`（SSE）、`GET /tools`、`GET /audit` 与 `GET /api/admin/agent/audit`；后端升级 **0.6.0**。新增 30 个单测覆盖 12 类场景，全量 `mvn test` **173/173**；`scripts/verify_agent.ps1` 真实接口 **48/48**（筛查 MATCHED/HIGH 来自规则引擎、草稿→确认→真实写入→清理、跨用户档案 DENIED、紧急短路、审计核对、SSE），**等待人工验收**。同日完成 AI 助手阶段六「Vue 3 AI 助手前端开发与业务集成」：后端 V006 迁移新增 `risk_details_json`/`evidence_json` 两列（版本 0.7.0，`mvn test` 173/173）；前端重写 `/assistant`（对话首页 + 流式对话 + 历史会话抽屉），新增 `RiskResultCard`（四态风险卡片）、`EvidencePanel`（可展开证据）、`ConfirmCard`（待确认写入）三组件与 `api/ai.js`（SSE fetch 流式：停止/超时/断线重试）、`utils/markdown.js`（marked + DOMPurify 消毒）；vitest 前端单测 **25/25**、`npm run build` 通过；浏览器验收三组全过（流式回答与工具摘要、风险卡片四要素、证据展开、草稿→确认写入 WRITE SUCCESS、历史切换、控制台无报错、390px 断点无溢出）；测试数据已清理，**等待人工验收**。部署与答辩材料尚未完成；阶段残余问题统一登记在 `BUG_TRACKER.md`。
 
+2026-12-03 完成 AI 助手阶段七「全链路测试与安全验收」：`mvn test` **174/174**、`verify_agent` **48/48**（0.7.1 回归）、`verify_knowledge_graph` 16/16、`verify_ai_chat` 34/34、`evaluate_rag` **20/20**（Recall@5=1.0、MRR=1.0、P95=137ms；阈值 0.05/0.10/0.20/0.30 对比后保留默认 0.10）、`verify_stage7` **35/35**（医疗 M01-M10 / 安全 S01-S09 / 性能实采 / 异常）、`verify_stage7_exceptions` **16/16**（LLM 不可达/错误 Key/无 Key/Embedding 不可达故障注入，规则引擎均不受影响），真实接口断言合计 **169/169**。唯一产品缺陷 **BUG-020**（P2，缺必填参数 500→400）已修复并回归，后端升级 **0.7.1**；P0=0、P1=0。测试数据已清理（TEST-KG 残留物理删除、236 条测试会话软删除、`TEST-%` 归零）。交付 `docs/testing/AI_TEST_PLAN.md`、`AI_TEST_REPORT.md`、`AI_SECURITY_REVIEW.md`、`AI_MEDICAL_SAFETY_REVIEW.md` 与明细 JSON；覆盖缺口/已知限制登记 BUG-021/022。「开发前构思说明」规则已写入 `.trae/skills/project-handover/SKILL.md` §1b。**阶段七结束按要求停止，不部署**（DEC-033）。
+
+2026-12-03 完成 AI 助手阶段八「云服务器部署」（DEC-034）：确认仓库 `http://106.53.194.250:90/202401020204/AllergyLLM.git` 与服务器阿里云 ECS **101.37.241.65**（Alibaba Cloud Linux 3，2vCPU/1.8GB+2GB swap，ssh 别名 `xiaomi-server`；与 MiShop/TCM 共存，增量接入不破坏既有服务），固定事实已写入必读文档 SKILL.md §〇。后端升级 **0.8.0**（actuator 健康检查、移除 JWT 默认密钥、application-prod.yml、CORS 环境变量化），前端支持 `/yaoanjian/` 子路径。生产 `/opt/yaoanjian` 三容器（mysql:8.0.34 仅内网 / backend / nginx）全部 healthy，公网 **`http://101.37.241.65/yaoanjian/`** 与 **`https://101.37.241.65/yaoanjian/`**（自签名 IP 证书，无域名）上线检查 **16/16** 通过；36 表、知识种子与本地逐表一致；备份 cron + 独立库恢复演练（行数比对）+ 回滚演练通过；日志密钥 0 泄露；共存服务回归正常。部署期修复 BUG-023（P1，drug 表 8 字段 schema 漂移→V007 迁移）、BUG-024（P2，dash 不支持 /dev/tcp 健康检查）、BUG-025（P2，restore.sh 引号）。已知限制：无域名 HTTPS、备份同盘无异地、1.8GB 共享内存、本地哈希嵌入（BUG-021/022 承接）。交付 `deploy/` 全套与 `docs/deployment/` 四份文档 + 冒烟明细 JSON。本地提交完成，**推送与 tag v1.0.0 待用户确认**；按要求阶段八结束后停止。
+
 ## B. 运行与验证环境
 
 - 前端：`frontend/`，Vite 开发服务，当前实例 `http://127.0.0.1:5199/`。
-- 后端：`backend/target/allergy-platform-0.7.0.jar`，`http://127.0.0.1:8080`。
+- 后端：最新构建 `backend/target/allergy-platform-0.8.0.jar`（阶段八部署版：actuator + 无 JWT 默认密钥 + prod profile）。日常开发由 IDE `AllergyApplication` 运行配置启动 8080（DEC-032：命令行 jar 与 IDE 二选一，不占用 8080）；前端 5199 代理指向 8080。IDE 进程如早于 0.8.0 编译需重启。
+- **生产环境（2026-12-03 上线）**：`ssh xiaomi-server` → `/opt/yaoanjian`；访问 `http(s)://101.37.241.65/yaoanjian/`（HTTPS 自签名 IP 证书）；API 前缀 `/yaoanjian/api`，健康检查 `/yaoanjian/actuator/health`。生产密钥仅在服务器 `/opt/yaoanjian/.env`（600，不入仓库/文档）；生产账号 admin/demo 口令由用户另行保管（部署会话已单独告知）。运维命令见 `docs/deployment/SERVER_OPERATIONS.md`；**严禁破坏共存服务 MiShop/TCM**。
 - 数据库：本机 MySQL 8.0.34，库 `allergy_llm`（36 表：20 原有 + 8 知识图谱 + 1 知识版本 + 2 RAG + 1 RAG 版本 + 2 AI 会话 + 2 Agent 审计/草稿；`ai_conversation_message` 含 risk_result/risk_details/evidence/tool_calls 四类 JSON 快照列）。
 - 后端启动必须注入环境变量，**密码不写入仓库、不写入本文档**；本机默认 JDK 命令异常，需使用 `C:\Users\tom\.jdks\ms-17.0.19\bin\java.exe`：
 
@@ -34,7 +39,7 @@ $env:JWT_SECRET="<至少 32 字符的随机串>"
 # $env:LLM_BASE_URL="https://api.deepseek.com/v1"
 # $env:LLM_MODEL="deepseek-chat"
 # 未配置 LLM_API_KEY 时基础问答自动降级为本地知识模板
-C:\Users\tom\.jdks\ms-17.0.19\bin\java.exe -jar backend\target\allergy-platform-0.7.0.jar
+C:\Users\tom\.jdks\ms-17.0.19\bin\java.exe -jar backend\target\allergy-platform-0.8.0.jar
 ```
 
 - 前端启动：
@@ -145,8 +150,8 @@ npm run dev -- --host 127.0.0.1 --port 5173
 > 阶段残余问题（含"待验证/未开始"项）统一登记在 `docs/project-management/BUG_TRACKER.md`，此处只列推进方向。
 
 1. ~~**阶段 9 系统测试**~~（2026-12-02 已完成：功能 / 异常 / 越权 / 边界回归 53/53、单测 76/76、管理端/家属绑定/AI 建议/记录页浏览器验收通过，见 `docs/testing/TEST_REPORT.md`）。
-2. **AI 助手阶段审核（当前阻塞点）**：阶段一设计、阶段二知识图谱、阶段三混合 RAG、阶段四大模型服务与基础问答、阶段五药物过敏 AI Agent、阶段六前端助手体验均已完成，等待人工审核/验收。阶段六已交付对话首页/流式对话/风险卡片/证据展示/确认写入/历史会话（vitest 25/25 + 浏览器三组验收）；审核通过后才进入阶段七评测与安全。交付物见 `docs/ai-assistant/`，计划见 `AI_DEVELOPMENT_PLAN.md`。
-3. **阶段 10 部署与答辩**：Docker Compose、环境变量模板、初始化数据、SRS / 架构图 / 课程报告 / 答辩 PPT；云服务器信息未提供前只做本地 Docker 化与部署文档，不执行远程操作。~~界面设计文档~~（2026-12-02 已交付，V1.1 于 2026-12-03 补充 AI 助手页，见 DEC-023/025）。
+2. ~~**AI 助手阶段七评测与安全**~~（2026-12-03 验收通过：169/169、P0=0/P1=0，DEC-033）。~~**AI 助手阶段八云服务器部署**~~（2026-12-03 完成并实测验收：16/16 上线检查、备份恢复/回滚演练通过，DEC-034，`docs/deployment/DEPLOYMENT_ACCEPTANCE.md`）。
+3. **阶段 10 剩余：文档整理与答辩**（部署部分已完成）：SRS / 架构图 / 课程报告整合 / 答辩 PPT / 演示脚本；另有 BUG-021 测试覆盖缺口、BUG-022 语义 Embedding 与规则库扩充、生产 Key 更换与异地备份等运营改进项。~~Docker Compose、环境变量模板、初始化数据~~（阶段八已交付）。~~界面设计文档~~（2026-12-02 已交付，V1.1 于 2026-12-03 补充 AI 助手页，见 DEC-023/025）。
 4. ~~**管理端**~~（2026-12-01 已完成：`/api/admin/**` + `/admin` 五页面 + 真实接口闭环，页面验收见 BUG-012）。
 5. ~~**F08 用药记录 / 反应日志**~~（2026-12-01 已完成）。
 6. ~~**P4b 家属档案绑定**~~（2026-12-01 已完成：5 个接口 + 档案页成员管理）。
@@ -186,6 +191,9 @@ npm run dev -- --host 127.0.0.1 --port 5173
 - 2026-12-03 AI 助手阶段五药物过敏 AI Agent：V005 迁移执行成功，数据库 **36 表**（`ai_tool_call_log`、`agent_pending_write`、`ai_conversation_message.tool_calls_json`）；`agent` 包：`AgentTool`/`ToolRequest`/`ToolResult`/`ToolRegistry` 白名单 + 7 个工具（DRUG_LOOKUP/PROFILE_ALLERGY/INGREDIENT_LOOKUP/RISK_SCREENING/KNOWLEDGE_SEARCH/MEDICATION_DRAFT/REACTION_DRAFT）+ `AgentOrchestrator`（确定性路由、紧急短路、注入防护、确认写入、单工具 3s 超时/单请求 ≤5 次、审计）+ `ToolAuditService` + `PendingWriteService`；接口 `POST /api/ai/agent/chat`、`/chat/stream`、`GET /tools`、`GET /audit`、`GET /api/admin/agent/audit`；prompts.yml 新增 agent 模板，`app.agent` 配置，pom 0.6.0。新增 30 个单测（12 类场景），全量 `mvn test` **173/173**；`scripts/verify_agent.ps1` 真实接口 **48/48**（白名单 7 工具、缺药名追问、筛查 MATCHED/HIGH 且声明以规则引擎为准、档案、药品+成分顺序调用、知识检索、用药草稿→未确认拒绝→确认写入+1→清理、反应草稿→确认写入→清理、紧急 120 不调工具、跨用户档案 DENIED 且不泄露、注入标注、会话审计含脱敏参数、管理端审计、SSE done 含 toolCalls）。数据库核查：审计表含 SUCCESS/DENIED 记录，草稿表 PENDING→EXECUTED 流转正确，消息表含 `tool_calls_json` 快照。详见 DEC-030。
 - 2026-12-03 AI 助手阶段六前端开发与业务集成：后端 V006 迁移新增 `ai_conversation_message.risk_details_json`/`evidence_json`（版本 **0.7.0**，`mvn test` 173/173）；`AgentReplyView` 增 `riskDetails`（四态/命中成分/过敏原/依据/来源/需核实信息）与 `evidence`（来源/标题/片段/审核状态），工具调用明细含草稿结构化 data，`MessageView` 同步暴露（历史会话可重放风险卡片与证据）。前端：重写 `AssistantView.vue`（首页欢迎语/常见问题/药品查询与风险筛查快捷入口/输入框/历史入口；对话界面流式输出/停止生成/复制/重新生成/错误重试；历史会话抽屉切换与删除）；新增 `components/assistant/RiskResultCard.vue`、`EvidencePanel.vue`、`ConfirmCard.vue`；`api/ai.js`（Agent chat + SSE fetch 流式（AbortController 取消、180s 超时、断线提示重试）+ 会话 CRUD）；`utils/markdown.js`（marked + DOMPurify 消毒）；新增依赖 marked/dompurify，devDeps vitest/@vue/test-utils/jsdom。前端单测 **25/25**（SSE 解析 6、Markdown 消毒 4、风险卡片 5、证据 3、确认卡片 5），`npm run build` 通过。浏览器验收（5199 + 8080）：三组全过——首页六元素、流式回答与「工具调用 · DRUG_LOOKUP 成功 / INGREDIENT_LOOKUP 成功」摘要、风险卡片四要素（药品名/状态徽章/命中成分→过敏原/依据来源/脚注）、证据可展开（来源/标题/片段/APPROVED）、待确认记录卡片→确认写入→「WRITE SUCCESS · 已写入」、历史抽屉列出与切换会话、控制台无红色报错；移动端 390px 断点样式核实（单列入口、msg 100% 宽、抽屉全宽）无横向溢出。期间修复：5199 Vite dev server 因写入窗口缺文件致 import-analysis 失败（页面空白），重启并清 `.vite` 缓存后恢复。测试数据已清理（会话/审计/草稿 0，测试用药记录已删除）。详见 DEC-031。
 - 2026-12-03 阶段六代码已提交并推送远程：提交 `64b7489`（26 个文件），`feature/stage-4-frontend` 与 `develop`（快进）均推送 origin 成功；工作区干净。后端 8080 运行 0.7.0、前端 5199 运行最新代码。
+- 2026-12-03 AI 助手阶段七全链路测试：8084 运行 0.7.0 基线→0.7.1 修复版，8085 独立实例做故障注入（不可达 LLM 地址/错误 Key/空 Key/不可达 Embedding）。真实结果：`mvn test` **174/174**（新增缺参 400 回归单测）、`verify_agent` **48/48**、`verify_knowledge_graph` 16/16、`verify_ai_chat` 34/34、`evaluate_rag` **20/20**（P95=137ms，阈值 0.20/0.30 均 19/20 漏召回 Q14 多药品，保留默认 0.10）、`verify_stage7` **35/35**、`verify_stage7_exceptions` **16/16**，合计真实接口断言 **169/169**。性能实采：药品查询 P50=38ms/P95=57ms、LLM 问答 P95≈1.7s、Agent P95≈1.5s、SSE 3/3 done、并发 20 错误 0、内存 434→639-674MB、MySQL Threads_connected=21/max 151。修复 BUG-020（`GlobalExceptionHandler.handleMissingParam`→400 VALIDATION，0.7.1）；修正测试脚本问题 8 项（PS 5.1 编码/断言误设/字段名/SSE 事件格式/管道死锁等）。数据清理：TEST-KG 药品 234/235 及关联数据与 1 篇 APPROVED 状态 RAG 文档 API 停用+SQL 物理删除（分段→文档→药品），`TEST-%` 全库归零，清理后 RAG 终测 20/20；236 条测试会话经 API 软删除归零。未覆盖项如实登记（E03 断连/E05 集成超时/Hikari 指标/金标准与对抗集规模/浸泡测试，BUG-021/022）。详见 DEC-033 与 `docs/testing/` 四份交付文档。
+
+- 2026-12-03 AI 助手阶段八云部署验收（全部公网实测，明细 `docs/deployment/stage8_smoke_results.json`）：三容器 healthy（mysql 129.8MiB/512m、backend 293.6MiB/768m、nginx 3.9MiB/64m，宿主可用内存约 1058MB）；上线检查 16/16——前端 200/132ms、demo 与 admin 登录、错误口令 40101、健康 UP/95ms、药品查询 total=4/125ms、DeepSeek provider=DEEPSEEK fallback=False/1454ms、RAG hits=5 evidence=7/258ms、Agent DRUG_LOOKUP+INGREDIENT_LOOKUP 审计 2 条/1403ms、未登录档案 401、跨用户会话 404/40401、跨用户档案 403/40301、阿莫西林 vs 青霉素过敏 MATCHED/HIGH matchedCount=1/151ms、SSE 6492B event:done/2070ms、HTTPS(-k) 200/118ms。数据库 36 表，种子计数与本地一致（139/203/122/70/101/1185）；备份 802556B + cron 30 3 * * *；独立库恢复演练 8 表行数逐一相等后删库；`deploy.sh rollback 0.8.0` 执行成功；backend stdout/文件日志/nginx 日志密钥扫描 0 命中；MiShop 80 / TCM 8080 / TCM 443 回归均 200。修复 BUG-023/024/025（V007 迁移、bash 健康检查、restore.sh 直传参数）。详见 DEC-034 与 `DEPLOYMENT_ACCEPTANCE.md`。
 
 ## J. 约束与禁区
 
@@ -216,6 +224,7 @@ npm run dev -- --host 127.0.0.1 --port 5173
 - 历史设计资料（仅追溯）：`docs/design/design-direction.md`、`page-design-spec.md`、`ui-audit-report.md`、`moodboard.html`、`.trae/documents/前端按原型v1.2重建计划.md`。
 - 契约与数据：`docs/design/OPENAPI.yaml`、`schema.sql`、`sample_data.sql`
 - 测试报告与回归脚本：`docs/testing/TEST_REPORT.md`、`scripts/verify_system_test.ps1`
+- 部署与运维（阶段八）：`docs/deployment/DEPLOYMENT_GUIDE.md`、`SERVER_OPERATIONS.md`、`DEPLOYMENT_CHECKLIST.md`、`DEPLOYMENT_ACCEPTANCE.md`、`stage8_smoke_results.json`；`deploy/`（Dockerfile、compose、迁移、种子、脚本）；公网上线冒烟 `deploy/local/smoke-test.ps1`。
 - 历史归档：`docs/design/archive/`（旧 Clinical Editorial、v1.2 落地说明、旧 UI 审计与设计系统）
 
 ## L. 文档与代码差异（2026-12-03）
@@ -225,7 +234,7 @@ npm run dev -- --host 127.0.0.1 --port 5173
 | D-01 | `PROJECT_OVERVIEW.md` 主体仍为 2026-11-25 设计快照，称管理端/家属/用药/AI 未开始 | 均已实现并通过测试 | 已在概览顶部与“当前代码状态”追加现状修订；历史内容保留 |
 | D-02 | `docs/design/AI_PROMPT.md` 标注“未接入真实模型” | 已有 `AssistantLlmClient` / `OpenAiCompatibleProvider`；未配置 Key，真实调用未验证 | 作为历史提示词基线；阶段四重新设计 |
 | D-03 | `PROJECT_OVERVIEW.md` 称无多轮会话表 | 实际也没有；当前历史在浏览器 sessionStorage | 阶段五新增 `ai_chat_session` / `ai_chat_message` |
-| D-04 | `SecurityConfig` 放行 `/actuator/health` | `pom.xml` 未引入 actuator，端点不可用 | 部署阶段补依赖或改探活方式 |
-| D-05 | `application.yml` 提供 JWT 默认密钥 | 生产若漏注入会使用默认值 | 部署阶段移除默认值并启动失败 |
+| D-04 | `SecurityConfig` 放行 `/actuator/health` | `pom.xml` 未引入 actuator，端点不可用 | **已解决（0.8.0）**：引入 actuator 仅暴露 health，生产探活实测 UP |
+| D-05 | `application.yml` 提供 JWT 默认密钥 | 生产若漏注入会使用默认值 | **已解决（0.8.0）**：默认值已删除，密钥缺失/过短启动即失败 |
 | D-06 | 约束称过敏史不得发送第三方 | 现有 AI 建议/助手在配置模型后会发送命中过敏原名称 | 阶段一已列为高优先级风险；上线前整改或单独同意 |
 | D-07 | 界面设计 README 指向旧 PDF/原型 | 当前交付为 `药安鉴_界面设计文档.docx` V1.1 | 以新版 DOCX 为准，旧文件仅追溯 |

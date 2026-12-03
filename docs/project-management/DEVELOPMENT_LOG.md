@@ -580,3 +580,42 @@
 - **状态**：阶段六开发完成，**停止并等待人工验收**；验收前不进入阶段七评测与安全。
 
 > 附：阶段六代码已提交并推送远程（提交 `64b7489`，26 个文件；`feature/stage-4-frontend` 与 `develop` 快进推送 origin 成功，工作区干净）。
+
+### DEC-032：后端无法通过 IDE 启动（端口 8080 被占用）排查与修复（2026-12-03）
+
+- **现象**：用户在 IDE 中运行 `AllergyApplication` 失败。本地复现第二实例启动，报错原文：`APPLICATION FAILED TO START` → `Web server failed to start. Port 8080 was already in use.`（Action：Identify and stop the process that's listening on port 8080...）。
+- **根因**：阶段六验收时以命令行后台启动 `allergy-platform-0.7.0.jar`（PID 19596，2026-12-03 17:41），长期占用 8080；IDE 运行配置 `backend/.run/AllergyApplication.run.xml` 与 `application.yml` 均使用 8080，端口冲突导致 IDE 启动失败。直接原因=端口占用；诱发条件=命令行后台进程未随验收结束而停止。
+- **排除项**：① IDE 项目 SDK `ms-21`（JDK 21.0.12.1）存在、`pom` java.version=17 兼容；② 运行配置已含 `DB_PASSWORD`/`JWT_SECRET`；③ `LLM_API_KEY` 未配置仅降级本地模板，不阻塞启动；④ 代码本身可正常启动（`mvn test` 173/173、jar 正常运行）。
+- **修复**：停止占用 8080 的后台 jar 进程（未修改任何代码与配置）。
+- **验证**：`Get-NetTCPConnection -LocalPort 8080` 无监听进程，端口已释放；IDE 可直接启动（用户复验）。
+- **预防**：命令行 jar 与 IDE 运行二选一；验收结束后及时停止命令行进程；如需并存，IDE 运行配置或 `SERVER_PORT` 改端口并同步前端代理目标。
+
+### DEC-033：AI 助手阶段七全链路测试与安全验收（2026-12-03）
+
+- **需求**：对已开发的 AI 助手做完整质量验证：功能 11 项、医疗安全 10 场景（规则引擎为风险唯一权威）、权限隐私 8 项、RAG 质量指标（Recall@K/MRR/准确率/证据完整率/拒答率 + 固定测试集配置对比）、性能 8 项（不虚构数据）、异常 10 项；问题分级 P0-P3，优先修 P0/P1，每项修复附复现与回归；交付测试计划/报告/安全评审/医疗安全评审/问题清单/回归记录/已知问题；只修复与测试，不重构、不部署。另按用户要求把「开发前构思说明」规则写入必读文档（`.trae/skills/project-handover/SKILL.md` §1b：每次功能开发前先说明方案/技术/环境/新建与修改文件/原理）。
+- **执行环境**：后端 0.7.0 基线 → **0.7.1**（修复后），8084 独立实例（遵守 DEC-032 不占 8080）；故障注入用 0.7.0 jar 在 8085 起独立实例（不可达 LLM 地址 / 错误 Key / 空 Key / 不可达 Embedding 地址）；真实 DeepSeek Key 仅环境变量注入。脚本统一 PowerShell 7 执行（PS 5.1 会以 GBK 读无 BOM UTF-8 脚本并发错中文请求体，已为脚本补 BOM）。
+- **结果（全部真实执行）**：`mvn test` **174/174**；`verify_agent` **48/48**（0.7.1 回归）；`verify_knowledge_graph` **16/16**；`verify_ai_chat` **34/34**；`evaluate_rag` **20/20**（Recall@5=1.0、MRR=1.0、准确率=1.0、P95=137ms）；`verify_stage7` **35/35**（医疗 15 + 安全 9 + 性能 6 + 异常 5）；`verify_stage7_exceptions` **16/16**（E01/E02/E01b/E04 各 4 断言：降级 fallback、引擎不受影响、SSE 优雅结束、RAG 可用）。真实接口断言合计 **169 通过 0 失败**。
+- **RAG 配置对比**：VectorMinScore 0.05/0.10/0.20/0.30 四组，0.20 起 Q14 多药品查询漏召回（19/20），**保留默认 0.10**；明细 `docs/testing/rag_eval_final.json` 与 `rag_eval_minscore_*.json`。
+- **性能实采**：药品查询 P50=38ms/P95=57ms；RAG P95=137ms；LLM 问答 P95≈1.7s、Agent P95≈1.5s（真实 DeepSeek，非生产 SLA）；SSE 3/3 完整 done；并发 20 错误 0；内存新实例 434MB、负载后 639-674MB；MySQL Threads_connected=21/max 151（无 actuator，Hikari 内部指标未采集）。
+- **问题与修复**：
+  1. **BUG-020（P2，唯一产品缺陷）**：缺必填 `@RequestParam` 落入兜底 500。修复 `GlobalExceptionHandler.handleMissingParam` → 400 VALIDATION，pom 0.7.0→0.7.1；回归=新增单测 + S09 断言 + verify_agent 48/48。P0/P1 均为 0。
+  2. 测试脚本/环境问题 8 项（非产品缺陷）：PS 5.1 编码、M02 断言误设 ≥2 次工具调用（单工具内部遍历成分是正确设计）、M03 引用不存在药品、M05 未接受澄清追问、S03/S05 正则误伤拒绝话术、S07 空会话查审计 + S04 字段名错误、P05 `event:done` 无空格、故障注入脚本管道重定向死锁。均已修正并固化为可重复脚本。
+  3. 测试数据卫生（P3）：TEST-KG 药品 234/235 及关联数据、1 篇 APPROVED 状态 TEST-KG RAG 文档残留（前次脚本未设 DB_PASSWORD 跳过清理 + RAG 删除为软删除）。API 停用 + SQL 物理删除（分段→文档→药品顺序），全库 `TEST-%` 归零，清理后 RAG 终测 20/20 确认索引干净；236 条测试会话经 API 软删除归零。
+- **未覆盖/已知限制**（如实登记 BUG-021/022）：E03 运行时 DB 断连（共享 MySQL 不可停）、E05 超时集成触发（单测已覆盖）、Hikari 内部指标、100 金标准+30 对抗集、浸泡测试、并发 >20、远程语义 Embedding 重测、规则库仅 3 条 APPROVED、文本一致性为抽样正则判据。
+- **交付物**：`docs/testing/AI_TEST_PLAN.md`、`AI_TEST_REPORT.md`（问题清单/复现/回归/已知问题含于 §9-§11）、`AI_SECURITY_REVIEW.md`、`AI_MEDICAL_SAFETY_REVIEW.md`、`stage7_results.json`、`stage7_exception_results.json`、`rag_eval_final.json` 与阈值对比 JSON；`scripts/verify_stage7.ps1`（35 断言）、`scripts/verify_stage7_exceptions.ps1`（16 断言，可重复故障注入）；`.trae/skills/project-handover/SKILL.md` 开发前构思说明规则。
+- **状态**：阶段七验收**通过**（P0=0、P1=0，风险一致性抽样 100%，引用完整，密钥零泄露，并发 20 错误 0%）。验证结束后 8084/8085 命令行测试实例均已停止、端口已释放（遵循 DEC-032 预防规则，日常开发由 IDE 启动 8080）。**按要求停止，不部署云服务器**；阶段八/十待用户另行启动。
+
+### DEC-034：AI 助手阶段八云服务器部署（2026-12-03）
+
+- **需求**：将已通过阶段七验收（169/169，P0=0）的项目部署到 Linux 云服务器：部署前检查、服务器环境确认（不得假设配置）、Docker 容器化与 Compose 编排（稳定版本镜像、健康检查、资源限额、数据库不暴露公网）、Nginx 反代与 SSE、生产密钥环境变量化、数据库迁移与备份恢复演练、13 项上线检查、运维手册与回滚；不得虚构验证结果，无域名不得声称正式 HTTPS。
+- **环境确认（实测，非假设）**：仓库 `http://106.53.194.250:90/202401020204/AllergyLLM.git`（自建 Git，端口 90）；服务器阿里云 ECS **101.37.241.65**，Alibaba Cloud Linux 3，2 vCPU / 1.8GB RAM / 40GB 磁盘（余 28GB），SSH 别名 `xiaomi-server`（root + 密钥，配置在本机 `~/.ssh/config`）；**该服务器同时承载 MiShop（80）与 TCM（8080/443）两个既有项目**，故采用增量共存方案：本项目容器 nginx 仅绑定 127.0.0.1:8090，宿主 nginx 以 `include snippets/yaoanjian.conf` 增量接入 `/yaoanjian/` 子路径（80 与 443 两个 server 块，原配置先备份，`nginx -t` 后 reload）。Docker CE 26.1.3 + Compose v2.27.0 本次安装；因 1.8GB 内存不足，新建 2GB swapfile（fstab 持久化，swappiness=10）。
+- **方案与实现**：三容器编排（mysql:8.0.34 仅 internal 网络 / backend temurin-17 JRE / nginx:1.27-alpine 承载前端 dist），镜像按版本 tag（0.8.0）不用 latest；后端 **0.8.0**：引入 actuator（仅暴露 health）、删除 application.yml 的 JWT 默认密钥（缺失/过短启动失败）、新增 application-prod.yml（关 springdoc、文件日志 /app/logs、CORS 由 APP_CORS_ORIGINS 注入）；前端 vite/router/http/ai 支持 `VITE_BASE=/yaoanjian/` 子路径。内存策略：backend -Xmx448m SerialGC（限 768m）、MySQL buffer_pool 128M + perf-schema OFF（限 512m）、nginx 限 64m。生产密钥全部服务器端 openssl 新生成写入 `/opt/yaoanjian/.env`（600），仓库仅 `.env.example` 模板。
+- **结果（全部真实执行）**：MySQL 首次初始化 schema → V002-V007 → 知识种子成功，**36 表**，知识数据与本地逐表一致（drug 139 / ingredient 203 / allergen 122 / ingredient_allergen 70 / RAG 101 文档 1185 分段），种子不含用户数据；生产账号 admin/demo 经注册 API 新建（强口令，不入文档），demo 青霉素过敏档案经 API 录入；reindex 1185 分段向量非空。公网上线检查 **16/16 通过**（`deploy/local/smoke-test.ps1`，明细 `docs/deployment/stage8_smoke_results.json`）：前端 132ms、登录 294ms、错误口令 40101、健康 UP 95ms、药品查询 125ms、DeepSeek 真实调用 fallback=False 1454ms、RAG hits=5/evidence=7 258ms、Agent 双工具+审计 1403ms、未登录 401、跨用户会话 404/档案 403、筛查 MATCHED/HIGH 151ms、SSE 6492B done 2070ms、HTTPS(-k) 200。备份 802556B + cron（30 3 * * *，7 日备+4 周备）；**独立库恢复演练通过**（8 张抽查表行数与生产逐一相等，演练库已删）；`deploy.sh rollback 0.8.0` 实际执行成功；日志密钥扫描 0 命中；共存服务回归 MiShop 80 / TCM 8080 / TCM 443 均 200。
+- **问题与修复**：
+  1. **BUG-023（P1）schema 漂移**：本地 drug 表 8 个说明书字段（full_name/english_name/image_url/usage_dosage/indications/contraindications/adverse_reactions/storage）历史上直接 ALTER 未纳入 schema.sql/迁移，生产初始化后缺失。修复：新增 `V007__drug_label_fields.sql`（information_schema 幂等加列 + knowledge_schema_version 登记），全列比对确认两侧一致。教训：**任何手工 DDL 必须同步落迁移脚本**。
+  2. **BUG-024（P2）健康检查 shell 不兼容**：compose 健康检查用 `/dev/tcp` 探活，镜像默认 sh 为 dash 不支持，容器恒 unhealthy。修复：`["CMD","bash","-c","exec 3<>/dev/tcp/127.0.0.1/8080"]` 显式 bash。
+  3. **BUG-025（P2）restore.sh 引号/参数传递**：mysql_exec 包装函数在管道下参数传递错误致演练建库失败。修复：直传 `mysql -uroot -p"$DB_ROOT_PASSWORD" "$@"` + 演练行数硬校验（不相等即失败）。
+  4. 脚本迭代（非产品缺陷）：init-accounts.sh 提权 SQL 改 heredoc stdin；`docker compose exec -T` 会吞管道 stdin 需 `</dev/null`；Windows PS 5.1 管道传远程脚本需去 CR 且末行加注释防 CRLF 粘连。
+- **已知限制（如实声明）**：无域名，HTTPS 复用宿主 TCM 自签名 IP 证书（浏览器不受信任，非正式域名 HTTPS）；未做 HTTP→HTTPS 强跳（80 与 MiShop 共存）；备份同盘无异地容灾；1.8GB 内存三项目共存（swap 已用约 1GB），并发容量面向课程演示；RAG 仍为本地哈希嵌入（BUG-022）；生产 DeepSeek Key 复用开发 Key，建议运营前更换。
+- **交付物**：`deploy/`（backend/frontend Dockerfile、frontend/nginx.conf、nginx/host-yaoanjian.conf、docker-compose.prod.yml、.env.example、init/01-03、migrations/V002-V007、seed/knowledge_data.sql.gz、scripts/server-setup|deploy|backup|restore|healthcheck|init-accounts.sh、local/upload.ps1|smoke-test.ps1|stage8-verify.sh）；`docs/deployment/DEPLOYMENT_GUIDE.md`、`SERVER_OPERATIONS.md`、`DEPLOYMENT_CHECKLIST.md`（全勾选）、`DEPLOYMENT_ACCEPTANCE.md`、`stage8_smoke_results.json`；必读文档 SKILL.md 新增 §〇（仓库/服务器/部署形态/AI 开发路径固定事实）。
+- **状态**：阶段八部署**实测验收通过**（16/16，P0=0，3 项部署缺陷全部修复回归）。本地提交在 `feature/stage-4-frontend`；**推送远程与 tag v1.0.0 待用户确认**。按要求阶段八结束后停止，不进入阶段九（文档与答辩）。

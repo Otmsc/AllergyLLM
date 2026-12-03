@@ -6,7 +6,7 @@
 > 更新原则：仅在核心需求、技术架构、业务流程或重要设计约束变化时更新；日常开发进度请写入 `PROJECT_PROGRESS.md`
 > 证据约定：结论后标注资料来源；资料未覆盖的内容标注"待确认"，不做推测性补全
 
-> **现状修订（2026-12-03）**：第 1、5、12 节中“未开发/无代码/未接入”等表述是 2026-11-25 的设计阶段快照，已被实际实现取代。当前真实状态以 `CURRENT_CONTEXT.md` 为准：用户端 8 个路由、管理端 6 个页面、家属绑定、用药/反应记录、结果页 AI 建议、顶部导航 AI 助手基础版均已实现并通过测试。AI 助手的目标架构（知识图谱 + 混合 RAG + LLM + 单 Agent + 独立规则引擎）见 `docs/ai-assistant/AI_ASSISTANT_ARCHITECTURE.md`；阶段二知识图谱、阶段三混合 RAG、阶段四大模型服务与基础问答（DeepSeek + 会话 + SSE 流式）均已完成，34 项真实接口验证通过，阶段四等待人工审核。
+> **现状修订（2026-12-03）**：第 1、5、12 节中“未开发/无代码/未接入”等表述是 2026-11-25 的设计阶段快照，已被实际实现取代。当前真实状态以 `CURRENT_CONTEXT.md` 为准：用户端 8 个路由、管理端 6 个页面、家属绑定、用药/反应记录、结果页 AI 建议均已实现并通过测试。AI 助手（知识图谱 + 混合 RAG + DeepSeek LLM + 单 Agent + 独立规则引擎，架构见 `docs/ai-assistant/AI_ASSISTANT_ARCHITECTURE.md`）阶段一~八已全部完成：阶段七全链路测试 169/169 通过（P0=0），**阶段八已于 2026-12-03 部署到阿里云 ECS 101.37.241.65**（Docker Compose 三容器，公网 `http(s)://101.37.241.65/yaoanjian/`，上线检查 16/16，HTTPS 为自签名 IP 证书；验收见 `docs/deployment/DEPLOYMENT_ACCEPTANCE.md`）。剩余工作为课程阶段九文档整合与答辩材料。
 
 ## 1. 项目基本信息
 
@@ -19,7 +19,7 @@
 | 目标数据库 | MySQL 8.0，共 20 张表 | 数据库设计说明书 p.1 |
 | 项目定位 | 辅助筛查与信息整理；**不作诊断、不代替医生或药师** | 选题.txt；竞品报告 p.2；可行性报告 p.4 |
 | 技术栈 | Vue 3 + Vite + Element Plus / Java 17 + Spring Boot 3 / MyBatis-Plus / MySQL 8.0 / RESTful + Swagger | 既定方案；可行性报告 p.6 |
-| 当前代码状态 | 用户端 8 个路由 + 管理端 6 个页面 + Spring Boot 后端 + 规则引擎 + 家属/用药/AI 建议/AI 助手基础版 + 知识图谱 + 混合 RAG + AI 基础问答（DeepSeek/SSE/会话）均已可运行（2026-12-03 现状，取代 2026-11-25 快照） | `CURRENT_CONTEXT.md`、`PROJECT_PROGRESS.md`、`AI_RAG_DESIGN.md`、`AI_LLM_SERVICE.md` |
+| 当前代码状态 | 用户端 8 个路由 + 管理端 6 个页面 + Spring Boot 后端 0.8.0 + 规则引擎 + 家属/用药/AI 建议 + AI 助手全链路（知识图谱/混合 RAG/DeepSeek 问答/Agent/SSE 前端）均已可运行，并已部署阿里云生产环境（2026-12-03 现状，取代 2026-11-25 快照） | `CURRENT_CONTEXT.md`、`PROJECT_PROGRESS.md`、`docs/deployment/DEPLOYMENT_ACCEPTANCE.md` |
 
 **一句话描述**：面向有明确药物过敏史的个人及家属，在查询药品时依据药品成分与个人过敏档案给出可解释的风险提示，并提供非诊断性质的辅助说明。
 

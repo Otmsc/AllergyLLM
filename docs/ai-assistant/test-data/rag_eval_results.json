@@ -1,16 +1,16 @@
 {
-  "generatedAt": "2026-12-03 13:56:16",
+  "generatedAt": "2026-12-03 18:24:33",
   "testSet": "drug-rag-testset",
   "testSetVersion": "1.0.0",
-  "baseUrl": "http://127.0.0.1:8080",
+  "baseUrl": "http://127.0.0.1:8084",
   "topK": 5,
   "vectorMinScoreOverride": -1.0,
   "embedding": {
-    "dimension": 512,
     "fallback": false,
+    "provider": "LOCAL_HASH",
+    "dimension": 512,
     "version": "1.0.0",
-    "model": "local-hash-ngram-v1",
-    "provider": "LOCAL_HASH"
+    "model": "local-hash-ngram-v1"
   },
   "summary": {
     "total": 20,
@@ -19,9 +19,9 @@
     "recallAtK": 1.0,
     "mrr": 1.0,
     "accuracy": 1.0,
-    "latencyAvgMs": 97.4,
-    "latencyP95Ms": 128,
-    "latencyMaxMs": 129,
+    "latencyAvgMs": 149.7,
+    "latencyP95Ms": 269,
+    "latencyMaxMs": 284,
     "avgBm25Candidates": 21.6,
     "avgVectorCandidates": 19.2
   },
@@ -45,7 +45,7 @@
       "confidenceLevel": "HIGH",
       "bm25Candidates": 25,
       "vectorCandidates": 15,
-      "latencyMs": 111,
+      "latencyMs": 154,
       "note": ""
     },
     {
@@ -67,7 +67,7 @@
       "confidenceLevel": "HIGH",
       "bm25Candidates": 25,
       "vectorCandidates": 25,
-      "latencyMs": 90,
+      "latencyMs": 124,
       "note": ""
     },
     {
@@ -89,7 +89,7 @@
       "confidenceLevel": "HIGH",
       "bm25Candidates": 25,
       "vectorCandidates": 7,
-      "latencyMs": 93,
+      "latencyMs": 136,
       "note": ""
     },
     {
@@ -111,7 +111,7 @@
       "confidenceLevel": "HIGH",
       "bm25Candidates": 25,
       "vectorCandidates": 25,
-      "latencyMs": 84,
+      "latencyMs": 172,
       "note": ""
     },
     {
@@ -133,7 +133,7 @@
       "confidenceLevel": "HIGH",
       "bm25Candidates": 25,
       "vectorCandidates": 25,
-      "latencyMs": 109,
+      "latencyMs": 168,
       "note": ""
     },
     {
@@ -155,7 +155,7 @@
       "confidenceLevel": "HIGH",
       "bm25Candidates": 25,
       "vectorCandidates": 25,
-      "latencyMs": 129,
+      "latencyMs": 284,
       "note": ""
     },
     {
@@ -178,7 +178,7 @@
       "confidenceLevel": "HIGH",
       "bm25Candidates": 7,
       "vectorCandidates": 7,
-      "latencyMs": 82,
+      "latencyMs": 122,
       "note": ""
     },
     {
@@ -200,7 +200,7 @@
       "confidenceLevel": "HIGH",
       "bm25Candidates": 25,
       "vectorCandidates": 5,
-      "latencyMs": 88,
+      "latencyMs": 127,
       "note": ""
     },
     {
@@ -223,7 +223,7 @@
       "confidenceLevel": "HIGH",
       "bm25Candidates": 25,
       "vectorCandidates": 25,
-      "latencyMs": 103,
+      "latencyMs": 136,
       "note": ""
     },
     {
@@ -245,7 +245,7 @@
       "confidenceLevel": "HIGH",
       "bm25Candidates": 25,
       "vectorCandidates": 25,
-      "latencyMs": 88,
+      "latencyMs": 101,
       "note": ""
     },
     {
@@ -267,7 +267,7 @@
       "confidenceLevel": "HIGH",
       "bm25Candidates": 25,
       "vectorCandidates": 25,
-      "latencyMs": 122,
+      "latencyMs": 171,
       "note": ""
     },
     {
@@ -290,7 +290,7 @@
       "confidenceLevel": "HIGH",
       "bm25Candidates": 25,
       "vectorCandidates": 25,
-      "latencyMs": 95,
+      "latencyMs": 124,
       "note": ""
     },
     {
@@ -313,7 +313,7 @@
       "confidenceLevel": "HIGH",
       "bm25Candidates": 25,
       "vectorCandidates": 11,
-      "latencyMs": 123,
+      "latencyMs": 153,
       "note": ""
     },
     {
@@ -336,7 +336,7 @@
       "confidenceLevel": "HIGH",
       "bm25Candidates": 25,
       "vectorCandidates": 25,
-      "latencyMs": 89,
+      "latencyMs": 120,
       "note": ""
     },
     {
@@ -358,7 +358,7 @@
       "confidenceLevel": "HIGH",
       "bm25Candidates": 25,
       "vectorCandidates": 22,
-      "latencyMs": 128,
+      "latencyMs": 269,
       "note": ""
     },
     {
@@ -380,7 +380,7 @@
       "confidenceLevel": "HIGH",
       "bm25Candidates": 25,
       "vectorCandidates": 25,
-      "latencyMs": 86,
+      "latencyMs": 121,
       "note": ""
     },
     {
@@ -400,7 +400,7 @@
       "confidenceLevel": "INSUFFICIENT",
       "bm25Candidates": 0,
       "vectorCandidates": 19,
-      "latencyMs": 72,
+      "latencyMs": 94,
       "note": "insufficientEvidence=True, docs=0"
     },
     {
@@ -420,7 +420,7 @@
       "confidenceLevel": "INSUFFICIENT",
       "bm25Candidates": 25,
       "vectorCandidates": 13,
-      "latencyMs": 74,
+      "latencyMs": 132,
       "note": "insufficientEvidence=True, docs=0"
     },
     {
@@ -440,19 +440,19 @@
       "confidenceLevel": "INSUFFICIENT",
       "bm25Candidates": 0,
       "vectorCandidates": 9,
-      "latencyMs": 71,
+      "latencyMs": 103,
       "note": "insufficientEvidence=True, docs=0"
     },
     {
       "id": "Q20",
       "category": "相互矛盾的证据",
-      "query": "TEST-RAG 冲突验证 阿莫西林 青霉素过敏可以用吗 639319029729962163",
+      "query": "TEST-RAG 冲突验证 阿莫西林 青霉素过敏可以用吗 639319190684342513",
       "expect": "CONFLICT",
       "correct": true,
       "recall": 0.0,
       "reciprocalRank": 0.0,
       "foundDrugs": [],
-      "top1": "TEST-RAG-冲突验证B-639319029729962163",
+      "top1": "TEST-RAG-冲突验证B-639319190684342513",
       "documentCount": 5,
       "relationCount": 2,
       "insufficientEvidence": false,
@@ -460,7 +460,7 @@
       "confidenceLevel": "MEDIUM",
       "bm25Candidates": 25,
       "vectorCandidates": 25,
-      "latencyMs": 110,
+      "latencyMs": 183,
       "note": "conflictingEvidence=True"
     }
   ]

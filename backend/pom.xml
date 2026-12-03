@@ -13,7 +13,7 @@
 
     <groupId>com.hnucm</groupId>
     <artifactId>allergy-platform</artifactId>
-    <version>0.7.0</version>
+    <version>0.8.0</version>
     <name>allergy-platform</name>
     <description>药物过敏风险智能筛查与安全用药平台</description>
 
@@ -39,6 +39,10 @@
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-security</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-actuator</artifactId>
         </dependency>
         <dependency>
             <groupId>com.baomidou</groupId>

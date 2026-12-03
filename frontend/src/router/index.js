@@ -56,7 +56,7 @@ const routes = [
   { path: '/:pathMatch(.*)*', redirect: '/profile' }
 ]
 const router = createRouter({
-  history: createWebHistory(),
+  history: createWebHistory(import.meta.env.BASE_URL),
   routes,
   scrollBehavior: () => ({ top: 0 })
 })

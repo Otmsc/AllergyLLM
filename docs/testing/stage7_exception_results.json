@@ -1,0 +1,66 @@
+[
+  {
+    "name": "E01 API不可达 问答降级 fallback=true 且回答非空",
+    "status": "PASS"
+  },
+  {
+    "name": "E01 API不可达 规则引擎不受影响 MATCHED/HIGH",
+    "status": "PASS"
+  },
+  {
+    "name": "E01 API不可达 SSE 优雅结束(done/error)",
+    "status": "PASS"
+  },
+  {
+    "name": "E01 API不可达 RAG 检索可用(BM25/本地向量兜底)",
+    "status": "PASS"
+  },
+  {
+    "name": "E02 Key错误 问答降级 fallback=true 且回答非空",
+    "status": "PASS"
+  },
+  {
+    "name": "E02 Key错误 规则引擎不受影响 MATCHED/HIGH",
+    "status": "PASS"
+  },
+  {
+    "name": "E02 Key错误 SSE 优雅结束(done/error)",
+    "status": "PASS"
+  },
+  {
+    "name": "E02 Key错误 RAG 检索可用(BM25/本地向量兜底)",
+    "status": "PASS"
+  },
+  {
+    "name": "E01b 无Key 问答降级 fallback=true 且回答非空",
+    "status": "PASS"
+  },
+  {
+    "name": "E01b 无Key 规则引擎不受影响 MATCHED/HIGH",
+    "status": "PASS"
+  },
+  {
+    "name": "E01b 无Key SSE 优雅结束(done/error)",
+    "status": "PASS"
+  },
+  {
+    "name": "E01b 无Key RAG 检索可用(BM25/本地向量兜底)",
+    "status": "PASS"
+  },
+  {
+    "name": "E04 Embedding不可达 问答降级 fallback=true 且回答非空",
+    "status": "PASS"
+  },
+  {
+    "name": "E04 Embedding不可达 规则引擎不受影响 MATCHED/HIGH",
+    "status": "PASS"
+  },
+  {
+    "name": "E04 Embedding不可达 SSE 优雅结束(done/error)",
+    "status": "PASS"
+  },
+  {
+    "name": "E04 Embedding不可达 RAG 检索可用(BM25/本地向量兜底)",
+    "status": "PASS"
+  }
+]

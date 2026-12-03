@@ -557,3 +557,24 @@
   3. 数据库核查：`ai_tool_call_log` 覆盖 7 工具 + 2 写入工具，含 SUCCESS 与 DENIED；`agent_pending_write` 全部 EXECUTED（PENDING→EXECUTED 流转）；`ai_conversation_message.tool_calls_json` 快照 14 条。
 - **交付物**：`AI_AGENT_ARCHITECTURE.md`、`AI_AGENT_TOOLS.md`、`AI_AGENT_SECURITY.md`、`V005__agent_tool_audit.sql`、`backend/src/main/java/com/hnucm/allergy/agent/**`、`backend/src/test/java/com/hnucm/allergy/agent/**`、`scripts/verify_agent.ps1`。
 - **状态**：阶段五开发完成，**停止并等待人工验收**；验收前不进入阶段六前端助手体验。
+
+### DEC-031：AI 助手阶段六前端开发与业务集成（2026-12-03）
+
+- **需求**：基于后端 AI 助手/RAG/Agent 接口开发完整前端交互：对话首页（欢迎语/常见问题/药品查询与风险筛查快捷入口/输入框/历史入口）、对话界面（流式/Markdown/复制/重新生成/错误重试/停止生成/历史会话切换）、风险结果卡片（药品名/时间/风险状态/命中成分/关联过敏原/依据/证据来源/需核实信息，数据必须来自后端真实结果）、可展开证据（来源/文档标题/内容/版本/审核状态）、用户确认交互（先展示待保存内容→明确确认→真实结果）、统一 API 封装（认证/会话/SSE/断线重连/超时/取消/异常/刷新）、合理状态管理、后端权限校验兜底；完成后停止等待人工验收。
+- **后端扩展（V006，0.7.0）**：`AgentReplyView` 增 `riskDetails`（四态 riskState/riskStateText、命中 hits[成分/过敏原/过敏记录/matchType/依据/来源标题/原因]、nextStep、unknownInfo）与 `evidence`（类型/标题/来源名/来源类型/审核状态/formal/片段）——由 `RiskScreeningTool` 与 `KnowledgeSearchTool` 结构化结果组装；`ToolCallView` 增 data（草稿/写入类调用携带结构化内容，前端确认卡片直接展示）；`ai_conversation_message` 增 `risk_details_json`/`evidence_json`（V006 幂等迁移），`MessageView` 同步暴露，历史会话可重放风险卡片与证据；`mvn test` **173/173** 保持全绿。
+- **前端实现**：
+  1. `api/ai.js`：统一封装 `getAiStatus/agentChat/agentTools/agentAudit` + 会话 CRUD + `agentChatStream`（fetch + ReadableStream 解析 SSE `meta→delta*→done/error`；AbortController 停止生成；180s 超时；断线/服务异常错误回调提示重试；401 跳登录）。
+  2. `utils/markdown.js`：marked 解析 + DOMPurify 消毒（白名单标签/属性，`javascript:` 链接与事件属性剥离）。
+  3. `AssistantView.vue` 重写：home/chat 双态 + `el-drawer` 历史会话（列表/切换/删除/新建）；流式增量渲染 + 打字光标；消息操作（复制/重新生成/错误重试/停止生成）；风险卡片、证据面板、确认卡片、工具调用摘要、warning/降级提示；快捷入口表单（药品查询/风险筛查）；profileId 取 `stores/session`。
+  4. 组件：`RiskResultCard`（四态配色：明确匹配红/需核实琥珀/未命中≠安全绿/信息不足灰；命中成分→过敏原、依据、来源、下一步建议、引擎脚注）、`EvidencePanel`（el-collapse 可展开：来源/标题/片段/审核状态徽章）、`ConfirmCard`（PENDING 草稿展示→确认写入按钮；WRITE SUCCESS 已写入横幅；失败原因）。
+- **问题与修复**：
+  1. 5199 Vite dev server 出现 `Failed to resolve import ../views/AssistantView.vue`（写入窗口期文件缺失导致 import-analysis 缓存损坏，页面全部空白）→ 停止旧进程、删除 `node_modules/.vite` 缓存并重启后恢复（`/src/views/AssistantView.vue` 编译 200）。
+  2. vitest@5 与 Vite 5 依赖冲突（ERESOLVE）→ 固定 vitest@2.1.9 + @vue/test-utils@2.4.6 + jsdom@25.0.1。
+  3. 历史消息未含结构化风险明细 → V006 双列 + `MessageView` 扩展解决（避免前端仅凭文本解析）。
+- **验证**：
+  1. 前端单测 **25/25**（SSE 解析 6、Markdown 消毒 4、风险卡片 5、证据 3、确认卡片 5）；`npm run build` 通过。
+  2. 真实接口抽查：筛查问答 riskDetails.riskState=CONFIRMED_MATCH/HIGH、hits[阿莫西林→青霉素类]、evidence 1 条；历史消息接口同步返回 riskDetails/evidence。
+  3. 浏览器验收（5199+8080，三组全过）：①首页六元素 + 常见问题点击流式回答 + 「工具调用 · DRUG_LOOKUP 成功 / INGREDIENT_LOOKUP 成功」摘要 + 复制/重新生成按钮；②风险卡片四要素 + 证据展开（APPROVED/片段）+ 待确认记录卡片 → 确认写入 → 「WRITE SUCCESS · 已写入」+ MEDICATION_WRITE 成功；③历史抽屉列出/切换会话、控制台无红色报错、390px 断点样式核实无横向溢出（浏览器工具不支持改视口，以源码断点 + DOM 宽高核对为准）。
+  4. 测试数据清理：会话/审计/草稿 0 行，浏览器测试产生的用药记录已删除。
+- **交付物**：`AssistantView.vue`、`components/assistant/RiskResultCard|EvidencePanel|ConfirmCard.vue`、`api/ai.js`、`utils/markdown.js`、`V006__agent_risk_details.sql`、后端 `riskDetails/evidence` 扩展、vitest 测试与配置。
+- **状态**：阶段六开发完成，**停止并等待人工验收**；验收前不进入阶段七评测与安全。

@@ -14,7 +14,7 @@
 | 产品 | 药安鉴（Drug Allergy Check）：药物过敏风险智能筛查与安全用药平台（Web 双端） |
 | 技术栈 | Vue 3 + Vite + Element Plus（前端）；Java 17 + Spring Boot 3.2.5 + MyBatis-Plus 3.5.7 + MySQL 8.0.34 + JWT（后端） |
 | 前端 | 用户端 8 路由 + 管理端 6 页面，BLISTER v5 设计系统；`frontend/` |
-| 后端 | `backend/`，当前版本 **0.6.0**（`backend/target/allergy-platform-0.6.0.jar`，8080 运行中） |
+| 后端 | `backend/`，当前版本 **0.7.0**（`backend/target/allergy-platform-0.7.0.jar`，8080 运行中） |
 | 数据库 | MySQL 8.0.34，库 `allergy_llm`，**36 表**（20 业务原有 + 16 知识/AI 新增） |
 | 课程十阶段 | 阶段一/四/五/九已完成；阶段二/三/六/七/八部分完成；阶段十（部署/答辩）未开始 |
 | 核心业务闭环 | 登录 → 过敏档案 → 查药 → 候选 → 筛查（规则引擎）→ 结果（AI 建议）→ 用药/反应记录 → 家属绑定 → 管理端；全部经真实接口验证 |
@@ -32,11 +32,11 @@
 | 阶段三 | 药物知识混合 RAG 检索 | 已完成，待人工审核 | `V003__rag_documents.sql`（32 表）、BM25+向量+RRF+图谱增强、20/20 评测（Recall@5=1.0、P95=128ms） |
 | 阶段四 | 大模型服务与 AI 基础问答 | 已完成，待人工审核 | `V004__ai_conversation.sql`（34 表）、DeepSeek 接入、六类 Prompt、会话、SSE 流式、34/34 集成验证 |
 | **阶段五** | **药物过敏 AI Agent（单 Agent + 受控工具调用）** | **已完成（2026-12-03），待人工验收** | 交付：`AI_AGENT_ARCHITECTURE.md`、`AI_AGENT_TOOLS.md`、`AI_AGENT_SECURITY.md`、`V005__agent_tool_audit.sql`、`backend/.../agent/**`、`scripts/verify_agent.ps1`；验证：`mvn test` 173/173、真实接口 48/48 |
-| 阶段六 | 前端助手体验（流式/引用/会话） | 未开始 | 后端 SSE 已就绪 |
+| 阶段六 | 前端助手体验（流式/引用/会话） | **已完成（2026-12-03），待人工验收** | `AssistantView.vue` 重写 + `components/assistant/RiskResultCard|EvidencePanel|ConfirmCard.vue` + `api/ai.js`（SSE）+ `utils/markdown.js`；后端 V006 risk_details/evidence 快照列（0.7.0）；vitest 25/25 + 浏览器三组验收 |
 | 阶段七 | 评测、安全与性能（金标/红队/压测） | 未开始 | 现有测试集为基础 |
 | 阶段八 | 部署与运维（Docker/Nginx/HTTPS/备份） | 未开始 | `AI_DEPLOYMENT_DESIGN.md` |
 
-**交接门禁**：阶段一~四的代码与文档均已完成并验证，但**尚未收到人工审核结论**；阶段五（药物过敏 AI Agent）已于 2026-12-03 完成并停止等待人工验收。下一任务为阶段六前端助手体验（需阶段五验收通过后启动）。
+**交接门禁**：阶段一~四的代码与文档均已完成并验证，但**尚未收到人工审核结论**；阶段五（药物过敏 AI Agent）与阶段六（前端助手体验）均已于 2026-12-03 完成并停止等待人工验收。下一任务为阶段七评测、安全与性能（需验收通过后启动）。
 
 ## 3. AI 相关文档索引（docs/ai-assistant/）
 
@@ -150,7 +150,7 @@ mapper/          全部 MyBatis-Plus Mapper（含 Ai*、Rag*）
 | Maven | `C:\Users\tom\.m2\wrapper\dists\apache-maven-3.9.16\56ba1f9f\bin\mvn.cmd` |
 | MySQL | 本机 3306，`root`，库 `allergy_llm`；本地口令经 `DB_PASSWORD` 注入 |
 | 前端 | `frontend/`，Vite 开发服务，官方实例 `http://localhost:5199`（本机另有一个 5174 实例，建议统一用 5199） |
-| 后端 | `http://127.0.0.1:8080`，当前运行 **0.6.0**（已配 DeepSeek Key；含阶段五 Agent 接口） |
+| 后端 | `http://127.0.0.1:8080`，当前运行 **0.7.0**（已配 DeepSeek Key；含阶段五 Agent 与阶段六 riskDetails/evidence 接口） |
 | 验证账号 | `admin/123456`、`user/123456`（档案 profileId=7 属 user） |
 
 启动后端（Key 不写入文件、不入库）：
@@ -160,7 +160,7 @@ $env:DB_PASSWORD="<本地密码>"
 $env:JWT_SECRET="yaoanjian-local-dev-secret-key-2026-1234567890"
 $env:LLM_API_KEY="<DeepSeek Key（用户已提供，勿写入文件）>"
 # 可选：$env:AI_EMBEDDING_API_KEY="<Embedding Key>"（未配置则本地哈希兜底）
-C:\Users\tom\.jdks\ms-17.0.19\bin\java.exe -jar backend\target\allergy-platform-0.6.0.jar
+C:\Users\tom\.jdks\ms-17.0.19\bin\java.exe -jar backend\target\allergy-platform-0.7.0.jar
 ```
 
 启动前端：
@@ -182,24 +182,25 @@ npm run dev -- --host 127.0.0.1 --port 5199
 | RAG 评测 | `scripts/evaluate_rag.ps1`（可 `-VectorMinScore` 扫描） | 20/20，Recall@5=1.0、MRR=1.0、P95=128ms |
 | 基础问答集成 | `scripts/verify_ai_chat.ps1`（后端需配 LLM_API_KEY；未配则走降级分支） | 34/34 |
 | 阶段五 Agent 集成 | `scripts/verify_agent.ps1`（白名单/筛查/草稿确认写入/越权/紧急/审计/SSE） | **48/48** |
+| 阶段六前端测试 | `npx vitest run`（frontend/） | **25/25**；`npm run build` 通过；浏览器验收三组全过 |
 
 测试数据清理约定：`TEST-*` 前缀数据用完即清；`ai_conversation*` 测试行清理后再交付。
 
-## 12. 已知限制与风险（阶段六需注意）
+## 12. 已知限制与风险（阶段七需注意）
 
 1. 本机 Embedding 为词面哈希兜底，语义召回弱；工具五的结果质量以 BM25+实体约束为主。
 2. 历史上下文按字符截断（8 轮 × 400 字），非 token 计量。
-3. SSE 流式行级空闲超时依赖总超时兜底；前端 SSE 消费未接入（阶段六）。
+3. SSE 流式行级空闲超时依赖总超时兜底；前端流式已接入（阶段六），断线采用手动重试而非自动重连。
 4. 模型输出无引用编号强校验与幻觉评测（阶段七）。
-5. 阶段一~五未收到人工审核/验收结论，验收后一并推进后续阶段。
+5. 阶段一~六未收到人工审核/验收结论，验收后一并推进后续阶段。
 6. 知识库 70 条规则中仅 3 条 APPROVED，工具四的命中面取决于审核进度；测试时可用现有 APPROVED 规则（阿莫西林→青霉素类 DIRECT/HIGH、头孢克肟→头孢菌素类 DIRECT/MEDIUM、头孢克肟→青霉素类 CROSS_REACTIVITY/MEDIUM）。
 
-## 13. 接手检查清单（阶段六开工前）
+## 13. 接手检查清单（阶段七开工前）
 
-- [x] 阅读本文档 + `CURRENT_CONTEXT.md` + `AI_DEVELOPMENT_PLAN.md` 第 6 节（阶段五已完成）
-- [x] 确认后端 8080 / 前端 5199 在线，`GET /api/ai/status` 返回 modelConfigured=true
-- [x] 确认 36 表与数据量（139 药品 / 101 RAG 文档 / 3 条 APPROVED 规则）
-- [x] `mvn -q test` 173/173 基线通过
-- [x] 阶段五范围完成：Agent+工具+审计（确定性路由、两段式写入、四态风险、DENIED 审计）
-- [x] 写操作（工具六/七）"待确认草稿 → 用户确认 → 写入"两段式已实现
-- [x] 交付：三份文档 + 30 个单测 + 48/48 集成验证 + 更新项目管理文档 + 停止等待人工验收
+- [x] 阅读本文档 + `CURRENT_CONTEXT.md` + `AI_DEVELOPMENT_PLAN.md` 第 8 节（阶段六已完成）
+- [x] 确认后端 8080（0.7.0）/ 前端 5199 在线，`GET /api/ai/status` 返回 modelConfigured=true
+- [x] 确认 36 表 + `ai_conversation_message` 四类 JSON 快照列（risk_result/risk_details/evidence/tool_calls）
+- [x] `mvn -q test` 173/173、前端 `npx vitest run` 25/25 基线通过
+- [x] 阶段六范围完成：对话首页/流式/Markdown/复制/重新生成/停止/重试/历史切换/风险卡片/证据/确认写入
+- [x] 风险卡片与证据数据只来自后端结构化结果（riskDetails/evidence），前端不拼接规则结论
+- [x] 交付：前端页面与三组件 + API/SSE 封装 + vitest 测试 + 浏览器验收 + 更新项目管理文档 + 停止等待人工验收

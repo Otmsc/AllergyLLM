@@ -283,7 +283,6 @@
 ## 8. 阶段六：前端助手体验
 
 ### 8.1 目标
-
 把现有 `/assistant` 页升级为可流式、可追溯、可管理会话的完整体验，并保持 BLISTER 视觉与移动适配。
 
 ### 8.2 工作项
@@ -317,6 +316,13 @@
 - 不重做全站视觉。
 - 不在前端计算风险或拼接规则结论。
 - 不展示未审核规则为结论。
+
+### 8.6 实际实现状态（2026-12-03）
+
+- **状态**：已完成，等待人工验收。
+- **实现**：后端 V006 迁移新增 `ai_conversation_message.risk_details_json/evidence_json`，`AgentReplyView` 增 `riskDetails`/`evidence`、`ToolCallView` 增结构化 data（版本 0.7.0，`mvn test` 173/173）；前端重写 `AssistantView.vue`（对话首页/流式对话/历史会话抽屉），新增 `components/assistant/RiskResultCard|EvidencePanel|ConfirmCard.vue`、`api/ai.js`（SSE fetch 流式：停止/超时/断线重试）、`utils/markdown.js`（marked+DOMPurify 消毒）。
+- **与计划差异**：计划组件名 `EvidenceCard/RuleResultCard/SessionList` 落地为 `EvidencePanel/RiskResultCard/ConfirmCard` + 页内历史抽屉（职责等价）；风险明细与证据改由后端结构化下发（计划为前端从文本解析）。
+- **验证**：vitest 前端单测 25/25、`npm run build` 通过；浏览器验收三组全过（流式与工具摘要、风险卡片四要素、证据展开、草稿→确认写入 WRITE SUCCESS、历史切换、控制台无报错、390px 断点无溢出）；测试数据已清理。
 
 ---
 

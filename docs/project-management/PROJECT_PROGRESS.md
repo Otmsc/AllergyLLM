@@ -33,7 +33,7 @@
 
 ## 3. 当前整体进度
 
-- **所处阶段**：用户端核心闭环、v5 BLISTER 视觉、用药/反应记录、家属绑定、AI 辅助建议、管理端与阶段九系统测试均已完成并通过真实接口与浏览器验证；当前进入「Docker 化与部署文档 → 答辩材料」推进阶段（云服务器信息待提供，未执行远程操作），残余问题统一登记在 `BUG_TRACKER.md`。2026-12-03 另完成 AI 助手阶段一架构设计、阶段二知识图谱、阶段三混合 RAG、阶段四大模型服务/基础问答与**阶段五药物过敏 AI Agent（单 Agent + 受控工具调用）**；阶段五已交付 7 个白名单工具、确定性调度、审计与待确认写入、`mvn test` 173/173 与真实接口 48/48 验证，**等待人工验收**，审核前不进入阶段六前端助手体验。
+- **所处阶段**：用户端核心闭环、v5 BLISTER 视觉、用药/反应记录、家属绑定、AI 辅助建议、管理端与阶段九系统测试均已完成并通过真实接口与浏览器验证；当前进入「Docker 化与部署文档 → 答辩材料」推进阶段（云服务器信息待提供，未执行远程操作），残余问题统一登记在 `BUG_TRACKER.md`。2026-12-03 另完成 AI 助手阶段一架构设计、阶段二知识图谱、阶段三混合 RAG、阶段四大模型服务/基础问答、**阶段五药物过敏 AI Agent（单 Agent + 受控工具调用）与阶段六前端助手体验（流式对话/风险卡片/证据/确认写入/历史会话）**；阶段五已交付 7 个白名单工具、确定性调度、审计与待确认写入（173/173 单测 + 48/48 真实接口），阶段六已交付前端页面与三组件（25/25 前端单测 + 三组浏览器验收），**等待人工验收**，审核前不进入阶段七评测与安全。
 - **完成比例（按阶段计）**：10 个阶段中 4 个已完成（第一、第四、第五、第九）、4 个部分完成、2 个未开始（第八阶段部署联调已具备本地验收证据，第十阶段未开始）；核心闭环与管理端均已可运行，系统测试已通过，仍缺部署与答辩交付物。
 - **对应可行性报告 8 周计划**：约等于第 1 周（需求、数据库、接口设计）基本完成——数据库与接口契约已落地，SRS 与架构图仍缺。
 
@@ -114,7 +114,7 @@
 | 阶段四 | Agent 与工具层（白名单、守卫、日志） | **已完成**（用户重排后作为「阶段五：药物过敏 AI Agent」交付，2026-12-03） | 见「阶段五（用户重排）」行 |
 | 阶段五（用户重排） | 药物过敏 AI Agent（单 Agent + 受控工具调用） | **已完成，待人工验收** | `AI_AGENT_ARCHITECTURE.md`、`AI_AGENT_TOOLS.md`、`AI_AGENT_SECURITY.md`、`V005__agent_tool_audit.sql`、`backend/src/main/java/com/hnucm/allergy/agent/**`、`scripts/verify_agent.ps1`、`mvn test` 173/173、真实接口 48/48 |
 | 阶段五 | 会话、LLM 编排与流式（SSE） | **部分完成**（会话/编排/SSE/降级已在重排后的阶段四交付；引用编号校验与幻觉评测留待后续） | 第 7 节 |
-| 阶段六 | 前端助手体验（流式、引用、会话） | 未开始 | 第 8 节 |
+| 阶段六 | 前端助手体验（流式、引用、会话） | **已完成（2026-12-03），待人工验收** | `AssistantView.vue` 重写（对话首页/流式对话/风险卡片/证据/确认写入/历史会话）、`frontend/src/api/ai.js`（SSE fetch 流式+取消/超时/重试）、`components/assistant/*` 三组件、25 个前端单测、浏览器三组验收通过；后端 V006 增 `risk_details_json`/`evidence_json` 结构化风险与证据快照，版本 0.7.0 |
 | 阶段七 | 评测、安全与性能（金标、红队、压测） | 未开始 | 第 9 节 |
 | 阶段八 | 部署与运维（Docker/Nginx/HTTPS/备份） | 未开始 | 第 10 节 |
 
@@ -157,3 +157,5 @@
 | 2026-12-03 | 完成 AI 助手阶段四「大模型服务与 AI 基础问答」：V004 迁移新增会话/消息表（34 表）；`llm` 包实现 `LlmProvider` 统一接口 + DeepSeek 客户端（JDK HttpClient、SSE 解析、错误映射）+ 重试与降级；`prompts.yml` + `PromptRegistry` 独立管理六类场景 Prompt；会话 CRUD、归属校验（越权 404）与多轮上下文（8 轮/400 字截断）；`POST /api/ai/chat` + SSE 流式（meta→delta*→done/error，Connection: close 修复终止分块）；回答统一 answer/citations/relatedDrugs/riskResult/warning/conversationId，riskResult 仅由规则引擎产生；Key 仅经环境变量注入。新增 27 个单测，全量 `mvn test` 143/143；`scripts/verify_ai_chat.ps1` 真实接口 34/34（真实 DeepSeek 多轮、无效 Key 降级、注入、SSE curl 退出码 0）。测试会话已清空。待人工审核 |
 | 2026-12-03 | 交付 `docs/ai-assistant/AI_ASSISTANT_HANDOVER.md`：整理项目整体进度/结构与 AI 助手子项目（阶段一~四交付、代码包结构、AI 接口清单、34 表、红线、阶段五七工具→现有服务复用映射、运行命令与 143/143、16/16、20/20、34/34 验证基线），供接手 Agent 快速接力开发阶段五（单 Agent + 受控工具调用，用户规范已附于交接文档第 9 节） |
 | 2026-12-03 | 完成 AI 助手阶段五「药物过敏 AI Agent 开发」：V005 迁移新增 `ai_tool_call_log`（工具审计：会话/用户/工具名/脱敏参数/状态/错误/耗时）与 `agent_pending_write`（待确认写入草稿），`ai_conversation_message` 增 `tool_calls_json`（34→36 表）；新增 `agent` 包：`AgentTool` 统一接口 + `ToolRegistry` 白名单 + 7 个业务工具（药品查询/个人过敏档案/药物成分/风险筛查/知识库检索/用药记录整理/过敏反应记录整理），全部复用既有 kg/RAG/规则引擎/档案/用药服务；`AgentOrchestrator` 确定性调度（紧急短路→确认写入→注入防护→实体识别→意图路由→白名单→参数/权限校验→超时 3s/单请求 ≤5 次→审计→风险一致性→LLM 解释），模型不选工具不填风险，写操作两段式（草稿→用户确认→真实写入）；风险四态映射（明确匹配/需核实/未发现已知匹配≠安全/信息不足）；接口 `POST /api/ai/agent/chat`、`/chat/stream`（SSE）、`GET /tools`、`GET /audit`、`GET /api/admin/agent/audit`；prompts.yml 新增 agent 模板，`app.agent` 安全配置，后端升级 0.6.0。新增 30 个单测覆盖 12 类场景（单/多工具、多轮追问、参数错误、工具失败、越权档案、改他人档案、模型伪造工具、提示词注入、引擎与模型冲突、未确认写入、紧急场景），全量 `mvn test` 173/173；`scripts/verify_agent.ps1` 真实接口 48/48（含草稿→确认→真实写入→清理、跨用户 DENIED、审计核对）。**完成后停止，等待人工验收** |
+| 2026-12-03 | 按用户要求提交本地与远程仓库：`.gitignore` 补充工作区临时目录与非本项目文件（600 个文件入库）；`feature/stage-4-frontend` 推送 origin 并 `develop` 快进至 `22abf66`（阶段 5-9 + AI 助手阶段一~五全部成果）。随后启动阶段六 |
+| 2026-12-03 | 完成 AI 助手阶段六「Vue 3 AI 助手前端开发与业务集成」：后端 V006 迁移增 `risk_details_json`/`evidence_json`（36 表不变，消息表增两列），`AgentReplyView` 增 `riskDetails`/`evidence`/工具调用明细 data，`MessageView` 同步暴露历史风险卡片与证据，版本 0.7.0（`mvn test` 173/173 保持全绿）；前端重写 `AssistantView.vue`（对话首页：欢迎语/常见问题/药品查询与风险筛查快捷入口/输入框/对话历史入口；对话界面：流式输出/Markdown（marked+DOMPurify 消毒）/复制/重新生成/停止生成/错误重试/历史会话切换）、新增 `components/assistant/RiskResultCard.vue`（四态风险卡片：命中成分/关联过敏原/依据/来源/需核实信息/「未命中≠安全」）、`EvidencePanel.vue`（可展开证据：来源/标题/片段/审核状态）、`ConfirmCard.vue`（待确认内容展示→明确确认→已写入/失败结果）、`api/ai.js`（统一封装：Agent chat/SSE fetch 流式（AbortController 停止、180s 超时、断线错误重试）/会话 CRUD/工具列表/审计）、`utils/markdown.js`（XSS 消毒）；vitest 前端测试 25/25（SSE 解析 6、Markdown 消毒 4、风险卡片 5、证据 3、确认卡片 5）；`npm run build` 通过；浏览器验收三组全过（首页六元素、流式对话与工具摘要、风险卡片四要素、证据展开、待确认→确认写入 WRITE SUCCESS、历史抽屉与切换、控制台无报错、390px 断点样式核实无横向溢出）；测试数据已清理（会话/审计/草稿/用药记录归零）。**完成后停止，等待人工验收** |

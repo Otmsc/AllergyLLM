@@ -152,6 +152,10 @@ public class ConversationService {
                 }), readList(message.getRelatedDrugsJson(),
                 new TypeReference<List<ConversationViews.RelatedDrugView>>() {
                 }), readValue(message.getRiskResultJson(), ConversationViews.RiskResultView.class),
+                readValue(message.getRiskDetailsJson(), ConversationViews.RiskDetailsView.class),
+                readList(message.getEvidenceJson(),
+                        new TypeReference<List<ConversationViews.EvidenceView>>() {
+                        }),
                 message.getWarning(), message.getEvidenceStatus(), message.getLlmProvider(),
                 message.getLlmModel(), message.getFallback() != null && message.getFallback() == 1,
                 message.getCreatedAt());

@@ -26,6 +26,10 @@ public class AiConversationMessage {
 
     private String riskResultJson;
 
+    private String riskDetailsJson;
+
+    private String evidenceJson;
+
     private String toolCallsJson;
 
     private String warning;

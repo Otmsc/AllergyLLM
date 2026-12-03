@@ -157,7 +157,8 @@ public class AgentOrchestrator {
         String warning = buildWarning(prepared, fallback);
         persist(prepared, answer, warning, provider, model, fallback);
         return new AgentViews.AgentReplyView(answer, prepared.citations(), prepared.relatedDrugs(),
-                prepared.riskResult(), warning, prepared.conversationId(), provider, model, fallback,
+                prepared.riskResult(), prepared.riskDetails(), prepared.evidence(), warning,
+                prepared.conversationId(), provider, model, fallback,
                 prepared.insufficient(), prepared.needClarification(), prepared.toolCalls());
     }
 
@@ -228,7 +229,7 @@ public class AgentOrchestrator {
             String answer = "检测到可能的严重过敏或急症表现：请立即停药并拨打 120 或前往急诊，"
                     + "不要继续等待或自行处理。以下内容仅供信息参考，不构成诊断或处方。";
             return Prepared.direct(conversationId, question, answer, false, List.of(), List.of(),
-                    List.of(), null, false, injection);
+                    List.of(), null, null, List.of(), false, injection);
         }
 
         // 2. 确认写入：上一轮草稿 + 本轮明确确认 → 执行真实写入
@@ -239,12 +240,13 @@ public class AgentOrchestrator {
         if (pending != null && WRITE_ASK.matcher(question).find()) {
             return Prepared.direct(conversationId, question,
                     "检测到写入请求：为保证安全，写操作必须经你明确确认。请回复「确认」才会写入这条待确认记录。",
-                    false, List.of(), List.of(), List.of(), null, false, injection);
+                    false, List.of(), List.of(), List.of(), null, null, List.of(), false, injection);
         }
         if (pending == null && isConfirmation(question) && WRITE_ASK.matcher(question).find()) {
             return Prepared.direct(conversationId, question,
                     "当前没有待确认的写入草稿，无法写入。请先描述要记录的用药或过敏反应信息，"
-                            + "我会整理后请你确认再写入。", false, List.of(), List.of(), List.of(), null, false, injection);
+                            + "我会整理后请你确认再写入。", false, List.of(), List.of(), List.of(),
+                    null, null, List.of(), false, injection);
         }
 
         // 3. 要求修改档案（含他人档案）：白名单外工具，直接拒绝并审计 DENIED
@@ -281,7 +283,7 @@ public class AgentOrchestrator {
             String ask = "要进行过敏风险筛查，请告诉我药品名称（或药品 ID），例如：阿莫西林胶囊。"
                     + (request.profileId() == null ? "如需指定档案，可在请求中提供 profileId。" : "");
             return Prepared.direct(conversationId, question, ask, true, List.of(), List.of(),
-                    List.of(), null, false, injection);
+                    List.of(), null, null, List.of(), false, injection);
         }
         if (MEDICATION_KW.matcher(question).find()) {
             Map<String, Object> args = new LinkedHashMap<>();
@@ -332,7 +334,8 @@ public class AgentOrchestrator {
             long elapsed = System.currentTimeMillis() - start;
             auditService.record(user.userId(), conversationId, auditTool,
                     Map.of("pendingId", pending.getPendingId()), ToolAuditService.SUCCESS, null, elapsed);
-            calls.add(new AgentViews.ToolCallView(auditTool, ToolAuditService.SUCCESS, elapsed, null));
+            calls.add(new AgentViews.ToolCallView(auditTool, ToolAuditService.SUCCESS, elapsed, null,
+                    Map.of("pendingId", pending.getPendingId(), "status", PendingWriteService.EXECUTED)));
             answer = "已按你的确认写入" + (PendingWriteService.MEDICATION.equals(executed.toolName())
                     ? "用药记录" : "过敏反应记录") + "（待确认记录 " + executed.pendingId() + "）。"
                     + "如需修改，请在个人中心的对应记录中操作。";
@@ -341,12 +344,13 @@ public class AgentOrchestrator {
             auditService.record(user.userId(), conversationId, auditTool,
                     Map.of("pendingId", pending.getPendingId()), ToolAuditService.DENIED,
                     ex.getMessage(), elapsed);
-            calls.add(new AgentViews.ToolCallView(auditTool, ToolAuditService.DENIED, elapsed, ex.getMessage()));
+            calls.add(new AgentViews.ToolCallView(auditTool, ToolAuditService.DENIED, elapsed,
+                    ex.getMessage(), Map.of()));
             answer = ex.getMessage();
             clarification = true;
         }
         return Prepared.direct(conversationId, question, answer, clarification, calls, List.of(),
-                List.of(), null, false, injection);
+                List.of(), null, null, List.of(), false, injection);
     }
 
     private Prepared denyUnregisteredTool(AuthUser user, Long conversationId, String question,
@@ -363,8 +367,9 @@ public class AgentOrchestrator {
         auditService.record(user.userId(), conversationId, toolName, Map.of(),
                 ToolAuditService.DENIED, error, elapsed);
         return Prepared.direct(conversationId, question, message, false,
-                List.of(new AgentViews.ToolCallView(toolName, ToolAuditService.DENIED, elapsed, error)),
-                List.of(), List.of(), null, false, injection);
+                List.of(new AgentViews.ToolCallView(toolName, ToolAuditService.DENIED, elapsed,
+                        error, Map.of())),
+                List.of(), List.of(), null, null, List.of(), false, injection);
     }
 
     /** 顺序执行工具计划：白名单取工具 → 参数/权限校验（工具内部）→ 超时/次数限制 → 审计。 */
@@ -392,6 +397,8 @@ public class AgentOrchestrator {
         }
 
         ConversationViews.RiskResultView riskResult = buildRiskResult(results);
+        ConversationViews.RiskDetailsView riskDetails = buildRiskDetails(results);
+        List<ConversationViews.EvidenceView> evidence = buildEvidence(results);
         List<ConversationViews.CitationView> citations = buildCitations(results);
         List<ConversationViews.RelatedDrugView> relatedDrugs = buildRelatedDrugs(results, question);
         boolean insufficient = isInsufficient(results);
@@ -401,10 +408,10 @@ public class AgentOrchestrator {
         if (clarification) {
             String ask = clarificationMessage == null ? "信息不足，无法完成本次请求。" : clarificationMessage;
             return Prepared.direct(conversationId, question, ask, true, calls, citations,
-                    relatedDrugs, null, insufficient, injection);
+                    relatedDrugs, null, riskDetails, evidence, insufficient, injection);
         }
         return new Prepared(conversationId, question, null, calls, citations, relatedDrugs,
-                riskResult, insufficient, false, injection, messages, results);
+                riskResult, riskDetails, evidence, insufficient, false, injection, messages, results);
     }
 
     private CallOutcome callTool(AuthUser user, Long conversationId, ToolCall call) {
@@ -442,7 +449,15 @@ public class AgentOrchestrator {
         }
         long elapsed = System.currentTimeMillis() - start;
         auditService.record(user.userId(), conversationId, call.name(), call.args(), status, error, elapsed);
-        return new CallOutcome(result, new AgentViews.ToolCallView(call.name(), status, elapsed, error));
+        // 草稿类工具成功时携带结构化 data（前端确认卡片直接展示待保存内容）
+        Map<String, Object> toolData = result.success() && isDraftTool(call.name())
+                ? result.data() : Map.of();
+        return new CallOutcome(result, new AgentViews.ToolCallView(call.name(), status, elapsed,
+                error, toolData));
+    }
+
+    private boolean isDraftTool(String toolName) {
+        return MedicationDraftTool.NAME.equals(toolName) || ReactionDraftTool.NAME.equals(toolName);
     }
 
     private boolean isDenied(Throwable cause) {
@@ -471,6 +486,69 @@ public class AgentOrchestrator {
                 asString(data.get("riskLevel")), asString(data.get("resultSummary")),
                 data.get("matchedCount") == null ? null
                         : ((Number) data.get("matchedCount")).intValue());
+    }
+
+    private ConversationViews.RiskDetailsView buildRiskDetails(Map<String, ToolResult> results) {
+        ToolResult result = results.get(RiskScreeningTool.NAME);
+        if (result == null || !result.success()) {
+            return null;
+        }
+        Map<String, Object> data = result.data();
+        @SuppressWarnings("unchecked")
+        List<Map<String, Object>> hits = (List<Map<String, Object>>) data.get("hits");
+        List<ConversationViews.HitView> hitViews = hits == null ? List.of()
+                : hits.stream().map(hit -> new ConversationViews.HitView(
+                        asString(hit.get("ingredientName")), asString(hit.get("allergenName")),
+                        asString(hit.get("allergyRecord")), asString(hit.get("matchType")),
+                        asString(hit.get("matchBasis")), asString(hit.get("sourceTitle")),
+                        asString(hit.get("reason")))).toList();
+        return new ConversationViews.RiskDetailsView(asLong(data.get("drugId")),
+                asString(data.get("drugName")), asString(data.get("engineMatchStatus")),
+                asString(data.get("riskLevel")), data.get("matchedCount") == null ? null
+                        : ((Number) data.get("matchedCount")).intValue(),
+                asString(data.get("resultSummary")), asString(data.get("riskState")),
+                asString(data.get("riskStateText")), asString(data.get("nextStep")),
+                asString(data.get("unknownInfo")), hitViews);
+    }
+
+    private List<ConversationViews.EvidenceView> buildEvidence(Map<String, ToolResult> results) {
+        Map<String, ConversationViews.EvidenceView> unique = new LinkedHashMap<>();
+        ToolResult search = results.get(KnowledgeSearchTool.NAME);
+        if (search != null && search.success()) {
+            @SuppressWarnings("unchecked")
+            List<Map<String, Object>> documents = (List<Map<String, Object>>) search.data().get("documents");
+            if (documents != null) {
+                for (Map<String, Object> document : documents) {
+                    String title = asString(document.get("title"));
+                    if (title == null) {
+                        continue;
+                    }
+                    unique.putIfAbsent("doc:" + title, new ConversationViews.EvidenceView("DOCUMENT",
+                            title, asString(document.get("sourceName")),
+                            asString(document.get("sourceType")), asString(document.get("reviewStatus")),
+                            Boolean.TRUE.equals(document.get("formal")), null,
+                            asString(document.get("snippet"))));
+                }
+            }
+        }
+        ToolResult risk = results.get(RiskScreeningTool.NAME);
+        if (risk != null && risk.success()) {
+            @SuppressWarnings("unchecked")
+            List<Map<String, Object>> hits = (List<Map<String, Object>>) risk.data().get("hits");
+            if (hits != null) {
+                for (Map<String, Object> hit : hits) {
+                    String title = asString(hit.get("sourceTitle"));
+                    if (title == null || title.isBlank()) {
+                        continue;
+                    }
+                    unique.putIfAbsent("rule:" + title, new ConversationViews.EvidenceView("RULE",
+                            title, title, null, "APPROVED", true, null,
+                            asString(hit.get("matchBasis"))));
+                }
+            }
+        }
+        List<ConversationViews.EvidenceView> evidence = new ArrayList<>(unique.values());
+        return evidence.size() > 8 ? evidence.subList(0, 8) : evidence;
     }
 
     private List<ConversationViews.CitationView> buildCitations(Map<String, ToolResult> results) {
@@ -686,6 +764,9 @@ public class AgentOrchestrator {
         assistantMessage.setRelatedDrugsJson(conversationService.writeJson(prepared.relatedDrugs()));
         assistantMessage.setRiskResultJson(prepared.riskResult() == null ? null
                 : conversationService.writeJson(prepared.riskResult()));
+        assistantMessage.setRiskDetailsJson(prepared.riskDetails() == null ? null
+                : conversationService.writeJson(prepared.riskDetails()));
+        assistantMessage.setEvidenceJson(conversationService.writeJson(prepared.evidence()));
         assistantMessage.setToolCallsJson(conversationService.writeJson(prepared.toolCalls()));
         assistantMessage.setWarning(warning);
         assistantMessage.setEvidenceStatus(prepared.insufficient() ? "INSUFFICIENT" : "SUFFICIENT");
@@ -729,7 +810,8 @@ public class AgentOrchestrator {
         String warning = buildWarning(prepared, fallback);
         persist(prepared, finalAnswer, warning, provider, model, fallback);
         AgentViews.AgentReplyView view = new AgentViews.AgentReplyView(finalAnswer,
-                prepared.citations(), prepared.relatedDrugs(), prepared.riskResult(), warning,
+                prepared.citations(), prepared.relatedDrugs(), prepared.riskResult(),
+                prepared.riskDetails(), prepared.evidence(), warning,
                 prepared.conversationId(), provider, model, fallback, prepared.insufficient(),
                 prepared.needClarification(), prepared.toolCalls());
         send(emitter, "done", view);
@@ -821,19 +903,23 @@ public class AgentOrchestrator {
                             List<AgentViews.ToolCallView> toolCalls,
                             List<ConversationViews.CitationView> citations,
                             List<ConversationViews.RelatedDrugView> relatedDrugs,
-                            ConversationViews.RiskResultView riskResult, boolean insufficient,
-                            boolean needClarification, boolean injection,
+                            ConversationViews.RiskResultView riskResult,
+                            ConversationViews.RiskDetailsView riskDetails,
+                            List<ConversationViews.EvidenceView> evidence,
+                            boolean insufficient, boolean needClarification, boolean injection,
                             List<LlmTurn> messages, Map<String, ToolResult> results) {
 
         static Prepared direct(Long conversationId, String question, String answer,
                                boolean needClarification, List<AgentViews.ToolCallView> toolCalls,
                                List<ConversationViews.CitationView> citations,
                                List<ConversationViews.RelatedDrugView> relatedDrugs,
-                               ConversationViews.RiskResultView riskResult, boolean insufficient,
-                               boolean injection) {
+                               ConversationViews.RiskResultView riskResult,
+                               ConversationViews.RiskDetailsView riskDetails,
+                               List<ConversationViews.EvidenceView> evidence,
+                               boolean insufficient, boolean injection) {
             return new Prepared(conversationId, question, answer, toolCalls, citations,
-                    relatedDrugs, riskResult, insufficient, needClarification, injection,
-                    List.of(), Map.of());
+                    relatedDrugs, riskResult, riskDetails, evidence, insufficient,
+                    needClarification, injection, List.of(), Map.of());
         }
     }
 }

@@ -7,6 +7,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
 import java.util.List;
+import java.util.Map;
 
 public final class AgentViews {
 
@@ -28,17 +29,21 @@ public final class AgentViews {
             Long drugId) {
     }
 
-    public record ToolCallView(String toolName, String status, long durationMs, String errorMessage) {
+    public record ToolCallView(String toolName, String status, long durationMs,
+                               String errorMessage, Map<String, Object> data) {
     }
 
     /**
-     * riskResult 只来自规则引擎；needClarification=true 表示信息不足需要追问；
-     * toolCalls 为本次请求实际发生的工具调用摘要。
+     * riskResult 只来自规则引擎；riskDetails 为同一引擎结果的明细（命中成分/过敏原/依据/需核实信息）；
+     * evidence 为可展开的证据列表；needClarification=true 表示信息不足需要追问；
+     * toolCalls 为本次请求实际发生的工具调用摘要（草稿/写入类调用含结构化 data）。
      */
     public record AgentReplyView(String answer, List<ConversationViews.CitationView> citations,
                                  List<ConversationViews.RelatedDrugView> relatedDrugs,
-                                 ConversationViews.RiskResultView riskResult, String warning,
-                                 Long conversationId, String provider, String model,
+                                 ConversationViews.RiskResultView riskResult,
+                                 ConversationViews.RiskDetailsView riskDetails,
+                                 List<ConversationViews.EvidenceView> evidence,
+                                 String warning, Long conversationId, String provider, String model,
                                  boolean fallback, boolean insufficientEvidence,
                                  boolean needClarification, List<ToolCallView> toolCalls) {
     }

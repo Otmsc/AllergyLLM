@@ -29,7 +29,17 @@ http.interceptors.response.use(
   },
   (error) => {
     const status = error.response?.status
-    const message = error.response?.data?.message || '网络异常，请稍后重试'
+    let message = error.response?.data?.message || ''
+    if (!message) {
+      // 区分后端不可达/超时，避免一律显示模糊的“网络异常”
+      if (error.code === 'ECONNABORTED') {
+        message = '请求超时，请稍后重试'
+      } else if (status && status >= 500) {
+        message = '服务器响应异常：请确认后端服务已启动（http://127.0.0.1:8080）'
+      } else {
+        message = '无法连接服务器：请确认后端服务已启动（http://127.0.0.1:8080）'
+      }
+    }
     if (status === 401) {
       clearAuth()
       if (window.location.pathname !== '/login') {

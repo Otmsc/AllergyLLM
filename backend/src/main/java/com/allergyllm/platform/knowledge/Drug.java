@@ -18,6 +18,10 @@ public class Drug {
 
     private String brandName;
 
+    private String fullName;
+
+    private String englishName;
+
     private String manufacturer;
 
     private String approvalNo;
@@ -25,6 +29,18 @@ public class Drug {
     private String dosageForm;
 
     private String strength;
+
+    private String imageUrl;
+
+    private String usageDosage;
+
+    private String indications;
+
+    private String contraindications;
+
+    private String adverseReactions;
+
+    private String storage;
 
     private String regionCode;
 

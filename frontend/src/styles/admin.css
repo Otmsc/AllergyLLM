@@ -1,0 +1,276 @@
+/* ==========================================================================
+   药安鉴 · 管理端基础样式
+   仅复用 BLISTER 令牌与纸页/表格语言，不引入圆角卡片与渐变。
+   ========================================================================== */
+
+.admin-eyebrow {
+  font-family: var(--f-mono);
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  color: var(--ink-3);
+  text-transform: uppercase;
+}
+
+.admin-title {
+  margin-top: 8px;
+  font-size: var(--t-h1);
+}
+
+.admin-title em {
+  font-style: normal;
+  color: var(--red);
+}
+
+.admin-sub {
+  margin-top: 8px;
+  max-width: 76ch;
+  font-size: 0.875rem;
+  line-height: 1.8;
+  color: var(--ink-3);
+}
+
+.admin-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+  margin: 20px 0 16px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  background: var(--card);
+}
+
+.admin-toolbar .field {
+  min-width: 150px;
+}
+
+.admin-toolbar .input {
+  height: 36px;
+}
+
+.admin-toolbar__spacer {
+  flex: 1;
+}
+
+.admin-table {
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  background: var(--paper-2);
+}
+
+.admin-row {
+  display: grid;
+  gap: 10px;
+  align-items: center;
+  padding: 10px 14px;
+  border-bottom: 1px dashed var(--line-2);
+  font-size: 13px;
+}
+
+.admin-row:last-child {
+  border-bottom: 0;
+}
+
+.admin-row--head {
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 11px;
+  letter-spacing: 0.05em;
+  border-bottom: 1px solid var(--ink);
+}
+
+.admin-row__main {
+  display: block;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.admin-row__sub {
+  display: block;
+  margin-top: 2px;
+  font-size: 11px;
+  color: var(--ink-3);
+}
+
+.admin-row__mono {
+  font-family: var(--f-mono);
+  font-size: 11px;
+  color: var(--ink-2);
+}
+
+.admin-row__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.admin-empty {
+  padding: 26px 16px;
+  border: 1px dashed var(--line-2);
+  color: var(--ink-3);
+  font-size: 13px;
+  text-align: center;
+}
+
+.admin-pager {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: center;
+  margin-top: 18px;
+}
+
+.admin-pager__info {
+  font-family: var(--f-mono);
+  font-size: 11px;
+  color: var(--ink-2);
+}
+
+.admin-note {
+  margin-top: 12px;
+  font-family: var(--f-mono);
+  font-size: 10px;
+  line-height: 1.7;
+  color: var(--ink-3);
+}
+
+.tag--ok {
+  color: var(--safe);
+  border-color: rgba(47, 75, 63, 0.35);
+  background: rgba(47, 75, 63, 0.06);
+}
+
+.tag--off {
+  color: var(--unknown);
+  border-color: rgba(138, 132, 119, 0.45);
+  background: var(--unknown-wash);
+}
+
+.tag--pending {
+  color: var(--amber);
+  border-color: rgba(169, 111, 22, 0.4);
+  background: var(--amber-wash);
+}
+
+.tag--rejected {
+  color: var(--red-deep);
+  border-color: rgba(179, 46, 36, 0.4);
+  background: var(--red-wash);
+}
+
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 0;
+  margin-top: 22px;
+  border: 1px solid var(--line);
+  background: var(--card);
+}
+
+.stat-cell {
+  padding: 18px 16px;
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.stat-cell__label {
+  font-family: var(--f-mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  color: var(--ink-3);
+  text-transform: uppercase;
+}
+
+.stat-cell__value {
+  margin-top: 8px;
+  font-family: var(--f-display);
+  font-size: 2rem;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.stat-cell__note {
+  margin-top: 6px;
+  font-size: 11px;
+  color: var(--ink-3);
+}
+
+.stat-cell--accent .stat-cell__value {
+  color: var(--red);
+}
+
+.admin-chart-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 0;
+  margin-top: 22px;
+  border: 1px solid var(--line);
+  background: var(--card);
+}
+
+.admin-link-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 0;
+  margin-top: 22px;
+  border: 1px solid var(--line);
+  background: var(--card);
+}
+
+.admin-link {
+  display: block;
+  padding: 18px 16px;
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  transition: background var(--dur-fast) var(--ease);
+}
+
+.admin-link:hover {
+  background: var(--paper-2);
+}
+
+.admin-link__title {
+  font-family: var(--f-display);
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+.admin-link__desc {
+  margin-top: 6px;
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--ink-3);
+}
+
+.admin-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.admin-form-grid .field--full {
+  grid-column: 1 / -1;
+}
+
+.admin-inline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: flex-end;
+}
+
+@media (max-width: 767px) {
+  .admin-form-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .admin-row {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 6px;
+  }
+
+  .admin-row--head {
+    display: none;
+  }
+}

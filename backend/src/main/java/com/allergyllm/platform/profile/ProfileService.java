@@ -187,7 +187,7 @@ public class ProfileService {
         allergyMapper.deleteById(allergyId);
     }
 
-    String requireAccess(Long userId, Long profileId, boolean needEdit) {
+    public String requireAccess(Long userId, Long profileId, boolean needEdit) {
         UserProfile profile = profileMapper.selectById(profileId);
         if (profile == null || profile.getProfileStatus() == null || profile.getProfileStatus() != 1) {
             throw new BizException(ErrorCode.NOT_FOUND, "档案不存在");
@@ -209,7 +209,7 @@ public class ProfileService {
         return permission;
     }
 
-    private void requireOwner(Long userId, Long profileId) {
+    public void requireOwner(Long userId, Long profileId) {
         UserProfile profile = profileMapper.selectById(profileId);
         if (profile == null || profile.getProfileStatus() == null || profile.getProfileStatus() != 1) {
             throw new BizException(ErrorCode.NOT_FOUND, "档案不存在");

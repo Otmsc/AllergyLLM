@@ -2,6 +2,8 @@ package com.hnucm.allergy.screening;
 
 import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.hnucm.allergy.allergen.Allergen;
+import com.hnucm.allergy.common.BizException;
+import com.hnucm.allergy.common.ErrorCode;
 import com.hnucm.allergy.knowledge.Drug;
 import com.hnucm.allergy.knowledge.Ingredient;
 import com.hnucm.allergy.knowledge.IngredientAllergen;
@@ -33,6 +35,7 @@ import java.util.Collection;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
@@ -197,6 +200,28 @@ class ScreeningServiceTest {
 
         assertThat(view.matchStatus()).isEqualTo("MATCHED");
         assertThat(view.drugId()).isEqualTo(1L);
+    }
+
+    @Test
+    void unknownDrugIdShouldBeRejectedInsteadOfPlaceholder() {
+        when(drugMapper.selectById(99L)).thenReturn(null);
+
+        assertThatThrownBy(() -> screeningService.create(USER_ID, new ScreeningRequest(PROFILE_ID, 99L, null)))
+                .isInstanceOf(BizException.class)
+                .extracting(ex -> ((BizException) ex).getErrorCode())
+                .isEqualTo(ErrorCode.NOT_FOUND);
+    }
+
+    @Test
+    void inactiveDrugIdShouldBeRejected() {
+        Drug inactive = drug(98L, "已停用示例药");
+        inactive.setDrugStatus(0);
+        when(drugMapper.selectById(98L)).thenReturn(inactive);
+
+        assertThatThrownBy(() -> screeningService.create(USER_ID, new ScreeningRequest(PROFILE_ID, 98L, null)))
+                .isInstanceOf(BizException.class)
+                .extracting(ex -> ((BizException) ex).getErrorCode())
+                .isEqualTo(ErrorCode.NOT_FOUND);
     }
 
     private <T> Wrapper<T> anyWrapper() {

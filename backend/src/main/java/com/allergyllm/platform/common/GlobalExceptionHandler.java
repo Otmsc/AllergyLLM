@@ -7,6 +7,7 @@ import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -16,6 +17,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(BizException.class)
     public ResponseEntity<ApiResponse<Void>> handleBiz(BizException ex) {
         ErrorCode code = ex.getErrorCode();
+        log.warn("业务异常 [code={}, status={}] {}", code.code(), code.status().value(), ex.getMessage());
         return ResponseEntity.status(code.status()).body(ApiResponse.error(code.code(), ex.getMessage()));
     }
 
@@ -24,6 +26,13 @@ public class GlobalExceptionHandler {
         FieldError fieldError = ex.getBindingResult().getFieldError();
         String message = fieldError == null ? "请求参数不合法"
                 : fieldError.getField() + " " + fieldError.getDefaultMessage();
+        return ResponseEntity.badRequest()
+                .body(ApiResponse.error(ErrorCode.VALIDATION.code(), message));
+    }
+
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ResponseEntity<ApiResponse<Void>> handleTypeMismatch(MethodArgumentTypeMismatchException ex) {
+        String message = ex.getName() + " 参数格式不正确";
         return ResponseEntity.badRequest()
                 .body(ApiResponse.error(ErrorCode.VALIDATION.code(), message));
     }

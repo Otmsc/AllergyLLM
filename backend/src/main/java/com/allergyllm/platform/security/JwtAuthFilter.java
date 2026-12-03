@@ -1,5 +1,7 @@
 package com.hnucm.allergy.security;
 
+import com.hnucm.allergy.mapper.SysUserMapper;
+import com.hnucm.allergy.user.SysUser;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -21,9 +23,11 @@ public class JwtAuthFilter extends OncePerRequestFilter {
     private static final Logger log = LoggerFactory.getLogger(JwtAuthFilter.class);
 
     private final JwtUtil jwtUtil;
+    private final SysUserMapper userMapper;
 
-    public JwtAuthFilter(JwtUtil jwtUtil) {
+    public JwtAuthFilter(JwtUtil jwtUtil, SysUserMapper userMapper) {
         this.jwtUtil = jwtUtil;
+        this.userMapper = userMapper;
     }
 
     @Override
@@ -33,10 +37,20 @@ public class JwtAuthFilter extends OncePerRequestFilter {
         if (header != null && header.startsWith("Bearer ")) {
             String token = header.substring(7);
             try {
-                AuthUser user = jwtUtil.parse(token);
-                var authentication = new UsernamePasswordAuthenticationToken(
-                        user, null, List.of(new SimpleGrantedAuthority("ROLE_" + user.roleCode())));
-                SecurityContextHolder.getContext().setAuthentication(authentication);
+                AuthUser tokenUser = jwtUtil.parse(token);
+                SysUser dbUser = userMapper.selectById(tokenUser.userId());
+                if (dbUser == null || dbUser.getAccountStatus() == null || dbUser.getAccountStatus() != 1) {
+                    // 账号已停用或不存在时，令牌立即失效（BUG-013）
+                    log.debug("账号不存在或已停用，忽略令牌 userId={}", tokenUser.userId());
+                    SecurityContextHolder.clearContext();
+                } else {
+                    // 角色以数据库当前值为准，管理员调整角色后无需重新登录
+                    String roleCode = dbUser.getRoleCode() == null ? tokenUser.roleCode() : dbUser.getRoleCode();
+                    AuthUser user = new AuthUser(dbUser.getUserId(), dbUser.getUsername(), roleCode);
+                    var authentication = new UsernamePasswordAuthenticationToken(
+                            user, null, List.of(new SimpleGrantedAuthority("ROLE_" + roleCode)));
+                    SecurityContextHolder.getContext().setAuthentication(authentication);
+                }
             } catch (Exception ex) {
                 log.debug("令牌解析失败: {}", ex.getMessage());
                 SecurityContextHolder.clearContext();

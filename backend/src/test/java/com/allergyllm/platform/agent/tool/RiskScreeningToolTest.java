@@ -1,0 +1,137 @@
+package com.hnucm.allergy.agent.tool;
+
+import com.hnucm.allergy.agent.AgentSupport;
+import com.hnucm.allergy.agent.AgentTool;
+import com.hnucm.allergy.agent.ToolRequest;
+import com.hnucm.allergy.agent.ToolResult;
+import com.hnucm.allergy.profile.dto.ProfileView;
+import com.hnucm.allergy.screening.ScreeningService;
+import com.hnucm.allergy.screening.dto.ScreeningDetailView;
+import com.hnucm.allergy.screening.dto.ScreeningView;
+import com.hnucm.allergy.security.AuthUser;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.mockito.junit.jupiter.MockitoSettings;
+import org.mockito.quality.Strictness;
+
+import java.util.List;
+import java.util.Map;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.isNull;
+import static org.mockito.Mockito.when;
+
+/**
+ * 风险筛查工具测试：规则引擎四态映射与「未命中不等于安全」强制提示。
+ */
+@ExtendWith(MockitoExtension.class)
+@MockitoSettings(strictness = Strictness.LENIENT)
+class RiskScreeningToolTest {
+
+    @Mock
+    private AgentSupport support;
+    @Mock
+    private ScreeningService screeningService;
+
+    private RiskScreeningTool tool;
+    private final AuthUser user = new AuthUser(2L, "user", "USER");
+    private final AgentTool.ToolContext context = new AgentTool.ToolContext(user, 1L);
+
+    @BeforeEach
+    void setUp() {
+        tool = new RiskScreeningTool(support, screeningService);
+        when(support.resolveProfile(any(), any())).thenReturn(
+                new ProfileView(7L, 2L, "本人", "SELF", null, 1, 1, "OWNER"));
+        when(support.resolveDrugId(any(), any(), any())).thenReturn(1L);
+    }
+
+    private ScreeningView screening(String matchStatus, String riskLevel, String summary,
+                                    List<ScreeningDetailView> details) {
+        return new ScreeningView(null, 7L, "本人", 2L, 1L, "阿莫西林胶囊", "阿莫西林胶囊",
+                null, null, null, matchStatus, riskLevel, details.size(), summary, null,
+                details, List.of());
+    }
+
+    private ScreeningDetailView hit(String matchType) {
+        return new ScreeningDetailView(1L, "阿莫西林", "主要成分", "青霉素类",
+                "既往皮疹", "结构同源", "药典规则", "HIT", matchType, "成分与过敏原在已审核规则中匹配");
+    }
+
+    @Test
+    void directMatchMapsToConfirmedMatch() {
+        when(screeningService.evaluate(eq(2L), eq(7L), eq(1L), isNull()))
+                .thenReturn(screening("MATCHED", "HIGH", "命中青霉素类过敏规则",
+                        List.of(hit("DIRECT"))));
+
+        ToolResult result = tool.execute(ToolRequest.of(Map.of("drugId", 1L)), context);
+
+        assertThat(result.success()).isTrue();
+        assertThat(result.data().get("riskState")).isEqualTo(RiskScreeningTool.CONFIRMED_MATCH);
+        assertThat(result.data().get("riskStateText")).hasToString("已发现明确匹配，存在过敏风险");
+        assertThat(result.data().get("riskLevel")).isEqualTo("HIGH");
+    }
+
+    @Test
+    void crossReactivityOnlyMapsToNeedsVerification() {
+        when(screeningService.evaluate(eq(2L), eq(7L), eq(1L), isNull()))
+                .thenReturn(screening("MATCHED", "MEDIUM", "存在交叉反应关联",
+                        List.of(hit("CROSS_REACTIVITY"))));
+
+        ToolResult result = tool.execute(ToolRequest.of(Map.of("drugId", 1L)), context);
+
+        assertThat(result.success()).isTrue();
+        assertThat(result.data().get("riskState")).isEqualTo(RiskScreeningTool.NEEDS_VERIFICATION);
+        assertThat(result.data().get("riskStateText")).hasToString(
+                "存在需要进一步核实的关联（交叉反应），建议咨询医生或药师确认");
+    }
+
+    @Test
+    void notFoundForcesNotSafeNotice() {
+        when(screeningService.evaluate(eq(2L), eq(7L), eq(1L), isNull()))
+                .thenReturn(screening("NOT_FOUND", "UNKNOWN", "未命中已知规则", List.of()));
+
+        ToolResult result = tool.execute(ToolRequest.of(Map.of("drugId", 1L)), context);
+
+        assertThat(result.success()).isTrue();
+        assertThat(result.data().get("riskState")).isEqualTo(RiskScreeningTool.NO_KNOWN_MATCH);
+        assertThat(result.data().get("riskStateText")).hasToString(
+                "当前资料未发现已知匹配（未命中不等于安全，不代表该药品绝对安全）");
+    }
+
+    @Test
+    void ambiguousMapsToInsufficientInfo() {
+        when(screeningService.evaluate(eq(2L), eq(7L), eq(1L), isNull()))
+                .thenReturn(screening("AMBIGUOUS", "UNKNOWN", "找到多个可能的药品", List.of()));
+
+        ToolResult result = tool.execute(ToolRequest.of(Map.of("drugId", 1L)), context);
+
+        assertThat(result.success()).isTrue();
+        assertThat(result.data().get("riskState")).isEqualTo(RiskScreeningTool.INSUFFICIENT_INFO);
+    }
+
+    @Test
+    void missingProfileIsClarificationFailure() {
+        when(support.resolveProfile(any(), any())).thenReturn(null);
+
+        ToolResult result = tool.execute(ToolRequest.of(Map.of("drugId", 1L)), context);
+
+        assertThat(result.success()).isFalse();
+        assertThat(result.errorMessage()).contains("档案");
+    }
+
+    @Test
+    void missingDrugIsClarificationFailure() {
+        when(support.resolveDrugId(any(), any(), any())).thenReturn(null);
+
+        ToolResult result = tool.execute(ToolRequest.of(Map.of("drugName", "不存在药")), context);
+
+        assertThat(result.success()).isFalse();
+        assertThat(result.errorMessage()).contains("药品");
+    }
+}

@@ -55,3 +55,11 @@ application-local.properties
 
 # 本机凭证目录（若存在）
 .secure/
+
+# 工作区临时产物（不入库）
+.trae/
+.trae-html-share-packages/
+backend/.run/
+
+# 非本项目文件（其他课程材料）
+/中医智能问诊平台-课程设计汇报.pptx

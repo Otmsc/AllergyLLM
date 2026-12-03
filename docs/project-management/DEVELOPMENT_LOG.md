@@ -578,3 +578,5 @@
   4. 测试数据清理：会话/审计/草稿 0 行，浏览器测试产生的用药记录已删除。
 - **交付物**：`AssistantView.vue`、`components/assistant/RiskResultCard|EvidencePanel|ConfirmCard.vue`、`api/ai.js`、`utils/markdown.js`、`V006__agent_risk_details.sql`、后端 `riskDetails/evidence` 扩展、vitest 测试与配置。
 - **状态**：阶段六开发完成，**停止并等待人工验收**；验收前不进入阶段七评测与安全。
+
+> 附：阶段六代码已提交并推送远程（提交 `64b7489`，26 个文件；`feature/stage-4-frontend` 与 `develop` 快进推送 origin 成功，工作区干净）。

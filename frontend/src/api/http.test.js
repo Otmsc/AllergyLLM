@@ -4,10 +4,12 @@ vi.mock('element-plus', () => ({ ElMessage: { error: vi.fn(), info: vi.fn() } })
 vi.mock('../stores/auth', () => ({ clearAuth: vi.fn() }))
 
 import { ElMessage } from 'element-plus'
-import http, { backendWait } from './http'
+import { clearAuth } from '../stores/auth'
+import http, { backendWait, navigation } from './http'
 
 const savedAdapter = http.defaults.adapter
 const savedWait = { ...backendWait }
+const savedNav = { ...navigation }
 
 function networkError(config) {
   const err = new Error('Network Error')
@@ -36,6 +38,7 @@ beforeEach(() => {
 afterEach(() => {
   http.defaults.adapter = savedAdapter
   Object.assign(backendWait, savedWait)
+  Object.assign(navigation, savedNav)
 })
 
 describe('后端启动等待与重试（BUG-047）', () => {
@@ -101,5 +104,47 @@ describe('后端启动等待与重试（BUG-047）', () => {
     await expect(http.get('/x')).rejects.toThrow()
     expect(backendWait.probe).not.toHaveBeenCalled()
     expect(ElMessage.error).toHaveBeenCalledWith('请求超时，请稍后重试')
+  })
+})
+
+describe('401 分流：登录失败提示 vs 会话过期跳转（BUG-053）', () => {
+  it('登录接口 401：弹出后端错误文案，不清登录态、不跳转', async () => {
+    http.defaults.adapter = (config) =>
+      Promise.reject(httpError(config, 401, { code: 40101, message: '用户名或密码错误' }))
+    navigation.pathname = vi.fn(() => '/yaoanjian/login')
+    navigation.redirect = vi.fn()
+    await expect(http.post('/auth/login', { username: 'u', password: 'p' })).rejects.toThrow()
+    expect(ElMessage.error).toHaveBeenCalledWith('用户名或密码错误')
+    expect(clearAuth).not.toHaveBeenCalled()
+    expect(navigation.redirect).not.toHaveBeenCalled()
+  })
+
+  it('登录接口 401 且响应无文案：使用兜底提示', async () => {
+    http.defaults.adapter = (config) => Promise.reject(httpError(config, 401, null))
+    navigation.redirect = vi.fn()
+    await expect(http.post('/auth/login', {})).rejects.toThrow()
+    expect(ElMessage.error).toHaveBeenCalledWith('用户名或密码错误')
+    expect(navigation.redirect).not.toHaveBeenCalled()
+  })
+
+  it('业务接口 401：清登录态并跳转登录页', async () => {
+    http.defaults.adapter = (config) =>
+      Promise.reject(httpError(config, 401, { code: 40101, message: '未登录或登录已失效' }))
+    navigation.pathname = vi.fn(() => '/yaoanjian/profile')
+    navigation.redirect = vi.fn()
+    await expect(http.get('/profile/allergies')).rejects.toThrow()
+    expect(clearAuth).toHaveBeenCalledTimes(1)
+    expect(navigation.redirect).toHaveBeenCalledWith(`${import.meta.env.BASE_URL}login`)
+    expect(ElMessage.error).not.toHaveBeenCalled()
+  })
+
+  it('业务接口 401 且已在登录页：只清登录态，不重复跳转', async () => {
+    http.defaults.adapter = (config) =>
+      Promise.reject(httpError(config, 401, { code: 40101, message: '未登录或登录已失效' }))
+    navigation.pathname = vi.fn(() => `${import.meta.env.BASE_URL}login`)
+    navigation.redirect = vi.fn()
+    await expect(http.get('/profile/allergies')).rejects.toThrow()
+    expect(clearAuth).toHaveBeenCalledTimes(1)
+    expect(navigation.redirect).not.toHaveBeenCalled()
   })
 })

@@ -151,6 +151,8 @@ async function submit() {
     const data = await login({ username: form.username, password: form.password })
     setAuth(data.token, data.user)
     router.push(nextPath())
+  } catch {
+    // 错误提示由 http 拦截器统一弹出，这里仅避免未处理的 Promise 拒绝
   } finally {
     loading.value = false
   }

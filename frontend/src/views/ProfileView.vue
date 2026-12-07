@@ -350,6 +350,8 @@ async function reload() {
     allergies.value = allergyList || []
     recent.value = page?.items || []
     window.dispatchEvent(new Event('profiles-changed'))
+  } catch {
+    // 错误提示与登录跳转由 http 拦截器统一处理，避免未处理的 Promise 拒绝
   } finally {
     loading.value = false
   }

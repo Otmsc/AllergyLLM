@@ -132,3 +132,53 @@
 - **阶段八部署验收：通过（Agent 实测自评）**；按项目门禁，最终验收以用户确认为准。
 - Git 提交在本地 `feature/stage-4-frontend` 分支完成；**推送远程与 tag v1.0.0 待用户确认后执行**。
 - 按用户指令，本阶段结束后停止，不继续阶段九（文档与答辩）。
+
+## 10. 0.10.5 升级验收（2026-12-07，DEC-052）
+
+用户指令「将项目部署到云服务器 同时提交一下代码到远程仓库」，执行 0.8.0→0.10.5 生产升级。
+
+### 10.1 升级内容
+
+- 代码：DEC-035~051 累积改进（SSE 误报修复、通用知识兜底、CRAG 外部增强、输出纪律与话题门禁、话术信任修复、身份净化、管理端对话审计与定期清理、界面模式开关移除等），提交 **38e11b7** 已推送 `origin feature/stage-4-frontend`。
+- 数据库：V008 迁移（`ai_web_search_usage` 表 + `ai_conversation.answer_source` 列）；18 张知识表快照 REPLACE 同步：ingredient **203→290**、RAG 文档 **101→120**、分段 **1185→1245**、APPROVED 规则 **3→78**、allergen 122、knowledge_source 160；**用户表未触碰（users=2、profiles=1 保持）**。
+- 配置：博查 `WEB_SEARCH_API_KEY` 注入服务器 `.env`（600，不入 Git）；compose 透传；`APP_VERSION=0.10.5`。
+
+### 10.2 升级期缺陷（BUG-048，P1，已修复）
+
+首轮上线检查发现镜像 tag 0.10.5 实跑 0.8.0 旧 jar：`backend/target/` 残留双版本 jar，Dockerfile 通配符 `COPY target/allergy-platform-*.jar /app/app.jar` 按字母序后者（0.8.0）覆盖前者。修复：Dockerfile `ARG APP_VERSION` 精确 COPY + compose build args + `upload.ps1` 上传前清理旧 jar/dist。重建后容器内 app.jar=62,976,327B（0.10.5）。复现与回归见 `docs/testing/regression-2026-12-07-prod-upgrade-0105.md`。
+
+### 10.3 上线检查（真实公网实测，19/19 通过）
+
+| # | 检查项 | 结果 | 实测 |
+| --- | --- | --- | --- |
+| 1 | 前端 index 200 且 base=/yaoanjian/ | 通过 | 227ms，资源哈希与本地构建一致 |
+| 2 | actuator health UP | 通过 | 188ms |
+| 3 | demo 登录 | 通过 | 591ms，token 168 字符 |
+| 4 | admin 登录 | 通过 | 202ms，role=ADMIN |
+| 5 | 药品查询 阿莫西林 | 通过 | 277ms，total=4 |
+| 6 | 药品图片 cn-101.jpg | 通过 | 89ms |
+| 7 | RAG 常见过敏原 | 通过 | 1352ms，docs=5，top1=常见过敏原总览 |
+| 8 | RAG 证据来源完整 | 通过 | sourceId/sourceName 全有 |
+| 9 | 科普 answerSource=KNOWLEDGE_BASE | 通过 | 3025ms（不再拒答/档案劫持） |
+| 10 | 科普回答含具体过敏原 | 通过 | 同上 |
+| 11 | RISK_SCREENING 工具成功 | 通过 | 1417ms |
+| 12 | 风险回答含高风险警示 | 通过 | 同上 |
+| 13 | 无绝对安全矛盾表述 | 通过 | 同上 |
+| 14 | 规则引擎直查 HIGH/MATCHED | 通过 | 281ms（demo 青霉素档案 x 阿莫西林） |
+| 15 | 外部增强有回答 | 通过 | 4052ms，EXTERNAL_AUGMENTED + WEB_SEARCH SUCCESS（博查生产首次走通） |
+| 16 | SSE 流式完整 | 通过 | 2718ms，156 事件含 done |
+| 17 | admin 对话审计可查 | 通过 | 239ms，total=14 |
+| 18 | 普通用户访问审计被拒 | 通过 | code=40301 |
+| 19 | 未登录访问档案 401 | 通过 | 72ms |
+
+另：HTTPS（自签名 IP 证书，-k）200；三容器 healthy；测试会话已清理。
+
+### 10.4 备份与回滚
+
+- 升级前自动备份 `allergy_llm_20261207_150143.sql.gz`（906,892B），保留策略执行；重建前再次自动备份。
+- 回滚：`./scripts/deploy.sh rollback 0.8.0`（0.8.0 镜像仍在本机；V008 为增量加列/加表，对 0.8.0 兼容，schema 不自动回滚）。
+
+### 10.5 结论
+
+- **0.10.5 升级验收：通过（19/19，P0=0，BUG-048 已修复并回归）**；生产=本地=0.10.5，代码与文档均已推送远程。
+- 已知限制承接 §8：无域名自签名 HTTPS、备份同盘、DeepSeek Key 复用开发 Key、本地哈希嵌入（语义脚本待 Key）、OCR 待 Python 环境。

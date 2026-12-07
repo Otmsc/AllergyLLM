@@ -14,7 +14,7 @@
 | 产品 | 药安鉴（Drug Allergy Check）：药物过敏风险智能筛查与安全用药平台（Web 双端） |
 | 技术栈 | Vue 3 + Vite + Element Plus（前端）；Java 17 + Spring Boot 3.2.5 + MyBatis-Plus 3.5.7 + MySQL 8.0.34 + JWT（后端） |
 | 前端 | 用户端 8 路由 + 管理端 6 页面，BLISTER v5 设计系统；`frontend/` |
-| 后端 | `backend/`，本地最新 **0.10.5**（`backend/target/allergy-platform-0.10.5.jar`，DEC-047 RAG 优化；**生产仍 0.8.0**，0.10.x 未提交未部署；IDE 8080 需 Rebuild 重启加载） |
+| 后端 | `backend/`，本地最新 **0.10.5**（`backend/target/allergy-platform-0.10.5.jar`，DEC-047 RAG 优化；**生产已同步 0.10.5**，DEC-052 2026-12-07 上线检查 19/19，代码已推送远程；IDE 8080 已加载 0.10.5） |
 | 数据库 | MySQL 8.0.34，库 `allergy_llm`，**37 表**（2026-12-06 information_schema 核实；V008 新增 ai_web_search_usage） |
 | 课程十阶段 | AI 助手阶段一~八全部完成（2026-12-03 部署验收）；其后 DEC-035~047 持续修复与增强；阶段十仅剩文档整理与答辩 |
 | 核心业务闭环 | 登录 → 过敏档案 → 查药 → 候选 → 筛查（规则引擎）→ 结果（AI 建议）→ 用药/反应记录 → 家属绑定 → 管理端；全部经真实接口验证 |

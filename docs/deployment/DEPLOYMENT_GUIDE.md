@@ -1,6 +1,7 @@
 # 药安鉴部署指南（DEPLOYMENT_GUIDE）
 
-阶段八交付。适用版本：后端 0.8.0 / 前端同版本构建产物。
+阶段八交付。适用版本：后端 **0.10.5** / 前端同版本构建产物（2026-12-07 DEC-052 升级，验收见 DEPLOYMENT_ACCEPTANCE §10；初版 0.8.0 部署记录见 §1–9）。
+升级注意：`upload.ps1` 会先清理服务器旧 jar 与 dist；Dockerfile 按 `APP_VERSION` 精确 COPY jar，升级前先改服务器 `.env` 的 `APP_VERSION`（或由升级脚本 sed）。
 本文档不包含任何真实密钥；生产密钥仅存在于服务器 `/opt/yaoanjian/.env`（权限 600）。
 
 ## 1. 部署架构

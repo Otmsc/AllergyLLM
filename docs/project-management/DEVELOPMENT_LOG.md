@@ -928,3 +928,18 @@
 - **验证（真实执行）**：脚本输出 `OK: 7 页；实体 37；属性 381；总览节点 227`；7 张 PNG 经 draw.io CLI 真实导出并逐张目检——风格与参考手绘图一致、无多余文字、属性椭圆无重叠、主键下划线正确、总览折线不穿框且 1/N 标注完整。纯设计交付零代码改动，不立 BUG 编号、不需回归测试（沿用 mvn 247/247、vitest 53/53 基线，DEC-046 先例）。
 - **已知限制**：属性页字段名为便于阅读的中文短名（注释简化），非数据库列名原文；总览跨块联系为走廊折线（手绘风格允许）；未做打印分页排版优化。
 - **状态**：完成。**未提交 Git、未部署**（生产仍 0.8.0，本地后端 0.10.5 零改动）。
+
+### DEC-052：生产升级 0.8.0→0.10.5 + 代码推送远程（2026-12-07）
+
+- **需求**：用户指令「将项目部署到云服务器 同时提交一下代码到远程仓库」。对应阶段八授权的生产升级：把 DEC-035~051 累积的本地 0.10.5（后端）与前端产物、新知识库数据同步到阿里云 101.37.241.65，并推送 Git。
+- **方案**：本地回归（mvn/vitest/生产构建）→ 密钥扫描 → Git 提交推送 → `deploy/local/upload.ps1 -Version 0.10.5` 上传 → 服务器执行 V008 迁移 + 知识快照同步（仅知识表 REPLACE，不碰用户表）→ `./scripts/deploy.sh up`（自动先备份）→ 公网上线检查 → 缺陷修复 → 复检 → 文档落档 + 二次提交推送。
+- **回归与构建（真实执行）**：`mvn package` **247/247**（`backend/.run/dec052-mvn.log`）；vitest **53/53**（`dec052-vitest.log`）；前端生产构建 32.88s（`VITE_BASE=/yaoanjian/ VITE_API_BASE=/yaoanjian/api`，`dec052-build.log`）；全仓密钥扫描 `sk-` 硬编码与博查 Key 片段 **0 命中**。
+- **Git**：代码提交 **38e11b7**「feat: AI 助手 0.10.5 全量改进与过程交付（DEC-039~051）」（250 项改动）已推送 `origin feature/stage-4-frontend`（0df0ecf..38e11b7，remote `http://106.53.194.250:90/202401020204/AllergyLLM.git`）；部署修复与验收文档随第二次提交「build(deploy): 生产升级 0.10.5 与上线验收（DEC-052）」推送。
+- **数据库**：V008 迁移幂等应用（`ai_web_search_usage` 表 + `ai_conversation.answer_source` 列，schema_version 至 V008）；知识快照 `knowledge_sync_0105.sql`（18 张知识表 `--replace --no-create-info --complete-insert`，6,136,009B，主键 ID 与本地对齐预检通过）导入后计数 **ingredient=290 / docs=120 / chunks=1245 / rules_approved=78 / allergen=122 / knowledge_source=160**；**users=2、profiles=1 保持不变**（生产账号 admin/demo 与青霉素档案未触碰）。
+- **配置**：`WEB_SEARCH_API_KEY`（博查）经 stdin 注入服务器 `/opt/yaoanjian/.env`（chmod 600，不入 Git/文档/argv）；`docker-compose.prod.yml` backend environment 透传该变量；`APP_VERSION` 由升级脚本置 0.10.5。
+- **BUG-048（P1，部署缺陷，已修复）**：首轮上线检查 19 项中 11 项异常——生产 Agent 科普问题再次被 PROFILE_ALLERGY 劫持、响应无 `answerSource` 字段、`/api/admin/ai/conversations` 返回 50001。**取证**：容器内 `/app/app.jar` 为 Dec 3 旧文件（62,915,751B=0.8.0）；服务器 `backend/target/` 同时残留 0.8.0 与 0.10.5 两个 jar，Dockerfile `COPY target/allergy-platform-*.jar /app/app.jar` 通配符多匹配时按字母序逐个覆盖目标文件，`0.8.0` 排在 `0.10.5` 之后最终生效——**镜像 tag 0.10.5 实际运行 0.8.0**；50001 实为旧 jar 无该 Controller 的 `NoResourceFoundException` 被全局处理器包装。**复现**：target 目录放两个版本 jar → `deploy.sh up` → 容器内 app.jar 尺寸等于旧 jar。**修复**：`deploy/backend/Dockerfile` 改 `ARG APP_VERSION` + 按版本精确 COPY（缺 jar 即构建失败）；compose backend build args 传 `APP_VERSION`；`upload.ps1` 上传前清理远端旧 jar 与 dist（防残留）。**回归**：重建后容器内 app.jar=62,976,327B（Dec 7 0.10.5），上线检查 **19/19 通过**。
+- **上线检查（真实公网实测，`scripts/verify_prod_0105.mjs`，明细 `docs/testing/regression-2026-12-07-prod-upgrade-0105.md`）**：前端 index 200 且资源哈希与本地构建一致（index-SXKJJ0h5.js）；health UP 188ms；demo/admin 登录 200；阿莫西林查询 total=4；药品图 cn-101.jpg 200；RAG「常见过敏原」docs=5 来源完整 1352ms；科普 **answerSource=KNOWLEDGE_BASE** 3025ms；「青霉素过敏能吃阿莫西林吗」RISK_SCREENING SUCCESS + 高风险警示 + 无绝对安全表述 1417ms；规则引擎直查 **HIGH/MATCHED** 281ms；奶茶问题 **EXTERNAL_AUGMENTED + WEB_SEARCH SUCCESS**（博查 Key 生产首次真实走通）4052ms；SSE 156 事件含 done 2718ms；admin 审计 total=14、普通用户 40301、未登录 401。HTTPS（自签名 IP 证书，-k）200。测试会话已清理。
+- **备份与回滚**：升级前自动备份 `allergy_llm_20261207_150143.sql.gz`（906,892B）+ 保留策略执行；重建前再次自动备份；回滚方案 `./scripts/deploy.sh rollback 0.8.0`（0.8.0 镜像仍在本机；DB schema 不自动回滚，V008 为增量加列/加表对 0.8.0 兼容）。
+- **文件清单**：`deploy/backend/Dockerfile`、`deploy/docker-compose.prod.yml`、`deploy/local/upload.ps1`、`deploy/.env.example`（WEB_SEARCH_API_KEY 模板行）；`scripts/verify_prod_0105.mjs`（新增，凭证从 git 忽略的 `backend/.run/prod_creds_0105.json` 读取）；文档 7 份同步更新。
+- **已知限制（承接不变）**：无域名、HTTPS 为自签名 IP 证书；备份同盘无异地；生产 DeepSeek Key 复用开发 Key；RAG 向量为本地哈希嵌入（语义 Embedding 一键脚本就绪待 Key，BUG-021/022）；OCR 分支待 Python 3.10–3.12；1.8GB 共享内存未做生产大规模压测（k6 数据为开发机）。
+- **状态**：完成。生产 **0.10.5** 三容器 healthy，代码与文档均已推送远程；tag v1.0.0 仍待用户确认。

@@ -953,3 +953,16 @@
 - **文件清单**：`deploy/frontend/Dockerfile`、`deploy/local/upload.ps1`、`scripts/verify_prod_0105.mjs`；文档：BUG_TRACKER（BUG-049 + 变更记录）、CURRENT_CONTEXT、PROJECT_PROGRESS §9、回归明细 §6。临时诊断/修复脚本在 `backend/.run/`（git 忽略）。
 - **经验**：上线检查对前端不能只验证 index 与哈希字符串，必须实拉关键静态资源；跨平台 scp 上传产物后必须显式规范化权限。
 - **状态**：完成。生产 0.10.5 不变（仅 nginx 镜像重建），公网界面可正常访问；建议用户 Ctrl+F5 强刷排除旧缓存。
+
+### DEC-054：公网全链路浏览器巡检——登录无反应排查 + 三缺陷修复（2026-12-07）
+
+- **需求**：用户报「现在点击登录没反应 一次把所有问题测试解决」。此前验证均为 curl/API 层，本轮首次引入真实浏览器测试（ bundled Playwright + 本机 Chrome 无头）。
+- **登录取证**：干净浏览器实测登录链路**正常**——未勾选协议点登录弹出警示（截图可见）、勾选后成功跳 /profile；admin 登录跳 /admin/overview。「没反应」未复现，可能诱因为旧缓存 index（BUG-052）、Google Fonts 渲染阻塞（BUG-051）、忽略 3 秒警示、或 Chrome 自动升级 HTTPS 后未信任自签名证书。另发现 Chrome 会自行把 http 升级 https（curl 不会，此前验证盲区）。
+- **发现并修复三缺陷**：
+  - **BUG-050（P1）**：后端 imageUrl 为根绝对路径 `/img/...`，前端原样使用，子路径部署下公网图片全 404（浏览器取证 20+ 张）。修复：新增 `frontend/src/utils/assets.js` `resolveAssetUrl()`（根绝对路径补 BASE_URL 前缀，http/data/相对透传）+ 单测 5 项；CommonDrugsView/DrugDetailView/ResultView 的 img src 与 PLACEHOLDER 统一走 helper（AdminDrugsView 是原始路径编辑框不改；imgSourceNote 判断逻辑仍用原始值）。
+  - **BUG-051（P2）**：index.html 的 Google Fonts 渲染阻塞样式表国内 ERR_CONNECTION_RESET，挂起时首屏白屏。修复：删除 preconnect×2 与样式表外链；tokens.css 本地字体栈（PingFang/雅黑/宋体/Consolas）兜底，国内用户此前本就加载不到 Google 字体，视觉无损失。
+  - **BUG-052（P2）**：容器 nginx index.html 无 Cache-Control，浏览器启发式缓存旧首页引用旧 bundle（白屏反复出现的帮凶）；服务器 dist 残留新旧两代产物 76 个 asset。修复：nginx.conf 新增 `location = /index.html` 返回 no-cache（SPA fallback 内部重定向同样命中；add_header 不继承需重复安全头）；dist 清空重传本次构建（47 asset 与本地一致，旧 bundle 404 强制旧缓存失效）。
+- **回归（真实执行）**：vitest **58/58**（+5）；生产构建 30.55s（新 bundle index-CnPnKg3H.js）；服务器 chmod+nginx 重建后 index 含 no-cache、图片 200；**真实浏览器 9/9**（登录、常见药品 20/20 图加载、详情图、查药候选、AI 助手 SSE 科普回答+证据卡、admin 审计页，全程 0 console 错误/0 失败请求/0 外部字体请求）；**API 21/21**（verify_prod_0105.mjs 动态解析新 bundle 哈希）。测试会话 14/18/19/20/21/22/23 全部清理。明细 `docs/testing/regression-2026-12-07-public-ui-fixes.md`。
+- **文件清单**：`frontend/src/utils/assets.js`（新增）+`assets.test.js`（新增）、`frontend/src/views/CommonDrugsView.vue`、`DrugDetailView.vue`、`ResultView.vue`、`frontend/index.html`、`deploy/frontend/nginx.conf`；文档：BUG_TRACKER（050/051/052）、CURRENT_CONTEXT、PROJECT_PROGRESS、回归明细（新增）。浏览器测试脚本与截图在 `backend/.run/`（git 忽略）。
+- **经验**：上线验收必须包含真实浏览器层（资源加载、渲染阻塞、缓存头、浏览器协议升级行为），curl/API 全绿不等于用户可用；子路径部署时所有后端返回的根绝对资源路径都要过 base 前缀 helper。
+- **状态**：完成。后端保持 **0.10.5** 零改动，前端新构建已部署生产；用户侧建议 Ctrl+F5 强刷一次。

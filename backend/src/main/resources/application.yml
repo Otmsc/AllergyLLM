@@ -51,7 +51,8 @@ app:
   agent:
     # 单 Agent 调度安全限制：单次请求最大工具调用次数与单工具超时
     max-tool-calls: ${AGENT_MAX_TOOL_CALLS:5}
-    tool-timeout-ms: ${AGENT_TOOL_TIMEOUT_MS:3000}
+    # v0.10.6：3s 在生产 2vCPU/1.8G 机器上偶发误杀慢检索（BUG-054），放宽到 8s 并配合一次重试
+    tool-timeout-ms: ${AGENT_TOOL_TIMEOUT_MS:8000}
     # 通用知识兜底（v0.9.0）：KNOWLEDGE_SEARCH 完全未命中且非药品语境时允许科普回答
     general-knowledge-enabled: ${AGENT_GENERAL_KNOWLEDGE_ENABLED:true}
   audit:

@@ -451,6 +451,17 @@ public class AgentOrchestrator {
                     relatedDrugs, null, riskDetails, evidence, insufficient, injection);
         }
 
+        // v0.10.6：检索工具失败（超时/异常）≠ 知识库无数据，不能表述成「未查询到」。
+        // 返回确定性提示，避免模型把执行失败误读为证据不足（BUG-054）。
+        ToolResult search = results.get(KnowledgeSearchTool.NAME);
+        if (search != null && !search.success()) {
+            return Prepared.direct(conversationId, question,
+                    "知识库检索暂时未能完成（服务繁忙或超时），本次没有获得检索结果，请稍后重试。"
+                            + "这不代表平台没有相关资料，也不能据此判断安全与否。",
+                    false, calls, citations, relatedDrugs, null, riskDetails, evidence,
+                    insufficient, injection);
+        }
+
         // v0.9/v0.10：纯知识检索计划 + 证据不足 + 通过科普门禁 → 通用知识兜底（可选外部增强）
         boolean general = insufficient && isKnowledgeSearchPlan(plan)
                 && passesGeneralKnowledgeGate(question);
@@ -479,10 +490,21 @@ public class AgentOrchestrator {
     }
 
     private CallOutcome callTool(AuthUser user, Long conversationId, ToolCall call) {
+        CallOutcome outcome = callToolOnce(user, conversationId, call);
+        // 只读检索在生产小内存机器上偶发慢查询（冷缓存/资源竞争），超时重试一次；
+        // 写入类工具不重试，避免重复草稿。两次尝试均完整审计（BUG-054）。
+        if (outcome.timedOut() && KnowledgeSearchTool.NAME.equals(call.name())) {
+            outcome = callToolOnce(user, conversationId, call);
+        }
+        return outcome;
+    }
+
+    private CallOutcome callToolOnce(AuthUser user, Long conversationId, ToolCall call) {
         long start = System.currentTimeMillis();
         ToolResult result;
         String status = ToolAuditService.SUCCESS;
         String error = null;
+        boolean timedOut = false;
         try {
             Future<ToolResult> future = toolExecutor.submit(() ->
                     toolRegistry.call(call.name(), ToolRequest.of(call.args()),
@@ -500,6 +522,7 @@ public class AgentOrchestrator {
             status = ToolAuditService.FAILED;
             error = "工具调用超时（>" + agentProperties.getToolTimeoutMs() + "ms）";
             result = ToolResult.fail(call.name(), error);
+            timedOut = true;
         } catch (ExecutionException ex) {
             Throwable cause = ex.getCause() == null ? ex : ex.getCause();
             status = isDenied(cause) ? ToolAuditService.DENIED : ToolAuditService.FAILED;
@@ -517,7 +540,7 @@ public class AgentOrchestrator {
         Map<String, Object> toolData = result.success() && isDraftTool(call.name())
                 ? result.data() : Map.of();
         return new CallOutcome(result, new AgentViews.ToolCallView(call.name(), status, elapsed,
-                error, toolData));
+                error, toolData), timedOut);
     }
 
     private boolean isDraftTool(String toolName) {
@@ -1080,7 +1103,7 @@ public class AgentOrchestrator {
     private record ToolCall(String name, Map<String, Object> args) {
     }
 
-    private record CallOutcome(ToolResult result, AgentViews.ToolCallView view) {
+    private record CallOutcome(ToolResult result, AgentViews.ToolCallView view, boolean timedOut) {
     }
 
     /** 编排中间结果：directAnswer 非空表示无需 LLM 的直接回答（紧急/追问/确认/拒绝）。 */

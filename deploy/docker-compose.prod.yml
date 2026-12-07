@@ -59,6 +59,7 @@ services:
       LLM_BASE_URL: ${LLM_BASE_URL:-https://api.deepseek.com/v1}
       LLM_MODEL: ${LLM_MODEL:-deepseek-chat}
       WEB_SEARCH_API_KEY: ${WEB_SEARCH_API_KEY:-}
+      AGENT_TOOL_TIMEOUT_MS: ${AGENT_TOOL_TIMEOUT_MS:-8000}
       APP_CORS_ORIGINS: ${APP_CORS_ORIGINS:-https://101.37.241.65,http://101.37.241.65}
       TZ: Asia/Shanghai
     volumes:

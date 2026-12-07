@@ -13,7 +13,7 @@
 
     <groupId>com.hnucm</groupId>
     <artifactId>allergy-platform</artifactId>
-    <version>0.10.5</version>
+    <version>0.10.6</version>
     <name>allergy-platform</name>
     <description>药物过敏风险智能筛查与安全用药平台</description>
 

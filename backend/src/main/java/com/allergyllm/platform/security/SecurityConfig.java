@@ -3,6 +3,7 @@ package com.hnucm.allergy.security;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.hnucm.allergy.common.ApiResponse;
 import com.hnucm.allergy.common.ErrorCode;
+import jakarta.servlet.DispatcherType;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.MediaType;
@@ -37,6 +38,9 @@ public class SecurityConfig {
                 .cors(cors -> {})
                 .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
+                        // SSE 异步完成 dispatch 不携带 JWT（鉴权已在原始 REQUEST 完成），
+                        // 放行 ASYNC/ERROR 避免响应已提交后抛 AccessDenied（BUG-055）
+                        .dispatcherTypeMatchers(DispatcherType.ASYNC, DispatcherType.ERROR).permitAll()
                         .requestMatchers("/api/auth/**", "/v3/api-docs/**", "/swagger-ui/**",
                                 "/swagger-ui.html", "/error", "/actuator/health").permitAll()
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")

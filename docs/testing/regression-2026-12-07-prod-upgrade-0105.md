@@ -82,3 +82,39 @@
 - **19/19 通过，P0=0**；BUG-048 已修复并回归；生产=本地=0.10.5。
 - 未覆盖：生产并发压测（k6 数据为开发机）、真实停机窗口 SSE 断连、浏览器人工实测。
 - 已知限制承接：自签名 IP 证书无域名、备份同盘无异地、DeepSeek Key 复用开发 Key、本地哈希嵌入（语义脚本待 Key）、OCR 待 Python 3.10–3.12。
+
+## 6. 追加回归：公网白屏修复（BUG-049 / DEC-053，2026-12-07 下午）
+
+### 6.1 缺陷与取证
+
+- 用户报公网 `http://101.37.241.65/yaoanjian/` 看不到界面。本机 curl：index **200**（1453B），`assets/index-SXKJJ0h5.js` / `index-xqLVvUcB.css` **403**（153B nginx 错误页）→ 白屏。
+- 服务器取证：宿主与容器内 `assets` 目录均 **drwx------(700)**；容器 nginx worker 为 nginx(uid 101)；error.log `open() "/usr/share/nginx/html/assets/..." failed (13: Permission denied)`。
+- 根因：Windows `scp -r` 保留本地目录权限（700），Dockerfile `COPY dist` 原样烤进镜像。index.html 在 755 根目录故可读。
+- 验证盲区：§4 首轮 19/19 仅比对 index 内资源哈希字符串，未实拉 asset 内容。
+
+### 6.2 复现步骤
+
+1. 本地构建 dist（Windows 下 assets 目录可能为 700）。
+2. `scp -r frontend/dist/*` 上传（保留权限）→ `docker compose build nginx`。
+3. `curl http://127.0.0.1:8090/assets/index-*.js` → **403**，error.log Permission denied。
+
+### 6.3 修复
+
+- `deploy/frontend/Dockerfile`：COPY 后 `RUN chmod -R a+rX /usr/share/nginx/html`（根治）。
+- `deploy/local/upload.ps1`：scp 后 `ssh $Server "chmod -R a+rX /opt/yaoanjian/frontend/dist"`（双保险）。
+- 服务器：宿主 dist chmod → 上传新 Dockerfile → `docker compose -f docker-compose.prod.yml build nginx && up -d nginx`。仅 nginx 重建，backend/mysql/用户数据未动。
+
+### 6.4 回归结果（真实公网实测）
+
+| # | 检查项 | 结果 | 证据 |
+| --- | --- | --- | --- |
+| 1 | 容器 index / JS / CSS | PASS | 127.0.0.1:8090 全 200，content-type 正确 |
+| 2 | 宿主反代 JS / CSS | PASS | 127.0.0.1/yaoanjian/assets/* 全 200 |
+| 3 | 公网 index | PASS | 200 |
+| 4 | 公网 JS 实拉 | PASS | 200 application/javascript，1,222,940B |
+| 5 | 公网 CSS 实拉 | PASS | 200 text/css，388,494B |
+| 6 | verify_prod_0105.mjs 复检 | PASS | **21/21**（原 19 项 + 静态资源实拉 2 项；科普 KNOWLEDGE_BASE、风险 HIGH/MATCHED、WEB_SEARCH SUCCESS、SSE 170 事件、审计/40301/401 全过），测试会话 15/16/17 已清理 |
+
+- 脚本增强：`scripts/verify_prod_0105.mjs` 解析 index 引用的 `assets/*.js|css` 逐个实拉，断言 200 且 >1000B，堵住「只查哈希」盲区。
+- 三容器状态：nginx 重建后 healthy，backend Up（healthy）、mysql Up 3 days（healthy）。
+- 残余：浏览器端建议 Ctrl+F5 强刷排除旧 403 缓存；未做真实浏览器人工实测（curl + 断言覆盖资源可达性）。

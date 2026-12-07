@@ -31,6 +31,13 @@ async function api(path, { method = "GET", token, body, raw = false, accept } = 
 const idx = await api("/", { raw: true });
 const idxText = await idx.text();
 check(idx.status === 200 && idxText.includes("/yaoanjian/assets/"), "前端 index 200 且 base 正确");
+// BUG-049 回归：真实拉取 index 引用的 JS/CSS（仅比对哈希字符串会漏掉 403 白屏）
+const assetPaths = [...idxText.matchAll(/\/yaoanjian\/(assets\/[^"']+\.(?:js|css))/g)].map((m) => m[1]);
+for (const p of [...new Set(assetPaths)]) {
+  const a = await api("/" + p, { raw: true });
+  const bytes = (await a.arrayBuffer()).byteLength;
+  check(a.status === 200 && bytes > 1000, `静态资源实拉 200 ${p}`, `${bytes}B ${a.headers.get("content-type")}`);
+}
 const health = await api("/actuator/health");
 check(health.status === "UP", "actuator health UP", JSON.stringify(health).slice(0, 80));
 

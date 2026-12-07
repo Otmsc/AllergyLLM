@@ -943,3 +943,13 @@
 - **文件清单**：`deploy/backend/Dockerfile`、`deploy/docker-compose.prod.yml`、`deploy/local/upload.ps1`、`deploy/.env.example`（WEB_SEARCH_API_KEY 模板行）；`scripts/verify_prod_0105.mjs`（新增，凭证从 git 忽略的 `backend/.run/prod_creds_0105.json` 读取）；文档 7 份同步更新。
 - **已知限制（承接不变）**：无域名、HTTPS 为自签名 IP 证书；备份同盘无异地；生产 DeepSeek Key 复用开发 Key；RAG 向量为本地哈希嵌入（语义 Embedding 一键脚本就绪待 Key，BUG-021/022）；OCR 分支待 Python 3.10–3.12；1.8GB 共享内存未做生产大规模压测（k6 数据为开发机）。
 - **状态**：完成。生产 **0.10.5** 三容器 healthy，代码与文档均已推送远程；tag v1.0.0 仍待用户确认。
+
+### DEC-053：公网白屏修复——assets 403（BUG-049，2026-12-07）
+
+- **需求**：用户报「访问公网网址看不到界面」（`http://101.37.241.65/yaoanjian/`，DEC-052 升级后）。
+- **取证（真实执行）**：本机 curl：index **200**（1453B），`assets/index-SXKJJ0h5.js` 与 `index-xqLVvUcB.css` **403**（153B nginx 默认错误页）→ 浏览器拿不到 JS/CSS 白屏。服务器诊断脚本（scp+bash，规避 PS 嵌套引号）：宿主 `/opt/yaoanjian/frontend/dist/assets` 为 **drwx------(700)**，容器内同样 700；容器 nginx worker 用户为 nginx(uid 101)；error.log 大量 `open() "/usr/share/nginx/html/assets/..." failed (13: Permission denied)`。根因：**Windows scp -r 保留本地目录权限（700），Dockerfile `COPY dist` 原样烤进镜像**；index.html 在 755 根目录所以可读。DEC-052 的 19/19 只比对 index 内哈希字符串未实拉资源，属验证盲区。
+- **修复（三层）**：① `deploy/frontend/Dockerfile`：COPY 后加 `RUN chmod -R a+rX /usr/share/nginx/html`（根治，构建时统一放开读权限）；② `deploy/local/upload.ps1`：scp 后追加 `ssh $Server "chmod -R a+rX /opt/yaoanjian/frontend/dist"`（双保险）；③ 服务器即时修复：宿主 dist chmod → 上传新 Dockerfile → `docker compose build nginx && up -d nginx`（仅重建 nginx，backend/mysql/用户数据未动）。
+- **回归（真实公网实测）**：容器内 index/JS/CSS 200；宿主反代 200；本机公网 curl：JS **200 application/javascript 1,222,940B**、CSS **200 text/css 388,494B**。`scripts/verify_prod_0105.mjs` 新增「静态资源实拉」断言（正则解析 index 引用的 assets/*.js|css 逐个 fetch，断言 200 且 >1000B），复检 **21/21 通过**（原 19 项 + 新 2 项），测试会话已清理。明细 `docs/testing/regression-2026-12-07-prod-upgrade-0105.md` §6。
+- **文件清单**：`deploy/frontend/Dockerfile`、`deploy/local/upload.ps1`、`scripts/verify_prod_0105.mjs`；文档：BUG_TRACKER（BUG-049 + 变更记录）、CURRENT_CONTEXT、PROJECT_PROGRESS §9、回归明细 §6。临时诊断/修复脚本在 `backend/.run/`（git 忽略）。
+- **经验**：上线检查对前端不能只验证 index 与哈希字符串，必须实拉关键静态资源；跨平台 scp 上传产物后必须显式规范化权限。
+- **状态**：完成。生产 0.10.5 不变（仅 nginx 镜像重建），公网界面可正常访问；建议用户 Ctrl+F5 强刷排除旧缓存。

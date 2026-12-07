@@ -35,4 +35,6 @@ scp deploy/nginx/host-yaoanjian.conf "$remote/nginx/"
 
 # 统一 LF 与可执行权限
 ssh $Server "cd /opt/yaoanjian && find init scripts -name '*.sh' -exec sed -i 's/\r`$//' {} + && chmod +x scripts/*.sh init/*.sh"
+# BUG-049: Windows scp 保留本地权限，dist/assets 可能为 700，容器 nginx 非 root 读不到 -> 403 白屏
+ssh $Server "chmod -R a+rX /opt/yaoanjian/frontend/dist"
 Write-Host "upload complete -> $remote (version $Version)"

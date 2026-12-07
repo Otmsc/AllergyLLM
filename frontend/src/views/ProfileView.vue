@@ -179,6 +179,7 @@
                 <div class="member-row__main">
                   <div class="member-row__title">
                     <b>{{ m.username || `用户 #${m.userId}` }}</b>
+                    <span v-if="m.memberRemark" class="member-remark" title="家属备注">{{ m.memberRemark }}</span>
                     <span class="tag" :class="familyPermissionClass(m)">{{ familyPermissionText(m) }}</span>
                     <span v-if="m.permissionCode !== 'OWNER' && m.accessStatus === 0" class="tag tag--unknown">已撤销</span>
                   </div>
@@ -196,6 +197,7 @@
                     <option value="VIEW">只读</option>
                     <option value="EDIT">可编辑</option>
                   </select>
+                  <button class="link-quiet" type="button" @click="editRemark(m)">备注</button>
                   <button class="link-quiet link-quiet--danger" type="button"
                     @click="removeMember(m.accessId, m.username || `用户 #${m.userId}`)">
                     移除
@@ -324,6 +326,7 @@ import {
   acceptFamilyInvite,
   revokeFamilyMember,
   updateFamilyPermission,
+  updateFamilyRemark,
   updateProfile
 } from '../api'
 import { auth } from '../stores/auth'
@@ -609,10 +612,30 @@ async function generateInvite() {
 async function copyInviteCode() {
   if (!generatedInvite.value) return
   try {
+    if (!navigator.clipboard?.writeText) throw new Error('clipboard unavailable')
     await navigator.clipboard.writeText(generatedInvite.value)
     ElMessage.success('邀请码已复制')
   } catch {
-    ElMessage.info('浏览器不支持自动复制，请手动选择复制')
+    // HTTP 非安全上下文没有 navigator.clipboard（BUG-059），沿用 ResultView 的降级复制
+    const area = document.createElement('textarea')
+    area.value = generatedInvite.value
+    area.setAttribute('readonly', '')
+    area.style.position = 'fixed'
+    area.style.opacity = '0'
+    document.body.appendChild(area)
+    area.select()
+    let ok = false
+    try {
+      ok = document.execCommand('copy')
+    } catch {
+      ok = false
+    }
+    document.body.removeChild(area)
+    if (ok) {
+      ElMessage.success('邀请码已复制')
+    } else {
+      ElMessage.info('自动复制失败，请长按或全选邀请码后手动复制')
+    }
   }
 }
 
@@ -640,6 +663,34 @@ async function changePermission(accessId, permissionCode) {
   try {
     await updateFamilyPermission(profile.value.profileId, accessId, permissionCode)
     ElMessage.success('已更新家属权限')
+    await loadMembers()
+  } catch {
+    /* 错误已由拦截器提示 */
+  }
+}
+
+async function editRemark(member) {
+  if (!profile.value) return
+  let value
+  try {
+    const res = await ElMessageBox.prompt(
+      `为「${member.username || `用户 #${member.userId}`}」设置备注，例如：妈妈。留空保存可清除备注。`,
+      '家属备注',
+      {
+        inputValue: member.memberRemark || '',
+        inputPlaceholder: '最长 50 个字符，可留空',
+        confirmButtonText: '保存',
+        cancelButtonText: '取消',
+        inputValidator: (v) => (v || '').trim().length <= 50 || '备注最长 50 个字符'
+      }
+    )
+    value = (res?.value || '').trim()
+  } catch {
+    return // 用户取消
+  }
+  try {
+    await updateFamilyRemark(profile.value.profileId, member.accessId, value)
+    ElMessage.success(value ? '备注已保存' : '备注已清除')
     await loadMembers()
   } catch {
     /* 错误已由拦截器提示 */
@@ -859,6 +910,88 @@ function formatMemberDate(value) {
   font-size: 11px;
   word-break: break-all;
   resize: none;
+}
+
+.member-remark {
+  max-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 1px 7px;
+  border: 1px dashed var(--line-2);
+  border-radius: 2px;
+  font-size: 10.5px;
+  color: var(--ink-2);
+  background: var(--paper-2);
+}
+
+/* ---------- 家庭档案成员列表（DEC-058 补齐 DEC-057 遗漏的样式） ---------- */
+.family-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px 18px;
+  padding: 12px 0;
+}
+
+.paste-invite {
+  flex: 1;
+  min-width: 240px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 11.5px;
+  color: var(--ink-3);
+}
+
+.paste-row {
+  display: flex;
+  gap: 8px;
+}
+
+.paste-row .input {
+  flex: 1;
+  min-width: 0;
+}
+
+.family-empty {
+  padding: 6px 0 12px;
+}
+
+.member-list {
+  border-top: 1px solid var(--line);
+}
+
+.member-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.member-row__main {
+  min-width: 0;
+}
+
+.member-row__title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.member-row__ops {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.member-row__ops .input--mini {
+  width: auto;
 }
 
 /* ---------- 过敏清单 ---------- */

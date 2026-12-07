@@ -10,6 +10,7 @@ public record FamilyMemberView(
         String username,
         String phone,
         String permissionCode,
+        String memberRemark,
         String relationLabel,
         LocalDateTime grantedAt,
         Long grantedByUserId,
@@ -19,7 +20,7 @@ public record FamilyMemberView(
     public static FamilyMemberView from(ProfileAccess access, String username, String phone,
                                          String grantedByName, String relationLabel) {
         return new FamilyMemberView(access.getAccessId(), access.getUserId(), username, phone,
-                access.getPermissionCode(), relationLabel, access.getCreatedAt(),
+                access.getPermissionCode(), access.getMemberRemark(), relationLabel, access.getCreatedAt(),
                 access.getGrantedByUserId(), grantedByName, access.getAccessStatus());
     }
 }

@@ -168,7 +168,7 @@ public class FamilyService {
             result.add(new FamilyMemberView(null, userId,
                     owner == null ? null : owner.getUsername(),
                     owner == null ? null : owner.getPhone(),
-                    "OWNER", "档案所有者",
+                    "OWNER", null, "档案所有者",
                     profile != null ? profile.getCreatedAt() : null,
                     null, null, 1));
         }
@@ -200,6 +200,30 @@ public class FamilyService {
         accessMapper.update(null, new com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper<ProfileAccess>()
                 .eq("access_id", accessId)
                 .set("access_status", 0));
+    }
+
+    /**
+     * 持有人为家属成员设置/清除备注（DEC-058）。空串或空白视为清除。
+     */
+    @Transactional
+    public FamilyMemberView updateRemark(Long userId, Long profileId, Long accessId, String remark) {
+        profileService.requireOwner(userId, profileId);
+        String normalized = remark == null || remark.isBlank() ? null : remark.trim();
+        if (normalized != null && normalized.length() > 50) {
+            throw new BizException(ErrorCode.VALIDATION, "备注最长 50 个字符");
+        }
+        ProfileAccess access = accessMapper.selectOne(Wrappers.<ProfileAccess>lambdaQuery()
+                .eq(ProfileAccess::getAccessId, accessId)
+                .eq(ProfileAccess::getProfileId, profileId));
+        if (access == null) {
+            throw new BizException(ErrorCode.NOT_FOUND, "绑定关系不存在");
+        }
+        // 显式 set 列，保证空备注能真正写回 NULL（updateById 会忽略 null 字段）
+        accessMapper.update(null, new com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper<ProfileAccess>()
+                .eq("access_id", accessId)
+                .set("member_remark", normalized));
+        access.setMemberRemark(normalized);
+        return buildMemberView(access, profileMapper.selectById(profileId));
     }
 
     /**
@@ -260,6 +284,7 @@ public class FamilyService {
                 member == null ? null : member.getUsername(),
                 member == null ? null : member.getPhone(),
                 access.getPermissionCode(),
+                access.getMemberRemark(),
                 relationLabel(profile),
                 access.getCreatedAt(), access.getGrantedByUserId(),
                 granter == null ? null : granter.getUsername(),

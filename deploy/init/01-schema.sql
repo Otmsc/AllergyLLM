@@ -62,6 +62,7 @@ CREATE TABLE profile_access (
     profile_id        BIGINT UNSIGNED NOT NULL COMMENT '被授权访问的档案',
     user_id           BIGINT UNSIGNED NOT NULL COMMENT '获得授权的账户',
     permission_code   VARCHAR(20) NOT NULL DEFAULT 'VIEW' COMMENT 'VIEW 只读 / EDIT 可编辑',
+    member_remark     VARCHAR(50) NULL COMMENT '家属备注（档案所有者设置）',
     granted_by_user_id BIGINT UNSIGNED NOT NULL COMMENT '授权操作人账户',
     access_status     TINYINT UNSIGNED NOT NULL DEFAULT 1 COMMENT '1 有效 / 0 已撤销',
     created_at        DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,

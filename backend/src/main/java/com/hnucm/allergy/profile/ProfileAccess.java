@@ -20,6 +20,9 @@ public class ProfileAccess {
 
     private String permissionCode;
 
+    /** 家属备注，档案所有者设置，仅用于成员列表展示 */
+    private String memberRemark;
+
     private Long grantedByUserId;
 
     private Integer accessStatus;

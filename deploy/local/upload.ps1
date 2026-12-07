@@ -19,6 +19,8 @@ if (-not (Select-String -Path "frontend/dist/index.html" -Pattern "/yaoanjian/as
 
 $remote = "${Server}:/opt/yaoanjian"
 ssh $Server "mkdir -p /opt/yaoanjian/{backend/target,frontend/dist,init,migrations,seed,scripts,nginx,backups,logs}"
+# 清理旧构建产物：残留多版本 jar 会让通配符 COPY 选错文件；dist 旧哈希资源无引用但占磁盘（DEC-052）
+ssh $Server "rm -f /opt/yaoanjian/backend/target/allergy-platform-*.jar && rm -rf /opt/yaoanjian/frontend/dist && mkdir -p /opt/yaoanjian/frontend/dist"
 
 scp "$jar" "$remote/backend/target/"
 scp deploy/backend/Dockerfile "$remote/backend/"

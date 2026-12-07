@@ -37,6 +37,8 @@ public final class AgentViews {
      * riskResult 只来自规则引擎；riskDetails 为同一引擎结果的明细（命中成分/过敏原/依据/需核实信息）；
      * evidence 为可展开的证据列表；needClarification=true 表示信息不足需要追问；
      * toolCalls 为本次请求实际发生的工具调用摘要（草稿/写入类调用含结构化 data）。
+     * answerSource 标注回答来源：RULE_ENGINE / KNOWLEDGE_BASE / LLM_GENERAL /
+     * LOCAL_TEMPLATE / EXTERNAL_AUGMENTED（外部增强，未经审核）。
      */
     public record AgentReplyView(String answer, List<ConversationViews.CitationView> citations,
                                  List<ConversationViews.RelatedDrugView> relatedDrugs,
@@ -45,6 +47,7 @@ public final class AgentViews {
                                  List<ConversationViews.EvidenceView> evidence,
                                  String warning, Long conversationId, String provider, String model,
                                  boolean fallback, boolean insufficientEvidence,
-                                 boolean needClarification, List<ToolCallView> toolCalls) {
+                                 boolean needClarification, List<ToolCallView> toolCalls,
+                                 String answerSource) {
     }
 }

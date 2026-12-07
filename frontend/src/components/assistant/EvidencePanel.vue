@@ -9,8 +9,8 @@
               <b>{{ item.title || '未命名来源' }}</b>
               <small>{{ item.sourceName || '未记录来源' }}</small>
             </span>
-            <span class="evidence__status mono" :class="item.formal ? 'is-formal' : 'is-pending'">
-              {{ item.formal ? '已审核' : (item.reviewStatus || '待审核') }}
+            <span class="evidence__status mono" :class="statusClass(item)">
+              {{ statusLabel(item) }}
             </span>
           </span>
         </template>
@@ -52,7 +52,19 @@ const items = computed(() =>
 
 function typeLabel(type) {
   if (type === 'RULE') return '规则'
+  if (type === 'EXTERNAL') return '外部'
   return '文档'
+}
+
+function statusLabel(item) {
+  if (item.formal) return '已审核'
+  if (item.reviewStatus === 'UNVERIFIED') return '未审核'
+  return item.reviewStatus || '待审核'
+}
+
+function statusClass(item) {
+  if (item.formal) return 'is-formal'
+  return item.reviewStatus === 'UNVERIFIED' ? 'is-unverified' : 'is-pending'
 }
 </script>
 
@@ -137,6 +149,12 @@ function typeLabel(type) {
   color: #7C4E0C;
   background: var(--amber-wash);
   border: 1px solid rgba(169, 111, 22, 0.35);
+}
+
+.evidence__status.is-unverified {
+  color: #8A3B12;
+  background: #FBEEE4;
+  border: 1px solid rgba(138, 59, 18, 0.35);
 }
 
 .evidence__body {

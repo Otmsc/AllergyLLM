@@ -1,6 +1,6 @@
 # AI 助手子项目交接文档（Agent 快速接力手册）
 
-> 版本：V1.0（2026-12-03）
+> 版本：V1.1（2026-12-06 增量更新：DEC-047 RAG 六项优化后的版本/数据/测试基线；阶段进度以 `CURRENT_CONTEXT.md` 为准）
 > 定位：供接手的 AI Agent/开发人员快速接管「药安鉴 · AI 助手」子项目的唯一入口
 > 阅读顺序：第 1 节现状 → 第 5 节代码结构 → 第 7 节红线 → 第 9 节阶段五实施要点（已完成） → 第 12 节运行命令 → 第 13 节检查清单（阶段六入口）
 > 权威文档：`docs/project-management/CURRENT_CONTEXT.md`、`PROJECT_PROGRESS.md`、`DEVELOPMENT_LOG.md`（DEC-026~029）、本文档
@@ -14,12 +14,12 @@
 | 产品 | 药安鉴（Drug Allergy Check）：药物过敏风险智能筛查与安全用药平台（Web 双端） |
 | 技术栈 | Vue 3 + Vite + Element Plus（前端）；Java 17 + Spring Boot 3.2.5 + MyBatis-Plus 3.5.7 + MySQL 8.0.34 + JWT（后端） |
 | 前端 | 用户端 8 路由 + 管理端 6 页面，BLISTER v5 设计系统；`frontend/` |
-| 后端 | `backend/`，当前版本 **0.7.0**（`backend/target/allergy-platform-0.7.0.jar`，8080 运行中） |
-| 数据库 | MySQL 8.0.34，库 `allergy_llm`，**36 表**（20 业务原有 + 16 知识/AI 新增） |
-| 课程十阶段 | 阶段一/四/五/九已完成；阶段二/三/六/七/八部分完成；阶段十（部署/答辩）未开始 |
+| 后端 | `backend/`，本地最新 **0.10.5**（`backend/target/allergy-platform-0.10.5.jar`，DEC-047 RAG 优化；**生产仍 0.8.0**，0.10.x 未提交未部署；IDE 8080 需 Rebuild 重启加载） |
+| 数据库 | MySQL 8.0.34，库 `allergy_llm`，**37 表**（2026-12-06 information_schema 核实；V008 新增 ai_web_search_usage） |
+| 课程十阶段 | AI 助手阶段一~八全部完成（2026-12-03 部署验收）；其后 DEC-035~047 持续修复与增强；阶段十仅剩文档整理与答辩 |
 | 核心业务闭环 | 登录 → 过敏档案 → 查药 → 候选 → 筛查（规则引擎）→ 结果（AI 建议）→ 用药/反应记录 → 家属绑定 → 管理端；全部经真实接口验证 |
-| 数据规模 | 139 药品、203 成分、122 过敏原、70 规则（APPROVED 3 / PENDING 67）、18+ 筛查、10 用户；101 篇 RAG 文档 / 1185 分段 |
-| 测试基线 | 后端 `mvn test` **173/173**；前端 `npm run build` 通过；真实接口脚本见第 11 节 |
+| 数据规模 | 139 药品、290 成分、122 过敏原、220 药-成分关联、规则 APPROVED 78 / PENDING 10；120 篇 RAG 文档 / 1245 分段 / 160 来源（2026-12-06 实测） |
+| 测试基线 | 后端 `mvn test` **247/247**（DEC-047）；前端 vitest **48/48**、`npm run build` 通过；真实接口脚本见第 11 节 |
 
 ## 2. AI 助手子项目进度总览
 
@@ -176,13 +176,15 @@ npm run dev -- --host 127.0.0.1 --port 5199
 
 | 验证 | 命令 | 当前结果 |
 | --- | --- | --- |
-| 后端全量单测 | `mvn -q test`（JAVA_HOME 指到上述 JDK） | **173/173** |
+| 后端全量单测 | `mvn -q test`（JAVA_HOME 指到上述 JDK） | **247/247**（2026-12-06，DEC-047 +14） |
 | 前端构建 | `npm run build` | 通过 |
 | 知识图谱集成 | `scripts/verify_knowledge_graph.ps1`（需 DB_PASSWORD） | 16/16 |
-| RAG 评测 | `scripts/evaluate_rag.ps1`（可 `-VectorMinScore` 扫描） | 20/20，Recall@5=1.0、MRR=1.0、P95=128ms |
+| RAG 评测 v1 | `scripts/evaluate_rag.ps1`（可 `-VectorMinScore` 扫描） | 20/20，Recall@5=1.0、MRR=1.0、**P95=286ms**（BM25 预热后，2026-12-06） |
+| RAG 评测 v2 | 同上 `-TestSet docs/ai-assistant/test-data/rag_testset_v2.json` | **55/60**（60 条独立金标，Recall@5=0.96、MRR=0.8807、P95=156ms；5 失败=BUG-045/046 检索精度缺口，金标冻结不改） |
+| 并发压测 | `scripts/loadtest/run_loadtest.ps1`（k6，开发机 8081） | 见 `docs/testing/regression-2026-12-06-rag-optimization.md` §7（实测数据） |
 | 基础问答集成 | `scripts/verify_ai_chat.ps1`（后端需配 LLM_API_KEY；未配则走降级分支） | 34/34 |
 | 阶段五 Agent 集成 | `scripts/verify_agent.ps1`（白名单/筛查/草稿确认写入/越权/紧急/审计/SSE） | **48/48** |
-| 阶段六前端测试 | `npx vitest run`（frontend/） | **25/25**；`npm run build` 通过；浏览器验收三组全过 |
+| 阶段六前端测试 | `npx vitest run`（frontend/） | **48/48**（2026-12-05 基线）；`npm run build` 通过 |
 
 测试数据清理约定：`TEST-*` 前缀数据用完即清；`ai_conversation*` 测试行清理后再交付。
 
@@ -193,7 +195,10 @@ npm run dev -- --host 127.0.0.1 --port 5199
 3. SSE 流式行级空闲超时依赖总超时兜底；前端流式已接入（阶段六），断线采用手动重试而非自动重连。
 4. 模型输出无引用编号强校验与幻觉评测（阶段七）。
 5. 阶段一~六未收到人工审核/验收结论，验收后一并推进后续阶段。
-6. 知识库 70 条规则中仅 3 条 APPROVED，工具四的命中面取决于审核进度；测试时可用现有 APPROVED 规则（阿莫西林→青霉素类 DIRECT/HIGH、头孢克肟→头孢菌素类 DIRECT/MEDIUM、头孢克肟→青霉素类 CROSS_REACTIVITY/MEDIUM）。
+6. ~~知识库 70 条规则中仅 3 条 APPROVED~~（2026-12-05 DEC-044 起 APPROVED **78** / PENDING 10；PENDING 不进风险判定）。
+7. RAG 检索仍为本地哈希向量（LOCAL_HASH）；语义 Embedding 一键脚本 `scripts/enable_semantic_embedding.ps1` 已备好，**待 Embedding Key** 启用后须重测 v1/v2。
+8. v2 测试集暴露两类检索精度缺口（BUG-045 库外药名误召回 / BUG-046 单字过敏原与口语症状召回弱），根治依赖语义 Embedding；Agent 层药品事实证据唯一 + 规则引擎权威不受影响。
+9. 扫描 PDF OCR 分支已实现（默认关闭，`RAG_OCR_ENABLED`），真实 PaddleOCR 引擎待 Python 3.10–3.12 环境验证；OCR 产物人工审核不放松。
 
 ## 13. 接手检查清单（阶段七开工前）
 

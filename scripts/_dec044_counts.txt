@@ -1,0 +1,2 @@
+ingredients	drug_links	drugs_with_ing	rules_approved	rules_pending	rag_approved	chunks	sources
+290	220	133	78	10	116	1230	160

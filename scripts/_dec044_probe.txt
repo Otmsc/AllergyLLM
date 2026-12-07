@@ -1,0 +1,51 @@
+docs_with_drug
+101
+has_component
+101
+document_id	document_title	applicable_drug_id
+13	阿奇霉素片（希舒美）药品说明书要点	110
+26	对乙酰氨基酚片（泰诺林）药品说明书要点	123
+28	阿司匹林肠溶片（拜阿司匹灵）药品说明书要点	125
+71	氯雷他定片（开瑞坦）药品说明书要点	168
+allergen_id	standard_name	category_code
+1	青霉素类	DRUG
+2	头孢菌素类	DRUG
+3	磺胺类	DRUG
+85	碳青霉烯类	DRUG
+86	单环β-内酰胺类	DRUG
+87	喹诺酮类	DRUG
+88	大环内酯类	DRUG
+89	氨基糖苷类	DRUG
+90	四环素类	DRUG
+91	林可酰胺类	DRUG
+92	糖肽类	DRUG
+93	硝基咪唑类	DRUG
+94	抗结核药物	DRUG
+95	非甾体抗炎药	DRUG
+96	阿司匹林	DRUG
+97	对乙酰氨基酚	DRUG
+98	局麻药（酰胺类）	DRUG
+99	局麻药（酯类）	DRUG
+100	肌松药（琥珀胆碱）	DRUG
+101	碘造影剂	DRUG
+102	钆造影剂	DRUG
+103	抗癫痫药（芳香族）	DRUG
+104	巴比妥类	DRUG
+105	阿片类	DRUG
+106	肝素	DRUG
+107	胰岛素	DRUG
+108	别嘌醇	DRUG
+109	铂类抗肿瘤药	DRUG
+110	单克隆抗体	DRUG
+111	聚乙二醇	DRUG
+112	聚山梨酯80	DRUG
+113	亚硫酸盐	DRUG
+114	苯甲醇	DRUG
+115	苯扎氯铵	DRUG
+116	氯己定	DRUG
+117	硫柳汞	DRUG
+118	甲醛	DRUG
+119	药用明胶	DRUG
+120	碘	DRUG
+121	柠檬黄	DRUG
+122	胭脂红	DRUG

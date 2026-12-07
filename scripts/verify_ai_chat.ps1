@@ -1,4 +1,4 @@
-# AI 基础问答（阶段四）真实接口集成验证
+﻿# AI 基础问答（阶段四）真实接口集成验证
 # 前置：后端已启动（V004 迁移已执行）；若后端配置了 LLM_API_KEY 则验证真实模型，
 #        未配置则验证本地降级路径。
 # 用法：.\scripts\verify_ai_chat.ps1
@@ -32,19 +32,30 @@ function Login([string]$username, [string]$password) {
 }
 
 function Invoke-Chat([string]$token, [hashtable]$payload) {
-    $body = $payload | ConvertTo-Json
-    return Invoke-RestMethod "$BaseUrl/api/ai/chat" -Method Post -Headers @{ Authorization = "Bearer $token" } `
-        -ContentType "application/json" -Body $body
+    # PS 5.1 默认编码会损坏中文请求体/响应，统一 UTF-8 字节发送并手动解码响应
+    $body = [System.Text.Encoding]::UTF8.GetBytes(($payload | ConvertTo-Json))
+    $res = Invoke-WebRequest "$BaseUrl/api/ai/chat" -Method Post -Headers @{ Authorization = "Bearer $token" } `
+        -ContentType "application/json; charset=utf-8" -Body $body -UseBasicParsing
+    $json = [System.Text.Encoding]::UTF8.GetString($res.RawContentStream.ToArray())
+    return ($json | ConvertFrom-Json)
+}
+
+function Get-JsonUtf8([string]$url, [string]$token) {
+    $res = Invoke-WebRequest $url -Headers @{ Authorization = "Bearer $token" } -UseBasicParsing
+    $json = [System.Text.Encoding]::UTF8.GetString($res.RawContentStream.ToArray())
+    return ($json | ConvertFrom-Json)
 }
 
 function Invoke-Stream([string]$token, [string]$message) {
     $tmp = Join-Path $env:TEMP ("sse-" + [Guid]::NewGuid().ToString("N") + ".txt")
-    $body = @{ message = $message } | ConvertTo-Json
+    $tmpBody = Join-Path $env:TEMP ("sse-body-" + [Guid]::NewGuid().ToString("N") + ".json")
+    [System.IO.File]::WriteAllText($tmpBody, (@{ message = $message } | ConvertTo-Json),
+        (New-Object System.Text.UTF8Encoding($false)))
     curl.exe -s -N -X POST "$BaseUrl/api/ai/chat/stream" -H "Authorization: Bearer $token" `
-        -H "Content-Type: application/json" -d $body -o $tmp --max-time 90
+        -H "Content-Type: application/json" -d "@$tmpBody" -o $tmp --max-time 90
     $exit = $LASTEXITCODE
-    $content = Get-Content $tmp -Raw -ErrorAction SilentlyContinue
-    Remove-Item $tmp -Force -ErrorAction SilentlyContinue
+    $content = [System.IO.File]::ReadAllText($tmp, [System.Text.Encoding]::UTF8)
+    Remove-Item $tmp, $tmpBody -Force -ErrorAction SilentlyContinue
     return @{ exit = $exit; content = $content }
 }
 
@@ -54,7 +65,7 @@ $userToken = Login $User $UserPassword
 $userHeaders = @{ Authorization = "Bearer $userToken" }
 
 # ------------------------------------------------------------------ 状态
-$status = Invoke-RestMethod "$BaseUrl/api/ai/status" -Headers $adminHeaders
+$status = Get-JsonUtf8 "$BaseUrl/api/ai/status" $adminToken
 $modelConfigured = $status.data.modelConfigured
 Write-Output ("INFO  modelConfigured={0} provider={1} model={2}" -f `
         $status.data.modelConfigured, $status.data.provider, $status.data.model)
@@ -88,7 +99,7 @@ Assert-True ($messages.data.total -ge 4) "会话历史包含多轮消息"
 # ------------------------------------------------------------------ 无证据
 $noEvidence = Invoke-Chat $userToken @{ message = "替格瑞洛片有什么禁忌？" }
 Assert-True ($noEvidence.data.insufficientEvidence) "不存在的药品明确返回证据不足"
-Assert-True ($noEvidence.data.answer -match "未收录|未检索到") "证据不足回答不编造内容"
+Assert-True ($noEvidence.data.answer -match "未收录|未检索到|未查询到") "证据不足回答不编造内容"
 Assert-True ($noEvidence.data.citations.Count -eq 0) "证据不足时无引用"
 
 # ------------------------------------------------------------------ 紧急与非医疗

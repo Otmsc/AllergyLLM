@@ -92,7 +92,7 @@ class ChatServiceTest {
 
         assertThat(reply.fallback()).isTrue();
         assertThat(reply.insufficientEvidence()).isTrue();
-        assertThat(reply.answer()).contains("未检索到").doesNotContain("替格瑞洛的禁忌是");
+        assertThat(reply.answer()).contains("未查询到").doesNotContain("替格瑞洛的禁忌是");
         assertThat(reply.citations()).isEmpty();
         assertThat(reply.riskResult()).isNull();
         assertThat(reply.provider()).isEqualTo("LOCAL_FALLBACK");

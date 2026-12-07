@@ -2,7 +2,6 @@
   <div class="page page--wide">
     <p class="admin-eyebrow">Admin / Reference</p>
     <h1 class="admin-title">基础 <em>数据</em></h1>
-    <p class="admin-sub">成分与过敏原是规则与筛查的基础数据。本页只读展示，避免直接改动影响既有筛查结果。</p>
 
     <div class="admin-toolbar" style="gap: 8px">
       <button class="btn btn--sm" :class="{ 'btn--primary': tab === 'ingredients' }" type="button"

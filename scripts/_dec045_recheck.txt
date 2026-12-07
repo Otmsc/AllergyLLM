@@ -1,0 +1,19 @@
+drug_id	generic_name	brand_name	manufacturer	dosage_form	strength
+1	阿莫西林胶囊	阿莫仙	示例制药有限公司	胶囊剂	0.25g
+2	头孢克肟片	NULL	示例制药有限公司	片剂	0.1g
+3	布洛芬缓释胶囊	芬必得	示例制药有限公司	胶囊剂	0.3g
+109	头孢拉定胶囊	先锋霉素VI	扬子江药业	胶囊剂	0.25g*24粒
+111	阿奇霉素颗粒	再奇	东北制药	颗粒剂	0.1g*6袋
+122	布洛芬颗粒	安瑞克	哈药集团	颗粒剂	0.2g*10袋
+130	吲哚美辛肠溶片	消炎痛	上海信谊	肠溶片	25mg*100片
+134	去痛片	索密痛	东北制药	片剂	24片
+136	奥美拉唑镁肠溶片	洛赛克	阿斯利康	肠溶片	20mg*7片
+148	复方甘草片	棕色合剂片	广州白云山	片剂	100片
+149	复方甘草口服溶液	棕色合剂	上海美优	口服液	100ml
+151	藿香正气水	藿香正气水	太极集团	酊剂	10ml*10支
+184	胰岛素注射液	优泌林	礼来制药	注射剂	300U:3ml
+190	谷维素片	谷维素	北京益民	片剂	10mg*100片
+191	维生素B1片	维生素B1	华北制药	片剂	10mg*100片
+195	丙戊酸钠片	德巴金	赛诺菲	片剂	0.2g*30片
+198	苯妥英钠片	大仑丁	上海信谊	片剂	0.1g*100片
+211	ALLIUM SAT, ANACARDIUM, APIS MEL, GAMBOGIA, MERC SOLUB, NAT CARB, NITRICUM AC, NUX VOM, PHOSPHORUS, PULSATILLA, SULPHUR	Allergy	Net Remedies	ORAL	NULL

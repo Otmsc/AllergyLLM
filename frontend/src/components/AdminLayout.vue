@@ -47,7 +47,8 @@ const menu = [
   { path: '/admin/drugs', label: '药品', no: '03' },
   { path: '/admin/rules', label: '规则审核', no: '04' },
   { path: '/admin/medications', label: '用药记录', no: '05' },
-  { path: '/admin/reference', label: '基础数据', no: '06' }
+  { path: '/admin/reference', label: '基础数据', no: '06' },
+  { path: '/admin/conversations', label: '对话审计', no: '07' }
 ]
 </script>
 

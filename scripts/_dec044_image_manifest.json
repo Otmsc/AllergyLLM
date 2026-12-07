@@ -1,0 +1,391 @@
+{
+  "manifest": [
+    {
+      "drugId": 1,
+      "query": "Amoxicillin",
+      "source": "DailyMed (NLM)",
+      "setid": "2772a745-1276-405b-b229-95edf5534b2a",
+      "title": "AMOXICILLIN CAPSULE [QPHARMA INC]",
+      "score": 13,
+      "file": "/img/drugs/1.jpg",
+      "original": "https://dailymed.nlm.nih.gov/dailymed/image.cfm?setid=2772a745-1276-405b-b229-95edf5534b2a&name=42708-076-30.jpg"
+    },
+    {
+      "drugId": 2,
+      "query": "Cefixime",
+      "source": "DailyMed (NLM)",
+      "setid": "b5a3c547-3bc7-4856-af9c-1bead294f5d9",
+      "title": "CEFIXIME TABLET [RISING PHARMA HOLDINGS, INC.]",
+      "score": 13,
+      "file": "/img/drugs/2.jpg",
+      "original": "https://dailymed.nlm.nih.gov/dailymed/image.cfm?setid=b5a3c547-3bc7-4856-af9c-1bead294f5d9&name=245dc39b-0d41-410f-bbb9-fe1d24eeb8b2-01.jpg"
+    },
+    {
+      "drugId": 4,
+      "query": "IBUPROFEN",
+      "source": "DailyMed (NLM)",
+      "setid": "113dd693-6abe-1a0f-e063-6394a90a167e",
+      "title": "AMAZON BASIC CARE IBUPROFEN (IBUPROFEN) TABLET [AMAZON.COM SERVICES LLC]",
+      "score": 10,
+      "file": "/img/drugs/4.jpg",
+      "original": "https://dailymed.nlm.nih.gov/dailymed/image.cfm?setid=113dd693-6abe-1a0f-e063-6394a90a167e&name=ibuprofen-round-fig1.jpg"
+    },
+    {
+      "drugId": 6,
+      "query": "IBUPROFEN",
+      "source": "DailyMed (NLM)",
+      "setid": "113dd693-6abe-1a0f-e063-6394a90a167e",
+      "title": "AMAZON BASIC CARE IBUPROFEN (IBUPROFEN) TABLET [AMAZON.COM SERVICES LLC]",
+      "score": 10,
+      "file": "/img/drugs/6.jpg",
+      "original": "https://dailymed.nlm.nih.gov/dailymed/image.cfm?setid=113dd693-6abe-1a0f-e063-6394a90a167e&name=ibuprofen-round-fig1.jpg"
+    },
+    {
+      "drugId": 7,
+      "query": "ASPIRIN",
+      "source": "DailyMed (NLM)",
+      "setid": "513ea306-74c6-96e3-e063-6394a90a8262",
+      "title": "ADULT LOW DOSE CHEWABLE ASPIRIN (ASPIRIN) TABLET, CHEWABLE [FARMACIAS DE SIMILARES TX LLC]",
+      "score": 10,
+      "file": "/img/drugs/7.jpg",
+      "original": "https://dailymed.nlm.nih.gov/dailymed/image.cfm?setid=513ea306-74c6-96e3-e063-6394a90a8262&name=911-36-sim.jpg"
+    },
+    {
+      "drugId": 8,
+      "query": "ACETAMINOPHEN ASPIRIN CAFFEINE",
+      "source": "DailyMed (NLM)",
+      "setid": "cbf12223-ef44-494b-9d3c-971dce3c5ade",
+      "title": "VANQUISH EXTRA STRENGTH (ACETAMINOPHEN, ASPIRIN, AND CAFFEINE) TABLET, COATED [DSE HEALTHCARE SOLUTIONS, LLC]",
+      "score": 10,
+      "file": "/img/drugs/8.jpg",
+      "original": "https://dailymed.nlm.nih.gov/dailymed/image.cfm?setid=cbf12223-ef44-494b-9d3c-971dce3c5ade&name=carton.jpg"
+    },
+    {
+      "drugId": 10,
+      "query": "ACETAMINOPHEN ASPIRIN CAFFEINE",
+      "source": "DailyMed (NLM)",
+      "setid": "cbf12223-ef44-494b-9d3c-971dce3c5ade",
+      "title": "VANQUISH EXTRA STRENGTH (ACETAMINOPHEN, ASPIRIN, AND CAFFEINE) TABLET, COATED [DSE HEALTHCARE SOLUTIONS, LLC]",
+      "score": 10,
+      "file": "/img/drugs/10.jpg",
+      "original": "https://dailymed.nlm.nih.gov/dailymed/image.cfm?setid=cbf12223-ef44-494b-9d3c-971dce3c5ade&name=carton.jpg"
+    },
+    {
+      "drugId": 11,
+      "query": "ACETAMINOPHEN",
+      "source": "DailyMed (NLM)",
+      "setid": "2472bb8a-88b7-4eec-8806-34adef0c9ab9",
+      "title": "ACETAMINOPHEN AND CODEINE TABLET [PROFICIENT RX LP]",
+      "score": 10,
+      "file": "/img/drugs/11.jpg",
+      "original": "https://dailymed.nlm.nih.gov/dailymed/image.cfm?setid=2472bb8a-88b7-4eec-8806-34adef0c9ab9&name=image-01.jpg"
+    },
+    {
+      "drugId": 202,
+      "query": "AVOBENZONE OCTINOXATE HOMOSALATE OCTOCRYLENE",
+      "source": "DailyMed (NLM)",
+      "setid": "498b16c8-ba54-4a0a-8dbc-4b5cc368e214",
+      "title": "SPF 50 FACE SUNSCREEN BIOELEMENTS (AVOBENZONE, HOMOSALATE, OCTINOXATE, OCTISALATE, OCTOCRYLENE, OXYBENZONE) CREAM [COSMETIC ENTERPRISES LTD]",
+      "score": 10,
+      "file": "/img/drugs/202.jpg",
+      "original": "https://dailymed.nlm.nih.gov/dailymed/image.cfm?setid=498b16c8-ba54-4a0a-8dbc-4b5cc368e214&name=SPF+50+Face+Screen+-68+mL_Page_1.jpg"
+    },
+    {
+      "drugId": 203,
+      "query": "TITANIUM DIOXIDE",
+      "source": "DailyMed (NLM)",
+      "setid": "9afe900b-4186-4189-a871-ad6f26fc26e4",
+      "title": "ELTAMD UV PURE SPF47 (ZINC OXIDE AND TITANIUM DIOXIDE SUNSCREEN) CREAM [CP SKIN HEALTH GROUP, INC.]",
+      "score": 10,
+      "file": "/img/drugs/203.jpg",
+      "original": "https://dailymed.nlm.nih.gov/dailymed/image.cfm?setid=9afe900b-4186-4189-a871-ad6f26fc26e4&name=UV+Pure+Unit+Carton+artwork_Page_1.jpg"
+    },
+    {
+      "drugId": 204,
+      "query": "OCTINOXATE",
+      "source": "DailyMed (NLM)",
+      "setid": "47ce948e-5848-43a1-880e-aeb78e9ad1b3",
+      "title": "TOUCH ANTI-AGING SPF 30 MOISTURIZER (ZINC OXIDE, OCTINOXATE, AND OCTISALATE) CREAM [DIRACTIONS CAPITAL LLC]",
+      "score": 10,
+      "file": "/img/drugs/204.jpg",
+      "original": "https://dailymed.nlm.nih.gov/dailymed/image.cfm?setid=47ce948e-5848-43a1-880e-aeb78e9ad1b3&name=moisturizer-01.jpg"
+    },
+    {
+      "drugId": 205,
+      "query": "TITANIUM DIOXIDE ZINC OXIDE",
+      "source": "DailyMed (NLM)",
+      "setid": "6bc4d2d4-ef62-4ec0-b514-17257603bac2",
+      "title": "ELTAMD UV PHYSICAL ROSY TINT SPF40 (TITANIUM DIOXIDE, ZINC OXIDE SUNSCREEN) LOTION [CP SKIN HEALTH GROUP, INC]",
+      "score": 10,
+      "file": "/img/drugs/205.jpg",
+      "original": "https://dailymed.nlm.nih.gov/dailymed/image.cfm?setid=6bc4d2d4-ef62-4ec0-b514-17257603bac2&name=UV+Phyiscal+Rosy+Tint.jpg"
+    },
+    {
+      "drugId": 206,
+      "query": "ZINC OXIDE TITANIUM DIOXIDE",
+      "source": "DailyMed (NLM)",
+      "setid": "6bc4d2d4-ef62-4ec0-b514-17257603bac2",
+      "title": "ELTAMD UV PHYSICAL ROSY TINT SPF40 (TITANIUM DIOXIDE, ZINC OXIDE SUNSCREEN) LOTION [CP SKIN HEALTH GROUP, INC]",
+      "score": 10,
+      "file": "/img/drugs/206.jpg",
+      "original": "https://dailymed.nlm.nih.gov/dailymed/image.cfm?setid=6bc4d2d4-ef62-4ec0-b514-17257603bac2&name=UV+Phyiscal+Rosy+Tint.jpg"
+    },
+    {
+      "drugId": 207,
+      "query": "OCTINOXATE TITANIUM DIOXIDE ZINC OXIDE",
+      "source": "DailyMed (NLM)",
+      "setid": "b3747373-ef67-89ff-e053-2995a90afcde",
+      "title": "DOUBLE USE COMPACT SPF 15 GOLD DELUXE EDITION CLAIRE 1-2-3 (OCTINOXATE, TITANIUM DIOXIDE, ZINC OXIDE) POWDER DOUBLE USE COMPACT SPF 15 GOLD DELUXE EDITION CLAIRE 4 (OCTINOXATE, TITANIUM DIOXIDE, ZINC OXIDE) POWDER DOUBLE USE COMPACT SPF 15 GOLD DELUXE EDITION MEDIUM 5 (OCTINOXATE, TITANIUM DIOXIDE, ZINC OXIDE) POWDER DOUBLE USE COMPACT SPF 15 GOLD DELUXE EDITION MEDIUM 6 (OCTINOXATE, TITANIUM DIOXIDE, ZINC OXIDE) POWDER DOUBLE USE COMPACT SPF 15 GOLD DELUXE EDITION MEDIUM 7 (OCTINOXATE, TITANIUM DIOXIDE, ZINC OXIDE) POWDER [BEL STAR S.A. (COLOMBIA)]",
+      "score": 10,
+      "file": "/img/drugs/207.jpg",
+      "original": "https://dailymed.nlm.nih.gov/dailymed/image.cfm?setid=b3747373-ef67-89ff-e053-2995a90afcde&name=CLAIRE+1-2-3.jpg"
+    },
+    {
+      "drugId": 208,
+      "query": "RUBIDIUM CHLORIDE RB-82",
+      "source": "DailyMed (NLM)",
+      "setid": "ee95aa18-9f2f-40eb-9b4c-583bea6f36bf",
+      "title": "CARDIOGEN-82 (RUBIDIUM CHLORIDE RB-82) INJECTION, SOLUTION [BRACCO DIAGNOSTICS INC]",
+      "score": 10,
+      "file": "/img/drugs/208.jpg",
+      "original": "https://dailymed.nlm.nih.gov/dailymed/image.cfm?setid=ee95aa18-9f2f-40eb-9b4c-583bea6f36bf&name=CardioGen+Assay+Label+46-8200F.jpg"
+    },
+    {
+      "drugId": 209,
+      "query": "RUBIDIUM CHLORIDE RB-82",
+      "source": "DailyMed (NLM)",
+      "setid": "ee95aa18-9f2f-40eb-9b4c-583bea6f36bf",
+      "title": "CARDIOGEN-82 (RUBIDIUM CHLORIDE RB-82) INJECTION, SOLUTION [BRACCO DIAGNOSTICS INC]",
+      "score": 10,
+      "file": "/img/drugs/209.jpg",
+      "original": "https://dailymed.nlm.nih.gov/dailymed/image.cfm?setid=ee95aa18-9f2f-40eb-9b4c-583bea6f36bf&name=CardioGen+Assay+Label+46-8200F.jpg"
+    },
+    {
+      "drugId": 212,
+      "query": "FAMOTIDINE",
+      "source": "DailyMed (NLM)",
+      "setid": "a5d88925-efca-4240-9eb5-6a9d0ac7a67e",
+      "title": "FAMOTIDINE TABLET, FILM COATED [AMERISOURCE BERGEN]",
+      "score": 10,
+      "file": "/img/drugs/212.jpg",
+      "original": "https://dailymed.nlm.nih.gov/dailymed/image.cfm?setid=a5d88925-efca-4240-9eb5-6a9d0ac7a67e&name=famotidine-fig1.jpg"
+    },
+    {
+      "drugId": 214,
+      "query": "ALCOHOL",
+      "source": "DailyMed (NLM)",
+      "setid": "0b02643d-ea14-4877-ae9c-f0749d1b2d10",
+      "title": "ALCOHOL EXTRA-THICK (ISOPROPYL ALCOHOL) SWAB [MEIJER DISTRIBUTION INC]",
+      "score": 10,
+      "file": "/img/drugs/214.jpg",
+      "original": "https://dailymed.nlm.nih.gov/dailymed/image.cfm?setid=0b02643d-ea14-4877-ae9c-f0749d1b2d10&name=41250-040_V1+RI23SXM_BOX.jpg"
+    },
+    {
+      "drugId": 216,
+      "query": "SALICYLIC ACID",
+      "source": "DailyMed (NLM)",
+      "setid": "7710e51a-dd3a-4f44-8c97-c089c6817cb0",
+      "title": "CLENZIDERM M.D. SYSTEM ACNE THERAPEUTIC SYSTEM (SALICYLIC ACID AND BENZOYL PEROXIDE) KIT [OBAGI COSMECEUTICALS LLC]",
+      "score": 10,
+      "file": "/img/drugs/216.jpg",
+      "original": "https://dailymed.nlm.nih.gov/dailymed/image.cfm?setid=7710e51a-dd3a-4f44-8c97-c089c6817cb0&name=clenziderm-01.jpg"
+    },
+    {
+      "drugId": 217,
+      "query": "ALUMINUM ZIRCONIUM TETRACHLOROHYDREX GLY",
+      "source": "DailyMed (NLM)",
+      "setid": "137ce9d6-1ce4-46d3-92a9-34d0097d9e38",
+      "title": "SPEED STICK COOL CLEAN (ALUMINUM ZIRCONIUM TETRACHLOROHYDREX GLY) STICK [COLGATE-PALMOLIVE COMPANY]",
+      "score": 10,
+      "file": "/img/drugs/217.jpg",
+      "original": "https://dailymed.nlm.nih.gov/dailymed/image.cfm?setid=137ce9d6-1ce4-46d3-92a9-34d0097d9e38&name=speed-stick-01.jpg"
+    },
+    {
+      "drugId": 218,
+      "query": "ZINC OXIDE",
+      "source": "DailyMed (NLM)",
+      "setid": "04cec275-161a-41d2-b171-33d11f15d324",
+      "title": "OBAGI NU-DERM FX SYSTEM NORMAL - OILY SKIN TRANSFORMATION COMPLEXION BRIGHTENING SYSTEM (HOMOSALATE, OCTISALATE, AND ZINC OXIDE) KIT [OBAGI COSMECEUTICALS LLC]",
+      "score": 10,
+      "file": "/img/drugs/218.jpg",
+      "original": "https://dailymed.nlm.nih.gov/dailymed/image.cfm?setid=04cec275-161a-41d2-b171-33d11f15d324&name=nudermfx-01.jpg"
+    },
+    {
+      "drugId": 219,
+      "query": "NORETHINDRONE",
+      "source": "DailyMed (NLM)",
+      "setid": "4826031b-c2b7-4cd0-a4da-59068bd34430",
+      "title": "KAITLIB FE (NORETHINDRONE AND ETHINYL ESTRADIOL) KIT [LUPIN PHARMACEUTICALS, INC.]",
+      "score": 10,
+      "file": "/img/drugs/219.jpg",
+      "original": "https://dailymed.nlm.nih.gov/dailymed/image.cfm?setid=4826031b-c2b7-4cd0-a4da-59068bd34430&name=23d6a959-fc74-4a2a-8eb9-15735efec545-01.jpg"
+    },
+    {
+      "drugId": 220,
+      "query": "PYRITHIONE ZINC",
+      "source": "DailyMed (NLM)",
+      "setid": "9757dec1-d9dc-4505-8f0f-8b7b0745cde5",
+      "title": "CERAVE 2 IN 1 ANTI-DANDRUFF OIL BALANCING CONDITIONER (PYRITHIONE ZINC) SHAMPOO [L'OREAL USA PRODUCTS INC]",
+      "score": 10,
+      "file": "/img/drugs/220.jpg",
+      "original": "https://dailymed.nlm.nih.gov/dailymed/image.cfm?setid=9757dec1-d9dc-4505-8f0f-8b7b0745cde5&name=355ml+back+US.jpg"
+    },
+    {
+      "drugId": 221,
+      "query": "LIDOCAINE MENTHOL",
+      "source": "DailyMed (NLM)",
+      "setid": "5f4fbe2d-baca-c4eb-e063-6294a90ae492",
+      "title": "PAIN RELIEF GEL-PATCH (LIDOCAINE AND MENTHOL) PATCH [YYBA CORP]",
+      "score": 10,
+      "file": "/img/drugs/221.jpg",
+      "original": "https://dailymed.nlm.nih.gov/dailymed/image.cfm?setid=5f4fbe2d-baca-c4eb-e063-6294a90ae492&name=carton+csi.jpg"
+    },
+    {
+      "drugId": 222,
+      "query": "APRACLONIDINE HYDROCHLORIDE",
+      "source": "DailyMed (NLM)",
+      "setid": "a64eaf7f-448e-4def-bddc-f6919d06b357",
+      "title": "BRYTLY (APRACLONIDINE HYDROCHLORIDE) SOLUTION/ DROPS [ALCON LABORATORIES, INC.]",
+      "score": 10,
+      "file": "/img/drugs/222.jpg",
+      "original": "https://dailymed.nlm.nih.gov/dailymed/image.cfm?setid=a64eaf7f-448e-4def-bddc-f6919d06b357&name=5mlcarton.jpg"
+    },
+    {
+      "drugId": 223,
+      "query": "TOLNAFTATE",
+      "source": "DailyMed (NLM)",
+      "setid": "607f9365-ffc0-7689-e063-6394a90a9790",
+      "title": "THE SOLUTION FOR TOE FUNGUS (TOLNAFTATE) SOLUTION [ALLURE LABS]",
+      "score": 10,
+      "file": "/img/drugs/223.jpg",
+      "original": "https://dailymed.nlm.nih.gov/dailymed/image.cfm?setid=607f9365-ffc0-7689-e063-6394a90a9790&name=ToeFungus.jpg"
+    },
+    {
+      "drugId": 224,
+      "query": "SODIUM FLUORIDE",
+      "source": "DailyMed (NLM)",
+      "setid": "ca5b91aa-f69c-4553-a2b6-acf0ca1d920e",
+      "title": "PLAK SMACKER GREAT WHITE SHARK (SODIUM FLUORIDE) PASTE [YOUNG PS ACQUISITION, LLC]",
+      "score": 10,
+      "file": "/img/drugs/224.jpg",
+      "original": "https://dailymed.nlm.nih.gov/dailymed/image.cfm?setid=ca5b91aa-f69c-4553-a2b6-acf0ca1d920e&name=Shark_image.jpg"
+    },
+    {
+      "drugId": 225,
+      "query": "CITRIC ACID TRISODIUM CITRATE DEXTROSE ADENINE",
+      "source": "DailyMed (NLM)",
+      "setid": "9a5247a1-cc05-442d-b2d0-950f887f03c2",
+      "title": "ADDITIVE FORMULA 3 (DEXTROSE MONOHYDRATE, TRISODIUM CITRATE DIHYDRATE, SODIUM CHLORIDE, SODIUM PHOSPHATE, MONOBASIC, MONOHYDRATE, CITRIC ACID MONOHYDRATE, AND ADENINE) SOLUTION [TERUMO BCT, LTD]",
+      "score": 10,
+      "file": "/img/drugs/225.jpg",
+      "original": "https://dailymed.nlm.nih.gov/dailymed/image.cfm?setid=9a5247a1-cc05-442d-b2d0-950f887f03c2&name=addictive-01.jpg"
+    },
+    {
+      "drugId": 227,
+      "query": "PRAMOXINE ZINC ACETATE",
+      "source": "DailyMed (NLM)",
+      "setid": "b5b810b8-97c0-4ed5-bd30-17dc01e08d61",
+      "title": "CLEAR ANTI-ITCH (PRAMOXINE HCL, ZINC ACETATE) LOTION [NICE-PAK PRODUCTS, LLC]",
+      "score": 10,
+      "file": "/img/drugs/227.jpg",
+      "original": "https://dailymed.nlm.nih.gov/dailymed/image.cfm?setid=b5b810b8-97c0-4ed5-bd30-17dc01e08d61&name=mm01.jpg"
+    },
+    {
+      "drugId": 228,
+      "query": "HYDROCORTISONE",
+      "source": "DailyMed (NLM)",
+      "setid": "1a9b8b4c-3e15-49e6-af91-76ed0dc0829e",
+      "title": "HYDROCORTISONE CREAM [WALGREEN COMPANY]",
+      "score": 10,
+      "file": "/img/drugs/228.jpg",
+      "original": "https://dailymed.nlm.nih.gov/dailymed/image.cfm?setid=1a9b8b4c-3e15-49e6-af91-76ed0dc0829e&name=walgreens-hydrocortisone-cream-carton-image.jpg"
+    },
+    {
+      "drugId": 229,
+      "query": "DICLOFENAC SODIUM",
+      "source": "DailyMed (NLM)",
+      "setid": "533653e8-93d5-9080-e063-6394a90a165b",
+      "title": "DICLOFENAC (DICLOFENAC SODIUM) GEL [YYBA CORP]",
+      "score": 10,
+      "file": "/img/drugs/229.jpg",
+      "original": "https://dailymed.nlm.nih.gov/dailymed/image.cfm?setid=533653e8-93d5-9080-e063-6394a90a165b&name=1+Dic.jpg"
+    },
+    {
+      "drugId": 200,
+      "query": "CHELIDONIUM MAJUS TURMERIC TARAXACUM",
+      "source": "DailyMed (NLM)",
+      "setid": "bd1a13ab-710c-4f0e-9fcc-746258f3744c",
+      "title": "D-92 (CHELIDONIUM MAJUS, TURMERIC, MAGNESIUM SULFATE HEPTAHYDRATE, MERCURY, AND TARAXACUM OFFICINALE) SOLUTION [DNA LABS, INC.]",
+      "score": 10,
+      "file": "/img/drugs/200.jpg",
+      "original": "https://dailymed.nlm.nih.gov/dailymed/image.cfm?setid=bd1a13ab-710c-4f0e-9fcc-746258f3744c&name=d92-01.jpg"
+    },
+    {
+      "drugId": 201,
+      "query": "MILK THISTLE BOS TAURUS BILE",
+      "source": "DailyMed (NLM)",
+      "setid": "44c7d388-6c40-47e2-9760-4e5075fc0e7b",
+      "title": "DANDI HP (MILK THISTLE, DYSPHANIA AMBROSIOIDES, BOS TAURUS BILE, GOLDEN SEAL, POTASSIUM TARTRATE HEMIHYDRATE, TARAXACUM OFFICINALE, IODINE, ARSENIC TRIOXIDE, OSTER SHELL CALCIUM CARBONATE, CRUDE, LYCOPODIUM CLAVATUM SPORE, MAGNESIUM CHLORIDE, MERCURIUS SOLUBILIS, SODIUM SULFATE, STRYCHNOS NUX-VOMICA SEED, PHOSPHORUS) LIQUID [NATURAL CREATIONS, INC.]",
+      "score": 10,
+      "file": "/img/drugs/201.jpg",
+      "original": "https://dailymed.nlm.nih.gov/dailymed/image.cfm?setid=44c7d388-6c40-47e2-9760-4e5075fc0e7b&name=DANDI+HP.jpg"
+    },
+    {
+      "drugId": 210,
+      "query": "CONDURANGO CINCHONA EUPHRASIA",
+      "source": "DailyMed (NLM)",
+      "setid": "06bfa185-71a2-4297-9a02-a9951a004bc5",
+      "title": "EARTH (AUR MET, ARG NIT, CAUSTICUM, CINCHONA, CONDURANGO, CEANOTHUS, EUPHRASIA, FUCUS, GALLICUM AC, IRIS VERS, NET CARB, NITRICUM AC, PHOSPHORUS.) LIQUID [NET REMEDIES]",
+      "score": 10,
+      "file": "/img/drugs/210.jpg",
+      "original": "https://dailymed.nlm.nih.gov/dailymed/image.cfm?setid=06bfa185-71a2-4297-9a02-a9951a004bc5&name=Earth+2+fl+oz+bottle+label.jpg"
+    },
+    {
+      "drugId": 215,
+      "query": "FERMENTED VINEGAR",
+      "source": "DailyMed (NLM)",
+      "setid": "26d2ba30-b84f-7cc3-e063-6394a90a0c12",
+      "title": "HONGDONGSAM NAJEL-NA (FERMENTED VINEGAR BASE) SOAP [HYOSUNGWON]",
+      "score": 10,
+      "file": "/img/drugs/215.jpg",
+      "original": "https://dailymed.nlm.nih.gov/dailymed/image.cfm?setid=26d2ba30-b84f-7cc3-e063-6394a90a0c12&name=label.jpg"
+    },
+    {
+      "drugId": 226,
+      "query": "ECHINACEA BAPTISIA HYDRASTIS",
+      "source": "DailyMed (NLM)",
+      "setid": "221cbd93-7030-4ccb-ba8e-4192a419baf6",
+      "title": "JOINTOX BB (BAPTISIA TINCTORIA, ECHINACEA (ANGUSTIFOLIA), HYDRASTIS CANADENSIS, PHYTOLACCA DECANDRA, BORRELIA BURGDORFERI NOSODE, BABESIA MICROTI, EHRLICHIA NOSODE (CANINE), HEPATITIS B NOSODE, MENINGOCOCCUS NOSODE, ACONITUM NAPELLUS, ARSENICUM ALBUM, BRYONIA (ALBA), CHELIDONIUM MAJUS, COLCHICUM AUTUMNALE, KALMIA LATIFOLIA, LEDUM PALUSTRE, LYCOPODIUM CLAVATUM, MERCURIUS VIVUS, PHOSPHORUS, RHUS TOX) LIQUID [ENERGIQUE, INC.]",
+      "score": 10,
+      "file": "/img/drugs/226.jpg",
+      "original": "https://dailymed.nlm.nih.gov/dailymed/image.cfm?setid=221cbd93-7030-4ccb-ba8e-4192a419baf6&name=ENRG0915+Jointox+BB+4oz+8-12-26.jpg"
+    },
+    {
+      "drugId": 9,
+      "query": "aspirin",
+      "source": "DailyMed (NLM)",
+      "setid": "1b2e6566-cb7c-7a7d-e063-6394a90af97c",
+      "title": "ASPIRIN 81MG ADULT LOW DOSE (ASPIRIN) TABLET, DELAYED RELEASE [PHARMAMED USA INC]",
+      "file": "/img/drugs/9.jpg",
+      "original": "https://dailymed.nlm.nih.gov/dailymed/image.cfm?setid=1b2e6566-cb7c-7a7d-e063-6394a90af97c&name=BACK+Label+Color+Proof+PHRB+95121+PM+Aspirin+81mg+120ct+PROOF.jpg",
+      "fixed": true
+    },
+    {
+      "drugId": 3,
+      "query": "ibuprofen",
+      "source": "DailyMed (NLM)",
+      "setid": "59c8bfc5-f410-32e3-e063-6294a90a420b",
+      "title": "IBUPROFEN MINIS (IBUPROFEN) CAPSULE, LIQUID FILLED [CVS PHARMACY]",
+      "file": "/img/drugs/3.jpg",
+      "original": "https://dailymed.nlm.nih.gov/dailymed/image.cfm?setid=59c8bfc5-f410-32e3-e063-6294a90a420b&name=CVS+700T+500ct+label.jpg",
+      "fixed": true
+    }
+  ],
+  "misses": [
+    {
+      "drugId": 211,
+      "query": "ALLIUM SATIVA ANACARDIUM PULSATILLA",
+      "candidates": 0
+    }
+  ]
+}

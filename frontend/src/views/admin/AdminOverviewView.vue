@@ -2,9 +2,6 @@
   <div class="page page--wide">
     <p class="admin-eyebrow">Admin / Overview</p>
     <h1 class="admin-title">管理端 <em>数据概览</em></h1>
-    <p class="admin-sub">
-      统计直接读取当前数据库。规则只有审核为 APPROVED 后才会参与用户端药物过敏筛查。
-    </p>
 
     <div v-if="loading" class="admin-empty">正在加载统计数据…</div>
     <div v-else-if="error" class="admin-empty">{{ error }}</div>

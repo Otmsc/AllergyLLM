@@ -1,0 +1,2563 @@
++----------------+------------------+------+-----+-------------------+-----------------------------------------------+
+| Field          | Type             | Null | Key | Default           | Extra                                         |
++----------------+------------------+------+-----+-------------------+-----------------------------------------------+
+| source_id      | bigint unsigned  | NO   | PRI | NULL              | auto_increment                                |
+| source_name    | varchar(150)     | NO   |     | NULL              |                                               |
+| source_type    | varchar(30)      | NO   | MUL | NULL              |                                               |
+| publisher      | varchar(150)     | YES  | MUL | NULL              |                                               |
+| source_url     | varchar(500)     | YES  |     | NULL              |                                               |
+| document_title | varchar(200)     | YES  |     | NULL              |                                               |
+| document_no    | varchar(80)      | YES  |     | NULL              |                                               |
+| published_date | date             | YES  |     | NULL              |                                               |
+| revision_date  | date             | YES  |     | NULL              |                                               |
+| retrieved_at   | datetime         | NO   | MUL | CURRENT_TIMESTAMP | DEFAULT_GENERATED                             |
+| license_note   | varchar(500)     | YES  |     | NULL              |                                               |
+| created_by     | bigint unsigned  | YES  | MUL | NULL              |                                               |
+| source_status  | tinyint unsigned | NO   | MUL | 1                 |                                               |
+| created_at     | datetime         | NO   |     | CURRENT_TIMESTAMP | DEFAULT_GENERATED                             |
+| updated_at     | datetime         | NO   |     | CURRENT_TIMESTAMP | DEFAULT_GENERATED on update CURRENT_TIMESTAMP |
++----------------+------------------+------+-----+-------------------+-----------------------------------------------+
+*************************** 1. row ***************************
+     source_id: 1
+   source_name: 国家药品监督管理局药品说明书
+   source_type: REGULATORY_LABEL
+     publisher: 国家药品监督管理局
+    source_url: NULL
+document_title: 阿莫西林胶囊说明书
+   document_no: 国药准字示例
+published_date: 2023-01-01
+ revision_date: 2023-06-01
+  retrieved_at: 2026-11-25 18:31:29
+  license_note: 仅用于课程设计演示
+    created_by: 1
+ source_status: 1
+    created_at: 2026-11-25 18:31:29
+    updated_at: 2026-11-25 18:31:29
+*************************** 2. row ***************************
+     source_id: 2
+   source_name: 中国药典 2020 年版
+   source_type: OFFICIAL_DATABASE
+     publisher: 国家药典委员会
+    source_url: NULL
+document_title: 中国药典二部
+   document_no: NULL
+published_date: 2020-05-01
+ revision_date: NULL
+  retrieved_at: 2026-11-25 18:31:29
+  license_note: 仅引用条目名称，不复制正文
+    created_by: 1
+ source_status: 1
+    created_at: 2026-11-25 18:31:29
+    updated_at: 2026-11-25 18:31:29
+*************************** 3. row ***************************
+     source_id: 3
+   source_name: 广东恒健制药有限公司
+   source_type: REGULATORY_LABEL
+     publisher: 广东恒健制药有限公司
+    source_url: http://www.hengjian.cn/article-29-76.html
+document_title: 头孢拉定胶囊说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 21:09:42
+  license_note: 公开资料字段转录；原始内容权利归来源方所有
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 21:09:42
+    updated_at: 2026-11-30 21:09:42
+*************************** 4. row ***************************
+     source_id: 4
+   source_name: 丁香园用药助手
+   source_type: PUBLIC_DATABASE
+     publisher: 丁香园用药助手
+    source_url: http://drugs.dxy.cn/139/aspirin/find_drugs.htm?drugId=94744
+document_title: 罗红霉素胶囊说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 21:09:42
+  license_note: 公开资料字段转录；原始内容权利归来源方所有
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 21:09:42
+    updated_at: 2026-11-30 21:09:42
+*************************** 5. row ***************************
+     source_id: 5
+   source_name: 苏州第三制药厂有限责任公司
+   source_type: REGULATORY_LABEL
+     publisher: 苏州第三制药厂有限责任公司
+    source_url: http://suzhoudisanzhiyao.com/Home/kangganran/736.html
+document_title: 诺氟沙星胶囊说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 21:09:42
+  license_note: 公开资料字段转录；原始内容权利归来源方所有
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 21:09:42
+    updated_at: 2026-11-30 21:09:42
+*************************** 6. row ***************************
+     source_id: 6
+   source_name: 苏州第三制药厂有限责任公司
+   source_type: REGULATORY_LABEL
+     publisher: 苏州第三制药厂有限责任公司
+    source_url: http://suzhoudisanzhiyao.com/Home/kangganran/738.html
+document_title: 克林霉素胶囊说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 21:09:42
+  license_note: 公开资料字段转录；原始内容权利归来源方所有
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 21:09:42
+    updated_at: 2026-11-30 21:09:42
+*************************** 7. row ***************************
+     source_id: 7
+   source_name: 国家药品监督管理局
+   source_type: OFFICIAL_DATABASE
+     publisher: 国家药品监督管理局
+    source_url: https://www.nmpa.gov.cn/xxgk/fgwj/gzwj/gzwjyp/20110515145101552.html
+document_title: 尼美舒利颗粒说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 21:09:42
+  license_note: 公开资料字段转录；原始内容权利归来源方所有
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 21:09:42
+    updated_at: 2026-11-30 21:09:42
+*************************** 8. row ***************************
+     source_id: 8
+   source_name: 南通精华制药股份有限公司
+   source_type: REGULATORY_LABEL
+     publisher: 南通精华制药股份有限公司
+    source_url: http://www.ntjhzy.com/upload/2018/11/%E4%BA%A7%E5%93%81%E7%9F%A5%E8%AF%86/%E8%A5%BF%E8%8D%AF/%E5%8E%BB%E7%97%9B%E7%89%87/%E8%AF%B4%E6%98%8E%E4%B9%A6/%E5%8E%BB%E7%97%9B%E7%89%87%E8%AF%B4%E6%98%8E%E4%B9%A6.pdf
+document_title: 去痛片说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 21:09:42
+  license_note: 公开资料字段转录；原始内容权利归来源方所有
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 21:09:42
+    updated_at: 2026-11-30 21:09:42
+*************************** 9. row ***************************
+     source_id: 9
+   source_name: 远大医药（中国）有限公司
+   source_type: REGULATORY_LABEL
+     publisher: 远大医药（中国）有限公司
+    source_url: https://www.grandpharma.cn/product/%E5%8E%BB%E7%97%9B%E7%89%87/
+document_title: 去痛片说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 21:09:42
+  license_note: 公开资料字段转录；原始内容权利归来源方所有
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 21:09:42
+    updated_at: 2026-11-30 21:09:42
+*************************** 10. row ***************************
+     source_id: 10
+   source_name: 西安杨森制药有限公司
+   source_type: REGULATORY_LABEL
+     publisher: 西安杨森制药有限公司
+    source_url: https://www.xian-janssen.com.cn/sites/default/files/PDF/%E5%A4%9A%E6%BD%98%E7%AB%8B%E9%85%AE%E7%89%87OTC%E8%AF%B4%E6%98%8E%E4%B9%A6_1.pdf
+document_title: 多潘立酮片说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 21:09:42
+  license_note: 公开资料字段转录；原始内容权利归来源方所有
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 21:09:42
+    updated_at: 2026-11-30 21:09:42
+*************************** 11. row ***************************
+     source_id: 11
+   source_name: 江苏豪森药业集团有限公司
+   source_type: REGULATORY_LABEL
+     publisher: 江苏豪森药业集团有限公司
+    source_url: https://cn.hspharm.com/upload/file/2023/04/12/a00c0984268a4ddb988e90ff88def5ce.pdf
+document_title: 枸橼酸莫沙必利片说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 21:09:42
+  license_note: 公开资料字段转录；原始内容权利归来源方所有
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 21:09:42
+    updated_at: 2026-11-30 21:09:42
+*************************** 12. row ***************************
+     source_id: 12
+   source_name: 安徽安科恒益药业有限公司
+   source_type: REGULATORY_LABEL
+     publisher: 安徽安科恒益药业有限公司
+    source_url: http://www.alkpharm.com/wap_products_detail_cn/id/35.html
+document_title: 铝碳酸镁咀嚼片说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 21:09:42
+  license_note: 公开资料字段转录；原始内容权利归来源方所有
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 21:09:42
+    updated_at: 2026-11-30 21:09:42
+*************************** 13. row ***************************
+     source_id: 13
+   source_name: 株洲千金药业股份有限公司
+   source_type: REGULATORY_LABEL
+     publisher: 株洲千金药业股份有限公司
+    source_url: https://www.qjyy.com/huayao/180.html
+document_title: 蒙脱石散说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 21:09:42
+  license_note: 公开资料字段转录；原始内容权利归来源方所有
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 21:09:42
+    updated_at: 2026-11-30 21:09:42
+*************************** 14. row ***************************
+     source_id: 14
+   source_name: 丁香园用药助手
+   source_type: PUBLIC_DATABASE
+     publisher: 丁香园用药助手
+    source_url: https://drugs.dxy.cn/business/drug/89225.htm
+document_title: 双歧杆菌三联活菌胶囊说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 21:09:42
+  license_note: 公开资料字段转录；原始内容权利归来源方所有
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 21:09:42
+    updated_at: 2026-11-30 21:09:42
+*************************** 15. row ***************************
+     source_id: 15
+   source_name: 国家药品监督管理局
+   source_type: OFFICIAL_DATABASE
+     publisher: 国家药品监督管理局
+    source_url: https://www.nmpa.gov.cn/wwwroot/swsms/52.htm
+document_title: 双歧杆菌三联活菌胶囊说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 21:09:42
+  license_note: 公开资料字段转录；原始内容权利归来源方所有
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 21:09:42
+    updated_at: 2026-11-30 21:09:42
+*************************** 16. row ***************************
+     source_id: 16
+   source_name: 神威药业集团有限公司
+   source_type: REGULATORY_LABEL
+     publisher: 神威药业集团有限公司
+    source_url: https://www.shineway.com/upload/%E5%93%81%E7%89%8C%E4%BA%A7%E5%93%81/files/java.text.SimpleDateFormat@f9e3bac0/befa73dcc2e94ca7ba2a2c8a8d86f5bc.pdf
+document_title: 复方甘草片说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 21:09:42
+  license_note: 公开资料字段转录；原始内容权利归来源方所有
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 21:09:42
+    updated_at: 2026-11-30 21:09:42
+*************************** 17. row ***************************
+     source_id: 17
+   source_name: 国家药品监督管理局
+   source_type: OFFICIAL_DATABASE
+     publisher: 国家药品监督管理局
+    source_url: https://www.nmpa.gov.cn/directory/web/nmpa/xxgk/fgwj/gzwj/gzwjyp/20040525010101620.html
+document_title: 复方甘草口服溶液说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 21:09:42
+  license_note: 公开资料字段转录；原始内容权利归来源方所有
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 21:09:42
+    updated_at: 2026-11-30 21:09:42
+*************************** 18. row ***************************
+     source_id: 18
+   source_name: 清华大学医院
+   source_type: PUBLIC_DATABASE
+     publisher: 清华大学医院
+    source_url: https://xyy.tsinghua.edu.cn/info/1056/4547.htm
+document_title: 急支糖浆说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 21:09:42
+  license_note: 公开资料字段转录；原始内容权利归来源方所有
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 21:09:42
+    updated_at: 2026-11-30 21:09:42
+*************************** 19. row ***************************
+     source_id: 19
+   source_name: 湖南汉森制药股份有限公司
+   source_type: REGULATORY_LABEL
+     publisher: 湖南汉森制药股份有限公司
+    source_url: https://www.hansenzy.com/2019/zuoji_1229/34.html
+document_title: 藿香正气水说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 21:09:42
+  license_note: 公开资料字段转录；原始内容权利归来源方所有
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 21:09:42
+    updated_at: 2026-11-30 21:09:42
+*************************** 20. row ***************************
+     source_id: 20
+   source_name: 以岭药业
+   source_type: REGULATORY_LABEL
+     publisher: 以岭药业
+    source_url: https://en.yiling.com/pro/lianhua-qingwen-capsule/
+document_title: 连花清瘟胶囊说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 21:09:42
+  license_note: 公开资料字段转录；原始内容权利归来源方所有
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 21:09:42
+    updated_at: 2026-11-30 21:09:42
+*************************** 21. row ***************************
+     source_id: 21
+   source_name: 以岭药业
+   source_type: REGULATORY_LABEL
+     publisher: 以岭药业
+    source_url: https://yiling.cn/pro/lianhua-qingwen-capsule/
+document_title: 连花清瘟胶囊说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 21:09:42
+  license_note: 公开资料字段转录；原始内容权利归来源方所有
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 21:09:42
+    updated_at: 2026-11-30 21:09:42
+*************************** 22. row ***************************
+     source_id: 22
+   source_name: 丁香园用药助手
+   source_type: PUBLIC_DATABASE
+     publisher: 丁香园用药助手
+    source_url: https://m.dxy.com/medicine/2161
+document_title: 盐酸氨溴索口服溶液说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 21:09:42
+  license_note: 公开资料字段转录；原始内容权利归来源方所有
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 21:09:42
+    updated_at: 2026-11-30 21:09:42
+*************************** 23. row ***************************
+     source_id: 23
+   source_name: 博禾医药
+   source_type: PUBLIC_DATABASE
+     publisher: 博禾医药
+    source_url: https://yao.bohe.cn/drug/22220553.html
+document_title: 盐酸氨溴索口服溶液说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 21:09:42
+  license_note: 公开资料字段转录；原始内容权利归来源方所有
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 21:09:42
+    updated_at: 2026-11-30 21:09:42
+*************************** 24. row ***************************
+     source_id: 24
+   source_name: 国家药品监督管理局
+   source_type: OFFICIAL_DATABASE
+     publisher: 国家药品监督管理局
+    source_url: https://www.nmpa.gov.cn/wwwroot/sms3/025.htm
+document_title: 复方氨酚烷胺片说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 21:09:42
+  license_note: 公开资料字段转录；原始内容权利归来源方所有
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 21:09:42
+    updated_at: 2026-11-30 21:09:42
+*************************** 25. row ***************************
+     source_id: 25
+   source_name: 华润三九医药股份有限公司
+   source_type: REGULATORY_LABEL
+     publisher: 华润三九医药股份有限公司
+    source_url: https://www.999.com.cn/gmqr/2023-12-06/488839.html
+document_title: 板蓝根颗粒说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 21:09:42
+  license_note: 公开资料字段转录；原始内容权利归来源方所有
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 21:09:42
+    updated_at: 2026-11-30 21:09:42
+*************************** 26. row ***************************
+     source_id: 26
+   source_name: 国家药品监督管理局
+   source_type: OFFICIAL_DATABASE
+     publisher: 国家药品监督管理局
+    source_url: https://www.nmpa.gov.cn/wwwroot/otc2zy/0138.htm
+document_title: 小柴胡颗粒说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 21:09:42
+  license_note: 公开资料字段转录；原始内容权利归来源方所有
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 21:09:42
+    updated_at: 2026-11-30 21:09:42
+*************************** 27. row ***************************
+     source_id: 27
+   source_name: 云南省药品监督管理局
+   source_type: OFFICIAL_DATABASE
+     publisher: 云南省药品监督管理局
+    source_url: https://mpa.yn.gov.cn/zfxxgk/fdzdgknr/gsgg/201802/P020251013451722553337.pdf
+document_title: 复方鲜竹沥液说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 21:09:42
+  license_note: 公开资料字段转录；原始内容权利归来源方所有
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 21:09:42
+    updated_at: 2026-11-30 21:09:42
+*************************** 28. row ***************************
+     source_id: 28
+   source_name: 浙江康恩贝制药股份有限公司
+   source_type: REGULATORY_LABEL
+     publisher: 浙江康恩贝制药股份有限公司
+    source_url: https://www.conbapharm.com/products/detail/592.html
+document_title: 复方鲜竹沥液说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 21:09:42
+  license_note: 公开资料字段转录；原始内容权利归来源方所有
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 21:09:42
+    updated_at: 2026-11-30 21:09:42
+*************************** 29. row ***************************
+     source_id: 29
+   source_name: 药品说明书公开资料
+   source_type: PUBLIC_DATABASE
+     publisher: 药品说明书公开资料
+    source_url: https://www.yaopinnet.com/sms_pdf/H11020402t.pdf
+document_title: 谷维素片说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 21:09:42
+  license_note: 公开资料字段转录；原始内容权利归来源方所有
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 21:09:42
+    updated_at: 2026-11-30 21:09:42
+*************************** 30. row ***************************
+     source_id: 30
+   source_name: 天津太平洋制药有限公司
+   source_type: REGULATORY_LABEL
+     publisher: 天津太平洋制药有限公司
+    source_url: https://cn.tj-pacific.com/pharmaceuticals/tablets/oryzanol-tablets.html
+document_title: 谷维素片说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 21:09:42
+  license_note: 公开资料字段转录；原始内容权利归来源方所有
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 21:09:42
+    updated_at: 2026-11-30 21:09:42
+*************************** 31. row ***************************
+     source_id: 31
+   source_name: 广东恒健制药有限公司
+   source_type: REGULATORY_LABEL
+     publisher: 广东恒健制药有限公司
+    source_url: http://www.hengjian.cn/article-28-63.html
+document_title: 维生素B1片说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 21:09:42
+  license_note: 公开资料字段转录；原始内容权利归来源方所有
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 21:09:42
+    updated_at: 2026-11-30 21:09:42
+*************************** 32. row ***************************
+     source_id: 32
+   source_name: 江西新赣江药业有限公司
+   source_type: REGULATORY_LABEL
+     publisher: 江西新赣江药业有限公司
+    source_url: http://www.xgjyy.com/Column35/67
+document_title: 维生素B1片说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 21:09:42
+  license_note: 公开资料字段转录；原始内容权利归来源方所有
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 21:09:42
+    updated_at: 2026-11-30 21:09:42
+*************************** 33. row ***************************
+     source_id: 33
+   source_name: 广东恒健制药有限公司
+   source_type: REGULATORY_LABEL
+     publisher: 广东恒健制药有限公司
+    source_url: http://www.hengjian.cn/article-28-66.html
+document_title: 维生素C片说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 21:09:42
+  license_note: 公开资料字段转录；原始内容权利归来源方所有
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 21:09:42
+    updated_at: 2026-11-30 21:09:42
+*************************** 34. row ***************************
+     source_id: 34
+   source_name: 药品说明书公开资料
+   source_type: PUBLIC_DATABASE
+     publisher: 药品说明书公开资料
+    source_url: https://www.qfyy.com.cn/uploads/upload/files/20250416/f699d13407743855cd4fd0d358cca65d.pdf
+document_title: 甲钴胺片说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 21:09:42
+  license_note: 公开资料字段转录；原始内容权利归来源方所有
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 21:09:42
+    updated_at: 2026-11-30 21:09:42
+*************************** 35. row ***************************
+     source_id: 35
+   source_name: 广东恒健制药有限公司
+   source_type: REGULATORY_LABEL
+     publisher: 广东恒健制药有限公司
+    source_url: http://www.hengjian.cn/article-28-22.html
+document_title: 复合维生素B片说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 21:09:42
+  license_note: 公开资料字段转录；原始内容权利归来源方所有
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 21:09:42
+    updated_at: 2026-11-30 21:09:42
+*************************** 36. row ***************************
+     source_id: 36
+   source_name: 浙江医药股份有限公司
+   source_type: REGULATORY_LABEL
+     publisher: 浙江医药股份有限公司
+    source_url: https://www.zmc.top/upload/2024/03/06/1709686779767246kkg.pdf
+document_title: 头孢拉定胶囊说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 22:04:52
+  license_note: 公开资料字段转录；原始内容权利归来源方所有
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 22:04:52
+    updated_at: 2026-11-30 22:04:52
+*************************** 37. row ***************************
+     source_id: 37
+   source_name: 浙江贝得药业有限公司
+   source_type: REGULATORY_LABEL
+     publisher: 浙江贝得药业有限公司
+    source_url: https://www.betterpharma.com/cn/Product_v.asp?id=5
+document_title: 罗红霉素胶囊说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 22:04:52
+  license_note: 公开资料字段转录；原始内容权利归来源方所有
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 22:04:52
+    updated_at: 2026-11-30 22:04:52
+*************************** 38. row ***************************
+     source_id: 38
+   source_name: 重庆药友制药有限责任公司
+   source_type: REGULATORY_LABEL
+     publisher: 重庆药友制药有限责任公司
+    source_url: https://www.fosunpharma.com/Upload/File/202205/1683adf368f54d0eb6ce01837d4a1bdf.PDF
+document_title: 克林霉素胶囊说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 22:04:52
+  license_note: 公开资料字段转录；原始内容权利归来源方所有
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 22:04:52
+    updated_at: 2026-11-30 22:04:52
+*************************** 39. row ***************************
+     source_id: 39
+   source_name: 苏州俞氏药业有限公司
+   source_type: REGULATORY_LABEL
+     publisher: 苏州俞氏药业有限公司
+    source_url: http://www.szyspharm.com/products_detail/id/5.html
+document_title: 尼美舒利颗粒说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 22:04:52
+  license_note: 公开资料字段转录；原始内容权利归来源方所有
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 22:04:52
+    updated_at: 2026-11-30 22:04:52
+*************************** 40. row ***************************
+     source_id: 40
+   source_name: 西安杨森制药有限公司
+   source_type: REGULATORY_LABEL
+     publisher: 西安杨森制药有限公司
+    source_url: https://www.xian-janssen.com.cn/sites/default/files/PDF/%E5%A4%9A%E6%BD%98%E7%AB%8B%E9%85%AE%E7%89%87Rx%E6%8B%9F%E5%8D%B0%E5%88%B6%E7%89%88%E8%AF%B4%E6%98%8E%E4%B9%A6.pdf
+document_title: 多潘立酮片说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 22:04:52
+  license_note: 公开资料字段转录；原始内容权利归来源方所有
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 22:04:52
+    updated_at: 2026-11-30 22:04:52
+*************************** 41. row ***************************
+     source_id: 41
+   source_name: 海南皇隆制药股份有限公司
+   source_type: REGULATORY_LABEL
+     publisher: 海南皇隆制药股份有限公司
+    source_url: https://www.hnhuanglong.com/uploads/20250216/36e437e27a46f896494460330fe0d7a5.pdf
+document_title: 铝碳酸镁咀嚼片说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 22:04:52
+  license_note: 公开资料字段转录；原始内容权利归来源方所有
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 22:04:52
+    updated_at: 2026-11-30 22:04:52
+*************************** 42. row ***************************
+     source_id: 42
+   source_name: 海南先声药业有限公司
+   source_type: REGULATORY_LABEL
+     publisher: 海南先声药业有限公司
+    source_url: https://www.simcere.com/attached/upload/file/20260803/6392136230992594566985456.pdf
+document_title: 蒙脱石散说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 22:04:52
+  license_note: 公开资料字段转录；原始内容权利归来源方所有
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 22:04:52
+    updated_at: 2026-11-30 22:04:52
+*************************** 43. row ***************************
+     source_id: 43
+   source_name: 安徽省儿童医院
+   source_type: PUBLIC_DATABASE
+     publisher: 安徽省儿童医院
+    source_url: http://ahetyy.com/news_10867.html
+document_title: 双歧杆菌三联活菌胶囊说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 22:04:52
+  license_note: 公开资料字段转录；原始内容权利归来源方所有
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 22:04:52
+    updated_at: 2026-11-30 22:04:52
+*************************** 44. row ***************************
+     source_id: 44
+   source_name: 山西仟源医药集团股份有限公司
+   source_type: REGULATORY_LABEL
+     publisher: 山西仟源医药集团股份有限公司
+    source_url: https://cy-pharm.com/storage/202312/aa716a1fa81e21c686cb62c1b9f39fae.pdf
+document_title: 复方甘草片说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 22:04:52
+  license_note: 公开资料字段转录；原始内容权利归来源方所有
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 22:04:52
+    updated_at: 2026-11-30 22:04:52
+*************************** 45. row ***************************
+     source_id: 45
+   source_name: 广西维威制药有限公司
+   source_type: REGULATORY_LABEL
+     publisher: 广西维威制药有限公司
+    source_url: http://www.huluwayaoye.com/product/114
+document_title: 复方甘草口服溶液说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 22:04:52
+  license_note: 公开资料字段转录；原始内容权利归来源方所有
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 22:04:52
+    updated_at: 2026-11-30 22:04:52
+*************************** 46. row ***************************
+     source_id: 46
+   source_name: 家庭医生在线
+   source_type: PUBLIC_DATABASE
+     publisher: 家庭医生在线
+    source_url: http://m.familydoctor.com.cn/ypk/Instructions/266140/
+document_title: 急支糖浆说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 22:04:52
+  license_note: 公开资料字段转录；原始内容权利归来源方所有
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 22:04:52
+    updated_at: 2026-11-30 22:04:52
+*************************** 47. row ***************************
+     source_id: 47
+   source_name: 北京同仁堂科技发展股份有限公司
+   source_type: REGULATORY_LABEL
+     publisher: 北京同仁堂科技发展股份有限公司
+    source_url: https://www.tongrentangkj.com/menu1511/kjDetail/1789.html
+document_title: 藿香正气水说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 22:04:52
+  license_note: 公开资料字段转录；原始内容权利归来源方所有
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 22:04:52
+    updated_at: 2026-11-30 22:04:52
+*************************** 48. row ***************************
+     source_id: 48
+   source_name: 丁香园用药助手
+   source_type: PUBLIC_DATABASE
+     publisher: 丁香园用药助手
+    source_url: https://drugs.dxy.cn/pc/drug/MStSE3YiWTlESDplsplsHUNKzqA==
+document_title: 盐酸氨溴索口服溶液说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 22:04:52
+  license_note: 公开资料字段转录；原始内容权利归来源方所有
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 22:04:52
+    updated_at: 2026-11-30 22:04:52
+*************************** 49. row ***************************
+     source_id: 49
+   source_name: 科普中国
+   source_type: PUBLIC_DATABASE
+     publisher: 科普中国
+    source_url: https://cloud.kepuchina.cn/h5/detail?id=6972599146667991040
+document_title: 盐酸氨溴索口服溶液说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 22:04:52
+  license_note: 公开资料字段转录；原始内容权利归来源方所有
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 22:04:52
+    updated_at: 2026-11-30 22:04:52
+*************************** 50. row ***************************
+     source_id: 50
+   source_name: 湖南汉森制药股份有限公司
+   source_type: REGULATORY_LABEL
+     publisher: 湖南汉森制药股份有限公司
+    source_url: https://www.hansenzy.com/2019/pianji_1230/51.html
+document_title: 复方氨酚烷胺片说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 22:04:52
+  license_note: 公开资料字段转录；原始内容权利归来源方所有
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 22:04:52
+    updated_at: 2026-11-30 22:04:52
+*************************** 51. row ***************************
+     source_id: 51
+   source_name: 保定中药制药股份有限公司
+   source_type: REGULATORY_LABEL
+     publisher: 保定中药制药股份有限公司
+    source_url: http://www.bdzyzy.com/product/show-36.html
+document_title: 板蓝根颗粒说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 22:04:52
+  license_note: 公开资料字段转录；原始内容权利归来源方所有
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 22:04:52
+    updated_at: 2026-11-30 22:04:52
+*************************** 52. row ***************************
+     source_id: 52
+   source_name: 吉林敖东延边药业股份有限公司
+   source_type: REGULATORY_LABEL
+     publisher: 吉林敖东延边药业股份有限公司
+    source_url: http://www.jlad.cn/products/84.asp
+document_title: 小柴胡颗粒说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 22:04:52
+  license_note: 公开资料字段转录；原始内容权利归来源方所有
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 22:04:52
+    updated_at: 2026-11-30 22:04:52
+*************************** 53. row ***************************
+     source_id: 53
+   source_name: 国家药品监督管理局
+   source_type: OFFICIAL_DATABASE
+     publisher: 国家药品监督管理局
+    source_url: https://www.nmpa.gov.cn/directory/web/nmpa/images/MjAxOMTqtdoxNbrFuau45ri9vP41LmRvYw==.doc
+document_title: 复方鲜竹沥液说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 22:04:52
+  license_note: 公开资料字段转录；原始内容权利归来源方所有
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 22:04:52
+    updated_at: 2026-11-30 22:04:52
+*************************** 54. row ***************************
+     source_id: 54
+   source_name: 中国医药信息查询平台
+   source_type: PUBLIC_DATABASE
+     publisher: 中国医药信息查询平台
+    source_url: https://www.dayi.org.cn/drug/1020548.html
+document_title: 复方鲜竹沥液说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 22:04:52
+  license_note: 公开资料字段转录；原始内容权利归来源方所有
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 22:04:52
+    updated_at: 2026-11-30 22:04:52
+*************************** 55. row ***************************
+     source_id: 55
+   source_name: 四川美大康药业股份有限公司
+   source_type: REGULATORY_LABEL
+     publisher: 四川美大康药业股份有限公司
+    source_url: http://www.medco.com.cn/product_detail/id/24.html
+document_title: 谷维素片说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 22:04:52
+  license_note: 公开资料字段转录；原始内容权利归来源方所有
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 22:04:52
+    updated_at: 2026-11-30 22:04:52
+*************************** 56. row ***************************
+     source_id: 56
+   source_name: openFDA
+   source_type: OFFICIAL_DATABASE
+     publisher: U.S. Food and Drug Administration
+    source_url: https://api.fda.gov/drug/label.json?search=set_id:05e88717-2ce3-4b1a-88af-c3f61a2d8cd5&limit=1
+document_title: 阿莫西林胶囊 (Amoxicillin) 说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 22:27:56
+  license_note: openFDA 公共药品标签数据；完整内容以原始说明书为准
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 22:27:56
+    updated_at: 2026-11-30 22:27:56
+*************************** 57. row ***************************
+     source_id: 57
+   source_name: openFDA
+   source_type: OFFICIAL_DATABASE
+     publisher: U.S. Food and Drug Administration
+    source_url: https://api.fda.gov/drug/label.json?search=set_id:00cf4429-e37c-4490-b22d-3cd796124296&limit=1
+document_title: 阿莫西林克拉维酸钾片 (Amoxicillin and Clavulanate Potassium) 说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 22:27:56
+  license_note: openFDA 公共药品标签数据；完整内容以原始说明书为准
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 22:27:56
+    updated_at: 2026-11-30 22:27:56
+*************************** 58. row ***************************
+     source_id: 58
+   source_name: openFDA
+   source_type: OFFICIAL_DATABASE
+     publisher: U.S. Food and Drug Administration
+    source_url: https://api.fda.gov/drug/label.json?search=set_id:3194433c-c04e-442b-9668-fbeb0a15bac7&limit=1
+document_title: 头孢克肟胶囊 (Cefixime) 说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 22:27:56
+  license_note: openFDA 公共药品标签数据；完整内容以原始说明书为准
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 22:27:56
+    updated_at: 2026-11-30 22:27:56
+*************************** 59. row ***************************
+     source_id: 59
+   source_name: openFDA
+   source_type: OFFICIAL_DATABASE
+     publisher: U.S. Food and Drug Administration
+    source_url: https://api.fda.gov/drug/label.json?search=set_id:02b5cd6f-3df8-43c1-879d-217fcf55231a&limit=1
+document_title: 头孢氨苄胶囊 (Cephalexin) 说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 22:27:56
+  license_note: openFDA 公共药品标签数据；完整内容以原始说明书为准
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 22:27:56
+    updated_at: 2026-11-30 22:27:56
+*************************** 60. row ***************************
+     source_id: 60
+   source_name: openFDA
+   source_type: OFFICIAL_DATABASE
+     publisher: U.S. Food and Drug Administration
+    source_url: https://api.fda.gov/drug/label.json?search=set_id:119c4d09-2324-498f-9318-1f8db49ad4b6&limit=1
+document_title: 头孢呋辛酯片 (Cefuroxime Axetil) 说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 22:27:56
+  license_note: openFDA 公共药品标签数据；完整内容以原始说明书为准
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 22:27:56
+    updated_at: 2026-11-30 22:27:56
+*************************** 61. row ***************************
+     source_id: 61
+   source_name: openFDA
+   source_type: OFFICIAL_DATABASE
+     publisher: U.S. Food and Drug Administration
+    source_url: https://api.fda.gov/drug/label.json?search=set_id:003307c5-3f73-4a5d-a704-bfdea3c656e8&limit=1
+document_title: 阿奇霉素片 (Azithromycin) 说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 22:27:56
+  license_note: openFDA 公共药品标签数据；完整内容以原始说明书为准
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 22:27:56
+    updated_at: 2026-11-30 22:27:56
+*************************** 62. row ***************************
+     source_id: 62
+   source_name: openFDA
+   source_type: OFFICIAL_DATABASE
+     publisher: U.S. Food and Drug Administration
+    source_url: https://api.fda.gov/drug/label.json?search=set_id:0be243c6-de02-45dd-8210-cab1bbc8dfa7&limit=1
+document_title: 克拉霉素片 (Clarithromycin) 说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 22:27:56
+  license_note: openFDA 公共药品标签数据；完整内容以原始说明书为准
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 22:27:56
+    updated_at: 2026-11-30 22:27:56
+*************************** 63. row ***************************
+     source_id: 63
+   source_name: openFDA
+   source_type: OFFICIAL_DATABASE
+     publisher: U.S. Food and Drug Administration
+    source_url: https://api.fda.gov/drug/label.json?search=set_id:05d179f5-b200-8597-e063-6394a90a10cc&limit=1
+document_title: 左氧氟沙星片 (Levofloxacin) 说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 22:27:56
+  license_note: openFDA 公共药品标签数据；完整内容以原始说明书为准
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 22:27:56
+    updated_at: 2026-11-30 22:27:56
+*************************** 64. row ***************************
+     source_id: 64
+   source_name: openFDA
+   source_type: OFFICIAL_DATABASE
+     publisher: U.S. Food and Drug Administration
+    source_url: https://api.fda.gov/drug/label.json?search=set_id:0c355077-7361-41d0-9e82-eb31beaf5daa&limit=1
+document_title: 环丙沙星片 (Ciprofloxacin) 说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 22:27:56
+  license_note: openFDA 公共药品标签数据；完整内容以原始说明书为准
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 22:27:56
+    updated_at: 2026-11-30 22:27:56
+*************************** 65. row ***************************
+     source_id: 65
+   source_name: openFDA
+   source_type: OFFICIAL_DATABASE
+     publisher: U.S. Food and Drug Administration
+    source_url: https://api.fda.gov/drug/label.json?search=set_id:000155a8-709c-44e5-a75f-cd890f3a7caf&limit=1
+document_title: 萘普生片 (Naproxen) 说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 22:27:56
+  license_note: openFDA 公共药品标签数据；完整内容以原始说明书为准
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 22:27:56
+    updated_at: 2026-11-30 22:27:56
+*************************** 66. row ***************************
+     source_id: 66
+   source_name: openFDA
+   source_type: OFFICIAL_DATABASE
+     publisher: U.S. Food and Drug Administration
+    source_url: https://api.fda.gov/drug/label.json?search=set_id:0de7a6f8-baba-1fd0-e063-6394a90ad434&limit=1
+document_title: 塞来昔布胶囊 (Celecoxib) 说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 22:27:56
+  license_note: openFDA 公共药品标签数据；完整内容以原始说明书为准
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 22:27:56
+    updated_at: 2026-11-30 22:27:56
+*************************** 67. row ***************************
+     source_id: 67
+   source_name: openFDA
+   source_type: OFFICIAL_DATABASE
+     publisher: U.S. Food and Drug Administration
+    source_url: https://api.fda.gov/drug/label.json?search=set_id:06a401f0-4380-4081-86ed-a309a25abf6b&limit=1
+document_title: 美洛昔康片 (Meloxicam) 说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 22:27:56
+  license_note: openFDA 公共药品标签数据；完整内容以原始说明书为准
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 22:27:56
+    updated_at: 2026-11-30 22:27:56
+*************************** 68. row ***************************
+     source_id: 68
+   source_name: openFDA
+   source_type: OFFICIAL_DATABASE
+     publisher: U.S. Food and Drug Administration
+    source_url: https://api.fda.gov/drug/label.json?search=set_id:0344268f-d8e6-48d5-b1e1-f750ed1d8a52&limit=1
+document_title: 奥美拉唑肠溶胶囊 (Omeprazole) 说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 22:27:56
+  license_note: openFDA 公共药品标签数据；完整内容以原始说明书为准
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 22:27:56
+    updated_at: 2026-11-30 22:27:56
+*************************** 69. row ***************************
+     source_id: 69
+   source_name: openFDA
+   source_type: OFFICIAL_DATABASE
+     publisher: U.S. Food and Drug Administration
+    source_url: https://api.fda.gov/drug/label.json?search=set_id:1eb38279-0237-4967-be7a-c53a826c1138&limit=1
+document_title: 雷贝拉唑钠肠溶片 (Rabeprazole Sodium) 说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 22:27:56
+  license_note: openFDA 公共药品标签数据；完整内容以原始说明书为准
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 22:27:56
+    updated_at: 2026-11-30 22:27:56
+*************************** 70. row ***************************
+     source_id: 70
+   source_name: openFDA
+   source_type: OFFICIAL_DATABASE
+     publisher: U.S. Food and Drug Administration
+    source_url: https://api.fda.gov/drug/label.json?search=set_id:002875d2-8c30-2d2e-e063-6294a90ae01e&limit=1
+document_title: 法莫替丁片 (Famotidine) 说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 22:27:56
+  license_note: openFDA 公共药品标签数据；完整内容以原始说明书为准
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 22:27:56
+    updated_at: 2026-11-30 22:27:56
+*************************** 71. row ***************************
+     source_id: 71
+   source_name: openFDA
+   source_type: OFFICIAL_DATABASE
+     publisher: U.S. Food and Drug Administration
+    source_url: https://api.fda.gov/drug/label.json?search=set_id:094498f2-11d9-2a05-e063-6294a90ab2e1&limit=1
+document_title: 苯磺酸氨氯地平片 (Amlodipine Besylate) 说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 22:27:56
+  license_note: openFDA 公共药品标签数据；完整内容以原始说明书为准
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 22:27:56
+    updated_at: 2026-11-30 22:27:56
+*************************** 72. row ***************************
+     source_id: 72
+   source_name: openFDA
+   source_type: OFFICIAL_DATABASE
+     publisher: U.S. Food and Drug Administration
+    source_url: https://api.fda.gov/drug/label.json?search=set_id:029a90b6-0722-49be-8400-3ec29526aafd&limit=1
+document_title: 厄贝沙坦片 (Irbesartan) 说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 22:27:56
+  license_note: openFDA 公共药品标签数据；完整内容以原始说明书为准
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 22:27:56
+    updated_at: 2026-11-30 22:27:56
+*************************** 73. row ***************************
+     source_id: 73
+   source_name: openFDA
+   source_type: OFFICIAL_DATABASE
+     publisher: U.S. Food and Drug Administration
+    source_url: https://api.fda.gov/drug/label.json?search=set_id:021cd76a-b093-4704-8410-5e7d01e20a54&limit=1
+document_title: 氯沙坦钾片 (Losartan Potassium) 说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 22:27:56
+  license_note: openFDA 公共药品标签数据；完整内容以原始说明书为准
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 22:27:56
+    updated_at: 2026-11-30 22:27:56
+*************************** 74. row ***************************
+     source_id: 74
+   source_name: openFDA
+   source_type: OFFICIAL_DATABASE
+     publisher: U.S. Food and Drug Administration
+    source_url: https://api.fda.gov/drug/label.json?search=set_id:00de1f16-f979-4dbf-aa60-246ffac8d410&limit=1
+document_title: 酒石酸美托洛尔片 (Metoprolol Tartrate) 说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 22:27:56
+  license_note: openFDA 公共药品标签数据；完整内容以原始说明书为准
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 22:27:56
+    updated_at: 2026-11-30 22:27:56
+*************************** 75. row ***************************
+     source_id: 75
+   source_name: openFDA
+   source_type: OFFICIAL_DATABASE
+     publisher: U.S. Food and Drug Administration
+    source_url: https://api.fda.gov/drug/label.json?search=set_id:00afce9b-48c9-487a-a738-e359c005c707&limit=1
+document_title: 阿托伐他汀钙片 (Atorvastatin Calcium) 说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 22:27:56
+  license_note: openFDA 公共药品标签数据；完整内容以原始说明书为准
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 22:27:56
+    updated_at: 2026-11-30 22:27:56
+*************************** 76. row ***************************
+     source_id: 76
+   source_name: openFDA
+   source_type: OFFICIAL_DATABASE
+     publisher: U.S. Food and Drug Administration
+    source_url: https://api.fda.gov/drug/label.json?search=set_id:02797697-300a-43db-92cf-9b78f08626be&limit=1
+document_title: 瑞舒伐他汀钙片 (Rosuvastatin Calcium) 说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 22:27:56
+  license_note: openFDA 公共药品标签数据；完整内容以原始说明书为准
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 22:27:56
+    updated_at: 2026-11-30 22:27:56
+*************************** 77. row ***************************
+     source_id: 77
+   source_name: openFDA
+   source_type: OFFICIAL_DATABASE
+     publisher: U.S. Food and Drug Administration
+    source_url: https://api.fda.gov/drug/label.json?search=set_id:00896fff-081d-4553-be8c-1999a8a73dda&limit=1
+document_title: 辛伐他汀片 (Simvastatin) 说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 22:27:56
+  license_note: openFDA 公共药品标签数据；完整内容以原始说明书为准
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 22:27:56
+    updated_at: 2026-11-30 22:27:56
+*************************** 78. row ***************************
+     source_id: 78
+   source_name: openFDA
+   source_type: OFFICIAL_DATABASE
+     publisher: U.S. Food and Drug Administration
+    source_url: https://api.fda.gov/drug/label.json?search=set_id:2bad7976-4eb0-d064-e063-6394a90a75de&limit=1
+document_title: 硝酸甘油片 (Nitroglycerin) 说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 22:27:56
+  license_note: openFDA 公共药品标签数据；完整内容以原始说明书为准
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 22:27:56
+    updated_at: 2026-11-30 22:27:56
+*************************** 79. row ***************************
+     source_id: 79
+   source_name: openFDA
+   source_type: OFFICIAL_DATABASE
+     publisher: U.S. Food and Drug Administration
+    source_url: https://api.fda.gov/drug/label.json?search=set_id:330702d9-842c-416d-9b11-b4a9b707e9b2&limit=1
+document_title: 硫酸氢氯吡格雷片 (Clopidogrel Bisulfate) 说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 22:27:56
+  license_note: openFDA 公共药品标签数据；完整内容以原始说明书为准
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 22:27:56
+    updated_at: 2026-11-30 22:27:56
+*************************** 80. row ***************************
+     source_id: 80
+   source_name: openFDA
+   source_type: OFFICIAL_DATABASE
+     publisher: U.S. Food and Drug Administration
+    source_url: https://api.fda.gov/drug/label.json?search=set_id:2c8f47c6-a180-4ad8-b962-04069d2270cb&limit=1
+document_title: 华法林钠片 (Warfarin Sodium) 说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 22:27:56
+  license_note: openFDA 公共药品标签数据；完整内容以原始说明书为准
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 22:27:56
+    updated_at: 2026-11-30 22:27:56
+*************************** 81. row ***************************
+     source_id: 81
+   source_name: openFDA
+   source_type: OFFICIAL_DATABASE
+     publisher: U.S. Food and Drug Administration
+    source_url: https://api.fda.gov/drug/label.json?search=set_id:0f2dbf17-bce0-4e09-8c22-898d93be80da&limit=1
+document_title: 孟鲁司特钠咀嚼片 (Montelukast Sodium) 说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 22:27:56
+  license_note: openFDA 公共药品标签数据；完整内容以原始说明书为准
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 22:27:56
+    updated_at: 2026-11-30 22:27:56
+*************************** 82. row ***************************
+     source_id: 82
+   source_name: openFDA
+   source_type: OFFICIAL_DATABASE
+     publisher: U.S. Food and Drug Administration
+    source_url: https://api.fda.gov/drug/label.json?search=set_id:10ea5d87-6ed0-4fa5-a37b-2043c8560bc0&limit=1
+document_title: 布地奈德气雾剂 (Budesonide) 说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 22:27:56
+  license_note: openFDA 公共药品标签数据；完整内容以原始说明书为准
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 22:27:56
+    updated_at: 2026-11-30 22:27:56
+*************************** 83. row ***************************
+     source_id: 83
+   source_name: openFDA
+   source_type: OFFICIAL_DATABASE
+     publisher: U.S. Food and Drug Administration
+    source_url: https://api.fda.gov/drug/label.json?search=set_id:011de1a5-1ac0-4831-9e8d-26ec79ba2205&limit=1
+document_title: 盐酸二甲双胍片 (Metformin Hydrochloride) 说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 22:27:56
+  license_note: openFDA 公共药品标签数据；完整内容以原始说明书为准
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 22:27:56
+    updated_at: 2026-11-30 22:27:56
+*************************** 84. row ***************************
+     source_id: 84
+   source_name: openFDA
+   source_type: OFFICIAL_DATABASE
+     publisher: U.S. Food and Drug Administration
+    source_url: https://api.fda.gov/drug/label.json?search=set_id:00b9e312-921e-41e6-ad27-0a6ce87f8298&limit=1
+document_title: 格列美脲片 (Glimepiride) 说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 22:27:56
+  license_note: openFDA 公共药品标签数据；完整内容以原始说明书为准
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 22:27:56
+    updated_at: 2026-11-30 22:27:56
+*************************** 85. row ***************************
+     source_id: 85
+   source_name: openFDA
+   source_type: OFFICIAL_DATABASE
+     publisher: U.S. Food and Drug Administration
+    source_url: https://api.fda.gov/drug/label.json?search=set_id:00a4fc0b-7162-455e-8ed3-56efdbbe182e&limit=1
+document_title: 左甲状腺素钠片 (Levothyroxine Sodium) 说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 22:27:56
+  license_note: openFDA 公共药品标签数据；完整内容以原始说明书为准
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 22:27:56
+    updated_at: 2026-11-30 22:27:56
+*************************** 86. row ***************************
+     source_id: 86
+   source_name: openFDA
+   source_type: OFFICIAL_DATABASE
+     publisher: U.S. Food and Drug Administration
+    source_url: https://api.fda.gov/drug/label.json?search=set_id:03151cb5-d32b-4484-8f2a-8c5d24c7f6f1&limit=1
+document_title: 格列吡嗪片 (Glipizide) 说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 22:27:56
+  license_note: openFDA 公共药品标签数据；完整内容以原始说明书为准
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 22:27:56
+    updated_at: 2026-11-30 22:27:56
+*************************** 87. row ***************************
+     source_id: 87
+   source_name: openFDA
+   source_type: OFFICIAL_DATABASE
+     publisher: U.S. Food and Drug Administration
+    source_url: https://api.fda.gov/drug/label.json?search=set_id:3b150917-e2fd-4366-af83-ebc1d7297ca9&limit=1
+document_title: 瑞格列奈片 (Repaglinide) 说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 22:27:56
+  license_note: openFDA 公共药品标签数据；完整内容以原始说明书为准
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 22:27:56
+    updated_at: 2026-11-30 22:27:56
+*************************** 88. row ***************************
+     source_id: 88
+   source_name: openFDA
+   source_type: OFFICIAL_DATABASE
+     publisher: U.S. Food and Drug Administration
+    source_url: https://api.fda.gov/drug/label.json?search=set_id:060e3169-46a7-419d-9acc-05586cb2406b&limit=1
+document_title: 吡格列酮片 (Pioglitazone) 说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 22:27:56
+  license_note: openFDA 公共药品标签数据；完整内容以原始说明书为准
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 22:27:56
+    updated_at: 2026-11-30 22:27:56
+*************************** 89. row ***************************
+     source_id: 89
+   source_name: openFDA
+   source_type: OFFICIAL_DATABASE
+     publisher: U.S. Food and Drug Administration
+    source_url: https://api.fda.gov/drug/label.json?search=set_id:10c9795e-358c-4f6a-b7bc-cccc179617c0&limit=1
+document_title: 卡马西平片 (Carbamazepine) 说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 22:27:56
+  license_note: openFDA 公共药品标签数据；完整内容以原始说明书为准
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 22:27:56
+    updated_at: 2026-11-30 22:27:56
+*************************** 90. row ***************************
+     source_id: 90
+   source_name: 重庆太极实业（集团）股份有限公司
+   source_type: PUBLIC_DATABASE
+     publisher: 重庆太极实业（集团）股份有限公司
+    source_url: https://www.sse.com.cn/disclosure/listedinfo/announcement/c/2019-11-27/600129_20191127_1.pdf
+document_title: 急支糖浆说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 22:31:35
+  license_note: 公开资料字段转录；原始内容权利归来源方所有
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 22:31:35
+    updated_at: 2026-11-30 22:31:35
+*************************** 91. row ***************************
+     source_id: 91
+   source_name: 漳州片仔癀药业股份有限公司
+   source_type: REGULATORY_LABEL
+     publisher: 漳州片仔癀药业股份有限公司
+    source_url: https://www.zzpzh.com/gscp/info_169.aspx?itemid=1386&lcid=15
+document_title: 藿香正气水说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 22:31:35
+  license_note: 公开资料字段转录；原始内容权利归来源方所有
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 22:31:35
+    updated_at: 2026-11-30 22:31:35
+*************************** 92. row ***************************
+     source_id: 92
+   source_name: 天津太平洋制药有限公司
+   source_type: REGULATORY_LABEL
+     publisher: 天津太平洋制药有限公司
+    source_url: https://www.pacificphar.com/en/product_2_1.htm
+document_title: 板蓝根颗粒说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 22:31:35
+  license_note: 公开资料字段转录；原始内容权利归来源方所有
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 22:31:35
+    updated_at: 2026-11-30 22:31:35
+*************************** 93. row ***************************
+     source_id: 93
+   source_name: 菲律宾卫生部 Food and Drug Administration
+   source_type: OFFICIAL_DATABASE
+     publisher: 菲律宾卫生部 Food and Drug Administration
+    source_url: https://www.fda.gov.ph/wp-content/uploads/2021/05/FDA-Advisory-No.2021-0859-A.pdf
+document_title: 小柴胡颗粒说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 22:31:35
+  license_note: 公开资料字段转录；原始内容权利归来源方所有
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 22:31:35
+    updated_at: 2026-11-30 22:31:35
+*************************** 94. row ***************************
+     source_id: 94
+   source_name: 吉林吴太感康药业有限公司
+   source_type: REGULATORY_LABEL
+     publisher: 吉林吴太感康药业有限公司
+    source_url: http://m.wutaigroup.com/product/230.html
+document_title: 布洛芬缓释胶囊说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 22:45:42
+  license_note: 公开资料字段转录；原始内容权利归来源方所有
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 22:45:42
+    updated_at: 2026-11-30 22:45:42
+*************************** 95. row ***************************
+     source_id: 95
+   source_name: 北京韩美药品有限公司
+   source_type: REGULATORY_LABEL
+     publisher: 北京韩美药品有限公司
+    source_url: https://www.bjhanmi.com/front/cn/cpzx_1_5.jsp
+document_title: 布洛芬混悬液说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 22:45:42
+  license_note: 公开资料字段转录；原始内容权利归来源方所有
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 22:45:42
+    updated_at: 2026-11-30 22:45:42
+*************************** 96. row ***************************
+     source_id: 96
+   source_name: 哈药集团世一堂制药厂
+   source_type: REGULATORY_LABEL
+     publisher: 哈药集团世一堂制药厂
+    source_url: https://www.shiyitang.com/product/41.html
+document_title: 布洛芬颗粒说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 22:45:42
+  license_note: 公开资料字段转录；原始内容权利归来源方所有
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 22:45:42
+    updated_at: 2026-11-30 22:45:42
+*************************** 97. row ***************************
+     source_id: 97
+   source_name: 朝阳龙城制药有限公司
+   source_type: REGULATORY_LABEL
+     publisher: 朝阳龙城制药有限公司
+    source_url: https://www.lnlczy.com/Product-Details/10.html
+document_title: 对乙酰氨基酚片说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 22:45:42
+  license_note: 公开资料字段转录；原始内容权利归来源方所有
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 22:45:42
+    updated_at: 2026-11-30 22:45:42
+*************************** 98. row ***************************
+     source_id: 98
+   source_name: 东莞市人民医院
+   source_type: PUBLIC_DATABASE
+     publisher: 东莞市人民医院
+    source_url: https://www.dgphospital.com/dgsrmyyx/ypsmscx/202211/96d37c3213c64cf0a6dd56bee3ad9861.shtml
+document_title: 对乙酰氨基酚混悬滴剂说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 22:45:42
+  license_note: 公开资料字段转录；原始内容权利归来源方所有
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 22:45:42
+    updated_at: 2026-11-30 22:45:42
+*************************** 99. row ***************************
+     source_id: 99
+   source_name: 东莞市人民医院
+   source_type: PUBLIC_DATABASE
+     publisher: 东莞市人民医院
+    source_url: https://www.dgphospital.com/m_renming_yiyuan/ypsms/202210/91009ea76e974ecf884a848d30a43531.shtml
+document_title: 阿司匹林肠溶片说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 22:45:42
+  license_note: 公开资料字段转录；原始内容权利归来源方所有
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 22:45:42
+    updated_at: 2026-11-30 22:45:42
+*************************** 100. row ***************************
+     source_id: 100
+   source_name: 快速问医生药品库
+   source_type: PUBLIC_DATABASE
+     publisher: 快速问医生药品库
+    source_url: https://yp.120ask.com/manual/22353.html
+document_title: 阿司匹林泡腾片说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 22:45:42
+  license_note: 公开资料字段转录；原始内容权利归来源方所有
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 22:45:42
+    updated_at: 2026-11-30 22:45:42
+*************************** 101. row ***************************
+     source_id: 101
+   source_name: 药智数据
+   source_type: PUBLIC_DATABASE
+     publisher: 药智数据
+    source_url: https://db.yaozh.com/instruct/3604898072037504.html
+document_title: 氯雷他定糖浆说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 22:45:42
+  license_note: 公开资料字段转录；原始内容权利归来源方所有
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 22:45:42
+    updated_at: 2026-11-30 22:45:42
+*************************** 102. row ***************************
+     source_id: 102
+   source_name: 成都恒瑞制药有限公司
+   source_type: REGULATORY_LABEL
+     publisher: 成都恒瑞制药有限公司
+    source_url: https://www.santao.com.cn/index.php?m=content&c=index&a=show&catid=18&id=17
+document_title: 盐酸西替利嗪片说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 22:45:42
+  license_note: 公开资料字段转录；原始内容权利归来源方所有
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 22:45:42
+    updated_at: 2026-11-30 22:45:42
+*************************** 103. row ***************************
+     source_id: 103
+   source_name: 浙江海派医药有限公司
+   source_type: PUBLIC_DATABASE
+     publisher: 浙江海派医药有限公司
+    source_url: https://com.zjhpyy.cn/goods/820.jhtml
+document_title: 马来酸氯苯那敏片说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 22:45:42
+  license_note: 公开资料字段转录；原始内容权利归来源方所有
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 22:45:42
+    updated_at: 2026-11-30 22:45:42
+*************************** 104. row ***************************
+     source_id: 104
+   source_name: 史达德药业（北京）有限公司
+   source_type: REGULATORY_LABEL
+     publisher: 史达德药业（北京）有限公司
+    source_url: https://www.stadabeijing.com/public/pdf/sdg-info.pdf
+document_title: 右美沙芬愈创甘油醚糖浆说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 22:45:42
+  license_note: 公开资料字段转录；原始内容权利归来源方所有
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 22:45:42
+    updated_at: 2026-11-30 22:45:42
+*************************** 105. row ***************************
+     source_id: 105
+   source_name: 成都恒瑞制药有限公司
+   source_type: REGULATORY_LABEL
+     publisher: 成都恒瑞制药有限公司
+    source_url: https://www.santao.com.cn/index.php?m=content&c=index&a=show&catid=12&id=8
+document_title: 盐酸二甲双胍缓释片说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 22:45:42
+  license_note: 公开资料字段转录；原始内容权利归来源方所有
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 22:45:42
+    updated_at: 2026-11-30 22:45:42
+*************************** 106. row ***************************
+     source_id: 106
+   source_name: 成都恒瑞制药有限公司
+   source_type: REGULATORY_LABEL
+     publisher: 成都恒瑞制药有限公司
+    source_url: http://www.santao.com.cn/index.php?m=content&c=index&a=show&catid=12&id=85
+document_title: 阿卡波糖片说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 22:45:42
+  license_note: 公开资料字段转录；原始内容权利归来源方所有
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 22:45:42
+    updated_at: 2026-11-30 22:45:42
+*************************** 107. row ***************************
+     source_id: 107
+   source_name: 药智数据
+   source_type: PUBLIC_DATABASE
+     publisher: 药智数据
+    source_url: https://db.yaozh.com/instruct/16287.html
+document_title: 甲巯咪唑片说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 22:45:42
+  license_note: 公开资料字段转录；原始内容权利归来源方所有
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 22:45:42
+    updated_at: 2026-11-30 22:45:42
+*************************** 108. row ***************************
+     source_id: 108
+   source_name: 石药集团中诺药业（石家庄）有限公司
+   source_type: REGULATORY_LABEL
+     publisher: 石药集团中诺药业（石家庄）有限公司
+    source_url: https://www.e-cspc.com/upload/%E6%8A%97%E6%84%9F%E6%9F%93%E8%8D%AF%E5%93%81/files/0.125g%E9%98%BF%E8%8E%AB%E9%A2%97%E7%B2%92%E8%AF%B4%E6%98%8E%E4%B9%A6.pdf
+document_title: 阿莫西林颗粒说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 22:53:31
+  license_note: 公开资料字段转录；原始内容权利归来源方所有
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 22:53:31
+    updated_at: 2026-11-30 22:53:31
+*************************** 109. row ***************************
+     source_id: 109
+   source_name: 广州白云山医药集团股份有限公司白云山制药总厂
+   source_type: REGULATORY_LABEL
+     publisher: 广州白云山医药集团股份有限公司白云山制药总厂
+    source_url: https://byszc.com/upfile/2018/04/20180418100546_972.pdf
+document_title: 氨苄西林胶囊说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 22:53:31
+  license_note: 公开资料字段转录；原始内容权利归来源方所有
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 22:53:31
+    updated_at: 2026-11-30 22:53:31
+*************************** 110. row ***************************
+     source_id: 110
+   source_name: 医库（MedTool）医药百科
+   source_type: PUBLIC_DATABASE
+     publisher: 医库（MedTool）医药百科
+    source_url: http://drugs.meditool.cn/Drugtype/druginfo?datatype=0&druginfoid=78666&msgtype=1
+document_title: 青霉素V钾片说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 22:53:31
+  license_note: 公开资料字段转录；原始内容权利归来源方所有
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 22:53:31
+    updated_at: 2026-11-30 22:53:31
+*************************** 111. row ***************************
+     source_id: 111
+   source_name: 广州白云山医药集团股份有限公司白云山制药总厂
+   source_type: REGULATORY_LABEL
+     publisher: 广州白云山医药集团股份有限公司白云山制药总厂
+    source_url: https://www.byszc.com/upfile/2018/04/20180417113741_249.pdf
+document_title: 头孢克肟分散片说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 22:53:31
+  license_note: 公开资料字段转录；原始内容权利归来源方所有
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 22:53:31
+    updated_at: 2026-11-30 22:53:31
+*************************** 112. row ***************************
+     source_id: 112
+   source_name: 天地恒一制药股份有限公司
+   source_type: REGULATORY_LABEL
+     publisher: 天地恒一制药股份有限公司
+    source_url: https://www.hinye.com/drug_detail/1767837823988989952.html
+document_title: 阿奇霉素颗粒说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 22:53:31
+  license_note: 公开资料字段转录；原始内容权利归来源方所有
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 22:53:31
+    updated_at: 2026-11-30 22:53:31
+*************************** 113. row ***************************
+     source_id: 113
+   source_name: 海南制药厂有限公司制药二厂
+   source_type: REGULATORY_LABEL
+     publisher: 海南制药厂有限公司制药二厂
+    source_url: http://www.hnzyec.com/uploads/editor/file/20250604/1749025416548927.pdf
+document_title: 红霉素肠溶片说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 22:53:31
+  license_note: 公开资料字段转录；原始内容权利归来源方所有
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 22:53:31
+    updated_at: 2026-11-30 22:53:31
+*************************** 114. row ***************************
+     source_id: 114
+   source_name: 湖南汉森制药股份有限公司
+   source_type: REGULATORY_LABEL
+     publisher: 湖南汉森制药股份有限公司
+    source_url: https://www.hansenzy.com/2019/pianji_1230/57.html
+document_title: 甲硝唑片说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 22:53:31
+  license_note: 公开资料字段转录；原始内容权利归来源方所有
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 22:53:31
+    updated_at: 2026-11-30 22:53:31
+*************************** 115. row ***************************
+     source_id: 115
+   source_name: 东莞市人民医院
+   source_type: PUBLIC_DATABASE
+     publisher: 东莞市人民医院
+    source_url: https://www.dgphospital.com/dgsrmyyx/ypsmscx/202210/7d8cb81c94694db28876eb273ef20d6e.shtml
+document_title: 丙戊酸钠片说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 22:53:31
+  license_note: 公开资料字段转录；原始内容权利归来源方所有
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 22:53:31
+    updated_at: 2026-11-30 22:53:31
+*************************** 116. row ***************************
+     source_id: 116
+   source_name: 东莞市人民医院
+   source_type: PUBLIC_DATABASE
+     publisher: 东莞市人民医院
+    source_url: https://www.dgphospital.com/dgsrmyyx/ypsmscx/202210/610426001a284e1c8b8192b805b8e9d0.shtml
+document_title: 地西泮片说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 22:53:31
+  license_note: 公开资料字段转录；原始内容权利归来源方所有
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 22:53:31
+    updated_at: 2026-11-30 22:53:31
+*************************** 117. row ***************************
+     source_id: 117
+   source_name: 新乡市常乐制药有限责任公司
+   source_type: REGULATORY_LABEL
+     publisher: 新乡市常乐制药有限责任公司
+    source_url: http://www.xxclzy.com/product/50.html
+document_title: 艾司唑仑片说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 22:53:31
+  license_note: 公开资料字段转录；原始内容权利归来源方所有
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 22:53:31
+    updated_at: 2026-11-30 22:53:31
+*************************** 118. row ***************************
+     source_id: 118
+   source_name: 东莞市人民医院
+   source_type: PUBLIC_DATABASE
+     publisher: 东莞市人民医院
+    source_url: https://www.dgphospital.com/dgsrmyyx/ypsmscx/202210/4dad3c0722d548cfb46159240d3b3945.shtml
+document_title: 苯妥英钠片说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 22:53:31
+  license_note: 公开资料字段转录；原始内容权利归来源方所有
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 22:53:31
+    updated_at: 2026-11-30 22:53:31
+*************************** 119. row ***************************
+     source_id: 119
+   source_name: 广东恒健制药有限公司
+   source_type: REGULATORY_LABEL
+     publisher: 广东恒健制药有限公司
+    source_url: http://www.hengjian.cn/article-31-96.html
+document_title: 开塞露说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 23:15:25
+  license_note: 公开资料字段转录；原始内容权利归来源方所有
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 23:15:25
+    updated_at: 2026-11-30 23:15:25
+*************************** 120. row ***************************
+     source_id: 120
+   source_name: 浙江泰利森药业有限公司
+   source_type: REGULATORY_LABEL
+     publisher: 浙江泰利森药业有限公司
+    source_url: http://tailison.com/product/171.html
+document_title: 硝苯地平缓释片说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 23:15:25
+  license_note: 公开资料字段转录；原始内容权利归来源方所有
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 23:15:25
+    updated_at: 2026-11-30 23:15:25
+*************************** 121. row ***************************
+     source_id: 121
+   source_name: 北京诺华制药有限公司
+   source_type: REGULATORY_LABEL
+     publisher: 北京诺华制药有限公司
+    source_url: https://www.e-leaflet-novartis.com.cn/nh-mobile/v1/file/access/manual/9103276-E1_CN_LFT_P02_1717335879843.pdf
+document_title: 缬沙坦胶囊说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 23:15:25
+  license_note: 公开资料字段转录；原始内容权利归来源方所有
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 23:15:25
+    updated_at: 2026-11-30 23:15:25
+*************************** 122. row ***************************
+     source_id: 122
+   source_name: 北京华素制药股份有限公司
+   source_type: REGULATORY_LABEL
+     publisher: 北京华素制药股份有限公司
+    source_url: https://www.sihuan.com.cn/upload/yaopin/%E5%AF%8C%E9%A9%AC%E9%85%B8%E6%AF%94%E7%B4%A2%E6%B4%9B%E5%B0%94%E7%89%87%E8%AF%B4%E6%98%8E%E4%B9%A6.pdf
+document_title: 富马酸比索洛尔片说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 23:15:25
+  license_note: 公开资料字段转录；原始内容权利归来源方所有
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 23:15:25
+    updated_at: 2026-11-30 23:15:25
+*************************** 123. row ***************************
+     source_id: 123
+   source_name: 阿斯利康制药有限公司
+   source_type: PUBLIC_DATABASE
+     publisher: 阿斯利康制药有限公司
+    source_url: http://xayxfw.com/cn/hlyy/info_37.aspx?itemid=22831
+document_title: 单硝酸异山梨酯缓释片说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 23:15:25
+  license_note: 公开资料字段转录；原始内容权利归来源方所有
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 23:15:25
+    updated_at: 2026-11-30 23:15:25
+*************************** 124. row ***************************
+     source_id: 124
+   source_name: AstraZeneca AB（阿斯利康）
+   source_type: PUBLIC_DATABASE
+     publisher: AstraZeneca AB（阿斯利康）
+    source_url: http://116.62.121.189/docs/%E5%80%8D%E4%BB%96%E4%B9%90%E5%85%8B%E7%BC%93%E9%87%8A%E7%89%87_.pdf
+document_title: 琥珀酸美托洛尔缓释片说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 23:15:25
+  license_note: 公开资料字段转录；原始内容权利归来源方所有
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 23:15:25
+    updated_at: 2026-11-30 23:15:25
+*************************** 125. row ***************************
+     source_id: 125
+   source_name: 西安杨森制药有限公司
+   source_type: REGULATORY_LABEL
+     publisher: 西安杨森制药有限公司
+    source_url: https://www.xian-janssen.com.cn/sites/default/files/PDF/xi_si_min_zui_xin_ni_yin_zhi_ban_shuo_ming_shu_.pdf
+document_title: 氯雷他定片说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 23:15:25
+  license_note: 公开资料字段转录；原始内容权利归来源方所有
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 23:15:25
+    updated_at: 2026-11-30 23:15:25
+*************************** 126. row ***************************
+     source_id: 126
+   source_name: 北京诺华制药有限公司
+   source_type: PUBLIC_DATABASE
+     publisher: 北京诺华制药有限公司
+    source_url: https://www.yaopinnet.com/sms_pdf/H10980297q.pdf
+document_title: 双氯芬酸钠缓释片说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 23:19:02
+  license_note: 公开资料字段转录；原始内容权利归来源方所有
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 23:19:02
+    updated_at: 2026-11-30 23:19:02
+*************************** 127. row ***************************
+     source_id: 127
+   source_name: 海南制药厂有限公司制药二厂
+   source_type: REGULATORY_LABEL
+     publisher: 海南制药厂有限公司制药二厂
+    source_url: http://www.hnzyec.com/uploads/editor/file/20250604/1749025670746916.pdf
+document_title: 双氯芬酸钠肠溶片说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 23:19:02
+  license_note: 公开资料字段转录；原始内容权利归来源方所有
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 23:19:02
+    updated_at: 2026-11-30 23:19:02
+*************************** 128. row ***************************
+     source_id: 128
+   source_name: 海南制药厂有限公司制药二厂
+   source_type: REGULATORY_LABEL
+     publisher: 海南制药厂有限公司制药二厂
+    source_url: http://hnzyec.com/uploads/editor/file/20250604/1749025917426381.pdf
+document_title: 吲哚美辛肠溶片说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 23:19:02
+  license_note: 公开资料字段转录；原始内容权利归来源方所有
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 23:19:02
+    updated_at: 2026-11-30 23:19:02
+*************************** 129. row ***************************
+     source_id: 129
+   source_name: AstraZeneca Pty Ltd
+   source_type: PUBLIC_DATABASE
+     publisher: AstraZeneca Pty Ltd
+    source_url: http://drugs.dxy.cn/pc/drug/w1mXvJHxm2xbLCmUWzQyTA==
+document_title: 奥美拉唑镁肠溶片说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 23:19:02
+  license_note: 公开资料字段转录；原始内容权利归来源方所有
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 23:19:02
+    updated_at: 2026-11-30 23:19:02
+*************************** 130. row ***************************
+     source_id: 130
+   source_name: 上海爱的发制药有限公司
+   source_type: REGULATORY_LABEL
+     publisher: 上海爱的发制药有限公司
+    source_url: https://www.ethypharm.com.cn/wp-content/uploads/2024/12/431671-%E6%B3%AE%E6%89%98%E6%8B%89%E5%94%91%E8%AF%B4%E6%98%8E%E4%B9%A6-2022.pdf
+document_title: 泮托拉唑钠肠溶胶囊说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 23:19:02
+  license_note: 公开资料字段转录；原始内容权利归来源方所有
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 23:19:02
+    updated_at: 2026-11-30 23:19:02
+*************************** 131. row ***************************
+     source_id: 131
+   source_name: 海南全星制药有限公司
+   source_type: PUBLIC_DATABASE
+     publisher: 海南全星制药有限公司
+    source_url: https://www.dgphospital.com/dgsrmyyx/ypsmscx/202210/ca9e6ffb7ee048e4bf9cf03fae48c0d2.shtml
+document_title: 兰索拉唑肠溶片说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 23:19:02
+  license_note: 公开资料字段转录；原始内容权利归来源方所有
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 23:19:02
+    updated_at: 2026-11-30 23:19:02
+*************************** 132. row ***************************
+     source_id: 132
+   source_name: Abbott B.V.
+   source_type: REGULATORY_LABEL
+     publisher: Abbott B.V.
+    source_url: https://www.abbott.com.cn/content/dam/corp/abbott/cn-cn/2024update/Lactulose_Oral_Solution_Dai_Rx_20220523.pdf
+document_title: 乳果糖口服溶液说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 23:19:02
+  license_note: 公开资料字段转录；原始内容权利归来源方所有
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 23:19:02
+    updated_at: 2026-11-30 23:19:02
+*************************** 133. row ***************************
+     source_id: 133
+   source_name: 浙江亚峰药厂有限公司
+   source_type: REGULATORY_LABEL
+     publisher: 浙江亚峰药厂有限公司
+    source_url: https://www.yafeng.cn/amxljn/12.html
+document_title: 阿莫西林胶囊说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 23:24:52
+  license_note: 公开资料字段转录；原始内容权利归来源方所有
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 23:24:52
+    updated_at: 2026-11-30 23:24:52
+*************************** 134. row ***************************
+     source_id: 134
+   source_name: 鲁南贝特制药有限公司
+   source_type: REGULATORY_LABEL
+     publisher: 鲁南贝特制药有限公司
+    source_url: https://pre.lunan.com.cn/m/Pages/221.html
+document_title: 阿莫西林克拉维酸钾片说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 23:24:52
+  license_note: 公开资料字段转录；原始内容权利归来源方所有
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 23:24:52
+    updated_at: 2026-11-30 23:24:52
+*************************** 135. row ***************************
+     source_id: 135
+   source_name: 浙江昂利康制药股份有限公司
+   source_type: REGULATORY_LABEL
+     publisher: 浙江昂利康制药股份有限公司
+    source_url: http://www.alkpharm.com/product_detail_zh/typeid/3/id/14.html
+document_title: 头孢克肟胶囊说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 23:24:52
+  license_note: 公开资料字段转录；原始内容权利归来源方所有
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 23:24:52
+    updated_at: 2026-11-30 23:24:52
+*************************** 136. row ***************************
+     source_id: 136
+   source_name: 苏州第三制药厂有限责任公司
+   source_type: REGULATORY_LABEL
+     publisher: 苏州第三制药厂有限责任公司
+    source_url: http://suzhoudisanzhiyao.com/Home/kangganran/733.html
+document_title: 头孢氨苄胶囊说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 23:24:52
+  license_note: 公开资料字段转录；原始内容权利归来源方所有
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 23:24:52
+    updated_at: 2026-11-30 23:24:52
+*************************** 137. row ***************************
+     source_id: 137
+   source_name: 珠海联邦制药股份有限公司中山分公司
+   source_type: REGULATORY_LABEL
+     publisher: 珠海联邦制药股份有限公司中山分公司
+    source_url: http://io.ctdm.org.cn/upload/ueditor/file/20231219/1702969933366042006.pdf
+document_title: 头孢呋辛酯片说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 23:24:52
+  license_note: 公开资料字段转录；原始内容权利归来源方所有
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 23:24:52
+    updated_at: 2026-11-30 23:24:52
+*************************** 138. row ***************************
+     source_id: 138
+   source_name: 扬子江药业集团四川海蓉药业有限公司
+   source_type: REGULATORY_LABEL
+     publisher: 扬子江药业集团四川海蓉药业有限公司
+    source_url: http://www.schairong.com/show-72.html
+document_title: 阿奇霉素片说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 23:24:52
+  license_note: 公开资料字段转录；原始内容权利归来源方所有
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 23:24:52
+    updated_at: 2026-11-30 23:24:52
+*************************** 139. row ***************************
+     source_id: 139
+   source_name: 苏州东瑞制药有限公司
+   source_type: REGULATORY_LABEL
+     publisher: 苏州东瑞制药有限公司
+    source_url: http://www.dawnrays.com/product/img/%E5%9B%BA%E5%9E%8B%E5%89%82%E6%8A%97%E7%94%9F%E7%B4%A0/%E7%94%B2%E8%BF%AA/%E5%85%8B%E6%8B%89%E9%9C%89%E7%B4%A0%E7%89%87.pdf
+document_title: 克拉霉素片说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 23:24:52
+  license_note: 公开资料字段转录；原始内容权利归来源方所有
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 23:24:52
+    updated_at: 2026-11-30 23:24:52
+*************************** 140. row ***************************
+     source_id: 140
+   source_name: 第一三共制药（北京）有限公司
+   source_type: REGULATORY_LABEL
+     publisher: 第一三共制药（北京）有限公司
+    source_url: https://www.daiichisankyo.com.cn/Admin/PlugIn/Ueditor/net/upload/%E5%8F%AF%E4%B9%90%E5%BF%85%E5%A6%A5%200.5g4786283.pdf
+document_title: 左氧氟沙星片说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 23:24:52
+  license_note: 公开资料字段转录；原始内容权利归来源方所有
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 23:24:52
+    updated_at: 2026-11-30 23:24:52
+*************************** 141. row ***************************
+     source_id: 141
+   source_name: 广州白云山医药集团股份有限公司白云山制药总厂
+   source_type: REGULATORY_LABEL
+     publisher: 广州白云山医药集团股份有限公司白云山制药总厂
+    source_url: https://byszc.com/upfile/2018/04/20180418103453_182.pdf
+document_title: 环丙沙星片说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 23:24:52
+  license_note: 公开资料字段转录；原始内容权利归来源方所有
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 23:24:52
+    updated_at: 2026-11-30 23:24:52
+*************************** 142. row ***************************
+     source_id: 142
+   source_name: 南京白敬宇制药有限责任公司
+   source_type: PUBLIC_DATABASE
+     publisher: 南京白敬宇制药有限责任公司
+    source_url: https://ds.rhypw.com/xt_commodity.html?code=8db42991-28f4-bbb8-4684-c4a8ddc8182a&id=5ee82233d32264ad0f998dda&level=4
+document_title: 萘普生片说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 23:24:52
+  license_note: 公开资料字段转录；原始内容权利归来源方所有
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 23:24:52
+    updated_at: 2026-11-30 23:24:52
+*************************** 143. row ***************************
+     source_id: 143
+   source_name: 苏州天马医药集团天吉生物制药有限公司
+   source_type: REGULATORY_LABEL
+     publisher: 苏州天马医药集团天吉生物制药有限公司
+    source_url: https://fmgj.cn/?content/34
+document_title: 美洛昔康片说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 23:24:52
+  license_note: 公开资料字段转录；原始内容权利归来源方所有
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 23:24:52
+    updated_at: 2026-11-30 23:24:52
+*************************** 144. row ***************************
+     source_id: 144
+   source_name: 赛诺菲（中国）投资有限公司
+   source_type: REGULATORY_LABEL
+     publisher: 赛诺菲（中国）投资有限公司
+    source_url: https://www.sanofi.cn/assets/dot-cn/pages/docs/products/prescription-products/Aprovel-cn-20260611.pdf
+document_title: 厄贝沙坦片说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 23:24:52
+  license_note: 公开资料字段转录；原始内容权利归来源方所有
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 23:24:52
+    updated_at: 2026-11-30 23:24:52
+*************************** 145. row ***************************
+     source_id: 145
+   source_name: 扬子江药业集团四川海蓉药业有限公司
+   source_type: REGULATORY_LABEL
+     publisher: 扬子江药业集团四川海蓉药业有限公司
+    source_url: http://www.schairong.com/show-139.html
+document_title: 氯沙坦钾片说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 23:24:52
+  license_note: 公开资料字段转录；原始内容权利归来源方所有
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 23:24:52
+    updated_at: 2026-11-30 23:24:52
+*************************** 146. row ***************************
+     source_id: 146
+   source_name: 39药品通
+   source_type: PUBLIC_DATABASE
+     publisher: 39药品通
+    source_url: https://wapypk.39.net/508392/manual/
+document_title: 酒石酸美托洛尔片说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 23:24:52
+  license_note: 公开资料字段转录；原始内容权利归来源方所有
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 23:24:52
+    updated_at: 2026-11-30 23:24:52
+*************************** 147. row ***************************
+     source_id: 147
+   source_name: 39药品通
+   source_type: PUBLIC_DATABASE
+     publisher: 39药品通
+    source_url: https://wapypk.39.net/551650/manual/
+document_title: 阿托伐他汀钙片说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 23:24:52
+  license_note: 公开资料字段转录；原始内容权利归来源方所有
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 23:24:52
+    updated_at: 2026-11-30 23:24:52
+*************************** 148. row ***************************
+     source_id: 148
+   source_name: 益药康德乐大药房
+   source_type: PUBLIC_DATABASE
+     publisher: 益药康德乐大药房
+    source_url: https://www.baiji.com.cn/goods-8761.html
+document_title: 瑞舒伐他汀钙片说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 23:24:52
+  license_note: 公开资料字段转录；原始内容权利归来源方所有
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 23:24:52
+    updated_at: 2026-11-30 23:24:52
+*************************** 149. row ***************************
+     source_id: 149
+   source_name: 天方药业有限公司
+   source_type: REGULATORY_LABEL
+     publisher: 天方药业有限公司
+    source_url: https://www.topfond.com/product/21.html?productCateId=7
+document_title: 辛伐他汀片说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 23:24:52
+  license_note: 公开资料字段转录；原始内容权利归来源方所有
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 23:24:52
+    updated_at: 2026-11-30 23:24:52
+*************************** 150. row ***************************
+     source_id: 150
+   source_name: 鲁南制药集团
+   source_type: REGULATORY_LABEL
+     publisher: 鲁南制药集团
+    source_url: https://www.lunan.com.cn/Product/Product/instruction/id/73.html?l=zh-CN
+document_title: 布地奈德气雾剂说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 23:24:52
+  license_note: 公开资料字段转录；原始内容权利归来源方所有
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 23:24:52
+    updated_at: 2026-11-30 23:24:52
+*************************** 151. row ***************************
+     source_id: 151
+   source_name: 东莞市人民医院
+   source_type: PUBLIC_DATABASE
+     publisher: 东莞市人民医院
+    source_url: https://www.dgphospital.com/dgsrmyyx/ypsmscx/202210/12a413353aa0474abb91a2ec990961b2.shtml
+document_title: 盐酸二甲双胍片说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 23:24:52
+  license_note: 公开资料字段转录；原始内容权利归来源方所有
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 23:24:52
+    updated_at: 2026-11-30 23:24:52
+*************************** 152. row ***************************
+     source_id: 152
+   source_name: 江苏恒瑞医药股份有限公司
+   source_type: REGULATORY_LABEL
+     publisher: 江苏恒瑞医药股份有限公司
+    source_url: http://www.santao.com.cn/index.php?m=content&c=index&a=show&catid=12&id=92
+document_title: 瑞格列奈片说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 23:24:52
+  license_note: 公开资料字段转录；原始内容权利归来源方所有
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 23:24:52
+    updated_at: 2026-11-30 23:24:52
+*************************** 153. row ***************************
+     source_id: 153
+   source_name: 东莞市人民医院
+   source_type: PUBLIC_DATABASE
+     publisher: 东莞市人民医院
+    source_url: https://www.dgphospital.com/dgsrmyyx/ypsmscx/202210/314655e4e6b5491ba72a6882b36ef354.shtml
+document_title: 吡格列酮片说明书
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-11-30 23:24:52
+  license_note: 公开资料字段转录；原始内容权利归来源方所有
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-11-30 23:24:52
+    updated_at: 2026-11-30 23:24:52
+*************************** 154. row ***************************
+     source_id: 154
+   source_name: WHO/IUIS Allergen Nomenclature
+   source_type: OFFICIAL_DATABASE
+     publisher: WHO/IUIS Allergen Nomenclature Sub-Committee
+    source_url: https://www.allergen.org/
+document_title: WHO/IUIS Allergen Nomenclature Database
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-12-02 14:05:27
+  license_note: 仅引用官方过敏原命名与分子分类信息，不复制数据库正文
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-12-02 14:05:27
+    updated_at: 2026-12-02 14:05:27
+*************************** 155. row ***************************
+     source_id: 155
+   source_name: COMPARE Allergen Database
+   source_type: PUBLIC_DATABASE
+     publisher: Health and Environmental Sciences Institute (HESI)
+    source_url: https://comparedatabase.org/
+document_title: COMPARE Allergen Database
+   document_no: NULL
+published_date: 2026-01-01
+ revision_date: NULL
+  retrieved_at: 2026-12-02 14:05:27
+  license_note: 仅引用过敏原清单与分子分类信息，不复制数据库正文
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-12-02 14:05:27
+    updated_at: 2026-12-02 14:05:27
+*************************** 156. row ***************************
+     source_id: 156
+   source_name: AllergenOnline
+   source_type: PUBLIC_DATABASE
+     publisher: Food Allergy Research and Resource Program (FARRP), University of Nebraska-Lincoln
+    source_url: https://www.allergenonline.org/
+document_title: AllergenOnline Database v24
+   document_no: NULL
+published_date: 2026-01-26
+ revision_date: NULL
+  retrieved_at: 2026-12-02 14:05:27
+  license_note: 仅引用过敏原清单与分子分类信息，不复制数据库正文
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-12-02 14:05:27
+    updated_at: 2026-12-02 14:05:27
+*************************** 157. row ***************************
+     source_id: 157
+   source_name: Allergome
+   source_type: PUBLIC_DATABASE
+     publisher: Allergy Data Laboratories
+    source_url: https://www.allergome.org/
+document_title: Allergome Database
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-12-02 14:05:27
+  license_note: 仅引用过敏原条目与交叉链接信息，不复制数据库正文
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-12-02 14:05:27
+    updated_at: 2026-12-02 14:05:27
+*************************** 158. row ***************************
+     source_id: 158
+   source_name: Allergenia
+   source_type: PUBLIC_DATABASE
+     publisher: 广州医科大学过敏反应与临床免疫重点实验室
+    source_url: https://allergenia.gzhmu.edu.cn/
+document_title: Allergenia 过敏原蛋白数据库
+   document_no: NULL
+published_date: NULL
+ revision_date: NULL
+  retrieved_at: 2026-12-02 14:05:27
+  license_note: 仅引用经验证的过敏原条目名称，不复制数据库正文
+    created_by: NULL
+ source_status: 1
+    created_at: 2026-12-02 14:05:27
+    updated_at: 2026-12-02 14:05:27
+*************************** 159. row ***************************
+     source_id: 162
+   source_name: TEST-KG-来源
+   source_type: MANUAL_REVIEW
+     publisher: 测试机构
+    source_url: https://example.invalid/test
+document_title: 测试说明书
+   document_no: TEST-DOC-001
+published_date: NULL
+ revision_date: 2025-01-01
+  retrieved_at: 2026-12-03 18:23:56
+  license_note: 仅用于测试
+    created_by: 1
+ source_status: 1
+    created_at: 2026-12-03 18:23:56
+    updated_at: 2026-12-03 18:23:56

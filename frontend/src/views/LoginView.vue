@@ -14,10 +14,6 @@
       <h1 class="login-title">
         把<em>你的过敏史</em>，<br />和<em>每一盒药</em>对起来。
       </h1>
-
-      <p class="login-sub">
-        药物过敏不是「记得住」就够了——同一过敏原会藏在几十个商品名下。药安鉴逐项比对药品成分与你自己的过敏记录，并告诉你每一条结论的依据。
-      </p>
     </div>
 
     <form class="login-sheet" novalidate @submit.prevent="submit">
@@ -218,14 +214,6 @@ async function submit() {
   z-index: -1;
 }
 
-.login-sub {
-  margin-top: 20px;
-  max-width: 52ch;
-  font-size: 0.9375rem;
-  line-height: 1.85;
-  color: var(--ink-2);
-}
-
 .login-facts {
   grid-area: facts;
   align-self: end;
@@ -373,11 +361,6 @@ async function submit() {
 
   .login-title {
     font-size: 2rem;
-  }
-
-  .login-sub {
-    margin-top: 14px;
-    font-size: 0.875rem;
   }
 
   .login-sheet {

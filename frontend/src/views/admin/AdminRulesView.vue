@@ -2,9 +2,6 @@
   <div class="page page--wide">
     <p class="admin-eyebrow">Admin / Rules</p>
     <h1 class="admin-title">成分-过敏原 <em>规则审核</em></h1>
-    <p class="admin-sub">
-      新建规则默认为待审核。只有审核通过的规则会参与用户端筛查；驳回时必须填写原因并写入审计日志。
-    </p>
 
     <form class="admin-toolbar" @submit.prevent="applyFilter">
       <div class="field">

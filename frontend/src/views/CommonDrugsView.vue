@@ -2,10 +2,6 @@
   <div class="page">
     <p class="eyebrow"><span>Screen 03</span><span>常见药品</span></p>
     <h1 class="lede">本地药库<br /><em>已收录的药品</em></h1>
-    <p class="lede-sub">
-      下面是药安鉴当前本地数据库中已录入的全部药品。<br />
-      查药时若本地未命中，系统会自动尝试从 openFDA 公共数据库拉取并回填。
-    </p>
 
     <form class="rxbar rxbar--sm" @submit.prevent="applyFilter">
       <span class="rxbar__mark" aria-hidden="true">Rx</span>
@@ -14,7 +10,7 @@
       <button v-if="filterKeyword" class="rxbar__reset" type="button" @click="clearFilter">清除</button>
     </form>
 
-    <div class="ledger-hint" v-if="loading">正在加载药库...</div>
+    <SkeletonBlock v-if="loading" variant="table" :rows="8" />
     <div class="ledger-hint" v-else-if="error" :class="['ledger-hint--err']">{{ error }}</div>
     <div class="ledger-hint" v-else-if="!records.length">本地药库当前为空。先用"查药"功能搜一个关键词，系统会自动从 openFDA 拉取并回填。</div>
 
@@ -93,6 +89,7 @@
 import { computed, ref, watch, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { listDrugRegistry } from '../api'
+import SkeletonBlock from '../components/SkeletonBlock.vue'
 
 const PLACEHOLDER = '/img/drug-placeholder.svg'
 const router = useRouter()

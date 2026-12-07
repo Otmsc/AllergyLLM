@@ -1,0 +1,9 @@
+Field	Type	Null	Key	Default	Extra
+ingredient_id	bigint unsigned	NO	PRI	NULL	auto_increment
+standard_name	varchar(150)	NO	UNI	NULL	
+english_name	varchar(150)	YES	MUL	NULL	
+ingredient_type	varchar(20)	NO	MUL	ACTIVE	
+description	varchar(500)	YES		NULL	
+record_status	tinyint unsigned	NO	MUL	1	
+created_at	datetime	NO		CURRENT_TIMESTAMP	DEFAULT_GENERATED
+updated_at	datetime	NO		CURRENT_TIMESTAMP	DEFAULT_GENERATED on update CURRENT_TIMESTAMP

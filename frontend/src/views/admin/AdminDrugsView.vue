@@ -2,7 +2,6 @@
   <div class="page page--wide">
     <p class="admin-eyebrow">Admin / Drugs</p>
     <h1 class="admin-title">药品 <em>与成分</em></h1>
-    <p class="admin-sub">新增或编辑药品，并为药品关联成分。只有关联到成分后，筛查才能按规则比对。</p>
 
     <form class="admin-toolbar" @submit.prevent="applyFilter">
       <div class="field">

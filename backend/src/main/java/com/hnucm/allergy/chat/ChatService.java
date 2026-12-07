@@ -425,8 +425,8 @@ public class ChatService {
                     + fallbackBody(question, retrieval);
         }
         if (retrieval.insufficient()) {
-            return "知识库中未检索到与「" + question + "」相关的已审核证据，无法给出确定回答。"
-                    + "知识库未收录不等于安全或危险，不能据此判断；建议换一种问法或提供说明书原文。"
+            return "未查询到与「" + question + "」相关的信息，无法给出确定回答。"
+                    + "未查询到不等于安全或危险，不能据此判断；建议换一种问法或提供说明书原文。"
                     + "\n\n以上为知识库信息整理，不构成诊断或处方。";
         }
         return fallbackBody(question, retrieval) + "\n\n以上为知识库信息整理，不构成诊断或处方。";

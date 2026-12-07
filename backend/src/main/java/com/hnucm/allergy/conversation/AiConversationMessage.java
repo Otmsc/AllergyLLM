@@ -42,6 +42,9 @@ public class AiConversationMessage {
 
     private Integer fallback;
 
+    /** 回答来源：RULE_ENGINE / KNOWLEDGE_BASE / LLM_GENERAL / LOCAL_TEMPLATE / EXTERNAL_AUGMENTED。 */
+    private String answerSource;
+
     private Integer tokenCount;
 
     private Integer recordStatus;

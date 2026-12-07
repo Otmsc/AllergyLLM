@@ -20,9 +20,12 @@ public class RagProperties {
     private int chunkOverlap = 80;
     private int maxUploadTextChars = 1_000_000;
     private String uploadDir = "data/rag/uploads";
+    /** 启动后异步预热 BM25 索引，避免首个查询承担全量构建耗时。 */
+    private boolean warmupEnabled = true;
     private Bm25 bm25 = new Bm25();
     private Fusion fusion = new Fusion();
     private Embedding embedding = new Embedding();
+    private Ocr ocr = new Ocr();
 
     @Data
     public static class Bm25 {
@@ -58,5 +61,16 @@ public class RagProperties {
         private int batchSize = 16;
         /** 小于 0 时按向量提供方自动选择阈值。 */
         private double minScore = -1;
+    }
+
+    @Data
+    public static class Ocr {
+        /** 扫描版 PDF 的外部 OCR 开关；默认关闭，行为与旧版一致（明确报错）。 */
+        private boolean enabled = false;
+        /** 外部 OCR 命令模板，{file} 会替换为临时 PDF 路径，stdout 输出 UTF-8 文本。 */
+        private String command = "";
+        private int timeoutMs = 120_000;
+        /** PDF 内嵌文本平均每页低于该字符数时判定为扫描件，走 OCR 分支。 */
+        private int minCharsPerPage = 50;
     }
 }

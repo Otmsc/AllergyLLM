@@ -17,6 +17,11 @@ public class DocumentParseService {
     }
 
     public String parse(String fileName, byte[] bytes) {
+        return parseWithOutcome(fileName, bytes).text();
+    }
+
+    /** 带解析元信息（是否 OCR）的入口；纯文本兜底始终 ocrApplied=false。 */
+    public DocumentParser.ParseOutcome parseWithOutcome(String fileName, byte[] bytes) {
         if (bytes == null || bytes.length == 0) {
             throw new BizException(ErrorCode.VALIDATION, "文档内容为空");
         }
@@ -24,14 +29,14 @@ public class DocumentParseService {
         for (DocumentParser parser : parsers) {
             if (parser.supports(extension)) {
                 try {
-                    return parser.parse(bytes, fileName);
+                    return parser.parseDetailed(bytes, fileName);
                 } catch (IllegalArgumentException ex) {
                     throw new BizException(ErrorCode.VALIDATION, ex.getMessage());
                 }
             }
         }
         if (looksLikeText(bytes)) {
-            return TextDocumentParser.decode(bytes);
+            return new DocumentParser.ParseOutcome(TextDocumentParser.decode(bytes), false);
         }
         throw new BizException(ErrorCode.VALIDATION,
                 "不支持的文件格式，当前支持 TXT/MD/CSV/DOCX/PDF");

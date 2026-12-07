@@ -1,0 +1,11 @@
+drug_id	generic_name	english_name
+148	复方甘草片	Compound Liquorice Tablets
+149	复方甘草口服溶液	Compound Glycyrrhiza Oral Solution
+150	急支糖浆	Ji Zhi Tang Jiang
+151	藿香正气水	Huoxiang zhengqi Shui
+152	连花清瘟胶囊	Lianhua Qingwen Capsule
+177	板蓝根颗粒	BanLanGen Granules
+178	小柴胡颗粒	Xiaochaihu Granule
+190	谷维素片	Oryzanol Tablets
+193	甲钴胺片	Mecobalamin
+199	复合维生素B片	Vitamin B Complex

@@ -158,7 +158,7 @@ public class ConversationService {
                         }),
                 message.getWarning(), message.getEvidenceStatus(), message.getLlmProvider(),
                 message.getLlmModel(), message.getFallback() != null && message.getFallback() == 1,
-                message.getCreatedAt());
+                message.getAnswerSource(), message.getCreatedAt());
     }
 
     private <T> List<T> readList(String json, TypeReference<List<T>> type) {

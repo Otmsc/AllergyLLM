@@ -52,13 +52,39 @@ app:
     # 单 Agent 调度安全限制：单次请求最大工具调用次数与单工具超时
     max-tool-calls: ${AGENT_MAX_TOOL_CALLS:5}
     tool-timeout-ms: ${AGENT_TOOL_TIMEOUT_MS:3000}
+    # 通用知识兜底（v0.9.0）：KNOWLEDGE_SEARCH 完全未命中且非药品语境时允许科普回答
+    general-knowledge-enabled: ${AGENT_GENERAL_KNOWLEDGE_ENABLED:true}
+  audit:
+    # AI 对话审计保留策略（v0.10.4）：超期会话/消息/工具日志每日自动清理，管理端可手动触发
+    retention-days: ${AI_AUDIT_RETENTION_DAYS:90}
+    cleanup-enabled: ${AI_AUDIT_CLEANUP_ENABLED:true}
+    cleanup-cron: ${AI_AUDIT_CLEANUP_CRON:0 30 3 * * ?}
   rag:
     default-top-k: ${RAG_TOP_K:5}
     max-top-k: 20
     max-candidates: 60
+    # CRAG 外部增强（v0.10）：基础源 Bing 网页抓取，失效时切换博查 API（Key 仅环境变量）
+    web-search:
+      enabled: ${WEB_SEARCH_ENABLED:true}
+      per-user-daily-limit: ${WEB_SEARCH_PER_USER_DAILY:50}
+      global-daily-limit: ${WEB_SEARCH_GLOBAL_DAILY:200}
+      min-interval-ms: ${WEB_SEARCH_MIN_INTERVAL_MS:30000}
+      timeout-ms: ${WEB_SEARCH_TIMEOUT_MS:6000}
+      max-results: ${WEB_SEARCH_MAX_RESULTS:5}
+      bocha-api-key: ${WEB_SEARCH_API_KEY:}
+      bocha-base-url: ${WEB_SEARCH_BOCHA_URL:https://api.bochaai.com/v1/web-search}
+      bing-base-url: ${WEB_SEARCH_BING_URL:https://cn.bing.com/search}
     chunk-size: 450
     chunk-overlap: 80
     upload-dir: ${RAG_UPLOAD_DIR:data/rag/uploads}
+    # 启动后守护线程预热 BM25 索引，首查不再承担全量构建耗时（v0.10.5）
+    warmup-enabled: ${RAG_WARMUP_ENABLED:true}
+    # 扫描版 PDF 外部 OCR（v0.10.5）：默认关闭；command 中 {file} 替换为临时 PDF 路径，stdout 输出 UTF-8 文本
+    ocr:
+      enabled: ${RAG_OCR_ENABLED:false}
+      command: ${RAG_OCR_COMMAND:}
+      timeout-ms: ${RAG_OCR_TIMEOUT_MS:120000}
+      min-chars-per-page: ${RAG_OCR_MIN_CHARS_PER_PAGE:50}
     bm25:
       k1: 1.2
       b: 0.75

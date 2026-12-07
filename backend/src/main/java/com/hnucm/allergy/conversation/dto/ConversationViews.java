@@ -44,6 +44,7 @@ public final class ConversationViews {
                               List<RelatedDrugView> relatedDrugs, RiskResultView riskResult,
                               RiskDetailsView riskDetails, List<EvidenceView> evidence,
                               String warning, String evidenceStatus, String llmProvider,
-                              String llmModel, boolean fallback, LocalDateTime createdAt) {
+                              String llmModel, boolean fallback, String answerSource,
+                              LocalDateTime createdAt) {
     }
 }

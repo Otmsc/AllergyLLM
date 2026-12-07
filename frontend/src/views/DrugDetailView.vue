@@ -4,10 +4,9 @@
 
     <div class="detail-head">
       <button class="back-link" type="button" @click="router.back()">← 返回药库</button>
-      <p class="lede-sub" style="margin: 10px 0 0">仅展示本地药库已收录的药品说明信息，未收录的字段留空。</p>
     </div>
 
-    <div v-if="loading" class="ledger-hint">正在加载药品信息…</div>
+    <SkeletonBlock v-if="loading" variant="detail" />
     <div v-else-if="error" class="ledger-hint ledger-hint--err">{{ error }}</div>
 
     <div v-else-if="drug" class="detail-grid">
@@ -17,10 +16,7 @@
                @error="onImgError" />
           <span class="drug-photo__cap mono">{{ drug.genericName || '未记录' }}</span>
         </div>
-        <p v-if="drug.imageUrl && drug.imageUrl.endsWith('.jpg')" class="img-src">
-          图片来源：DailyMed (NLM)　·　非本药实拍，仅供参考
-        </p>
-        <p v-else class="img-src">示意图 · 暂无实拍图片</p>
+        <p class="img-src">{{ imgSourceNote }}</p>
         <div class="side-meta">
           <p class="side-meta__row"><span>剂型</span><b>{{ drug.dosageForm || '' }}</b></p>
           <p class="side-meta__row"><span>规格</span><b>{{ drug.strength || '' }}</b></p>
@@ -47,8 +43,18 @@
           <div class="info-row"><dt>成分</dt><dd>{{ ingredientText }}</dd></div>
         </dl>
 
+        <template v-if="drug.ingredients && drug.ingredients.length">
+          <h2 class="block-title">成分与过敏原关联</h2>
+          <IngredientGraph
+            :drug="drug"
+            :relations="relations"
+            :loading="relationsLoading"
+            :failed="relationsFailed"
+          />
+        </template>
+
         <h2 class="block-title">说明书信息</h2>
-        <p v-if="drug.labelVersion === 'openFDA'" class="api-note">
+        <p v-if="drug.labelVersion && drug.labelVersion.startsWith('openFDA')" class="api-note">
           以下文字来自公开药品说明书资料（部分为英文原文），仅作信息展示，不作为用药依据；未收录项留空。
         </p>
         <dl class="info-list">
@@ -79,7 +85,9 @@
 <script setup>
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { getDrug } from '../api'
+import { getDrug, listIngredientAllergens } from '../api'
+import IngredientGraph from '../components/IngredientGraph.vue'
+import SkeletonBlock from '../components/SkeletonBlock.vue'
 
 const PLACEHOLDER = '/img/drug-placeholder.svg'
 const route = useRoute()
@@ -88,11 +96,21 @@ const router = useRouter()
 const drug = ref(null)
 const loading = ref(false)
 const error = ref('')
+const relations = ref({})
+const relationsLoading = ref(false)
+const relationsFailed = ref(false)
 
 const ingredientText = computed(() => {
   const list = drug.value?.ingredients || []
   if (!list.length) return ''
   return list.map((item) => item.name).join('、')
+})
+
+const imgSourceNote = computed(() => {
+  const url = drug.value?.imageUrl || ''
+  if (url.includes('/cn-')) return '图片来源：博查检索公开商品图　·　仅供参考'
+  if (url.endsWith('.jpg')) return '图片来源：DailyMed (NLM)　·　非本药实拍，仅供参考'
+  return '示意图 · 暂无实拍图片'
 })
 
 const sourceTypeLabel = {
@@ -117,12 +135,43 @@ async function load() {
   loading.value = true
   error.value = ''
   drug.value = null
+  relations.value = {}
+  relationsFailed.value = false
   try {
     drug.value = await getDrug(route.params.id)
+    loadRelations()
   } catch (e) {
     error.value = e?.response?.data?.message || '药品不存在或加载失败'
   } finally {
     loading.value = false
+  }
+}
+
+// 关系图数据：按成分逐个取已审核关联，最多 10 个成分（活性成分优先）
+async function loadRelations() {
+  const list = drug.value?.ingredients || []
+  if (!list.length) return
+  const picked = [...list]
+    .sort((a, b) => (a.role === 'ACTIVE' ? 0 : 1) - (b.role === 'ACTIVE' ? 0 : 1))
+    .slice(0, 10)
+  relationsLoading.value = true
+  relationsFailed.value = false
+  try {
+    const results = await Promise.allSettled(
+      picked.map((item) => listIngredientAllergens(item.ingredientId))
+    )
+    const map = {}
+    let ok = 0
+    results.forEach((res, idx) => {
+      if (res.status === 'fulfilled') {
+        ok += 1
+        map[picked[idx].ingredientId] = res.value?.items || []
+      }
+    })
+    relations.value = map
+    relationsFailed.value = ok === 0
+  } finally {
+    relationsLoading.value = false
   }
 }
 

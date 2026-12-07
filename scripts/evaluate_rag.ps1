@@ -128,6 +128,17 @@ foreach ($case in $orderedCases) {
         } else {
             $correct = ($found.Count -gt 0)
         }
+        # 子串陷阱负向断言：top1 命中文本不得包含 forbiddenTerms（如 阿莫西林 vs 阿莫西林克拉维酸钾）
+        if ($case.PSObject.Properties.Name -contains "forbiddenTerms") {
+            $top1Text = if ($docs.Count -gt 0) { DocText $docs[0] } else { "" }
+            foreach ($term in $case.forbiddenTerms) {
+                if ($top1Text.Contains($term)) {
+                    $correct = $false
+                    $note = "top1 命中禁止词：$term"
+                    break
+                }
+            }
+        }
         if ($case.PSObject.Properties.Name -contains "expectedAllergen") {
             $allergenHit = $relations | Where-Object {
                 $_.allergenName -eq $case.expectedAllergen -and $_.formal -eq $true
@@ -214,6 +225,28 @@ $summary = [ordered]@{
     avgVectorCandidates = [Math]::Round(($results | ForEach-Object { $_.vectorCandidates } |
             Measure-Object -Average).Average, 1)
 }
+# 分类别报表：每类单独统计通过率 / Recall / MRR / 拒答正确率，避免单一均值掩盖薄弱类别
+$byCategory = [ordered]@{}
+foreach ($group in ($results | Group-Object { $_.category })) {
+    $items = @($group.Group)
+    $rel = @($items | Where-Object { $_.expect -eq "RELEVANT" })
+    $ins = @($items | Where-Object { $_.expect -eq "INSUFFICIENT" })
+    $entry = [ordered]@{
+        total = $items.Count
+        pass = @($items | Where-Object { $_.correct }).Count
+        accuracy = [Math]::Round(@($items | Where-Object { $_.correct }).Count / $items.Count, 4)
+    }
+    if ($rel.Count -gt 0) {
+        $entry.recallAtK = [Math]::Round(($rel | ForEach-Object { $_.recall } |
+                Measure-Object -Average).Average, 4)
+        $entry.mrr = [Math]::Round(($rel | ForEach-Object { $_.reciprocalRank } |
+                Measure-Object -Average).Average, 4)
+    }
+    if ($ins.Count -gt 0) {
+        $entry.refusalAccuracy = [Math]::Round(@($ins | Where-Object { $_.correct }).Count / $ins.Count, 4)
+    }
+    $byCategory[$group.Name] = $entry
+}
 $embedding = if ($results.Count -gt 0) {
     $last = Invoke-Rag $token "阿莫西林胶囊" 1
     @{
@@ -234,6 +267,7 @@ $report = [ordered]@{
     vectorMinScoreOverride = $VectorMinScore
     embedding = $embedding
     summary = $summary
+    byCategory = $byCategory
     cases = $results
 }
 $report | ConvertTo-Json -Depth 10 | Set-Content -Path $Output -Encoding utf8
@@ -243,5 +277,13 @@ Write-Output ("RESULT total={0} pass={1} fail={2}" -f $summary.total, $summary.p
 Write-Output ("Recall@{0}={1} MRR={2} Accuracy={3} P95={4}ms Max={5}ms" -f `
         $TopK, $summary.recallAtK, $summary.mrr, $summary.accuracy,
         $summary.latencyP95Ms, $summary.latencyMaxMs)
+foreach ($name in $byCategory.Keys) {
+    $c = $byCategory[$name]
+    Write-Output ("CATEGORY {0} pass={1}/{2} recall={3} mrr={4} refusal={5}" -f `
+            $name, $c.pass, $c.total,
+            $(if ($null -ne $c.recallAtK) { $c.recallAtK } else { "-" }),
+            $(if ($null -ne $c.mrr) { $c.mrr } else { "-" }),
+            $(if ($null -ne $c.refusalAccuracy) { $c.refusalAccuracy } else { "-" }))
+}
 Write-Output "报告：$Output"
 if ($accuracy -lt 0.9 -or $summary.fail -gt 0) { exit 1 }

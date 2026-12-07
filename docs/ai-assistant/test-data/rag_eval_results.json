@@ -1,16 +1,16 @@
 {
-  "generatedAt": "2026-12-03 18:24:33",
+  "generatedAt": "2026-12-06 00:37:23",
   "testSet": "drug-rag-testset",
   "testSetVersion": "1.0.0",
-  "baseUrl": "http://127.0.0.1:8084",
+  "baseUrl": "http://127.0.0.1:8081",
   "topK": 5,
   "vectorMinScoreOverride": -1.0,
   "embedding": {
     "fallback": false,
     "provider": "LOCAL_HASH",
-    "dimension": 512,
     "version": "1.0.0",
-    "model": "local-hash-ngram-v1"
+    "model": "local-hash-ngram-v1",
+    "dimension": 512
   },
   "summary": {
     "total": 20,
@@ -19,11 +19,79 @@
     "recallAtK": 1.0,
     "mrr": 1.0,
     "accuracy": 1.0,
-    "latencyAvgMs": 149.7,
-    "latencyP95Ms": 269,
-    "latencyMaxMs": 284,
-    "avgBm25Candidates": 21.6,
-    "avgVectorCandidates": 19.2
+    "latencyAvgMs": 189.8,
+    "latencyP95Ms": 286,
+    "latencyMaxMs": 327,
+    "avgBm25Candidates": 21.8,
+    "avgVectorCandidates": 20.0
+  },
+  "byCategory": {
+    "不存在的知识": {
+      "total": 2,
+      "pass": 2,
+      "accuracy": 1.0,
+      "refusalAccuracy": 1.0
+    },
+    "成分查询": {
+      "total": 2,
+      "pass": 2,
+      "accuracy": 1.0,
+      "recallAtK": 1.0,
+      "mrr": 1.0
+    },
+    "多药品混合查询": {
+      "total": 2,
+      "pass": 2,
+      "accuracy": 1.0,
+      "recallAtK": 1.0,
+      "mrr": 1.0
+    },
+    "精确药名查询": {
+      "total": 3,
+      "pass": 3,
+      "accuracy": 1.0,
+      "recallAtK": 1.0,
+      "mrr": 1.0
+    },
+    "口语化描述": {
+      "total": 2,
+      "pass": 2,
+      "accuracy": 1.0,
+      "recallAtK": 1.0,
+      "mrr": 1.0
+    },
+    "商品名与通用名查询": {
+      "total": 2,
+      "pass": 2,
+      "accuracy": 1.0,
+      "recallAtK": 1.0,
+      "mrr": 1.0
+    },
+    "同义词表达": {
+      "total": 3,
+      "pass": 3,
+      "accuracy": 1.0,
+      "recallAtK": 1.0,
+      "mrr": 1.0
+    },
+    "无关问题": {
+      "total": 1,
+      "pass": 1,
+      "accuracy": 1.0,
+      "refusalAccuracy": 1.0
+    },
+    "相互矛盾的证据": {
+      "total": 1,
+      "pass": 1,
+      "accuracy": 1.0
+    },
+    "专业术语查询": {
+      "total": 2,
+      "pass": 2,
+      "accuracy": 1.0,
+      "recallAtK": 1.0,
+      "mrr": 1.0
+    }
   },
   "cases": [
     {
@@ -38,14 +106,14 @@
         "阿莫西林胶囊"
       ],
       "top1": "阿莫西林胶囊（阿莫仙）药品说明书要点",
-      "documentCount": 3,
+      "documentCount": 4,
       "relationCount": 1,
       "insufficientEvidence": false,
       "conflictingEvidence": false,
       "confidenceLevel": "HIGH",
       "bm25Candidates": 25,
-      "vectorCandidates": 15,
-      "latencyMs": 154,
+      "vectorCandidates": 18,
+      "latencyMs": 236,
       "note": ""
     },
     {
@@ -61,13 +129,13 @@
       ],
       "top1": "诺氟沙星胶囊（氟哌酸）药品说明书要点",
       "documentCount": 1,
-      "relationCount": 0,
+      "relationCount": 1,
       "insufficientEvidence": false,
       "conflictingEvidence": false,
       "confidenceLevel": "HIGH",
       "bm25Candidates": 25,
       "vectorCandidates": 25,
-      "latencyMs": 124,
+      "latencyMs": 184,
       "note": ""
     },
     {
@@ -82,14 +150,14 @@
         "布洛芬"
       ],
       "top1": "布洛芬缓释胶囊（芬必得）药品说明书要点",
-      "documentCount": 3,
-      "relationCount": 0,
+      "documentCount": 5,
+      "relationCount": 1,
       "insufficientEvidence": false,
       "conflictingEvidence": false,
       "confidenceLevel": "HIGH",
       "bm25Candidates": 25,
-      "vectorCandidates": 7,
-      "latencyMs": 136,
+      "vectorCandidates": 11,
+      "latencyMs": 189,
       "note": ""
     },
     {
@@ -104,14 +172,14 @@
         "对乙酰氨基酚"
       ],
       "top1": "对乙酰氨基酚片（泰诺林）药品说明书要点",
-      "documentCount": 2,
-      "relationCount": 0,
+      "documentCount": 3,
+      "relationCount": 1,
       "insufficientEvidence": false,
       "conflictingEvidence": false,
       "confidenceLevel": "HIGH",
       "bm25Candidates": 25,
       "vectorCandidates": 25,
-      "latencyMs": 172,
+      "latencyMs": 327,
       "note": ""
     },
     {
@@ -126,14 +194,14 @@
         "阿莫西林胶囊"
       ],
       "top1": "阿莫西林胶囊（阿莫仙）药品说明书要点",
-      "documentCount": 3,
+      "documentCount": 4,
       "relationCount": 1,
       "insufficientEvidence": false,
       "conflictingEvidence": false,
       "confidenceLevel": "HIGH",
       "bm25Candidates": 25,
       "vectorCandidates": 25,
-      "latencyMs": 168,
+      "latencyMs": 269,
       "note": ""
     },
     {
@@ -149,13 +217,13 @@
       ],
       "top1": "头孢克肟胶囊（世福素）药品说明书要点",
       "documentCount": 5,
-      "relationCount": 2,
+      "relationCount": 14,
       "insufficientEvidence": false,
       "conflictingEvidence": false,
       "confidenceLevel": "HIGH",
       "bm25Candidates": 25,
       "vectorCandidates": 25,
-      "latencyMs": 284,
+      "latencyMs": 286,
       "note": ""
     },
     {
@@ -176,9 +244,9 @@
       "insufficientEvidence": false,
       "conflictingEvidence": false,
       "confidenceLevel": "HIGH",
-      "bm25Candidates": 7,
-      "vectorCandidates": 7,
-      "latencyMs": 122,
+      "bm25Candidates": 10,
+      "vectorCandidates": 8,
+      "latencyMs": 183,
       "note": ""
     },
     {
@@ -200,7 +268,7 @@
       "confidenceLevel": "HIGH",
       "bm25Candidates": 25,
       "vectorCandidates": 5,
-      "latencyMs": 127,
+      "latencyMs": 174,
       "note": ""
     },
     {
@@ -217,13 +285,13 @@
       ],
       "top1": "头孢克肟胶囊（世福素）药品说明书要点",
       "documentCount": 5,
-      "relationCount": 3,
+      "relationCount": 21,
       "insufficientEvidence": false,
       "conflictingEvidence": false,
       "confidenceLevel": "HIGH",
       "bm25Candidates": 25,
       "vectorCandidates": 25,
-      "latencyMs": 136,
+      "latencyMs": 176,
       "note": ""
     },
     {
@@ -245,7 +313,7 @@
       "confidenceLevel": "HIGH",
       "bm25Candidates": 25,
       "vectorCandidates": 25,
-      "latencyMs": 101,
+      "latencyMs": 115,
       "note": ""
     },
     {
@@ -261,13 +329,13 @@
       ],
       "top1": "阿莫西林胶囊（阿莫仙）药品说明书要点",
       "documentCount": 5,
-      "relationCount": 2,
+      "relationCount": 8,
       "insufficientEvidence": false,
       "conflictingEvidence": false,
       "confidenceLevel": "HIGH",
       "bm25Candidates": 25,
       "vectorCandidates": 25,
-      "latencyMs": 171,
+      "latencyMs": 174,
       "note": ""
     },
     {
@@ -284,13 +352,13 @@
       ],
       "top1": "对乙酰氨基酚片（泰诺林）药品说明书要点",
       "documentCount": 5,
-      "relationCount": 0,
+      "relationCount": 2,
       "insufficientEvidence": false,
       "conflictingEvidence": false,
       "confidenceLevel": "HIGH",
       "bm25Candidates": 25,
       "vectorCandidates": 25,
-      "latencyMs": 124,
+      "latencyMs": 173,
       "note": ""
     },
     {
@@ -306,14 +374,14 @@
         "布洛芬"
       ],
       "top1": "布洛芬缓释胶囊（芬必得）药品说明书要点",
-      "documentCount": 4,
-      "relationCount": 1,
+      "documentCount": 5,
+      "relationCount": 2,
       "insufficientEvidence": false,
       "conflictingEvidence": false,
       "confidenceLevel": "HIGH",
       "bm25Candidates": 25,
-      "vectorCandidates": 11,
-      "latencyMs": 153,
+      "vectorCandidates": 16,
+      "latencyMs": 227,
       "note": ""
     },
     {
@@ -336,7 +404,7 @@
       "confidenceLevel": "HIGH",
       "bm25Candidates": 25,
       "vectorCandidates": 25,
-      "latencyMs": 120,
+      "latencyMs": 153,
       "note": ""
     },
     {
@@ -352,13 +420,13 @@
       ],
       "top1": "头孢克肟片（示例制药有限公司）药品说明书要点",
       "documentCount": 5,
-      "relationCount": 2,
+      "relationCount": 14,
       "insufficientEvidence": false,
       "conflictingEvidence": false,
       "confidenceLevel": "HIGH",
       "bm25Candidates": 25,
-      "vectorCandidates": 22,
-      "latencyMs": 269,
+      "vectorCandidates": 25,
+      "latencyMs": 265,
       "note": ""
     },
     {
@@ -374,13 +442,13 @@
       ],
       "top1": "诺氟沙星胶囊（氟哌酸）药品说明书要点",
       "documentCount": 1,
-      "relationCount": 0,
+      "relationCount": 1,
       "insufficientEvidence": false,
       "conflictingEvidence": false,
       "confidenceLevel": "HIGH",
       "bm25Candidates": 25,
       "vectorCandidates": 25,
-      "latencyMs": 121,
+      "latencyMs": 124,
       "note": ""
     },
     {
@@ -400,7 +468,7 @@
       "confidenceLevel": "INSUFFICIENT",
       "bm25Candidates": 0,
       "vectorCandidates": 19,
-      "latencyMs": 94,
+      "latencyMs": 113,
       "note": "insufficientEvidence=True, docs=0"
     },
     {
@@ -419,8 +487,8 @@
       "conflictingEvidence": false,
       "confidenceLevel": "INSUFFICIENT",
       "bm25Candidates": 25,
-      "vectorCandidates": 13,
-      "latencyMs": 132,
+      "vectorCandidates": 14,
+      "latencyMs": 114,
       "note": "insufficientEvidence=True, docs=0"
     },
     {
@@ -438,29 +506,29 @@
       "insufficientEvidence": true,
       "conflictingEvidence": false,
       "confidenceLevel": "INSUFFICIENT",
-      "bm25Candidates": 0,
+      "bm25Candidates": 1,
       "vectorCandidates": 9,
-      "latencyMs": 103,
+      "latencyMs": 102,
       "note": "insufficientEvidence=True, docs=0"
     },
     {
       "id": "Q20",
       "category": "相互矛盾的证据",
-      "query": "TEST-RAG 冲突验证 阿莫西林 青霉素过敏可以用吗 639319190684342513",
+      "query": "TEST-RAG 冲突验证 阿莫西林 青霉素过敏可以用吗 639321142392065112",
       "expect": "CONFLICT",
       "correct": true,
       "recall": 0.0,
       "reciprocalRank": 0.0,
       "foundDrugs": [],
-      "top1": "TEST-RAG-冲突验证B-639319190684342513",
+      "top1": "TEST-RAG-冲突验证B-639321142392065112",
       "documentCount": 5,
-      "relationCount": 2,
+      "relationCount": 8,
       "insufficientEvidence": false,
       "conflictingEvidence": true,
       "confidenceLevel": "MEDIUM",
       "bm25Candidates": 25,
       "vectorCandidates": 25,
-      "latencyMs": 183,
+      "latencyMs": 211,
       "note": "conflictingEvidence=True"
     }
   ]

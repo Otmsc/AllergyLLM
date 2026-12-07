@@ -1,0 +1,12 @@
+docs
+116
+review_status	c
+APPROVED	116
+chunks
+1230
+src
+160
+document_id	document_title	applicable_drug_id	review_status
+1	阿莫西林胶囊（阿莫仙）药品说明书要点	1	APPROVED
+2	头孢克肟片（示例制药有限公司）药品说明书要点	2	APPROVED
+3	阿莫西林胶囊（阿莫仙）药品说明书要点	100	APPROVED

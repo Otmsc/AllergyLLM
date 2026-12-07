@@ -2,9 +2,6 @@
   <div class="page page--wide">
     <p class="admin-eyebrow">Admin / Medications</p>
     <h1 class="admin-title">全站 <em>用药记录</em></h1>
-    <p class="admin-sub">
-      汇总全部健康档案的用药记录。反应类型按反应日志的严重程度筛选；同一用药记录下展示最高严重程度与最近一条反应。
-    </p>
 
     <form class="admin-toolbar" @submit.prevent="applyFilter">
       <div class="field">

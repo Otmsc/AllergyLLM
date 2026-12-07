@@ -1,0 +1,72 @@
+==== drug 4 [Ibuprofen Dye Free] via brand: FOUND
+labeler=CVS Pharmacy brand=Ibuprofen Dye Free sections=indications_and_usage,dosage_and_administration,storage_and_handling,warnings,purpose,active_ingredient
+==== drug 6 [Ibuprofen] via brand: FOUND
+labeler=CVS Pharmacy brand=Ibuprofen Dye Free sections=indications_and_usage,dosage_and_administration,storage_and_handling,warnings,purpose,active_ingredient
+==== drug 7 [Low Dose Aspirin] via brand: FOUND
+labeler=P & L Development, LLC brand=Low Dose Aspirin sections=indications_and_usage,dosage_and_administration,storage_and_handling,warnings,purpose,active_ingredient
+==== drug 8 [GOODYS MAX] via brand: FOUND
+labeler=Medtech Products Inc. brand=GOODYS MAX sections=indications_and_usage,dosage_and_administration,warnings,purpose,active_ingredient
+==== drug 9 [Aspirin Enteric Coated] via brand: FOUND
+labeler=Lodaat LLC brand=Aspirin Enteric Coated sections=indications_and_usage,dosage_and_administration,warnings,purpose,active_ingredient
+==== drug 10 [Extra Strength Headache, Caseys 4good] via brand: FOUND
+labeler=Lil' Drug Store Products, Inc. brand=Extra Strength Headache, Caseys 4good sections=indications_and_usage,dosage_and_administration,warnings,purpose,active_ingredient
+==== drug 11 [Medique APAP] via brand: FOUND
+labeler=Unifirst First Aid Corporation brand=Medique APAP sections=indications_and_usage,dosage_and_administration,warnings,purpose,active_ingredient
+==== drug 200 [D-92] via brand: FOUND
+labeler=DNA Labs, Inc. brand=D-92 sections=indications_and_usage,dosage_and_administration,storage_and_handling,warnings,purpose,active_ingredient
+==== drug 201 [D-84] via brand: FOUND
+labeler=DNA Labs, Inc. brand=D-84 sections=indications_and_usage,dosage_and_administration,storage_and_handling,warnings,purpose,active_ingredient
+==== drug 202 [Farmasi BB] via brand: FOUND
+labeler=TAN ALIZE KOZMETIK VE TEMIZLIK URUNLERI SANAYI VE TICARET ANONIM SIRKETI brand=Farmasi BB sections=indications_and_usage,dosage_and_administration,warnings,purpose,active_ingredient
+==== drug 203 [Farmasi BB Cream LIGHT to MEDIUM 02] via brand: FOUND
+labeler=TAN ALIZE KOZMETIK VE TEMIZLIK URUNLERI SANAYI VE TICARET ANONIM SIRKETI brand=Farmasi BB Cream LIGHT to MEDIUM 02 sections=indications_and_usage,dosage_and_administration,warnings,purpose,active_ingredient
+==== drug 204 [Note BB 500] via brand: FOUND
+labeler=ALTONA COSMETICS TECHNOLOGY SANAYI VE TICARET ANONIM SIRKETI brand=Note BB 500 sections=indications_and_usage,dosage_and_administration,warnings,purpose,active_ingredient
+==== drug 205 [Amazonian Clay BB Tinted Moisturizer Broad Spectrum SPF 20 Sunscreen Ivory] via brand: FOUND
+labeler=Tarte, Inc brand=Amazonian Clay BB Tinted Moisturizer Broad Spectrum SPF 20 Sunscreen Ivory sections=indications_and_usage,dosage_and_administration,storage_and_handling,warnings,purpose,active_ingredient
+==== drug 206 [BB Tint 30 BS SPF 30] via brand: FOUND
+labeler=Allure Labs brand=BB Tint 30 BS SPF 30 sections=indications_and_usage,dosage_and_administration,warnings,purpose,active_ingredient
+==== drug 207 [ERBORIAN - BB CREME AU GINSENG DORE SPF 20] via brand: FOUND
+labeler=LABORATOIRES M&L brand=ERBORIAN - BB CREME AU GINSENG DORE SPF 20 sections=indications_and_usage,dosage_and_administration,warnings,purpose,active_ingredient
+==== drug 208 [RUBY-FILL] via brand: FOUND
+labeler=Jubilant DraxImage Inc., dba Jubilant Radiopharma brand=RUBY-FILL sections=indications_and_usage,dosage_and_administration,contraindications,adverse_reactions
+==== drug 209 [CardioGen-82] via brand: FOUND
+labeler=Bracco Diagnostics Inc brand=CardioGen-82 sections=indications_and_usage,dosage_and_administration,contraindications,adverse_reactions
+==== drug 210 [Earth] via brand: FOUND
+labeler=NET Remedies brand=Earth sections=indications_and_usage,dosage_and_administration,warnings,purpose,active_ingredient
+==== drug 211 [Allergy] via brand: FOUND
+labeler=Best Choice brand=Childrens Allergy Relief sections=indications_and_usage,dosage_and_administration,warnings,purpose,active_ingredient
+==== drug 212 [Maximum Strength PEPCID AC Icy Cool Mint] via brand: FOUND
+labeler=Kenvue Brands LLC brand=Maximum Strength PEPCID AC Icy Cool Mint sections=indications_and_usage,dosage_and_administration,storage_and_handling,warnings,purpose,active_ingredient
+==== drug 214 [Germs Be Gone Antiseptic Hand Sanitizer Clean and Fresh] via brand: FOUND
+labeler=Rejoice Industries Canada Inc. brand=Germs Be Gone Antiseptic Hand Sanitizer Clean and Fresh sections=indications_and_usage,dosage_and_administration,warnings,purpose,active_ingredient
+==== drug 215 [Hongdongsam dongan-be] via brand: FOUND
+labeler=Hyosungwon brand=Hongdongsam dongan-be sections=indications_and_usage,dosage_and_administration,warnings,purpose,active_ingredient
+==== drug 216 [Monat Be Clarified Acne-Clearing Moisturizer] via brand: FOUND
+labeler=Cosmax Usa, Corporation brand=Monat Be Clarified Acne-Clearing Moisturizer sections=indications_and_usage,dosage_and_administration,warnings,purpose,active_ingredient
+==== drug 217 [Secret Clinical Invisible Solid Couldnt Be Lovelier] via brand: FOUND
+labeler=The Procter & Gamble Manufacturing Company brand=Secret Clinical Invisible Solid Couldnt Be Lovelier sections=indications_and_usage,dosage_and_administration,warnings,purpose,active_ingredient
+==== drug 218 [Dolce and Gabbana Blueberry Nutri Tint SPF 20 9C Light Medium] via brand: FOUND
+labeler=Dolce & Gabbana Beauty S.R.L brand=Dolce and Gabbana Blueberry Nutri Tint SPF 20 9C Light Medium sections=indications_and_usage,dosage_and_administration,warnings,purpose,active_ingredient
+==== drug 219 [Nora BE] via brand: FOUND
+labeler=Teva Pharmaceuticals, Inc. brand=Nora BE sections=indications_and_usage,dosage_and_administration,contraindications,adverse_reactions,warnings
+==== drug 220 [Equate Dry Scalp 2 in 1 Dandruff Anti-Dandruff] via brand: FOUND
+labeler=Wal-Mart Stores, Inc. brand=Equate Dry Scalp 2 in 1 Dandruff Anti-Dandruff sections=indications_and_usage,dosage_and_administration,storage_and_handling,warnings,purpose,active_ingredient
+==== drug 221 [DCH Nerve Pain Relief] via brand: FOUND
+labeler=Derma Care Research Labs, LLC brand=DCH Nerve Pain Relief sections=indications_and_usage,dosage_and_administration,warnings,purpose,active_ingredient
+==== drug 222 [IOPIDINE 1%] via brand: FOUND
+labeler=Harrow Eye, LLC brand=IOPIDINE 1% sections=indications_and_usage,dosage_and_administration,contraindications,adverse_reactions,warnings
+==== drug 223 [Novonail Solution] via brand: FOUND
+labeler=Derma Care Research Labs, LLC brand=Novonail Solution sections=indications_and_usage,dosage_and_administration,warnings,purpose,active_ingredient
+==== drug 224 [Crest 3D White Fresh Mint] via brand: FOUND
+labeler=Procter & Gamble Manufactura, S. de R.L. de C.V. brand=Crest 3D White Fresh Mint sections=indications_and_usage,dosage_and_administration,warnings,purpose,active_ingredient
+==== drug 225 [TERUFLEX Blood Anticoagulant Citrate Phosphate Dextrose Adenine (CPDA-1) for Collection of 450mL of Blood] via brand: FOUND
+labeler=Terumo Corporation brand=TERUFLEX Blood Anticoagulant Citrate Phosphate Dextrose Adenine (CPDA-1) for Collection of 450mL of Blood sections=indications_and_usage,dosage_and_administration,storage_and_handling,warnings
+==== drug 226 [Allergena Zone 1 Kids Grasses, Trees and Weeds] via brand: FOUND
+labeler=Meditrend, Inc. DBA Progena Professional Formulations brand=Allergena Zone 1 Kids Grasses, Trees and Weeds sections=indications_and_usage,dosage_and_administration,warnings,purpose,active_ingredient
+==== drug 227 [Equate Calaspray] via brand: FOUND
+labeler=Walmart Inc brand=Equate Calaspray sections=indications_and_usage,dosage_and_administration,warnings,purpose,active_ingredient
+==== drug 228 [Equate Cortisone] via brand: FOUND
+labeler=Walmart Inc brand=Equate Cortisone sections=indications_and_usage,dosage_and_administration,warnings,purpose,active_ingredient
+==== drug 229 [DICLOFENAC SODIUM] via brand: FOUND
+labeler=NuCare Pharmaceuticals,Inc. brand=Diclofenac Sodium sections=indications_and_usage,dosage_and_administration,storage_and_handling,warnings,purpose,active_ingredient

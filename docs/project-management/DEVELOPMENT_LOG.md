@@ -619,3 +619,312 @@
 - **已知限制（如实声明）**：无域名，HTTPS 复用宿主 TCM 自签名 IP 证书（浏览器不受信任，非正式域名 HTTPS）；未做 HTTP→HTTPS 强跳（80 与 MiShop 共存）；备份同盘无异地容灾；1.8GB 内存三项目共存（swap 已用约 1GB），并发容量面向课程演示；RAG 仍为本地哈希嵌入（BUG-022）；生产 DeepSeek Key 复用开发 Key，建议运营前更换。
 - **交付物**：`deploy/`（backend/frontend Dockerfile、frontend/nginx.conf、nginx/host-yaoanjian.conf、docker-compose.prod.yml、.env.example、init/01-03、migrations/V002-V007、seed/knowledge_data.sql.gz、scripts/server-setup|deploy|backup|restore|healthcheck|init-accounts.sh、local/upload.ps1|smoke-test.ps1|stage8-verify.sh）；`docs/deployment/DEPLOYMENT_GUIDE.md`、`SERVER_OPERATIONS.md`、`DEPLOYMENT_CHECKLIST.md`（全勾选）、`DEPLOYMENT_ACCEPTANCE.md`、`stage8_smoke_results.json`；必读文档 SKILL.md 新增 §〇（仓库/服务器/部署形态/AI 开发路径固定事实）。
 - **状态**：阶段八部署**实测验收通过**（16/16，P0=0，3 项部署缺陷全部修复回归）。本地提交 `9aac98b`（55 文件，含阶段七交付）在 `feature/stage-4-frontend`；**推送远程与 tag v1.0.0 待用户确认**。按要求阶段八结束后停止，不进入阶段九（文档与答辩）。
+
+### DEC-035：用户实测反馈修复——SSE 收尾误报与意图路由劫持（2026-12-04）
+
+- **需求**：用户浏览器实测（会话 289）反馈：① 完整回答后仍弹「流式连接意外结束」；②「每次吃芒果都会过敏 这是怎么回事」被回复「请告诉我药品名称」且误标「模型服务不可用」。按阶段七约定只修复与测试，不动架构、不部署。
+- **构思说明（编码前已向用户说明）**：SSE 以终态事件（done/error）为完成标志，TCP 关闭不是错误；无药品的筛查追问需强意图或药品语境门槛；确定性路由直答与真实模型失败的警告必须区分。
+- **实现**：
+  1. **BUG-027（P1，前端）** `frontend/src/api/ai.js`：读流循环增加 `settled` 终态标记，收到 done/error 后连接正常关闭不再回调 onError；仅未收到终态就断开才提示「流式连接意外结束」/「连接中断」。
+  2. **BUG-028（P1，后端）** `AgentOrchestrator`：新增 `SCREENING_STRONG_KW` 与 `DRUG_CONTEXT_KW`，无药品实体的筛查追问仅在强意图（筛查/风险/禁忌/能不能等）或药品语境（药/服用/胶囊等）下触发，其余放行 KNOWLEDGE_SEARCH+LLM；`buildWarning` 对 `directAnswer != null` 改提示「本次回答由平台确定性规则生成」，真实模型失败才提示「模型服务不可用」。前端 `AssistantView.vue` 横幅与「本地模板」标签同步去误导。
+  3. 版本 0.8.0→**0.8.1**（pom.xml）。
+- **验证（全部真实执行）**：`mvn test` **177/177**（新增 3 例：芒果问题走 KNOWLEDGE_SEARCH、药品语境仍追问且警告正确、强意图仍追问）；vitest **29/29**（新增 4 例流式收尾）；`npm run build` 通过（含生产子路径参数重建 dist）。真实接口（0.8.1 jar，8085，admin）：芒果问题 DEEPSEEK/fallback=false/KNOWLEDGE_SEARCH，如实回答证据不足不编造；「这个药会过敏吗」仍追问且警告无「模型服务不可用」；「阿莫西林胶囊能用吗」仍走 RISK_SCREENING；SSE 原始流 meta→delta*→done 完整后正常关闭（200/4004B/2495ms）。回归会话 290-293 已删除复核为 0，8085 进程已停（8080 留 IDE）。
+- **状态**：本地修复完成，记录 `docs/testing/regression-2026-12-04.md`、BUG-027/028。**IDE 后端需重启加载 0.8.1；生产仍为 0.8.0 镜像，重新部署待用户确认**。
+
+### DEC-036：AI 助手通用知识兜底（v0.9.0）+ CRAG 外部增强（v0.10.0）（2026-12-04）
+
+- **需求**：用户实测「问芒果有哪些过敏原等库外科普问题，裸调 DeepSeek 能答，本系统却只答未收录」，提议 ① 本地检索不足时允许模型用通用知识作答再按护栏拼接输出；② 进阶引入 Corrective RAG（检索→质量评估→BAD 分支改写查询+外部搜索→合并证据→生成）；③ 外部搜索用免费网页抓取为基础源，失效时切换博查 API（用户提供 Key），并加单用户每日限额防恶意刷额度。
+- **构思说明（编码前已确认）**：根因是阶段五防 M09（编造药品成分）的提示词把「药品事实不得编造」扩大为「一切知识不得输出」。方案分两步：v0.9.0 在 KNOWLEDGE_SEARCH 完全未命中且通过科普门禁（非药品语境、非个人档案意图）时切换 `generalKnowledge` 提示词允许科普回答，确定性护栏强制追加来源声明与「不含正式风险等级」声明，riskResult 恒为 null；v0.10.0 在同一 BAD 分支挂 WEB_SEARCH 工具，Bing 网页抓取（免费、无 Key）为基础源，失败自动切换博查 API（Key 仅环境变量），外部证据标 EXTERNAL/UNVERIFIED、永不进入规则引擎；限额 10 次/人/日 + 全局 200 次/日 + 30s 最小间隔，MySQL 条件 UPDATE 原子扣减。药品事实证据唯一（M09）、规则引擎风险权威两条红线不动。设计文档：`docs/ai-assistant/AI_GENERAL_KNOWLEDGE_DESIGN.md`、`AI_CRAG_FEASIBILITY_REVIEW.md`（DuckDuckGo 实测不可达故弃用，cn.bing 生产实测部分可用故为基础源）。
+- **使用的技术与原理**：
+  1. **CRAG（Corrective RAG）模式**：复用现有 RAG 质量评估节点（insufficientEvidence），BAD 分支做「查询改写→外部检索→内外证据合并→生成」，评估与分支全部确定性代码，不依赖模型自评。
+  2. **提示词双路径**：`prompts.yml` 新增 `generalKnowledge` 场景（允许通用医学常识、禁止具体药品成分/剂量/禁忌断言、禁止绝对安全结论），`PromptRegistry` 注册；`AgentOrchestrator.buildMessages` 按 generalMode 选路。
+  3. **确定性输出护栏**：代码层强制前缀来源声明 + 「本回答不包含正式风险等级」+ warning 未审核标注，模型输出不合规时兜底拼接，不信任模型自觉。
+  4. **策略链外部检索**：`WebSearchProvider` 接口 + `BingHtmlSearchProvider`（JDK HttpClient 抓取 cn.bing HTML + 正则解析结果块，空壳页/验证码页确定性识别为失败）+ `BochaSearchProvider`（REST JSON，Key 环境变量注入）；`WebSearchService` 先做确定性查询改写（rewrite，科普问题补「过敏原」关键词），再顺序尝试各源、逐源审计（复用 `ai_tool_call_log`）、失败降级。
+  5. **防滥用限额**：`ai_web_search_usage` 表（user_id+usage_date 唯一键，user_id=0 为全局行），`incrementIfBelow` 条件 UPDATE 原子扣减防并发超发；扣减失败回滚全局计数；DENIED 拒绝不计数、实际发起的搜索失败不返还（防超时刷额度）；30s 间隔用内存时间戳（重启清零可接受）。
+  6. **answerSource 五态溯源**：RULE_ENGINE / KNOWLEDGE_BASE / LLM_GENERAL / LOCAL_TEMPLATE / EXTERNAL_AUGMENTED，V008 迁移给 `ai_conversation_message` 加 `answer_source` 列，SSE meta/done 与历史回读全链路携带；前端徽章区分「已审核/未审核」视觉。
+- **文件清单（按目录）**：
+  - `deploy/migrations/`：新增 `V008__answer_source_and_web_search.sql`（answer_source 列 + ai_web_search_usage 表）。
+  - `backend/src/main/java/com/hnucm/allergy/agent/`：修改 `AgentOrchestrator.java`（通用知识分支/双提示词/护栏/answerSource/外部证据合并/PROFILE_KW 路由修复）、`AgentProperties.java`（generalKnowledgeEnabled）、`dto/AgentViews.java`（answerSource 字段）。
+  - `backend/src/main/java/com/hnucm/allergy/agent/websearch/`：**新增包** 7 文件——`WebSearchProvider`（接口）、`BingHtmlSearchProvider`、`BochaSearchProvider`、`WebSearchService`（策略链+审计+证据）、`WebSearchQuotaService`（限额）、`WebSearchProperties`（配置）、`AiWebSearchUsage`（实体）。
+  - `backend/src/main/java/com/hnucm/allergy/mapper/`：新增 `AiWebSearchUsageMapper.java`（ensureRow/incrementIfBelow/decrement）。
+  - `backend/src/main/java/com/hnucm/allergy/conversation/`：修改 `AiConversationMessage.java`、`ConversationService.java`、`dto/ConversationViews.java`（answerSource 持久化与回读）。
+  - `backend/src/main/java/com/hnucm/allergy/llm/`：修改 `PromptRegistry.java`（generalKnowledge 注册）。
+  - `backend/src/main/resources/`：修改 `application.yml`（rag.web-search 配置块 + agent.general-knowledge-enabled）、`prompts.yml`（generalKnowledge 提示词）。
+  - `backend/src/test/java/com/hnucm/allergy/agent/`：修改 `AgentOrchestratorTest.java`（+10 例）；**新增** `websearch/` 包 4 测试类（Quota 5 / Bing 5 / Bocha 5 / Service 7）。
+  - `backend/`：`pom.xml` 版本 0.8.1→**0.10.0**；`.run/AllergyApplication.run.xml`（git 忽略）追加 WEB_SEARCH_API_KEY。
+  - `frontend/src/views/`：修改 `AssistantView.vue`（msg__source 来源徽章五态 + answerSource 全链路 + 已审核/未审核样式）。
+  - `frontend/src/components/assistant/`：修改 `EvidencePanel.vue`（EXTERNAL→「外部」、UNVERIFIED→「未审核」、无证据科普空态）与 `EvidencePanel.test.js`（+3 例）。
+  - `frontend/src/api/`：修改 `ai.js`、`ai.test.js`（answerSource 透传）。
+  - `scripts/`：新增 `verify_general_knowledge.ps1`（27 断言真实接口验证）。
+  - `docs/ai-assistant/`：新增 `AI_GENERAL_KNOWLEDGE_DESIGN.md`、`AI_CRAG_FEASIBILITY_REVIEW.md`；`docs/testing/`：新增 `regression-2026-12-04-v0.10.md`。
+- **踩坑记录**：
+  1. **Spring 双构造器实例化失败**：Bing/Bocha Provider 各有测试用与生产用两个 public 构造器，Spring 报「No default constructor found」启动失败；给生产构造器加 `@Autowired` 显式指定后恢复。
+  2. **「我的过敏原」被知识检索劫持**（本轮修复，BUG-029）：PROFILE_KW 未覆盖「我的过敏原」类表述而 KNOWLEDGE_SEARCH 的「过敏原」关键词先命中；新增 `isProfileIntent` 判定优先路由 PROFILE_ALLERGY。
+  3. **博查 Key 有效但账户无余额**：真实调用 403，付费进阶源充值前不生效；策略链自动降级，Bing 基础源本机实测成功承载外部增强。
+  4. **PS 5.1 验证脚本两坑**：`Invoke-RestMethod` 对无 charset 的 JSON 响应中文解码错误（改 curl.exe + UTF-8 文件）；`apply_patch` 编辑 ps1 后 UTF-8 BOM 丢失导致中文乱码（编辑后需重加 BOM）。首轮 5 个 FAIL 经 DB 取证全部为脚本缺陷，修正后 27/27。
+- **验证（全部真实执行）**：`mvn test` **209/209**、vitest **32/32**、`npm run build` 通过；`verify_general_knowledge.ps1` **27/27 PASS**（8081 运行 0.10.0 jar）：芒果→EXTERNAL_AUGMENTED（BING_HTML SUCCESS 343ms）、花生 SSE 限流 DENIED 降级、我的过敏原→PROFILE_ALLERGY、虚构霉素维持拒答零外部检索、紧急 120 短路零工具、鸡蛋窗口外 SUCCESS、历史 answerSource 一致、配额 user 3/10 全局 3/200。明细 `docs/testing/regression-2026-12-04-v0.10.md`。
+- **状态**：本地实现与验证完成，**未提交 Git、未部署**（生产仍 0.8.0）；IDE 8080 需 Rebuild 后重启加载 0.10.0；博查充值后付费兜底自动生效，无需改代码。
+
+### DEC-037：AI 助手输出纪律 + 话题范围门禁 + 限额调整（v0.10.1）（2026-12-04）
+
+- **需求（用户 17:30 实测反馈）**：① 问「常见过敏原有哪些」被答成个人档案清单，且回答叙述「本次工具结果只返回了你本人的过敏档案…」暴露内部机制、夹带无关档案内容；② 查不到时应只说「未查询到相关信息」，不得描述工具/检索/审核等内部实现；③ 限制只回答与过敏/药品可能相关的问题，但必须覆盖大白话（如「今天吃了芒果身体不舒服是为什么」）；④ 单用户每日外部搜索限额 10→**50**。
+- **根因取证（先于修复）**：用户实测走的是 **IDE 8080 旧进程**（12:19 启动，早于 0.10.0 实现，运行 0.8.1 代码）。铁证：DB 会话 307 消息 623-628 的 `answer_source` 全为 NULL（0.10.0 起该字段必写）。「常见过敏原」被档案路由劫持在 0.10.0 已修（BUG-029），**用户需 IDE Rebuild 后重启才生效**；但提示词内部叙述泄露、无关内容夹带、话题门禁缺失、限额偏小在 0.10.0 中仍是真实问题，本轮 0.10.1 修复。
+- **构思说明（编码前已确认）**：不引入新服务/新依赖，四层修改：① `prompts.yml` 四个场景（system/insufficient/agent/generalKnowledge）加输出纪律条款——只回答所问、禁止叙述工具/检索/审核机制、查不到统一「未查询到相关信息」、仅草稿待确认时才引导确认、未审核信息用「该信息尚未核实」、无关问题礼貌拒答；② `AgentOrchestrator` 在最终 KNOWLEDGE_SEARCH 兜底路由前加**确定性话题门禁**：宽词表 TOPIC_KW（过敏/症状/进食/身体/健康等口语词全覆盖）命中或「长度≤12 且含追问词」放行，否则 RULE_ENGINE 直答拒答文案，零工具零模型零外部额度消耗；③ 兜底/通用上下文措辞统一为「未查询到」（去「知识库/已审核证据」内部字眼），ChatService 基础问答同步；④ 限额默认 10→50（`WebSearchProperties` + `application.yml`）。安全红线不动：M09 药品事实证据唯一、规则引擎唯一风险权威、外部证据 UNVERIFIED 永不进引擎、未命中≠安全、来源与免责声明保留。
+- **使用的技术与原理**：正则宽词表 + 短句追问豁免的确定性门禁（宁可放行交由提示词二次判断，不误伤口语化真实过敏提问）；提示词输出纪律 + 代码层兜底措辞双保险；限额为配置项（环境变量 `WEB_SEARCH_PER_USER_DAILY` 可覆盖），MySQL 原子扣减机制不变。
+- **文件清单（按目录）**：
+  - `backend/src/main/resources/`：修改 `prompts.yml`（四场景输出纪律）、`application.yml`（per-user-daily-limit 默认 50）。
+  - `backend/src/main/java/com/hnucm/allergy/agent/`：修改 `AgentOrchestrator.java`（TOPIC_KW/FOLLOWUP_KW 门禁、renderGeneralContext 与 fallbackAnswer 措辞）。
+  - `backend/src/main/java/com/hnucm/allergy/agent/websearch/`：修改 `WebSearchProperties.java`（perUserDailyLimit=50）。
+  - `backend/src/main/java/com/hnucm/allergy/chat/`：修改 `ChatService.java`（本地兜底模板措辞「未查询到」）。
+  - `backend/src/test/java/com/hnucm/allergy/agent/`：修改 `AgentOrchestratorTest.java`（+4 例：科普不劫持档案/口语症状过门禁/无关问题零工具拒答/短追问豁免；3 处断言措辞同步；toolFailure 用例问题改为话题内）。
+  - `backend/src/test/java/com/hnucm/allergy/chat/`：修改 `ChatServiceTest.java`（兜底断言措辞）。
+  - `backend/`：`pom.xml` 版本 0.10.0→**0.10.1**。
+  - `scripts/`：修改 `verify_general_knowledge.ps1`（27→**35 断言**：+科普不劫持档案/无内部叙述/口语症状/无关拒答等 8 项）、`verify_ai_chat.ps1`（措辞断言 + **编码缺陷修复**：中文请求体 UTF-8 字节发送、响应 RawContentStream 手动 UTF-8 解码、SSE 请求体走 UTF-8 文件）。
+  - `docs/testing/`：新增 `regression-2026-12-04-v0.10.1.md`。
+- **踩坑记录**：
+  1. **verify_ai_chat.ps1 首轮 12 FAIL 全为脚本编码缺陷**：PS 5.1 `Invoke-RestMethod` 用默认编码发送中文请求体（后端收到乱码问句→检索不足→引用为空），响应中文亦解码错误；改为 UTF-8 字节请求 + 手动解码响应 + curl 文件体后 **34/34 全过**，后端无回归。
+  2. **话题门禁误伤旧测试用例**：`toolFailureIsHandledGracefully` 原用「天气怎么样」触发知识检索，门禁上线后该问题被确定性拒答（这正是新预期行为），用例问题改为话题内表述。
+  3. 门禁词表设计取「宽进严出」：门禁只拦完全无关问题，边缘问题放行后由提示词范围条款二次判断，避免误伤大白话。
+- **验证（全部真实执行）**：`mvn test` **213/213**（+4）；`verify_general_knowledge.ps1` **35/35 PASS**、`verify_ai_chat.ps1` **34/34 PASS**（8081 运行 0.10.1 jar）。实测「常见过敏原有哪些」→LLM_GENERAL 列出吸入/食入/接触/药物各类过敏原，零档案工具、零内部叙述；「今天吃了芒果身体不舒服是为什么」→正常分析芒果过敏/口腔过敏综合征/果酸刺激并提示就医信号；「帮我写一首关于春天的诗」→RULE_ENGINE 确定性拒答零工具。限额 50 由配置与单测核验（未真实耗尽 50 次）。前端本轮无改动（vitest 32/32 维持）。8081 验证进程已核对命令行后停止，8080 IDE 未触碰。明细 `docs/testing/regression-2026-12-04-v0.10.1.md`。
+- **状态**：本地实现与验证完成，**未提交 Git、未部署**（生产仍 0.8.0）；**IDE 8080 需 Rebuild 后重启加载 0.10.1**（用户实测的档案劫持主因即旧进程）。
+
+### DEC-038：外部检索改写与相关性门禁 + 症状回答红旗分层（v0.10.2）（2026-12-04）
+
+- **需求（用户实测评审）**：问「俺刚刚吃了点西瓜 感觉身体不舒服」，回答方向正确但**外部证据 5 条全是「俺」的汉语字典释义**，RAG 检索严重错配；且缺红旗症状分层、缺关键追问、「西瓜本身并非高致敏水果」有弱化风险倾向。用户判定「部分符合，RAG 质量不合格，需重新检索和改写」。
+- **根因取证（先于修复）**：DB 会话 334 消息 681/682（18:04），审计 log_id 183 实际检索词 `俺刚刚吃了点西瓜 感觉身体不舒服 过敏原`——旧改写只去标点+补「过敏原」，整句口语进 Bing 聚焦生僻字「俺」返回字典页；代码对结果不做相关性校验，5 条字典结果全 SUCCESS 注入证据面板。同会话「帮我写一个c语言代码」被话题门禁正确拒答（符合预期）。
+- **构思说明（编码前已确认）**：不引入新依赖，三处修改：① `WebSearchService` 确定性改写 v2——FILLER 口语填充词正则剔除 + SUBJECT 领域主体词表（食物/接触物/症状/医学概念，长词在前）抽取，重组为关键词查询「西瓜 过敏 症状 原因」；抽不出主体词退回去填充词+补「过敏原」；② 相关性门禁——过滤后为空视为该源 FAILED（审计留痕）自动切下一源，全部失败降级纯通用知识回答，宁缺毋滥；③ `prompts.yml` generalKnowledge 加红旗分层强制条款、结尾追问 ≤2 项、禁弱化表述，字数 300→400。安全红线不动：外部证据 EXTERNAL/UNVERIFIED 永不进规则引擎、riskResult=null、M09 药品事实证据唯一、未命中≠安全。
+- **使用的技术与原理**：零模型调用的确定性查询改写（词表抽取，可单测、可审计）；CRAG 检索质量评估的关键词级实现——门禁 v2 要求标题+摘要**必须命中医学领域词**（过敏/症状/不耐受/交叉反应/致敏/皮疹/荨麻疹/哮喘/瘙痒/腹泻/呕吐/休克/呼吸困难），问题含主体词时还须命中主体词或泛类目词（食物/水果/食品/饮食）；提示词行为约束 + 脚本断言双层核验。
+- **文件清单（按目录）**：
+  - `backend/src/main/java/com/hnucm/allergy/agent/websearch/`：修改 `WebSearchService.java`（FILLER/SUBJECT/DOMAIN/GENERIC 词表、rewrite v2、extractSubjects、filterRelevant v2、search 循环内过滤+FAILED 审计）。
+  - `backend/src/main/resources/`：修改 `prompts.yml`（generalKnowledge 红旗分层/追问/禁弱化/400 字）。
+  - `backend/src/test/java/com/hnucm/allergy/agent/websearch/`：修改 `WebSearchServiceTest.java`（改写 v2 断言 2 例替换旧改写用例、相关性门禁 5 例：字典过滤切源/混合保留/全无关 FAILED/品牌页过滤/泛科普保留）。
+  - `backend/`：`pom.xml` 版本 0.10.1→**0.10.2**。
+  - `scripts/`：修改 `verify_general_knowledge.ps1`（35→**40 断言**：+西瓜口语问题/红旗分层/无弱化/证据领域词/检索词抽取；审计读取改 curl+UTF-8；降级 warning 正则补「过于频繁」、字段修正 errorMessage）。
+  - `backend/.run/`：新增本地辅助 `start-8081.ps1`（git 忽略目录，读 IDE 运行配置环境变量启动验证 jar，不含密钥明文）。
+  - `docs/testing/`：新增 `regression-2026-12-04-v0.10.2.md`。
+- **踩坑记录**：
+  1. **门禁 v1 被同名品牌穿透**：首版「主体词或领域词」门禁下，Bing 对「西瓜 过敏 症状 原因」返回 4 条「西瓜视频」品牌页+1 条植物百科，仅含「西瓜」即放行（验证实测捕获）。收紧为 v2「医学领域词必须 + 主体词或泛类目词」后，该轮 Bing 结果全部被拦 → 审计 FAILED → **博查兜底 SUCCESS**，5 条证据全部为真实西瓜过敏医学科普页。
+  2. **PS 5.1 审计中文解码**：Invoke-RestMethod 以 Latin-1 解码审计响应致检索词断言假 FAIL（39/40），改 curl+UTF-8 文件读取后通过。
+  3. **脚本断言词表与后端文案 mismatch**：限流降级 warning 实为「外部检索请求过于频繁，请稍后再试。」，脚本正则只覆盖「暂不可用|额度」且误用 `.error`（后端字段 `errorMessage`）；DB 取证后端 warning 完整无缺，属脚本缺陷，修正后全绿。
+  4. **博查状态变化**：0.10.0 验证时 403 无余额，本轮实测博查实际返回成功（芒果/西瓜问题均走通），付费兜底链路首次真实验证。
+- **验证（全部真实执行）**：`mvn test` **219/219**（213→217→219）；`verify_general_knowledge.ps1` 最终轮 **40/40 PASS**（8081 运行 0.10.2 jar）。西瓜问题检索词「西瓜 过敏 症状 原因」、证据 5 条全部相关（大众养生网/三知健康/医联媒体/小荷健康等）、回答含红旗分层（呼吸困难/喉头紧缩/全身荨麻疹等→立即 120 或急诊）+ 追问（哪里不舒服/吃了多少）+ 无弱化表述；30s 限流 DENIED 降级 warning 完整。前端无改动（vitest 32/32 维持）。8081 验证进程已核对命令行后停止，8080 IDE 未触碰。明细 `docs/testing/regression-2026-12-04-v0.10.2.md`。
+- **状态**：本地实现与验证完成，**未提交 Git、未部署**（生产仍 0.8.0）；**IDE 8080 需 Rebuild 后重启加载 0.10.2**。已知限制：词表启发式覆盖有限、门禁为关键词级非语义级、Bing 免费源质量不稳定（门禁拦截后自动切换）。
+
+### DEC-039：回答话术信任修复 + 前端工具调用摘要移除（v0.10.3）（2026-12-04）
+
+- **需求（用户实测奶茶场景）**：① 回答底部「工具调用 · PROFILE_ALLERGY 成功 / WEB_SEARCH 成功」摘要行暴露内部机制，要求去掉；② 正文「以下内容综合通用医学知识与外部网页检索（均未经平台知识库审核）」「本回答不包含正式风险等级…以规则引擎结果为准」等内部话术易失用户信任——正文只可自然提及用户过敏档案或权威机构/网站名，生活常识不提来源；③ 把「每次技术改进必须记录档案」写进 SKILL，让 agent 每轮自动遵守。
+- **根因取证（先于修复）**：DB 会话 375 消息 766/768。`AgentOrchestrator.applyGeneralGuards` 对通用/外部回答强制注入来源前缀与「规则引擎」后缀，SSE 还先行推送前缀 delta；消息 768 实际 answerSource=KNOWLEDGE_BASE、仅调 PROFILE_ALLERGY，但模型模仿上一轮被注入的前缀，正文谎称「综合外部网页检索」。前端 `AssistantView.vue` 渲染 toolCalls 摘要行暴露工具名。
+- **构思说明（编码前已确认）**：不引入新依赖。① 后端删前缀注入/SSE 前缀推送/generalPrefix 方法；保留「绝对安全」纠正护栏；仅当回答不含「不构成诊断」且不含「仅供参考」时追加中性免责「以上仅供科普参考，不构成诊断；症状持续或加重请及时就医。」；② `prompts.yml` 加来源纪律（正文禁内部字眼、禁复述历史话术、科普只提机构名、档案可直接说明、常识不提来源），红旗分层/追问/禁弱化/400 字保留；③ 前端删工具摘要行（ConfirmCard 与 warning 合规区保留）；④ SKILL 加 §1c 强制记录要求。合规红线不动：warning 区与证据 EXTERNAL/UNVERIFIED 徽章保留全部合规声明，规则引擎唯一风险权威、riskResult=null、M09 证据唯一、未命中≠安全。
+- **使用的技术与原理**：把「合规声明」与「回答正文」职责分离——正文面向用户信任（自然语言、只提可信来源），合规披露集中在 warning 区与证据徽章（结构化、可审计）；消除注入文本被模型当行文范式模仿的多轮污染源；护栏从「强制注入」改为「缺失才补」的条件式兜底，模型自带免责时不重复。
+- **文件清单（按目录）**：
+  - `backend/src/main/java/com/hnucm/allergy/agent/`：修改 `AgentOrchestrator.java`（删 SSE 前缀推送块与 generalPrefix；applyGeneralGuards 改条件式中性免责）。
+  - `backend/src/main/resources/`：修改 `prompts.yml`（agent 场景 +3 行来源纪律；generalKnowledge 来源纪律段 + 中性结尾）。
+  - `backend/src/test/java/com/hnucm/allergy/agent/`：修改 `AgentOrchestratorTest.java`（2 例断言改为「无内部话术 + 中性免责」；新增 generalAnswerWithOwnDisclaimerGetsNoExtraSuffix）。
+  - `frontend/src/views/`：修改 `AssistantView.vue`（删工具调用摘要行、toolCallsLine 函数、.msg__tools 样式）。
+  - `backend/`：`pom.xml` 版本 0.10.2→**0.10.3**。
+  - `scripts/`：修改 `verify_general_knowledge.ps1`（40→**41 断言**：芒果/SSE 断言改「中性免责 + 无内部话术」，西瓜段加负向断言）。
+  - `backend/.run/`：修改本地辅助 `start-8081.ps1` 默认 jar 为 0.10.3（git 忽略）。
+  - `.trae/skills/project-handover/`：修改 `SKILL.md`（§〇 第 6 条 + §1c 技术改进记录要求（强制）：每次改进后必须同步 DEVELOPMENT_LOG/BUG_TRACKER/CURRENT_CONTEXT/PROJECT_PROGRESS/docs/testing）。
+  - `docs/testing/`：新增 `regression-2026-12-04-v0.10.3.md`。
+- **踩坑记录**：
+  1. **注入文本成为多轮污染源**：强制前缀不仅当轮生硬，还会被模型在后续轮次模仿——消息 768 未走外部检索却自称「综合外部网页检索」。删注入源头 + 提示词「不复述历史话术」双管齐下；历史旧回答仍带前缀，偶发模仿需观察。
+  2. **测试用例误复制**：编辑 AgentOrchestratorTest 时一次 apply_patch 误复制 quotaDenied 用例开头 3 行，已清除，本轮 220/220 验证无残留。
+- **验证（全部真实执行）**：`mvn test` **220/220**；前端 vitest **32/32**、`npm run build` 通过；`mvn package` 产出 0.10.3 jar；`verify_general_knowledge.ps1` **41/41 PASS**（8081 运行 0.10.3 jar）。实测：芒果→EXTERNAL_AUGMENTED（BOCHA SUCCESS）、常见过敏原→LLM_GENERAL 精确科普、鸡蛋窗口外 SUCCESS、西瓜检索词「西瓜 过敏 症状 原因」+ 证据全相关 + 红旗分层；虚构霉素拒答/急症 120 短路/话题门禁均维持。SQL 扫描 message_id>=770 回答正文内部话术命中 **0 条**，warning 列合规声明完整。8081 进程核对命令行后停止，8080 IDE 未触碰。明细 `docs/testing/regression-2026-12-04-v0.10.3.md`。
+- **状态**：本地实现与验证完成，**未提交 Git、未部署**（生产仍 0.8.0）；**IDE 8080 需 Rebuild 后重启加载 0.10.3**。已知限制：合规声明移至 warning 区与证据徽章（刻意保留）；模型偶发模仿历史话术需观察。
+
+### DEC-040：服务器错误排查 + 导航点击震动移除（2026-12-05）
+
+- **需求（用户反馈）**：① IDE 运行的后端访问网站报「服务器错误」，要求定位修复；② 导航栏点击反馈去掉震动；③ 构思前端可丰富方案（仅构思，待用户确认后实施）。
+- **排查取证（服务器错误）**：当前 IDE 后端 PID 1708 于 2026-12-05 13:31 启动（JDK ms-21.0.12.1，classpath `target\classes`），8080；前端 Vite（node PID 40072）实际端口 **5173**（`vite.config.js` 默认值，文档中 5199 为过期信息）。全量真实接口验证约 28 项全部通过：双账号登录、users/me、profiles/7 及子资源、drugs 搜索/registry/详情、allergens、screenings 列表+新建（screeningId=24 MATCHED/HIGH）、advice 生成（adviceId=7 SUCCESS）、family、assistant/status、ai/status、conversations（total=91）与 375/378/384/385 消息回读、agent/tools/audit、agent/chat 三例（成分→KNOWLEDGE_BASE；常见过敏原→LLM_GENERAL 无内部前缀=0.10.3 指纹确认；阿莫西林+profileId7→riskResult HIGH）、SSE stream（meta/delta/done 完整）、rag/status、knowledge/drugs、admin/stats/users/drugs/agent-audit。DB 当日记录全本轮测试且全 SUCCESS。**根因判断**：报错来自 13:31 重启前的旧 IDE 进程（12-04 Maven 重建 0.10.3 后旧 JVM 类过期/混载），用户当日重启已加载 0.10.3，问题消失；本轮未修改后端代码。旧进程报错堆栈未捕获（进程已被替换），复发时需保留 IDE 控制台日志。
+- **构思方案（导航震动）**：根源为 `ledger.css` 的 `@keyframes nav-tap`（translateX ±1.5px 左右抖动）挂在 `.nav__link:active, .admin-nav__link:active`。删除整个 keyframes 块，`:active` 改为 `opacity: 0.72;`——保留轻按视觉反馈但不位移。不引入依赖，不改组件结构；全仓复核无 nav-tap 残留、移动端 tabbar 本无抖动、无 `navigator.vibrate`。
+- **使用的技术与原理**：CSS 按压态反馈从位移动画改为透明度变化，避免布局抖动对医疗工具类界面的干扰；纯样式改动，HMR 即时生效。
+- **文件清单（按目录）**：
+  - `frontend/src/styles/`：修改 `ledger.css`（删 nav-tap keyframes；`:active` 改 opacity 0.72）。
+  - `docs/testing/`：新增 `regression-2026-12-05-nav-tap.md`（服务器错误排查结论 + 接口清单 + BUG-042 回归）。
+  - `docs/project-management/`：DEVELOPMENT_LOG（本条）、BUG_TRACKER（BUG-042 + 变更记录）、CURRENT_CONTEXT（A/I 节 + 修正 5199→5173）、PROJECT_PROGRESS（功能/里程碑表）。
+- **验证（真实执行）**：vitest **32/32**；`npm run build` 通过（2323 modules，30.71s，仅既有大包提示）；5173 dev server HMR 生效。后端版本保持 **0.10.3** 不变（纯前端改动，pom 未动）。
+- **状态**：本地完成并验证，**未提交 Git、未部署**（生产仍 0.8.0）。前端丰富方案已构思待用户确认，未实施。
+
+### DEC-041：前端丰富方案 1/3/4/6 实施（会话搜索导出 + 反应时间线 + 成分关系图 + 骨架屏，2026-12-05）
+
+- **需求（用户确认）**：用户从 DEC-040 构思的前端丰富方案中选定 4 项实施：① 会话搜索与导出；③ 过敏反应时间线；④ 药品成分关系图；⑥ 骨架屏。纯前端改动，不动后端与数据库，后端版本保持 **0.10.3**。
+- **构思方案（按 SKILL §1b 已输出并经用户"先构思 然后完成1 3 4 6"确认）**：
+  1. 会话搜索导出：历史抽屉加标题关键词过滤（computed，大小写不敏感）；导出为 Markdown 文件（Blob + a.download），内容含标题/导出时间/角色+时间+正文/风险摘要（riskTagText）/warning 合规声明/免责脚注；过滤 streaming 与空消息，**不含 toolCalls 内部工具明细**（防项目信息暴露红线）。
+  2. 反应时间线：RecordsView 反应日志块加「列表/时间线」切换；新组件 ReactionTimeline 复用 utils/risk 的 severityMeta/formatDate，severity 色点 HIGH红/MEDIUM琥珀/LOW绿/UNKNOWN灰，编辑删除沿用 openReaction/removeReaction 与 canEdit 权限。
+  3. 成分关系图：DrugDetailView 药品→成分→过敏原三列关系图，ECharts GraphChart（echarts/core tree-shake，仿 AdminStatPie）；数据来自已有接口 `GET /knowledge/ingredients/{id}/allergens`（新增前端 api 封装 listIngredientAllergens）；**只展示 reviewStatus=APPROVED 关联**，活性成分优先取前 10 个成分、每成分前 6 个过敏原（utils/ingredientGraph 纯函数），Promise.allSettled 并行拉取、全部失败降级"仅展示成分"；无 APPROVED 关联提示"未收录已审核关联。未查询到关联不等于安全"；常驻"正式风险以筛查为准"。
+  4. 骨架屏：新组件 SkeletonBlock（variant=lines/table/detail/chat + rows），复用全局 .skeleton__line shimmer 动画；替换 CommonDrugsView 药库加载、DrugDetailView 详情加载、AssistantView 历史消息与历史抽屉加载的文字提示。
+- **使用的技术与原理**：Vue 3 Composition API（computed 过滤、ref 状态）；ECharts 按需注册（GraphChart+TooltipComponent+CanvasRenderer，layout:'none' 手工三列布局避免力导抖动）；Markdown 导出走浏览器 Blob 下载无需后端；骨架屏纯 CSS shimmer。风险权威红线不变：关系图与导出仅整理信息，不产生风险结论。
+- **文件清单（按目录）**：
+  - `frontend/src/utils/`：新增 `conversationExport.js`、`conversationExport.test.js`（4 用例）、`ingredientGraph.js`、`ingredientGraph.test.js`（4 用例）。
+  - `frontend/src/components/`：新增 `ReactionTimeline.vue`、`ReactionTimeline.test.js`（3 用例）、`IngredientGraph.vue`、`SkeletonBlock.vue`。
+  - `frontend/src/api/`：修改 `index.js`（新增 listIngredientAllergens）。
+  - `frontend/src/views/`：修改 `AssistantView.vue`（导出按钮/历史搜索/骨架屏 + exportConversation/filteredConversations/loadingConversations）、`RecordsView.vue`（视图切换 + ReactionTimeline 接入）、`DrugDetailView.vue`（IngredientGraph 接入 + loadRelations + 骨架屏）、`CommonDrugsView.vue`（表格骨架屏）。
+  - `docs/testing/`：新增 `regression-2026-12-05-frontend-enhancements.md`。
+  - `docs/project-management/`：DEVELOPMENT_LOG（本条）、BUG_TRACKER（变更记录）、CURRENT_CONTEXT（A/I 节）、PROJECT_PROGRESS（功能/里程碑表）。
+- **踩坑记录**：① 分段编辑 Vue 大文件时模板先行引用了未定义的组件/函数（SkeletonBlock/historyKeyword 等），中间态无法编译，须在同一轮内补全 script 后再构建验证；② 全局 `.skeleton__line` 是 span 行内元素且 nth-child 有缩宽规则，SkeletonBlock 内需要 scoped 覆盖为块级/等宽才能成形。
+- **验证（真实执行）**：前端 vitest **43/43**（基线 32 + 新增 11：conversationExport 4、ingredientGraph 4、ReactionTimeline 3）；`npm run build` 通过（2331 modules，27.32s，仅既有大包提示）；5173 dev server HMR 生效。后端未改动，pom 不动，版本保持 0.10.3。
+- **状态**：本地实现与验证完成，**未提交 Git、未部署**（生产仍 0.8.0）。已知限制：未做浏览器端人工实测（仅单测+构建验证），ECharts 关系图与导出下载的页面实际表现待用户浏览器确认；关系图仅覆盖已有 APPROVED 关联数据，数据缺乏时显示空态提示。
+
+### DEC-042：全站页面标题说明性小字移除（2026-12-05）
+
+- **需求（用户反馈，附用药记录页截图）**：把每个页面主标题下的说明性小字删除（示例「这次用药，后来怎么样了」下方的副文）。纯前端文案删除，不动逻辑、接口与后端（保持 **0.10.3**）。
+- **构思方案**：全仓扫描定位同类文案，共 12 处标题副文 + 2 处侧栏说明：① 用户端 6 页——SearchView lede-sub、RecordsView rec-sub、CommonDrugsView lede-sub、DrugDetailView lede-sub、AssistantView 页头 p 与首页 home__desc、LoginView login-sub；② 管理端 6 页 admin-sub（Overview/Drugs/Users/Rules/Reference/Medications）；③ RecordsView 侧栏「复诊摘要」功能说明与「统计窗口为最近 90 天…」注释（截图中标出的同类小字）。同时删除随之失效的 scoped/全局死样式（.lede-sub/.rec-sub/.side-body/.login-sub 含媒体查询/.home__desc/admin.css .admin-sub）。
+- **刻意保留（红线核对）**：ConsentView 同意书法定告知文案（个保法单独同意说明）、各处空态提示（如「还没有用药记录」）、只读共享提示、CandidatesView 规格选择安全提示、SearchView 输入 hint、ResultView 与助手的合规免责/「未命中不等于安全」文案、eyebrow 与数据 meta 行。删除的均为描述应用功能/机制的装饰性文案，无合规信息损失；「复诊摘要」按钮实际不含身份信息的行为不变。
+- **使用的技术与原理**：仅删除 Vue 模板段落与对应 CSS 规则，无组件结构与逻辑改动；HMR 即时生效。
+- **文件清单（按目录）**：
+  - `frontend/src/views/`：修改 SearchView、RecordsView、CommonDrugsView、DrugDetailView、AssistantView、LoginView（删标题副文/侧栏说明 + 死样式）。
+  - `frontend/src/views/admin/`：修改 AdminOverviewView、AdminDrugsView、AdminUsersView、AdminRulesView、AdminReferenceView、AdminMedicationsView（删 admin-sub）。
+  - `frontend/src/styles/`：修改 admin.css（删 .admin-sub）。
+  - `docs/testing/`：新增 `regression-2026-12-05-copy-cleanup.md`。
+  - `docs/project-management/`：DEVELOPMENT_LOG（本条）、BUG_TRACKER（变更记录）、CURRENT_CONTEXT（A/I 节）、PROJECT_PROGRESS（功能/里程碑表）。
+- **验证（真实执行）**：rg 全仓复核 lede-sub/rec-sub/admin-sub/login-sub/home__desc/side-body 残留 **0 处**；vitest **43/43**；`npm run build` 通过（2331 modules，30.75s，各视图 CSS 体积下降，仅既有大包提示）；5173 HMR 生效。后端未改动。
+- **状态**：本地完成并验证，**未提交 Git、未部署**（生产仍 0.8.0）。已知限制：未做浏览器人工实测，页面留白观感待用户确认。
+
+### DEC-043：AI 助手身份净化 + 管理端对话审计与定期清理（2026-12-05）
+
+- **需求（用户反馈，附助手回答截图）**：① 删除用户端每次对话的「通用知识 · 未审核」等来源徽章与「本题无知识库证据…」琥珀提示框，warning 中「未经平台知识库审核/外部网页检索/额度」等内部话术不再展示，让助手符合面向普通用户的身份定位；② 管理端新增用户与 AI 助手的对话记录页，调用检索工具时须标注检索了哪些知识，数据存云数据库（MySQL），定期自动清理。
+- **构思方案（经用户确认）**：用户端只做展示层净化，answerSource/evidence/审核状态等审计字段照常落库；红线保留——基础免责、「本次未调用正式风险筛查服务…」、「知识库证据不足：未命中不等于安全。」、注入/确定性规则提示、RiskResultCard、证据列表及单条来源「未审核」小标。管理端复用既有三表（ai_conversation / ai_conversation_message / ai_tool_call_log），**无表结构变更、无新迁移**：新只读审计接口（会话分页含用户名、消息回读含证据/工具/来源/完整 warning、工具审计含检索词）+ 前端「对话审计」页（菜单 07）+ Spring `@Scheduled` 每日 03:30 清理超期数据（默认保留 90 天，`app.audit.*` 可配置）+ 管理员手动清理接口。
+- **使用的技术与原理**：后端 Spring Boot `@EnableScheduling` + cron 定时任务按 created_at/updated_at 删除超期三表数据（保留天数 clamp≥1）；审计接口走 `/api/admin/ai/**`（安全配置已限定 ADMIN 角色）；MyBatis-Plus 分页 + 用户名 join；JSON 快照列（evidence/citations/tool_calls/risk_result）用 ObjectMapper 反序列化回读。前端新增 `utils/warningText.js` sanitizeWarning 对历史旧 warning 做固定整句过滤（6 类旧话术 + 个人限额 `\d+ 次/日` 正则），新消息后端源头已不再产生这些话术。
+- **文件清单（按目录）**：
+  - `backend/src/main/java/com/hnucm/allergy/agent/`：修改 `AgentOrchestrator.java`（删 webNote/Prepared.webSearchNote/buildWarning 未审核与外部检索话术拼接）；新增 `AdminConversationService.java`、`AdminConversationController.java`（conversations/messages/tools/audit-policy/cleanup 五接口）、`AiAuditCleanupService.java`（@Scheduled + 可配置保留策略）。
+  - `backend/src/main/java/com/hnucm/allergy/`：修改 `AllergyApplication.java`（@EnableScheduling）。
+  - `backend/src/main/resources/`：修改 `application.yml`（app.audit.retention-days/cleanup-enabled/cleanup-cron，环境变量 AI_AUDIT_*）。
+  - `backend/`：修改 `pom.xml`（0.10.3→**0.10.4**）；`.run/start-8081.ps1`（git 忽略，默认 jar 改 0.10.4）。
+  - `backend/src/test/java/com/hnucm/allergy/`：修改 `agent/AgentOrchestratorTest.java`（4 处 warning 断言改 doesNotContain）；新增 `agent/AiAuditCleanupServiceTest.java`（5 例）、`agent/AdminConversationServiceTest.java`（5 例）、`admin/AdminConversationAccessControlTest.java`（3 例：401/403/200）。
+  - `frontend/src/utils/`：新增 `warningText.js` + `warningText.test.js`（5 例）。
+  - `frontend/src/views/`：修改 `AssistantView.vue`（删来源徽章/SOURCE_LABELS/样式，warning 经 sanitizeWarning）；新增 `admin/AdminConversationsView.vue`（过滤分页 + 抽屉详情：消息/证据「检索到的知识」/工具 chips 含检索词/完整 warning + 手动清理）。
+  - `frontend/src/components/assistant/`：修改 `EvidencePanel.vue`（删琥珀提示框与 answerSource prop）及其 test.js（改断言不渲染）。
+  - `frontend/src/`：修改 `router/index.js`（admin conversations 路由）、`components/AdminLayout.vue`（菜单 07 对话审计）、`api/index.js`（5 个 admin 审计 API）。
+  - `scripts/`：新增 `verify_admin_ai_audit.ps1`（真实接口验证 33 断言）。
+  - `docs/testing/`：新增 `regression-2026-12-05-admin-ai-audit.md`。
+  - `docs/project-management/`：DEVELOPMENT_LOG（本条）、BUG_TRACKER（变更记录）、CURRENT_CONTEXT（A/B/I 节）、PROJECT_PROGRESS（功能/里程碑表）。
+- **踩坑记录**：① **mvn 不在 PATH**（login shell 也没有），命令行构建须用 IDEA 内置 Maven：`$env:JAVA_HOME="C:\Users\tom\.jdks\ms-17.0.19"; $env:Path="$env:JAVA_HOME\bin;$env:Path"` 后在 backend 目录 `& "D:\java\ide\IntelliJ IDEA 2026.2.1\plugins\maven-plugin\lib\maven3\bin\mvn.cmd" -q test`；② KNOWLEDGE_SEARCH 审计参数字段是 `question` 而非 WEB_SEARCH 的 `query`——验证脚本首轮 32/33（检索词断言取错字段），前端 toolQuery 解析同样漏了 question 会退化显示原始 JSON，两处同步补上后 33/33；③ PS 5.1 中含中文的 .ps1 必须带 UTF-8 BOM 才能正确执行（apply_patch 产出无 BOM，需机械补写 BOM）。
+- **验证（真实执行）**：后端 `mvn -q test` **233/233**（基线 220 + 新增 13）；前端 vitest **48/48**（基线 43 + warningText 5）、`npm run build` 通过；`mvn -q -DskipTests package` 产出 `allergy-platform-0.10.4.jar`。8081 真实接口 `scripts/verify_admin_ai_audit.ps1` **33/33 PASS**：管理员/普通用户登录、audit-policy 90 天/开启、未登录 401、普通用户访问审计与清理均 403、芒果科普 warning 无未审核/外部检索/限额话术且保留免责与「未命中不等于安全」、审计列表 username 过滤、消息回读 answerSource/warning/证据条数/工具摘要与实时回答一致、KNOWLEDGE_SEARCH 检索词「芒果有哪些过敏原」留痕、手动清理 cutoff=2026-09-06（90 天前）删除 0 条且近期会话/消息完好。测试会话 391/392 已软删除；8081 进程核对命令行后停止。
+- **状态**：本地实现与验证完成，**未提交 Git、未部署**（生产仍 0.8.0）。已知限制：① 定时清理的 cron 触发未在真实环境等到 03:30 验证（清理逻辑经手动接口与单测覆盖）；② 管理端审计页未做浏览器人工实测（接口层已全量验证）；③ 验证时 8080/5173 均未运行，IDE 需 Rebuild 后重启加载 0.10.4。
+
+### DEC-044：知识库数据丰富 + 药品图片补齐 + 权威规则批量审核（2026-12-05）
+
+- **需求（用户提供新博查 Key 授权爬取核验）**：系统很多药品没有图片、常见科普知识未存储导致「常见过敏原有哪些」等简单问题答不出；要求丰富审核过的 RAG 科普知识、知识图谱（成分/规则）与药品基础信息。用户明确调整：**有权威证明的直接审核通过**（不必全部留 PENDING）。Key 仅存 `backend/.run/dec044.env.json`（git 忽略），不入仓库/文档/日志。
+- **构思方案（经用户确认）**：纯数据丰富，不改业务代码、无表结构变更（后端保持 **0.10.4**）。① 盘点 139 药中缺成分的 117 药与 39 个无图药；② 复方组成用博查多源核验（证据落盘），新建缺失成分与药-成分关联；③ 规则按证据分级——DIRECT 类教科书级药理分类（青霉素/头孢/NSAID/喹诺酮/大环内酯等）直接 APPROVED，含糊 CROSS/RELATED 留 PENDING；④ 依据公开权威资料（中国药典2020、WHO/IUIS、WAO、EAACI/NIAID、中华医学会变态反应学分会共识）**平台整理撰写** 15 篇过敏科普（不复制来源正文），走 RAG 上传+审核入库；⑤ 图片用 NLM DailyMed 公开 REST API 按药名+剂型匹配下载标签图（350ms 限速，前端既有「非本药实拍」免责标注）。
+- **使用的技术与原理**：Node 24 原生 fetch 走管理端 API（幂等脚本，失败可重跑）；RAG 上传 multipart rawText 免文件、审核 PUT review；图片匹配 v1 按 baseKey（去盐/去剂型）+剂型关键词打分，顺势疗法药宽松 contains；修正脚本 v2 改「括号内活性成分单一判定 + 排除 NON- 前缀陷阱」；SQL 仅更新 `drug.image_url`。风险权威红线不变：PENDING 不进风险判定，规则引擎唯一权威。
+- **文件清单（按目录）**：
+  - `scripts/`：新增 `_dec044_plan.json`（87 成分/201 关联/60 批准/18 新规则/15 科普/39 图片目标）、`enrich_knowledge_2026.mjs`、`dec044_knowledge_source.sql`、`knowledge-2026/01~15-*.txt`（15 篇科普原文）、`fetch_images_dec044.mjs`、`fix_images_dec044.mjs`（drug 9 误配修正 + drug 3 胶囊重抓）、`verify_dec044_search.mjs`、`verify_dec044_agent.mjs`；执行产物 `_dec044_enrich_result.json`、`_dec044_bocha_results.json`、`_dec044_bocha_digest.txt`、`_dec044_image_manifest.json`、`_dec044_image_updates.sql`、`_dec044_counts.txt`、`_dec044_rag_eval_results.json`、`_dec044_search_check.json`、`_dec044_agent_check.json`。
+  - `frontend/public/img/drugs/`：新增 **38 张 jpg**（DailyMed 标签图，静态资源，源码未改）。
+  - `docs/testing/`：新增 `regression-2026-12-05-knowledge-enrichment.md`。
+  - `docs/project-management/`：DEVELOPMENT_LOG（本条）、BUG_TRACKER（BUG-043 + 变更记录）、CURRENT_CONTEXT（头部/A/H/I 节）、PROJECT_PROGRESS（功能/更新记录）。
+- **数据结果（真实执行，失败 0）**：成分 **203→290**（+87）、药-成分关联 **19→220**（+201，有成分药 133/139）、规则 APPROVED **3→78**（60 既有批准 + 15 新建批准）、PENDING **10**（7 旧 + 3 新：水杨酸 RELATED、格列吡嗪/格列美脲 CROSS）、RAG APPROVED 文档 **101→116**（+15 科普）、分段 **1185→1230**、知识来源 **160**（+source 163 科普汇编 MANUAL_REVIEW）；**drug 146 开塞露数据缺陷修复**（BUG-043：适应症/用法误存英文滴眼液文本 → 博查多源核验后甘油灌肠内容 + 甘油 ACTIVE 52.8-58.3%w/w 关联）；图片 39 目标 → **38 成功 / 1 未匹配**（drug 211），`drug.image_url` 分布 **jpg 101 / svg 37 / 无图 1**。
+- **踩坑记录**：① 宽松 contains 匹配把「NON-ASPIRIN（对乙酰氨基酚）」误配给 ASPIRIN 81 MG（drug 9）——成分名子串陷阱，修正脚本按活性成分单一判定+排除 NON- 前缀重抓，并人工看图核实；② drug 3 布洛芬缓释胶囊首轮 100 候选无一匹配（剂型过滤过严），按 CAPSULE 剂型定向重抓成功；③ PS 5.1 中文 SQL 输出需 `Out-File -Encoding utf8` 再读，直接管道会乱码。
+- **验证（真实执行）**：RAG 固定测试集 `evaluate_rag.ps1` **20/20**（Recall@5=1.0、MRR=1.0、P95=744ms，无回归）；新科普检索 `verify_dec044_search.mjs` **5/5**（常见过敏原/芒果/牛奶vs乳糖/急救/口腔过敏综合征全部命中新文档）；Agent 端到端 `verify_dec044_agent.mjs` **9/9**——「常见过敏原有哪些」「芒果有哪些过敏原」均 **KNOWLEDGE_BASE**（不再拒答/走外部增强）、青霉素档案→阿莫西林仍 MATCHED/HIGH、**青霉素V钾片命中新批准规则 MATCHED/HIGH**（screeningId 26）；图片 5173 访问 HTTP 200、drug 3/9 人工看图核实。测试会话 394/395 已删除。
+- **状态**：本地数据丰富完成并验证，**未提交 Git、未部署**（生产仍 0.8.0，不含本轮数据）。已知限制：① 6 个顺势疗法 US 药（200/201/210/211/215/226）无成分/规则映射（无标准过敏原映射依据），211 也无图；② 37 个中文药仍 SVG 占位图；③ 10 条含糊 CROSS/RELATED 规则留 PENDING 待人工审核；④ `verify_general_knowledge.ps1` 的芒果/常见过敏原旧断言（预期 LLM_GENERAL）因科普入库改走 KNOWLEDGE_BASE，属预期改善，脚本待下轮同步；⑤ 未做浏览器人工实测。
+
+### DEC-045：国内药品占位图与缺失字段补全（博查付费搜索 + openFDA，2026-12-05）
+
+- **需求（用户授权付费搜索）**：国内药品很多使用占位图，要求用付费搜索引擎补全所有未填和使用占位的字段（包括图片），并更新记录 AI 助手 RAG 知识库的 md 文档。延续 DEC-044 授权「有权威证明的直接审核通过」。博查 Key 仍仅存 `backend/.run/dec044.env.json`（git 忽略），不入仓库/文档/日志。
+- **构思方案（经用户确认）**：数据丰富为主 + 一处前端小修，后端保持 **0.10.4**、无表结构变更。① 中文占位药走博查图片搜索抓公开商品图，下载到 `frontend/public/img/drugs/cn-{id}.jpg`，**每张人工看图复核**（厂商/批准文号/剂型必须与 DB 一致），判错删文件保留占位；② CN 药 1/2/3/184 五说明书字段+英文名依博查多源证据补全（179 补英文名；184 限定优泌林R 常规型，可静注是 R 特性）；③ 36 个 US 药按 openFDA 标签只补空字段（厂商归一化匹配才采用；顺势疗法药加「FDA 未评估疗效」声明；OTC 无禁忌段用 Warnings 段加前缀；规格仅单一剂量时填）；④ 4 篇 CN 说明书走 RAG 上传+审核（sourceId=29，DRUG_LABEL，version 2.0）；⑤ 前端图片来源标注按 cn- 前缀区分博查/DailyMed/占位（BUG-044）。
+- **使用的技术与原理**：Node 24 原生 fetch（博查图片搜索 API + openFDA drug/label API + 管理端 API），幂等脚本只补空字段、RAG 按标题去重可重跑；图片判定以人工看图为准（manifest ok:true 不等于正确），来源 URL 落盘可追溯；SQL 仅更新 `drug.image_url`。医疗红线：证据缺失一律留空登记限制，不编造；规则引擎风险权威不变。
+- **文件清单（按目录）**：
+  - `scripts/`：新增 `dec045_bocha_image_probe.mjs`、`dec045_fetch_cn_images.mjs`、`dec045_text_probe.mjs`、`dec045_openfda_probe.mjs`、`enrich_drugs_dec045.mjs`、`_dec045_finalize_images.mjs`、`_dec045_openfda_fix.mjs`、`dec045-labels/drug1-amoxicillin.md` 等 4 篇说明书；执行产物 `_dec045_image_manifest.json`（27 ok / 11 判错，含来源 URL）、`_dec045_image_updates.sql`（已执行）、`_dec045_text_digest.txt`、`_dec045_storage_digest.txt`、`_dec045_openfda_evidence.json`、`_dec045_openfda_fix.json`（drug 6/211 品牌错配修正）、`_dec045_enrich_result.json`（失败 0）。
+  - `frontend/public/img/drugs/`：新增 **27 张 cn-*.jpg**（博查公开商品图，人工复核）。
+  - `frontend/src/views/`：`DrugDetailView.vue`（imgSourceNote computed 三态来源标注；api-note 条件改 `startsWith('openFDA')`，BUG-044）。
+  - `docs/ai-assistant/`：AI_RAG_DESIGN.md（§4.6/§7/§15 计数 120 文档/1245 分段/160 来源）、AI_ASSISTANT_HANDOVER.md（数据规模行）、AI_GENERAL_KNOWLEDGE_DESIGN.md（背景计数注明已扩充）。
+  - `docs/testing/`：新增 `regression-2026-12-05-cn-drug-enrichment.md`。
+  - `docs/project-management/`：DEVELOPMENT_LOG（本条）、BUG_TRACKER（BUG-044 + 变更记录）、CURRENT_CONTEXT、PROJECT_PROGRESS。
+- **数据结果（真实执行，失败 0）**：图片 38 目标 → **27 张写库 / 11 判错保留占位**，`drug.image_url` 分布 **jpg 128 / svg 10 / 无图 1**（211）；139 药英文名/用法用量/适应症/禁忌空字段全部 **归零**；不良反应空 **31**、贮藏空 **27**（OTC 标签无对应段落，不编造）、规格空 **18**（多成分/无单剂量）；RAG APPROVED 文档 **116→120**（+4 说明书）、分段 **1230→1245**、来源 **160**。
+- **踩坑记录**：① 博查图搜索返回大量**厂商错配图**（134 赤峰赛特莱≠东北制药、179 南昌济生≠江西民济、190 广东恒健≠北京益民）与**非药品图**（148 保健食品、149 招标广告），必须逐张人工看图核对厂商/批准文号，机器 manifest 成功不等于正确；② 151 藿香正气**水剂含酒精 vs 口服液不含酒精**是医疗关键差异，选图必须对上 DB 剂型与批准文号；③ openFDA 首轮 drug 6/211 证据品牌错配，重查修正后才写库；④ 前端 `endsWith('.jpg')` 一律标 DailyMed 会把博查图错标（BUG-044），来源标注必须跟图片实际出处走；⑤ `labelVersion` 存量值为 `'openFDA:fetch'`，全等比较 `'openFDA'` 导致提示永不显示。
+- **验证（真实执行）**：RAG 固定测试集 `evaluate_rag.ps1` **20/20**（Recall@5=1.0、MRR=1.0、P95=793ms、Max=799ms，无回归）；前端 vitest **48/48**、`npm run build` 通过；5173 访问 cn-101.jpg / cn-151.jpg 均 HTTP 200；DB 计数核对 cn 图 27 与本地文件一一对应、jpg 128/svg 10/无图 1、RAG 120/1245/160。后端零代码改动，`mvn test` 未重跑（沿用 233/233 基线）。
+- **状态**：本地补全完成并验证，**未提交 Git、未部署**（生产仍 0.8.0，不含本轮数据）。已知限制：① 11 药无可靠图保留占位（111/134/148/149/179/184/190/191/195/198/211，其中 191/195 为 DB 演示厂商组合市场不存在）；② 不良反应 31 / 贮藏 27 / 规格 18 空字段属证据缺失，登记不编造；③ US 药批准文号全库约定 NULL；④ 顺势疗法药无 FDA 疗效评估（文本已加声明）；⑤ 博查商品图为公开网络图非实拍，前端已标注「仅供参考」；⑥ 未做浏览器人工实测。
+
+### DEC-046：RAG 已知限制优化构思 + 手绘风格 ER 图（2026-12-06）
+
+- **需求**：① 针对 `AI_RAG_DESIGN.md` §15 六条已知限制做优化构思分析（只构思不实施）；② 参考用户手绘 `C:/Users/tom/Documents/未命名绘图 (1).drawio` 的 Chen 记法风格，**必须使用 `D:\draw` 的 draw.io 工具**绘制本项目 ER 图。
+- **构思方案（§1b 已先行输出）**：六条限制逐条给方向——语义 Embedding 走已有 OpenAI 兼容配置零代码接 BGE-M3 API（自部署 TEI 需 2GB+ 内存，生产 1.8GB 放不下）；测试集扩到 50–100 条分层独立金标（hold-out 冻结防过拟合，覆盖 DEC-044/045 新内容）；BM25 启动预热 + 单文档增量（独立索引服务当前 1245 分段规模属过度设计暂缓）；冲突检测扩剂量/禁忌/版本维度但**仍是提示非裁决**；扫描 PDF 走 PaddleOCR 分支标低置信人工审核不放松；k6 并发压测开发机为主不虚构数据。优先级 P1=Embedding+测试集、P2=预热+压测、P3=冲突扩展+OCR。
+- **使用的技术与原理**：Node 24 脚本 `scripts/draw_er_diagram.mjs` 程序化生成 draw.io mxGraph XML（复用参考文件样式串：实体 `rounded=0` 120x60、菱形 `rhombus` 80x80、`endArrow=none` 直线边 + exitX/entryX 锚点、edgeLabel 1/N 基数），按真实外键（`information_schema.KEY_COLUMN_USAGE` 核对）分三页布局；导出用 draw.io CLI `& "D:\draw\draw.io\draw.io.exe" -x -f png -s 2 -p <页码> --no-sandbox -o <out> <in>`（**新版页码从 1 开始**，-p 0 报 Invalid page index；GPUCache 报错无害）。
+- **文件清单（按目录）**：
+  - `scripts/`：新增 `draw_er_diagram.mjs`（ER 图生成器，可重跑）。
+  - `docs/design/`：新增 `ER_DIAGRAM.drawio`（三页：核心业务 12 实体/14 菱形、知识图谱 16 实体/16 菱形、AI 助手与 RAG 15 实体/9 菱形，含标题/图例/中英表名对照/省略外键注释）+ 三页 PNG `er-page1-core.png`、`er-page2-knowledge.png`、`er-page3-ai-rag.png`。
+  - `docs/ai-assistant/`：新增 `AI_RAG_OPTIMIZATION_PLAN.md`（六条优化构思 + 优先级 + 数据事实，标注未实施）。
+  - `docs/project-management/`：DEVELOPMENT_LOG（本条）、BUG_TRACKER（变更记录，无新 BUG 编号）、CURRENT_CONTEXT（头部/A/B/I/L 节）、PROJECT_PROGRESS（功能/更新记录）。
+- **数据事实核对**：实际业务表 **37 张**（V008 新增 `ai_web_search_usage` 后），历史文档口径 36 张，本轮在 CURRENT_CONTEXT §B/§L 更正；drug 无 category 列（drug_category 仅被 ingredient_category 引用）、两个 schema_version 表无外键、`ai_rag_document.previous_document_id` 自引用版本链，ER 图均按真实结构绘制。
+- **验证（真实执行）**：三页 PNG 经 draw.io CLI 导出后逐张目检通过（无穿框/无交叉线/1/N 标签齐全；第三页曾收紧布局后重导复检）。**本轮纯文档/设计交付，业务代码零改动，无新 BUG 编号，不需回归测试**（`mvn test`/vitest 沿用 233/233、48/48 基线）。
+- **状态**：构思文档与 ER 图交付完成；优化方案**均未实施**（实施前需按 SKILL §1b 再确认）。**未提交 Git、未部署**（生产仍 0.8.0，后端本地保持 0.10.4）。
+
+### DEC-047：RAG 六项优化实施（2026-12-06）
+
+- **需求**：按 `docs/ai-assistant/AI_RAG_OPTIMIZATION_PLAN.md`（DEC-046）对 §15 六条已知限制**综合选择每项最优方案实施**，先构思再动工，同步更新工作/进度/AI 助手文档。
+- **构思方案（§1b 已先行输出并经用户确认）**：① 语义 Embedding 选 1A 远程 API（零代码改动，交付一键启用脚本，待 Key）；② 60 条分层独立金标 v2（9 类别，冻结）+ 评测脚本分类别报表与负向断言；③ BM25 启动预热 3A（异步构建 + 原子替换）；④ 冲突检测保守第一步（来源权威分级 + 日期 + 版本提示，仍非裁决；剂量/禁忌维度暂缓防多规格误报）；⑤ 扫描 PDF 外部 OCR 命令分支（PaddleOCR 脚本，默认关闭，产物标记人工审核不放松）；⑥ k6 三场景梯度压测（开发机，不虚构数据）。
+- **使用的技术与原理**：Spring `ApplicationReadyEvent` 异步预热（检索期间索引不可变，引用原子替换）；BM25 中文二元组 + 实体加权不变；RRF 融合不变；外部 OCR 走 `ProcessBuilder`（`{file}` 占位、stdout 重定向临时文件防管道死锁、超时 destroyForcibly）；k6 ramping-vus（SSE 用 http.post 读完整流验证收束，选 KB 内问题避免消耗外部搜索配额）；PowerShell 采样 java RSS + MySQL Threads_connected。
+- **文件清单（按目录）**：
+  - `backend/src/main/java/com/hnucm/allergy/rag/`：`document/PdfDocumentParser.java`（重写：构造注入 RagProperties，parseDetailed OCR 分支）、`document/DocumentParseService.java`（+parseWithOutcome）、`document/RagDocumentService.java`（upload 用 parseWithOutcome，ocrApplied 时 metadataJson 加 ocr/ocrNote + log.warn）、`query/ConflictDetector.java`（Polarity 持 DocumentHit，+sourceProfile/authorityLabel/dateLabel/multiVersionNote）、`retrieval/Bm25Retriever.java` 与 `RagIndexWarmupListener.java`（预热）、`RagProperties.java`（+warmupEnabled/ocr 段）。
+  - `backend/src/main/resources/application.yml`：app.rag +warmup-enabled（RAG_WARMUP_ENABLED:true）+ocr 段（RAG_OCR_ENABLED/COMMAND/TIMEOUT_MS/MIN_CHARS_PER_PAGE）。
+  - `backend/pom.xml`：0.10.4→**0.10.5**。
+  - `backend/src/test/java/`：新增 `Bm25RetrieverWarmupTest`（3）、`RagIndexWarmupListenerTest`（3）、`PdfDocumentParserTest`（5，stub 命令跨平台）；`ConflictDetectorTest` +3。
+  - `scripts/`：`enable_semantic_embedding.ps1`（一键启用语义 Embedding）、`ocr_pdf.py`（PaddleOCR 3.x/2.x 封装）、`loadtest/k6_rag.js`、`loadtest/run_loadtest.ps1`；`evaluate_rag.ps1`（+forbiddenTerms/byCategory）。
+  - `docs/ai-assistant/test-data/`：`rag_testset_v2.json`（60 条）、`rag_eval_results_v2.json`、`loadtest/k6-summary-20261206-004800.json`、`loadtest/resource-20261206-004800.csv`。
+  - `docs/`：AI_RAG_OPTIMIZATION_PLAN（§9 实施状态）、AI_RAG_DESIGN（§15 更新）、AI_ASSISTANT_HANDOVER（基线增量更新）、四份管理文档、`docs/testing/regression-2026-12-06-rag-optimization.md`。
+- **踩坑记录**：
+  - k6 zip 下载：`Invoke-WebRequest` 从 GitHub 拉取中途网络停滞（18.9MB 处长时间无进展且文件锁死），结束进程后改 `curl.exe -L -C - --retry-all-errors` 断点续传成功；PS 5.1 `Expand-Archive` 正常。教训：大文件下载优先 curl 断点续传。
+  - `run_loadtest.ps1` 首版 `-ArgumentList $a, (Resolve-Path $x).Path + "y", $b` 中 `+` 被解析为独立参数（Cannot bind parameter 'InitializationScript'），字符串拼接必须整体加括号。
+  - v2 五个失败用例均为**真实检索缺陷而非标注错**（DB 逐条取证）：单字「虾」被 KnowledgeDictionary matchKey<2 守卫过滤（刻意防误命中，不放松）；doc168 无「桃子」二元组；库外药名通用词（用法用量/不良反应/注射液）BM25 高分误召回且 topScore≥0.30 不判 insufficient。曾考虑「无实体→insufficient」守卫，会误伤「常见过敏原有哪些」科普（DEC-037 修复过的行为），**放弃 hack**，如实登记 BUG-045/046。
+- **验证（真实执行）**：`mvn test` **247/247**（43 类，+14）；打包 0.10.5 于 8081 运行；v1 回归 **20/20**（Recall@5=1.0、MRR=1.0、**P95 793→286ms**，预热生效）；v2 **55/60**（Recall@5=0.96、MRR=0.8807、P95=156ms，分类别报表见回归记录）；k6 压测 **exit=0 全阈值通过**（checks 3826/3826、失败请求 0/1940、drug p95=16ms、rag p95=119ms、SSE p95=3.37s 零错误、1939 迭代 0 中断、RSS 峰值 913MB、MySQL 连接稳定 11）。明细 `docs/testing/regression-2026-12-06-rag-optimization.md`。
+- **状态**：②③④（第一步）⑥ 完成并实测；① 脚本就绪**待 Embedding Key**；⑤ 接口就绪**待 Python 3.10–3.12 环境**（默认关闭，现网行为不变）。新登记 BUG-045（P2）/BUG-046（P3）待处理。**未提交 Git、未部署**（生产仍 0.8.0；IDE 8080 需 Rebuild 重启加载 0.10.5）。
+
+### DEC-048：后端启动时序竞态修复 + 开发就绪自检（2026-12-06）
+
+- **需求**：用户实测 IDE（后端 8080）+ VSCode（前端 5173）启动系统后，登录提示「无法连接服务器：请确认后端服务已启动」，**已出现多次且 BUG_TRACKER 未登记**，要求定位修复并登记。
+- **取证（真实执行）**：8080 = IDE 后端 PID 51872（classpath `backend/target/classes` 即 0.10.5 代码，JDK 21 ms-21.0.12.1，**00:59:53 启动完成**）；5173 = vite PID 44124（01:00 启动，绑定 `::` 双栈，无第二实例）。直连 `/actuator/health` **200 UP**；经 5173 代理登录 user/123456 **200 返回 token**（127.0.0.1 与 localhost 双通）。**根因 = 启动时序竞态**：前端秒级就绪、Spring Boot 冷启动数十秒，窗口内登录被 Vite 代理拒连（500 纯文本/无响应）即报错；非代码回归，与 DEC-037（旧进程）/DEC-040（旧类混载）根因不同。登记 **BUG-047（P3）**。
+- **修复方案与技术原理**：纯前端 + 脚本，后端零改动。`http.js` 响应拦截器改 async：仅对**连接级失败**（无响应 / 502 / ≥500 且 data 非对象，即代理 500 纯文本）触发 `waitForBackend()`——用可注入 probe 轮询 GET `/api/auth/login`（permitAll；实测后端将 405 经全局异常处理器包装为 `application/json {"code":50001,...}`，返回 JSON 对象即判后端就绪），最多 **20 次×1.5s≈30s**（初版 8 次≈12s，第二轮复发证明不足后增强）；就绪后 `http.request(config)` 重试一次（`_backendRetried` 防循环）。**ECONNABORTED 超时与真实后端 JSON 500 不重试**（避免重复提交与掩盖业务错误）。等待期间 ElMessage.info「后端服务尚未就绪，正在等待启动…」仅提示一次；最终失败文案改「无法连接服务器：请确认 IDE 后端已启动完成（http://127.0.0.1:8080）」。
+- **文件清单（按目录）**：
+  - `frontend/src/api/`：`http.js`（backendWait 导出 + isBackendUnreachable + 等待重试拦截器）、`http.test.js`（+5 单测：vi.mock element-plus 与 stores/auth，http.defaults.adapter 注入故障，beforeEach 设 attempts=3/intervalMs=1 加速，afterEach 还原）。
+  - `scripts/`：新增 `check_dev_ready.ps1`（8080 健康 + 5173 监听 + 代理登录三段自检）。
+  - `docs/testing/`：新增 `regression-2026-12-06-backend-startup-race.md`（取证时间线/修复/验证/已知限制）。
+  - `docs/project-management/`：BUG_TRACKER（BUG-047 + 变更记录）、DEVELOPMENT_LOG（本条）、CURRENT_CONTEXT（头部/A/B/I 节）、PROJECT_PROGRESS（功能/更新记录）。
+- **踩坑记录**：① PS 5.1 读无 BOM UTF-8 脚本按 GBK 解析中文乱码报错，必须 `[IO.File]::WriteAllText($path,$text,[Text.UTF8Encoding]::new($true))` 重编码为 **UTF-8 BOM**；② 函数内裸字符串输出会被返回值管道吞掉，Test-Port 内改用 `Write-Host`。
+- **验证（真实执行）**：vitest **53/53**（10 文件，基线 48+5）；`npm run build` 通过（32.11s）；真实链路 `/actuator/health` 200 UP、经 5173 代理登录 200；`check_dev_ready.ps1` PS 5.1 实跑输出「前后端均就绪，可访问 http://localhost:5173/」。探测端点行为已实测核实（JSON 包装 405）。
+- **已知限制**：真实后端停机窗口未复现（不能停用户 IDE 进程），等待-重试路径由单测覆盖；SSE `api/ai.js` 走 fetch 不经 axios 拦截器，本轮未改动。
+- **第二轮复发排查与增强（01:12–01:17）**：用户再报无法登录。取证：后端新进程 PID 3844（01:08 启动）、vite PID 41344（01:12 启动），health 200 UP，DB 正常（user 行有效、`last_login_at=01:07:04` 证明上一进程登录成功、MySQL 未重启）。**排查踩坑**：PS curl 内联 JSON 转义损坏请求体致后端 50001，一度误判后端回归；改 `--data @file` 正确 JSON 后直连 8080 与 5173 代理（127.0.0.1/localhost）均 **200 返回 token**。结论：用户点击落在冷启动窗口、12s 等待不足；`backendWait.attempts` 8→**20**（≈30s），Vite HMR 确认供给新参数。回归：vitest **53/53**、build 通过（24.30s）。明细回归记录 §6。
+- **状态**：BUG-047 已修复并登记；后端零改动保持 **0.10.5**（IDE 8080 已加载 0.10.5 类，无需再 Rebuild）。**未提交 Git、未部署**（生产仍 0.8.0）。
+
+### DEC-049：访问地址混淆排查（2026-12-06，无代码改动）
+
+- **需求**：用户报「云服务器地址 http://10.138.68.165:5173/ 访问仍然是无法连接」，要求定位。
+- **取证（真实执行）**：
+  - `ipconfig` / `Get-NetConnectionProfile`：**10.138.68.165 是本笔记本的校园网 WLAN IPv4**（SSID Hnzyydx-xyw，NetworkCategory=Public），**不是云服务器**；开发系统（IDE 8080 + vite 5173 + MySQL）全部运行在本机。
+  - 本机经该 IP 访问：`http://10.138.68.165:5173/` 页面 **200**；经该地址 Vite 代理登录（`--data @file` 正确 JSON）**200 返回 token**；vite 重启（现 PID 21348）后复测仍 **200**。
+  - 真实云服务器（阿里云 101.37.241.65）：`http://101.37.241.65/yaoanjian/` **200**、`/yaoanjian/actuator/health` **200 UP**；生产版本 **0.8.0**，本地 0.10.5 未部署（部署需用户确认，阶段八红线）。
+  - 防火墙：Public profile 存在 `C:\Program Files\nodejs\node.exe` 入站允许规则（TCP/UDP、Any 端口、Any 远端、Enabled），与 vite 实际 node 路径一致（`(Get-Command node).Source` 核实），本机防火墙不拦。
+  - 系统代理假设排除：ProxyEnable=0（127.0.0.1:26799 条目存在但禁用，AutoConfigURL 空）。
+  - 进程/DB：8080=PID 3844 java（01:08 启动，0.10.5 类）；MySQL PID 8824（12-04 23:47 起未重启）；sys_user user 行有效（BCrypt 60 字符、status=1）。
+- **结论**：非代码缺陷，不立新 BUG 编号。三个地址辨析：本机开发 `http://localhost:5173/`；`10.138.68.165` 仅为笔记本 WLAN IP（本机可达，跨设备访问失败最可能为**校园网 AP 客户端隔离**，本机无法验证/修复，可换手机热点同网测试）；生产入口 `http://101.37.241.65/yaoanjian/`（0.8.0）。
+- **文件清单**：仅文档。DEVELOPMENT_LOG（本条）、CURRENT_CONTEXT（§B 访问地址辨析）、PROJECT_PROGRESS（§9 更新行）；无代码改动，无需回归（沿用 vitest 53/53、mvn 247/247 基线）。
+- **状态**：排查完毕，已向用户给出可用地址与操作指引。**未提交 Git、未部署**（生产仍 0.8.0）。
+
+### DEC-050：界面模式开关移除，完整界面保留为唯一体验（2026-12-07，纯前端）
+
+- **需求**：用户询问「完整界面/默认界面」差别后判定切换功能多余，要求删除；首轮按「开关+比对演示全删」执行后，用户澄清「**需要只保留完整的界面**」——最终意图为：删除开关，但完整界面体验（ScanRitual 比对过程演示）保留为唯一界面行为。
+- **方案与技术原理**：`uiMode` 偏好不再读写，任何组件不依赖它分支渲染。结果页演示无条件可用：非灰态（tone ≠ gray）进入页面自动播放一次（sessionStorage `allergy.ritual.<id>` 防刷新重复），「查看比对过程/收起比对过程」按钮常驻可重看；灰态（信息不完整）仍不播放，「未完成比对 ≠ 安全」红线不变。规则引擎风险结论、证据展示不受任何影响；后端零改动保持 **0.10.5**。
+- **过程记录（真实踩坑）**：首轮误解需求把 `ScanRitual.vue` 一并删除；用户澄清后用 `git restore --source=HEAD -- frontend/src/components/ScanRitual.vue` 恢复（行号指纹与删除前一致，git status 干净），再恢复 ResultView 的按钮/挂载/closeRitual/.ritual-wrap 样式，仅保留开关相关的删除。教训：删「功能」与删「体验」是两件事，动手前应先确认保留哪一半。
+- **文件清单（按目录）**：
+  - `frontend/src/stores/`：`prefs.js` 删 KEY_MODE/readMode/uiMode/setUiMode/toggleUiMode，保留 navCollapsed/collapseNav/expandNav。
+  - `frontend/src/components/`：`ToolDrawer.vue` 删「阅读偏好」组与 prefs 导入，副标题「阅读偏好 · 账号」→「账号」，抽屉现仅账号组（当前用户/敏感信息单独同意状态/退出登录）+ 免责；`ScanRitual.vue` **保留**（恢复至 HEAD 版本）。
+  - `frontend/src/views/`：`ResultView.vue` 删 prefs 导入与 isFull；`canPlayRitual = computed(() => !isIncomplete.value)`；自动播放条件仅 `displayMeta.tone !== 'gray'`；重看按钮与 ritual-wrap 挂载保留。
+  - `frontend/src/styles/`：`ledger.css` 删 .seg-pill 三块死样式。
+  - `docs/testing/`：新增 `regression-2026-12-07-uimode-removal.md`（含工具栏候选功能构思）。
+  - `docs/design/`：`page-design-spec.md` §6.7 删「流动点仅完整版开启」（代码从未实现，属文档超前描述）、§6.9 改「唯一界面」、§8 工具面板改现状仅账号组、§10 动效表「完整版」→「结果页（唯一界面）」。
+  - `docs/interface-design/`：`functional-document.html` U-10「界面模式」「工具抽屉」两条改为现状描述。
+  - `docs/project-management/`：DEVELOPMENT_LOG（本条）、CURRENT_CONTEXT（头部/§F/§I）、PROJECT_PROGRESS（§9 更新行）。
+- **验证（真实执行）**：vitest **53/53**（10 文件，两轮：12:30 全删版 / 12:32 最终版均通过）；`npm run build` 最终版通过（**33.37s**，仅既有大包警告）；`rg "uiMode|seg-pill|isFull" frontend/src` 残留 **0**。日志存 `backend/.run/dec050-*.txt`（git 忽略）。
+- **已知限制**：旧浏览器 localStorage 可能残留 `allergy.uiMode` 键，已无代码读取、无副作用，未做清理迁移；未做浏览器人工实测（vitest+build 覆盖）；`archive/ui-audit-report` 等历史设计档案不改写。非缺陷，不立 BUG 编号（沿用 DEC-042/046 先例）。
+- **状态**：完成。右侧工具栏替代功能仅构思待用户确认（SKILL §1b），见回归记录。**未提交 Git、未部署**（生产仍 0.8.0）。
+
+### DEC-051：全库 ER 图重绘——7 页手绘风格 + 实体属性页（2026-12-07，纯设计交付）
+
+- **需求**：用户要求参考手绘图 `er-page1-core-clean.png`（Chen 记法：中文矩形实体 + 菱形联系 + 1/N 基数，无标题/图例/注释），用 `D:\draw` 的 draw.io 桌面版重绘项目 ER 图，覆盖每张模块联系图与全部实体-属性对应关系，「不要有多余文字」。DEC-046 旧版仅 3 页联系图、无属性页，本次扩展为 7 页。
+- **方案**：新增脚本 `scripts/generate_er_drawio.mjs`（Node，无第三方依赖），读取 `backend/.run/er-old-pages.json`（旧图几何）与 `backend/.run/er-columns.txt`（information_schema 导出 381 字段 TSV），覆写 `docs/design/ER_DIAGRAM.drawio` 为 7 页：第1页-核心业务 / 第2页-知识图谱 / 第3页-AI助手与RAG / 第4页-全库总览 / 第5页-核心业务属性 / 第6页-知识图谱属性 / 第7页-AI助手与RAG属性。属性页每实体一列椭圆属性（主键下划线），联系图沿用每联系 2 条边 + edgeLabel 子单元格结构。draw.io CLI 导出 PNG（`-x -f png -s 2 -p <页码>`，页码从 1 起）。
+- **避障路由**：第 4 页总览首轮导出存在跨模块直线穿框缺陷；脚本加入线段-多边形相交检测（菱形按四顶点多边形），对 8 条跨块长线改走走廊折线（core 内部 x 间隙、core/knowledge 之间竖向走廊、上下模块间横向走廊、顶部走廊），waypoints 经 `<Array as="points">` 写入；含「走廊下行后从目标左/右 60 处水平接入」模板处理 sys_user→待确认写入（目标正上方被菱形占位）。重跑输出 `避障路由: 8 条跨块长线改走走廊`，无「仍穿框」警告，第 4 页重导出后目检通过。
+- **文件清单**：
+  - `scripts/`：新增 `generate_er_drawio.mjs`（DEC-046 的 `draw_er_diagram.mjs` 保留不动）。
+  - `docs/design/`：`ER_DIAGRAM.drawio` 覆写为 7 页；新增/覆写 7 张 PNG：`er-page1-core.png`、`er-page2-knowledge.png`、`er-page3-ai-rag.png`、`er-page4-overview.png`、`er-page5-core-attrs.png`、`er-page6-knowledge-attrs.png`、`er-page7-ai-attrs.png`。
+  - `backend/.run/`：临时输入 `er-old-pages.json`、`er-columns.txt`（git 忽略）。
+- **验证（真实执行）**：脚本输出 `OK: 7 页；实体 37；属性 381；总览节点 227`；7 张 PNG 经 draw.io CLI 真实导出并逐张目检——风格与参考手绘图一致、无多余文字、属性椭圆无重叠、主键下划线正确、总览折线不穿框且 1/N 标注完整。纯设计交付零代码改动，不立 BUG 编号、不需回归测试（沿用 mvn 247/247、vitest 53/53 基线，DEC-046 先例）。
+- **已知限制**：属性页字段名为便于阅读的中文短名（注释简化），非数据库列名原文；总览跨块联系为走廊折线（手绘风格允许）；未做打印分页排版优化。
+- **状态**：完成。**未提交 Git、未部署**（生产仍 0.8.0，本地后端 0.10.5 零改动）。

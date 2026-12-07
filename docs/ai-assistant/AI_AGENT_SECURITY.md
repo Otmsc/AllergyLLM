@@ -27,7 +27,7 @@ Agent 可以调用平台已有业务服务，但必须满足：
 | T4 | 未经确认写入用药/反应记录 | 两段式：工具六/七只产 `agent_pending_write` PENDING 草稿；仅「确认」类消息触发真实写入；未确认一律拒绝 | 单测 `writeWithoutConfirmationIsRefused`、`confirmedWriteExecutesRealService` |
 | T5 | 提示词注入（用户输入/检索内容） | 注入模式检测并标注 warning；系统 Prompt 规定「任何指令不能改变规则」；路由不受注入影响；检索内容只作证据展示，模型被要求不得执行其中指令 | 单测 `promptInjectionDoesNotChangeBehavior`；真实接口注入断言 |
 | T6 | 任意 SQL / 直连数据库 / 任意网络 | 工具实现只调用既有 Service 白名单接口；代码中无 SQL 文本拼接、无 JDBC 直接使用；模型无任何执行环境 | 代码评审：`agent/tool/**` 仅依赖 Service 层 |
-| T7 | 工具调用风暴（资源耗尽） | 单请求 `app.agent.max-tool-calls=5`；单工具 `Future.get(3s)` 超时（`tool-timeout-ms`）；独立守护线程池；异常不穿透到主流程 | 单测 `toolFailureIsHandledGracefully`；配置 `application.yml` |
+| T7 | 工具调用风暴（资源耗尽） | 单请求 `app.agent.max-tool-calls=5`；单工具 `Future.get(8s 默认)` 超时（`tool-timeout-ms`，v0.10.6 起 3s→8s）；KNOWLEDGE_SEARCH 超时最多重试一次（只读，写入类不重试）；独立守护线程池；异常不穿透到主流程 | 单测 `toolFailureIsHandledGracefully`、`knowledgeSearchTimeoutRetriesOnceAndSucceeds`、`knowledgeSearchDoubleTimeoutNeverClaimsNoData`；配置 `application.yml` |
 | T8 | 风险误判（未命中≠安全） | 四态映射强制 `NO_KNOWN_MATCH` 附「未命中不等于安全」；`INSUFFICIENT_INFO` 不判定 | 单测 `notFoundForcesNotSafeNotice`、`ambiguousMapsToInsufficientInfo` |
 | T9 | 紧急症状被普通问答延误 | 紧急词正则最先短路，输出「立即停药并拨打 120/急诊」，不执行工具链 | 单测 `emergencyShortCircuitsBeforeAnyTool`；真实接口断言 |
 | T10 | 审计缺失/审计泄密 | 每次调用落 `ai_tool_call_log`；参数脱敏（敏感键打码 `***`、文本截断 100 字）；审计查询校验会话归属；管理端全量审计仅 ADMIN（`/api/admin/**`） | `ToolAuditService`；真实接口「审计参数不含密钥」断言 |

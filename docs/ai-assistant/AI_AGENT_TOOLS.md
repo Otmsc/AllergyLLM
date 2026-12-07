@@ -23,7 +23,7 @@
 - 接口：`ToolResult execute(ToolRequest request, AgentTool.ToolContext context)`；`ToolContext` 只含 `AuthUser user`（来自 JWT）与 `conversationId`。
 - 结果：`ToolResult(toolName, success, data(Map), errorMessage)`；失败时 `data` 为空，`errorMessage` 给出可追问的原因。
 - 调用链：`AgentOrchestrator` → `ToolRegistry.call`（白名单 + 权限校验）→ 工具实现；每次调用经 `ToolAuditService` 审计。
-- 执行保护：单工具 `Future.get(3s)` 超时（`app.agent.tool-timeout-ms`）、单请求最多 5 次调用（`app.agent.max-tool-calls`）。
+- 执行保护：单工具 `Future.get(8s 默认)` 超时（`app.agent.tool-timeout-ms`，v0.10.6 起 3s→8s，`AGENT_TOOL_TIMEOUT_MS` 可配）、KNOWLEDGE_SEARCH 超时重试一次（仅只读检索，两次尝试均审计）、单请求最多 5 次调用（`app.agent.max-tool-calls`）。
 
 ## 3. 各工具输入/输出明细
 
@@ -94,7 +94,7 @@
 | 场景 | 行为 |
 | --- | --- |
 | 工具未注册 | `ToolRegistry` 抛 FORBIDDEN「工具未注册或不在白名单内」→ 审计 DENIED |
-| 单工具超过 3s | `TimeoutException` → 审计 FAILED「工具调用超时」→ 追问或降级 |
+| 单工具超过超时预算（默认 8s） | `TimeoutException` → 审计 FAILED「工具调用超时」；KNOWLEDGE_SEARCH 重试一次，仍失败 → 确定性「知识库检索暂时未能完成…请稍后重试」（不得表述为「未查询到」，BUG-054）；其余工具追问或降级 |
 | 工具抛 FORBIDDEN/NOT_FOUND | 审计 DENIED；属档案/药品/症状类错误时触发追问 |
 | 其他运行时异常 | 审计 FAILED，回答降级为本地模板，不影响主流程 |
 | 单请求工具数 >5 | 忽略后续工具并记录日志（防恶意循环） |

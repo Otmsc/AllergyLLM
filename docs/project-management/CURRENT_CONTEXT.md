@@ -14,6 +14,7 @@
 > 2026-12-07 四更新（DEC-053）：修复 **公网白屏 BUG-049（P1）**——scp 保留本地 700 目录权限，容器 nginx(uid 101) 读不到 `dist/assets` 致 JS/CSS 全 403（index 200 但白屏）；Dockerfile `RUN chmod -R a+rX` 根治 + upload.ps1 远端 chmod 双保险，服务器重建 nginx 镜像后公网 JS/CSS 全 200；验证脚本补「静态资源实拉」断言，复检 **21/21**。生产仍 **0.10.5**（仅 nginx 重建，数据未动）。明细回归文档 §6
 > 2026-12-07 五更新（DEC-054）：完成 **公网全链路浏览器巡检与三缺陷修复（纯前端+nginx 配置，后端保持 0.10.5）**——用户报「点击登录没反应」，真实浏览器（Playwright+本机 Chrome 无头）实测**登录链路正常未复现**（未勾选协议点登录会弹「请先阅读并勾选同意相关协议」警示，勾选后成功跳 /profile，admin 跳 /admin/overview）；巡检发现并修复 **BUG-050（P1）**药品图片 `/img/` 根绝对路径缺 `/yaoanjian` 前缀公网全 404（新增 `frontend/src/utils/assets.js` resolveAssetUrl + 单测 5 条，CommonDrugs/DrugDetail/Result 三视图接入）、**BUG-051（P2）**index.html Google Fonts 外链国内 ERR_CONNECTION_RESET 阻塞渲染（删除 preconnect+样式表，本地字体栈兜底）、**BUG-052（P2）**容器 nginx index 无 Cache-Control 致旧首页启发式缓存（`deploy/frontend/nginx.conf` 加 `location = /index.html` no-cache，服务器 dist 清空重传+nginx 重建）。回归：vitest **58/58**（+5）、真实浏览器 **9/9**（登录/常见药品 20/20 图/详情图/查药/AI SSE+证据卡/admin 审计，0 console 错误 0 失败请求）、API **21/21**（新 bundle index-CnPnKg3H.js 已部署，旧 bundle 404 确认，测试会话已清理）。明细 `docs/testing/regression-2026-12-07-public-ui-fixes.md`；同步更新 BUG_TRACKER / DEVELOPMENT_LOG / PROJECT_PROGRESS / 本文件。**已提交推送；生产=本地后端 0.10.5，前端为 DEC-054 新构建**
 > 2026-12-07 六更新（DEC-055）：修复 **BUG-053（P1）登录 401 静默无提示**——用户 DevTools 截图实证登录接口 401；取证：后端对错误凭据正确返回 401+「用户名或密码错误」，前端 `http.js` 把所有 401 当会话过期处理，在登录页既不跳转也不提示=**DEC-054 未复现的「点击登录没反应」真正根因**（上轮巡检用正确凭据未踩到）。修复：401 按请求 URL 分流（登录接口 401 弹后端文案，其余清态+跳转，跳转抽成可注入 navigation）+ LoginView/ProfileView 补 catch 消除未处理拒绝。回归：vitest **62/62**（+4）、公网真实浏览器 **9/9**（错密码弹提示、失效 token 跳回登录页、demo/admin 正常、图片 20/20，0 pageerror/0 应用控制台错误）、API **21/21**；注册接口重名探测 409 正常（未写数据，users=2 不变）。生产前端新构建 **index-FDxT8IYW.js** 已部署（旧 bundle 404，index no-cache），后端保持 **0.10.5** 零改动。生产库仅 demo/admin 两账号（密码见本地 `backend/.run/prod_creds_0105.json`，git 忽略），用户也可公网自助注册；本地注册账号不同步生产。明细 `docs/testing/regression-2026-12-07-login-401-fix.md`。**已提交推送**
+> 2026-12-07 七更新（DEC-056）：修复 **BUG-054（P1）检索超时误报「未查询到」+ BUG-055（P3）SSE ASYNC 鉴权日志噪音**，后端 0.10.5→**0.10.6 并已部署生产**——用户实测「芒果有什么过敏原」得到假性「未查询到」，审计取证为会话 31 KNOWLEDGE_SEARCH FAILED「工具调用超时（>3000ms）」3485ms（会话 32 同题 SUCCESS 710ms），**数据与部署本身正常**（doc160/168 APPROVED、120 文档/1245 分段）；根因是 3s 工具超时在生产 2vCPU/1.8G 共享机器偶发误杀慢检索（VectorRetriever 每查询全量 DB 读取），失败又被 LLM 说成「未查询到」。修复：tool-timeout-ms 默认 **8000**（AGENT_TOOL_TIMEOUT_MS 可配）+ KNOWLEDGE_SEARCH 超时重试一次（仅只读检索，两次均审计）+ 检索失败确定性文案「知识库检索暂时未能完成…请稍后重试」（不再表述为未查询到）+ SecurityConfig 放行 ASYNC/ERROR dispatch。回归：mvn **249/249**（+2）、公网芒果 API/SSE 探针 PASS（KNOWLEDGE_BASE+3 证据）、UI 实测 **4/4**、API **21/21**、浏览器 **9/9**、vitest **62/62**（前端零改动）、部署后 10min AccessDenied/ERROR **0**。无表结构变更，用户会话 31/32 保留。明细 `docs/testing/regression-2026-12-07-mango-tool-timeout.md`。**已提交推送；生产=本地=0.10.6；IDE 8080 需 Rebuild 重启加载 0.10.6**。已知限制承接：VectorRetriever 全量 DB 读取未重构（留待性能优化）、自签名 IP 证书、备份同盘、哈希嵌入待语义 Key
 > 权威依据：`PROJECT_OVERVIEW.md`、`PROJECT_PROGRESS.md`、本文件、`DEVELOPMENT_LOG.md`、`BUG_TRACKER.md`
 > 系统名称：**药安鉴**（2026-11-29 由「药安查」更名）
 
@@ -56,7 +57,7 @@
 ## B. 运行与验证环境
 
 - 前端：`frontend/`，Vite 开发服务，当前实例 `http://localhost:5173/`（2026-12-05 实测 node PID 40072，`vite.config.js` 默认端口 5173；旧文档中的 5199 实例已不存在）。
-- 后端：最新构建 `backend/target/allergy-platform-0.10.5.jar`（2026-12-06 RAG 六项优化：BM25 预热/冲突提示增强/OCR 分支，DEC-047；生产镜像仍为 0.8.0）。日常开发由 IDE `AllergyApplication` 运行配置启动 8080（DEC-032：命令行 jar 与 IDE 二选一，不占用 8080）；前端 5173 代理指向 8080。**2026-12-05 20:30 实测 8080 与 5173 均无监听**（IDE 后端与前端 dev 均已停止，现存 java 进程仅 IDEA Maven 服务），用户需 **Rebuild 后重启 IDE 运行配置**加载 0.10.5，前端 `npm run dev` 重新启动；IDE 运行配置 `.run/AllergyApplication.run.xml`（git 忽略）已含 DB_PASSWORD/JWT_SECRET/LLM_API_KEY/WEB_SEARCH_API_KEY。本地验证可用 `backend/.run/start-8081.ps1`（git 忽略，读运行配置环境变量在 8081 起 jar，默认 0.10.5）。命令行 Maven 构建：mvn 不在 PATH，用 `$env:JAVA_HOME="C:\Users\tom\.jdks\ms-17.0.19"` 后调用 `D:\java\ide\IntelliJ IDEA 2026.2.1\plugins\maven-plugin\lib\maven3\bin\mvn.cmd`（DEC-043 踩坑）。
+- 后端：最新构建 `backend/target/allergy-platform-0.10.6.jar`（2026-12-07 检索超时修复：8s 超时 + KNOWLEDGE_SEARCH 重试 + 失败诚实文案 + ASYNC 放行，DEC-056；**生产镜像同为 0.10.6**）。日常开发由 IDE `AllergyApplication` 运行配置启动 8080（DEC-032：命令行 jar 与 IDE 二选一，不占用 8080）；前端 5173 代理指向 8080。IDE 8080 当前仍为 0.10.5 类，需 **Rebuild 后重启 IDE 运行配置**加载 0.10.6，前端 `npm run dev` 重新启动；IDE 运行配置 `.run/AllergyApplication.run.xml`（git 忽略）已含 DB_PASSWORD/JWT_SECRET/LLM_API_KEY/WEB_SEARCH_API_KEY。本地验证可用 `backend/.run/start-8081.ps1`（git 忽略，读运行配置环境变量在 8081 起 jar，默认 0.10.6）。命令行 Maven 构建：mvn 不在 PATH，用 `$env:JAVA_HOME="C:\Users\tom\.jdks\ms-17.0.19"` 后调用 `D:\java\ide\IntelliJ IDEA 2026.2.1\plugins\maven-plugin\lib\maven3\bin\mvn.cmd`（DEC-043 踩坑；本轮亦可用 `C:\Users\tom\.m2\wrapper\dists\apache-maven-3.9.16\56ba1f9f\bin` 加入 Path）。
 - **生产环境（2026-12-03 上线）**：`ssh xiaomi-server` → `/opt/yaoanjian`；访问 `http(s)://101.37.241.65/yaoanjian/`（HTTPS 自签名 IP 证书）；API 前缀 `/yaoanjian/api`，健康检查 `/yaoanjian/actuator/health`。生产密钥仅在服务器 `/opt/yaoanjian/.env`（600，不入仓库/文档）；生产账号 admin/demo 口令由用户另行保管（部署会话已单独告知）。运维命令见 `docs/deployment/SERVER_OPERATIONS.md`；**严禁破坏共存服务 MiShop/TCM**。
 - 数据库：本机 MySQL 8.0.34，库 `allergy_llm`（**37 表**（2026-12-06 DEC-046 按 information_schema 核实；历史口径 36 表）：20 原有 + 8 知识图谱 + 1 知识版本 + 2 RAG + 1 RAG 版本 + 2 AI 会话 + 2 Agent 审计/草稿 + 1 外部搜索限额 `ai_web_search_usage`（V008）；`ai_conversation_message` 含 risk_result/risk_details/evidence/tool_calls 四类 JSON 快照列）。ER 图见 `docs/design/ER_DIAGRAM.drawio`（三页 Chen 记法 + 三张 PNG）。
 - 后端启动必须注入环境变量，**密码不写入仓库、不写入本文档**；本机默认 JDK 命令异常，需使用 `C:\Users\tom\.jdks\ms-17.0.19\bin\java.exe`：
@@ -83,7 +84,7 @@ $env:JWT_SECRET="<至少 32 字符的随机串>"
 # $env:WEB_SEARCH_API_KEY="<博查 API Key>"
 # $env:WEB_SEARCH_ENABLED="true"
 # $env:WEB_SEARCH_PER_USER_DAILY="50"; $env:WEB_SEARCH_GLOBAL_DAILY="200"; $env:WEB_SEARCH_MIN_INTERVAL_MS="30000"
-C:\Users\tom\.jdks\ms-17.0.19\bin\java.exe -jar backend\target\allergy-platform-0.10.5.jar
+C:\Users\tom\.jdks\ms-17.0.19\bin\java.exe -jar backend\target\allergy-platform-0.10.6.jar
 ```
 
 - 前端启动：
@@ -95,7 +96,7 @@ npm run dev -- --host 127.0.0.1 --port 5173
 
 - **开发启动顺序（BUG-047，DEC-048）**：先启动 IDE 后端并等待启动完成（冷启动数十秒），再在前端登录；`http.js` 对连接级失败会自动探测就绪（GET /api/auth/login，最多 **20 次×1.5s≈30s**）并重试一次，等待期间提示「后端服务尚未就绪，正在等待启动…」。一键自检：`powershell -File scripts/check_dev_ready.ps1`（8080 健康 + 5173 监听 + 代理登录三段）。2026-12-06 01:08 IDE 8080 重启（PID 3844，0.10.5 类，health UP）；第二轮复发取证为用户点击落冷启动窗口，等待预算已由 12s 增强至 30s。
 
-- **访问地址辨析（DEC-049）**：本机开发一律用 `http://localhost:5173/`；`10.138.68.165` 是**本笔记本的校园网 WLAN IP（Hnzyydx-xyw），不是云服务器**，本机经该地址页面/登录实测均 200，其他设备访问不通最可能为校园网 AP 客户端隔离（防火墙已放行 node）；真正的云服务器为阿里云 `http://101.37.241.65/yaoanjian/`（实测 200、health UP，生产 **0.8.0**，本地 0.10.5 未部署，部署需用户确认）。
+- **访问地址辨析（DEC-049）**：本机开发一律用 `http://localhost:5173/`；`10.138.68.165` 是**本笔记本的校园网 WLAN IP（Hnzyydx-xyw），不是云服务器**，本机经该地址页面/登录实测均 200，其他设备访问不通最可能为校园网 AP 客户端隔离（防火墙已放行 node）；真正的云服务器为阿里云 `http://101.37.241.65/yaoanjian/`（实测 200、health UP；生产版本 **0.10.6**，DEC-056 已部署，与本地一致）。
 
 - 验证账号：`user / 123456`（`profileId=7`，档案「我的过敏档案」）。2026-11-29 验证时在该档案写入一条**测试用**过敏记录：青霉素类（重度、医生已确认、临床记录、备注「验收测试数据」）。
 - 验证用筛查样本：#12 阿莫西林胶囊 → MATCHED / HIGH（命中）；此前的 #11 为 MATCHED / UNKNOWN（未命中）。
@@ -213,6 +214,7 @@ npm run dev -- --host 127.0.0.1 --port 5173
 12. ~~**回答话术信任修复 + 工具摘要移除**~~（2026-12-04 晚 **已实现并验证**，DEC-039，**0.10.3**）：后端删来源前缀/规则引擎后缀强制注入（保留绝对安全纠正 + 条件式中性免责）、提示词来源纪律（科普只提机构名/档案可直说/常识不提来源/禁复述历史话术）、前端删工具调用摘要行；SKILL 新增 §1c 技术改进记录强制要求；BUG-040/041（P3）修复。合规声明保留 warning 区与证据徽章。回归 `docs/testing/regression-2026-12-04-v0.10.3.md`。遗留：历史旧回答仍带注入前缀，模型偶发模仿需观察。
 
 13. ~~**RAG 六项优化（DEC-046 构思）**~~（2026-12-06 **DEC-047 实施**，**0.10.5**）：BM25 启动预热（v1 P95 793→286ms）、60 条独立金标 v2（实测 55/60）、冲突提示来源权威分级+日期+版本（仍非裁决）、k6 压测全阈值通过，四项完成并实测；语义 Embedding 一键脚本就绪**待 Key**、OCR 分支就绪**待 Python 3.10–3.12**（默认关闭）。遗留 BUG-045（P2 库外药名误召回）/BUG-046（P3 单字过敏原/口语症状），待语义 Embedding 接入后重测 v2。回归 `docs/testing/regression-2026-12-06-rag-optimization.md`。
+14. ~~**芒果问答退化修复（检索超时误报未查询到）**~~（2026-12-07 **DEC-056 实施并部署**，**0.10.6**）：BUG-054（P1）/BUG-055（P3）修复，8s 超时 + KNOWLEDGE_SEARCH 重试 + 失败诚实文案 + ASYNC 放行；mvn 249/249、公网芒果回归全绿。**遗留性能优化项**：VectorRetriever 每查询全量拉取 1245 分段 embedding_json（DB 读取无缓存），建议与语义 Embedding 接入一并重构（向量常驻缓存或独立索引服务），本轮未做。回归 `docs/testing/regression-2026-12-07-mango-tool-timeout.md`。
 
 ## I. 本轮验证记录
 

@@ -253,7 +253,75 @@ class AgentOrchestratorTest {
         assertThat(reply.toolCalls()).hasSize(1);
         assertThat(reply.toolCalls().get(0).status()).isEqualTo(ToolAuditService.FAILED);
         assertThat(reply.fallback()).isTrue();
+        // BUG-054：检索执行失败必须如实说「检索未完成」，不得谎称「未查询到」
+        assertThat(reply.answer()).contains("请稍后重试").doesNotContain("未查询到");
         verify(auditService).record(eq(2L), any(), eq(KnowledgeSearchTool.NAME), any(),
+                eq(ToolAuditService.FAILED), any(), anyLong());
+    }
+
+    // ------------------------------------------------------------------ v0.10.6 BUG-054 检索超时重试
+
+    private AgentOrchestrator orchestratorWithTimeout(long timeoutMs) {
+        AgentProperties props = new AgentProperties();
+        props.setToolTimeoutMs(timeoutMs);
+        PromptRegistry registry = new PromptRegistry();
+        Map<String, String> prompts = new HashMap<>();
+        prompts.put("agent", "工具事实提示词");
+        prompts.put("generalKnowledge", "科普兜底提示词");
+        registry.setPrompts(prompts);
+        return new AgentOrchestrator(toolRegistry, auditService, pendingWriteService,
+                conversationService, registry, llmService, props,
+                entityRecognizer, webSearchService, new ObjectMapper());
+    }
+
+    @Test
+    void knowledgeSearchTimeoutRetriesOnceAndSucceeds() {
+        String question = "芒果有什么过敏原";
+        when(entityRecognizer.recognize(question)).thenReturn(List.of());
+        when(toolRegistry.call(eq(KnowledgeSearchTool.NAME), any(), any()))
+                .thenAnswer(invocation -> {
+                    Thread.sleep(400); // 首次超过 100ms 超时阈值
+                    return ToolResult.ok(KnowledgeSearchTool.NAME, Map.of("documents", List.of()));
+                })
+                .thenReturn(ToolResult.ok(KnowledgeSearchTool.NAME, Map.of(
+                        "insufficientEvidence", false,
+                        "documents", List.of(Map.of("title", "芒果过敏的可能过敏原",
+                                "sourceName", "药安鉴科普知识汇编", "snippet", "芒果含抑制蛋白等致敏蛋白")))));
+        AgentOrchestrator local = orchestratorWithTimeout(100);
+
+        AgentViews.AgentReplyView reply = local.chat(user, request(question, null, null, null));
+
+        // 用户视角只看到一次成功的检索；两次尝试均落审计
+        assertThat(reply.toolCalls()).hasSize(1);
+        assertThat(reply.toolCalls().get(0).status()).isEqualTo(ToolAuditService.SUCCESS);
+        assertThat(reply.answer()).doesNotContain("请稍后重试");
+        verify(toolRegistry, times(2)).call(eq(KnowledgeSearchTool.NAME), any(), any());
+        verify(auditService).record(eq(2L), any(), eq(KnowledgeSearchTool.NAME), any(),
+                eq(ToolAuditService.FAILED), any(), anyLong());
+        verify(auditService).record(eq(2L), any(), eq(KnowledgeSearchTool.NAME), any(),
+                eq(ToolAuditService.SUCCESS), any(), anyLong());
+    }
+
+    @Test
+    void knowledgeSearchDoubleTimeoutNeverClaimsNoData() {
+        String question = "芒果有什么过敏原";
+        when(entityRecognizer.recognize(question)).thenReturn(List.of());
+        when(toolRegistry.call(eq(KnowledgeSearchTool.NAME), any(), any()))
+                .thenAnswer(invocation -> {
+                    Thread.sleep(400);
+                    return ToolResult.ok(KnowledgeSearchTool.NAME, Map.of("documents", List.of()));
+                });
+        AgentOrchestrator local = orchestratorWithTimeout(100);
+
+        AgentViews.AgentReplyView reply = local.chat(user, request(question, null, null, null));
+
+        assertThat(reply.toolCalls()).hasSize(1);
+        assertThat(reply.toolCalls().get(0).status()).isEqualTo(ToolAuditService.FAILED);
+        assertThat(reply.answer()).contains("请稍后重试")
+                .doesNotContain("未查询到")
+                .contains("不代表平台没有相关资料");
+        verify(toolRegistry, times(2)).call(eq(KnowledgeSearchTool.NAME), any(), any());
+        verify(auditService, times(2)).record(eq(2L), any(), eq(KnowledgeSearchTool.NAME), any(),
                 eq(ToolAuditService.FAILED), any(), anyLong());
     }
 

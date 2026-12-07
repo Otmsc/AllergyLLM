@@ -66,6 +66,8 @@ export const listFamilyMembers = (profileId) =>
 export const revokeFamilyMember = (accessId) => http.delete(`/family/members/${accessId}`)
 export const updateFamilyPermission = (profileId, accessId, permissionCode) =>
   http.put(`/family/members/${accessId}/permission`, { permissionCode }, { params: { profileId } })
+export const updateFamilyRemark = (profileId, accessId, remark) =>
+  http.put(`/family/members/${accessId}/remark`, { remark }, { params: { profileId } })
 
 // ------------------------------ AI 助手 ------------------------------
 export const getAssistantStatus = () => http.get('/assistant/status')

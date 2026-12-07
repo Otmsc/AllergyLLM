@@ -70,4 +70,15 @@ public class FamilyController {
     }
 
     public record PermissionUpdateRequest(String permissionCode) {}
+
+    @Operation(summary = "设置/清除家属备注（档案所有者）")
+    @PutMapping("/members/{accessId}/remark")
+    public ApiResponse<FamilyMemberView> updateRemark(@RequestParam Long profileId,
+                                                      @PathVariable Long accessId,
+                                                      @RequestBody RemarkUpdateRequest request) {
+        return ApiResponse.ok(familyService.updateRemark(
+                SecurityUtils.currentUser().userId(), profileId, accessId, request.remark()));
+    }
+
+    public record RemarkUpdateRequest(String remark) {}
 }

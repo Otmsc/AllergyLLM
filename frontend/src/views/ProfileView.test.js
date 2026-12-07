@@ -13,6 +13,7 @@ vi.mock('../api', () => ({
   acceptFamilyInvite: vi.fn(),
   revokeFamilyMember: vi.fn(),
   updateFamilyPermission: vi.fn(),
+  updateFamilyRemark: vi.fn(),
   updateProfile: vi.fn()
 }))
 
@@ -41,10 +42,11 @@ import {
   listAllergies,
   listFamilyMembers,
   listProfiles,
-  listScreenings
+  listScreenings,
+  updateFamilyRemark
 } from '../api'
 import { session, setActiveProfile } from '../stores/session'
-import { ElMessageBox } from 'element-plus'
+import { ElMessage, ElMessageBox } from 'element-plus'
 
 const drawerStub = {
   props: ['modelValue', 'title', 'size'],
@@ -186,5 +188,104 @@ describe('ProfileView 家属邀请抽屉（BUG-057）', () => {
     await flushPromises()
 
     expect(createFamilyInvite).toHaveBeenCalledWith(1, { permissionCode: 'EDIT', expireHours: 672 })
+  })
+})
+
+// DEC-058：BUG-059 HTTP 非安全上下文 clipboard 缺失导致一键复制失效；家属备注
+describe('ProfileView 邀请码复制降级（BUG-059）', () => {
+  async function openDrawerWithCode(wrapper) {
+    createFamilyInvite.mockResolvedValue({ inviteCode: 'COPY-CODE', expireSeconds: 86400 })
+    await findButton(wrapper, '生成邀请码').trigger('click')
+    await findButton(wrapper, '生成邀请码', '.drawer-stub').trigger('click')
+    await flushPromises()
+  }
+
+  it('clipboard 可用时走 navigator.clipboard', async () => {
+    const writeText = vi.fn().mockResolvedValue()
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
+    const wrapper = mountView()
+    await flushPromises()
+    await openDrawerWithCode(wrapper)
+
+    await findButton(wrapper, '复制邀请码', '.drawer-stub').trigger('click')
+    await flushPromises()
+
+    expect(writeText).toHaveBeenCalledWith('COPY-CODE')
+    expect(ElMessage.success).toHaveBeenCalledWith('邀请码已复制')
+    Object.defineProperty(navigator, 'clipboard', { value: undefined, configurable: true })
+  })
+
+  it('HTTP 环境无 clipboard 时降级 execCommand 并提示成功', async () => {
+    Object.defineProperty(navigator, 'clipboard', { value: undefined, configurable: true })
+    document.execCommand = vi.fn().mockReturnValue(true)
+    const wrapper = mountView()
+    await flushPromises()
+    await openDrawerWithCode(wrapper)
+
+    await findButton(wrapper, '复制邀请码', '.drawer-stub').trigger('click')
+    await flushPromises()
+
+    expect(document.execCommand).toHaveBeenCalledWith('copy')
+    expect(ElMessage.success).toHaveBeenCalledWith('邀请码已复制')
+  })
+
+  it('降级也失败时诚实提示手动复制', async () => {
+    Object.defineProperty(navigator, 'clipboard', { value: undefined, configurable: true })
+    document.execCommand = vi.fn().mockReturnValue(false)
+    const wrapper = mountView()
+    await flushPromises()
+    await openDrawerWithCode(wrapper)
+
+    await findButton(wrapper, '复制邀请码', '.drawer-stub').trigger('click')
+    await flushPromises()
+
+    expect(ElMessage.info).toHaveBeenCalled()
+    expect(ElMessage.success).not.toHaveBeenCalledWith('邀请码已复制')
+  })
+})
+
+describe('ProfileView 家属备注（DEC-058）', () => {
+  const member = {
+    accessId: 10,
+    userId: 5,
+    username: '家属甲',
+    phone: null,
+    permissionCode: 'VIEW',
+    memberRemark: '妈妈',
+    accessStatus: 1,
+    grantedAt: '2026-12-07T10:00:00',
+    grantedByName: 'demo'
+  }
+
+  it('成员行展示备注，所有者可通过「备注」按钮修改', async () => {
+    listFamilyMembers.mockResolvedValue([member])
+    updateFamilyRemark.mockResolvedValue({ ...member, memberRemark: '外婆' })
+    ElMessageBox.prompt.mockResolvedValue({ value: '外婆' })
+    const wrapper = mountView()
+    await flushPromises()
+
+    expect(wrapper.find('.member-remark').text()).toBe('妈妈')
+    await findButton(wrapper, '备注', '.member-row__ops').trigger('click')
+    await flushPromises()
+
+    expect(ElMessageBox.prompt).toHaveBeenCalled()
+    expect(updateFamilyRemark).toHaveBeenCalledWith(1, 10, '外婆')
+  })
+
+  it('留空保存清除备注；取消不调用接口', async () => {
+    listFamilyMembers.mockResolvedValue([member])
+    updateFamilyRemark.mockResolvedValue({ ...member, memberRemark: null })
+    ElMessageBox.prompt.mockResolvedValueOnce({ value: '  ' })
+    const wrapper = mountView()
+    await flushPromises()
+
+    await findButton(wrapper, '备注', '.member-row__ops').trigger('click')
+    await flushPromises()
+    expect(updateFamilyRemark).toHaveBeenCalledWith(1, 10, '')
+
+    ElMessageBox.prompt.mockRejectedValueOnce('cancel')
+    await findButton(wrapper, '备注', '.member-row__ops').trigger('click')
+    await flushPromises()
+    expect(updateFamilyRemark).toHaveBeenCalledTimes(1)
   })
 })

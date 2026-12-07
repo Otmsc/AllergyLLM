@@ -257,4 +257,75 @@ class FamilyServiceTest {
                 .extracting(ex -> ((BizException) ex).getErrorCode())
                 .isEqualTo(ErrorCode.VALIDATION);
     }
+
+    // ---------------- DEC-058 家属备注 ----------------
+
+    private ProfileAccess memberAccess(Long accessId) {
+        ProfileAccess access = new ProfileAccess();
+        access.setAccessId(accessId);
+        access.setProfileId(7L);
+        access.setUserId(5L);
+        access.setPermissionCode("VIEW");
+        access.setGrantedByUserId(2L);
+        access.setAccessStatus(1);
+        return access;
+    }
+
+    @Test
+    void updateRemarkOwnerCanSet() {
+        ProfileAccess access = memberAccess(10L);
+        when(accessMapper.selectOne(any())).thenReturn(access);
+        when(profileMapper.selectById(7L)).thenReturn(profile(7L, 2L));
+        when(userMapper.selectBatchIds(any())).thenReturn(List.of(user(5L, "家属"), user(2L, "owner")));
+
+        var view = familyService.updateRemark(2L, 7L, 10L, "  妈妈  ");
+
+        verify(accessMapper).update(any(), any());
+        assertThat(view.memberRemark()).isEqualTo("妈妈");
+        assertThat(view.username()).isEqualTo("家属");
+    }
+
+    @Test
+    void updateRemarkBlankShouldClear() {
+        ProfileAccess access = memberAccess(10L);
+        access.setMemberRemark("旧备注");
+        when(accessMapper.selectOne(any())).thenReturn(access);
+        when(profileMapper.selectById(7L)).thenReturn(profile(7L, 2L));
+        when(userMapper.selectBatchIds(any())).thenReturn(List.of(user(5L, "家属"), user(2L, "owner")));
+
+        var view = familyService.updateRemark(2L, 7L, 10L, "   ");
+
+        verify(accessMapper).update(any(), any());
+        assertThat(view.memberRemark()).isNull();
+    }
+
+    @Test
+    void updateRemarkTooLongShouldBeRejected() {
+        assertThatThrownBy(() -> familyService.updateRemark(2L, 7L, 10L, "长".repeat(51)))
+                .isInstanceOf(BizException.class)
+                .extracting(ex -> ((BizException) ex).getErrorCode())
+                .isEqualTo(ErrorCode.VALIDATION);
+        verify(accessMapper, never()).update(any(), any());
+    }
+
+    @Test
+    void updateRemarkStrangerShouldBeForbidden() {
+        doThrow(new BizException(ErrorCode.FORBIDDEN, "仅档案所有者")).when(profileService)
+                .requireOwner(99L, 7L);
+        assertThatThrownBy(() -> familyService.updateRemark(99L, 7L, 10L, "备注"))
+                .isInstanceOf(BizException.class)
+                .extracting(ex -> ((BizException) ex).getErrorCode())
+                .isEqualTo(ErrorCode.FORBIDDEN);
+        verify(accessMapper, never()).update(any(), any());
+    }
+
+    @Test
+    void updateRemarkMissingAccessShouldBeNotFound() {
+        when(accessMapper.selectOne(any())).thenReturn(null);
+        assertThatThrownBy(() -> familyService.updateRemark(2L, 7L, 404L, "备注"))
+                .isInstanceOf(BizException.class)
+                .extracting(ex -> ((BizException) ex).getErrorCode())
+                .isEqualTo(ErrorCode.NOT_FOUND);
+        verify(accessMapper, never()).update(any(), any());
+    }
 }

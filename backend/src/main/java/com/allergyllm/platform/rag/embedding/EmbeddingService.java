@@ -55,6 +55,24 @@ public class EmbeddingService {
                 log.warn("远程 Embedding 调用失败，本次降级为本地哈希向量：{}", ex.getMessage());
             }
         }
+        return embedLocal(texts);
+    }
+
+    /**
+     * 管理端批量写入（重索引/审核/上传）专用：远程已配置时失败直接抛错，
+     * 禁止把整库向量静默降级为本地哈希（BUG-060：哈希与语义向量不可混检）。
+     */
+    public List<EmbeddingResult> embedDocumentsStrict(List<String> texts) {
+        if (texts == null || texts.isEmpty()) {
+            return List.of();
+        }
+        if (remoteProvider.available()) {
+            return embedRemote(texts);
+        }
+        return embedLocal(texts);
+    }
+
+    private List<EmbeddingResult> embedLocal(List<String> texts) {
         List<EmbeddingResult> results = new ArrayList<>(texts.size());
         for (String text : texts) {
             results.add(localResult(localProvider.embed(text), false));
@@ -79,13 +97,35 @@ public class EmbeddingService {
         List<EmbeddingResult> results = new ArrayList<>(texts.size());
         for (int from = 0; from < texts.size(); from += batchSize) {
             int to = Math.min(from + batchSize, texts.size());
-            List<float[]> vectors = remoteProvider.embedBatch(texts.subList(from, to));
+            List<float[]> vectors = embedBatchWithRetry(texts.subList(from, to));
             for (float[] vector : vectors) {
                 results.add(new EmbeddingResult(vector, remoteProvider.name(), remoteProvider.version(),
                         vector.length, "REMOTE", false));
             }
         }
         return results;
+    }
+
+    /** 单批最多 3 次尝试（退避 1s/2s），吸收限流与瞬时超时；仍失败则抛错由调用方决策。 */
+    private List<float[]> embedBatchWithRetry(List<String> batch) {
+        RuntimeException last = null;
+        for (int attempt = 1; attempt <= 3; attempt++) {
+            try {
+                return remoteProvider.embedBatch(batch);
+            } catch (RuntimeException ex) {
+                last = ex;
+                log.warn("远程 Embedding 批次调用第 {} 次失败：{}", attempt, ex.getMessage());
+                if (attempt < 3) {
+                    try {
+                        Thread.sleep(1000L * attempt);
+                    } catch (InterruptedException ie) {
+                        Thread.currentThread().interrupt();
+                        throw ex;
+                    }
+                }
+            }
+        }
+        throw last;
     }
 
     private EmbeddingResult localResult(float[] vector, boolean fallback) {

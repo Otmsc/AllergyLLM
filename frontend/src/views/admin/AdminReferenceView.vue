@@ -21,7 +21,6 @@
           <input id="ing-keyword" v-model.trim="ingKeyword" class="input" type="search" placeholder="输入关键词" />
         </div>
         <div class="admin-toolbar__spacer" />
-        <button class="btn btn--primary btn--sm" type="submit" :disabled="ingLoading">查询</button>
         <button class="btn btn--ghost btn--sm" type="button" :disabled="ingLoading" @click="resetIngredients">重置</button>
         <button class="btn btn--sm" type="button" @click="openCreateIngredient">新增成分</button>
       </form>
@@ -74,7 +73,6 @@
           <input id="alg-keyword" v-model.trim="algKeyword" class="input" type="search" placeholder="输入关键词" />
         </div>
         <div class="admin-toolbar__spacer" />
-        <button class="btn btn--primary btn--sm" type="submit" :disabled="algLoading">查询</button>
         <button class="btn btn--ghost btn--sm" type="button" :disabled="algLoading" @click="resetAllergens">重置</button>
         <button class="btn btn--sm" type="button" @click="openCreateAllergen">新增过敏原</button>
       </form>
@@ -202,7 +200,7 @@
 </template>
 
 <script setup>
-import { computed, onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { ElMessage } from 'element-plus'
 import AdminDialog from '../../components/AdminDialog.vue'
 import {
@@ -213,6 +211,7 @@ import {
   adminUpdateAllergen,
   adminUpdateIngredient
 } from '../../api'
+import { debounce } from '../../utils/debounce'
 
 const ingGridStyle = {
   gridTemplateColumns: '60px minmax(160px, 1.4fr) minmax(140px, 1.2fr) 100px 70px 80px 80px'
@@ -309,7 +308,19 @@ async function loadAllergens() {
   }
 }
 
+const debouncedIngApply = debounce(applyIngredientFilter, 300)
+
+watch(ingKeyword, (value) => {
+  if (!value) {
+    debouncedIngApply.cancel()
+    applyIngredientFilter()
+    return
+  }
+  debouncedIngApply()
+})
+
 function applyIngredientFilter() {
+  debouncedIngApply.cancel()
   ingPage.value = 1
   ingApplied.value = ingKeyword.value
   loadIngredients()
@@ -317,7 +328,6 @@ function applyIngredientFilter() {
 
 function resetIngredients() {
   ingKeyword.value = ''
-  applyIngredientFilter()
 }
 
 function goIngredientPage(target) {
@@ -326,7 +336,19 @@ function goIngredientPage(target) {
   loadIngredients()
 }
 
+const debouncedAlgApply = debounce(applyAllergenFilter, 300)
+
+watch(algKeyword, (value) => {
+  if (!value) {
+    debouncedAlgApply.cancel()
+    applyAllergenFilter()
+    return
+  }
+  debouncedAlgApply()
+})
+
 function applyAllergenFilter() {
+  debouncedAlgApply.cancel()
   algPage.value = 1
   algApplied.value = algKeyword.value
   loadAllergens()
@@ -334,7 +356,6 @@ function applyAllergenFilter() {
 
 function resetAllergens() {
   algKeyword.value = ''
-  applyAllergenFilter()
 }
 
 function goAllergenPage(target) {

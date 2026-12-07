@@ -7,6 +7,7 @@ import com.hnucm.allergy.rag.dto.RagViews;
 import com.hnucm.allergy.rag.embedding.EmbeddingResult;
 import com.hnucm.allergy.rag.embedding.EmbeddingService;
 import com.hnucm.allergy.rag.query.ConflictDetector;
+import com.hnucm.allergy.rag.query.DrugEntityGuard;
 import com.hnucm.allergy.rag.query.QueryUnderstandingService;
 import com.hnucm.allergy.rag.query.RagGraphEnhancer;
 import com.hnucm.allergy.rag.retrieval.Bm25Retriever;
@@ -33,13 +34,14 @@ public class RagSearchService {
     private final RrfFusionService fusionService;
     private final RagGraphEnhancer graphEnhancer;
     private final ConflictDetector conflictDetector;
+    private final DrugEntityGuard drugEntityGuard;
     private final RagProperties properties;
 
     public RagSearchService(QueryUnderstandingService queryUnderstandingService,
                             EmbeddingService embeddingService, Bm25Retriever bm25Retriever,
                             VectorRetriever vectorRetriever, RrfFusionService fusionService,
                             RagGraphEnhancer graphEnhancer, ConflictDetector conflictDetector,
-                            RagProperties properties) {
+                            DrugEntityGuard drugEntityGuard, RagProperties properties) {
         this.queryUnderstandingService = queryUnderstandingService;
         this.embeddingService = embeddingService;
         this.bm25Retriever = bm25Retriever;
@@ -47,6 +49,7 @@ public class RagSearchService {
         this.fusionService = fusionService;
         this.graphEnhancer = graphEnhancer;
         this.conflictDetector = conflictDetector;
+        this.drugEntityGuard = drugEntityGuard;
         this.properties = properties;
     }
 
@@ -81,6 +84,12 @@ public class RagSearchService {
         long formalRelations = relations.stream().filter(RagViews.RelationItem::formal).count();
         String level = confidenceLevel(documents, topScore, coverage, formalRelations, conflict.detected());
         boolean insufficient = insufficient(documents, topScore, coverage, formalRelations);
+        // B2 库外药名守卫：语义/子串误召回的库外药名（BUG-045），在无图谱关系且零覆盖时诚实拒答
+        if (!insufficient && formalRelations == 0 && coverage == 0
+                && drugEntityGuard.isOutOfKnowledgeDrug(query.cleaned(), query.entities(), documents)) {
+            insufficient = true;
+            level = "INSUFFICIENT";
+        }
         String reason = reason(documents, relations, topScore, insufficient, queryEmbedding);
 
         RagViews.Confidence confidence = new RagViews.Confidence(level, round(topScore), round(coverage),

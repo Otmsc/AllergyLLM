@@ -240,7 +240,7 @@ public class RagDocumentService {
                     || !model.equals(chunk.getEmbeddingModel())
                     || !version.equals(chunk.getEmbeddingVersion()));
             if (needEmbedding) {
-                List<EmbeddingResult> embeddings = embeddingService.embedDocuments(
+                List<EmbeddingResult> embeddings = embeddingService.embedDocumentsStrict(
                         chunks.stream().map(RagChunk::getContent).toList());
                 for (int i = 0; i < chunks.size(); i++) {
                     EmbeddingResult embedding = embeddings.get(i);
@@ -285,7 +285,7 @@ public class RagDocumentService {
                 .eq(RagChunk::getRecordStatus, 1)
                 .orderByAsc(RagChunk::getChunkId));
         if (!chunks.isEmpty()) {
-            List<EmbeddingResult> embeddings = embeddingService.embedDocuments(
+            List<EmbeddingResult> embeddings = embeddingService.embedDocumentsStrict(
                     chunks.stream().map(RagChunk::getContent).toList());
             for (int i = 0; i < chunks.size(); i++) {
                 EmbeddingResult embedding = embeddings.get(i);
@@ -346,7 +346,7 @@ public class RagDocumentService {
     }
 
     private List<RagChunk> buildChunks(List<String> texts, DocumentMetadataExtractor.ExtractResult metadata) {
-        List<EmbeddingResult> embeddings = embeddingService.embedDocuments(texts);
+        List<EmbeddingResult> embeddings = embeddingService.embedDocumentsStrict(texts);
         List<RagChunk> chunks = new ArrayList<>(texts.size());
         for (int i = 0; i < texts.size(); i++) {
             String content = texts.get(i);

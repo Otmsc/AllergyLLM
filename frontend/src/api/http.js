@@ -27,6 +27,14 @@ export const backendWait = {
 
 const probeClient = axios.create({ baseURL: http.defaults.baseURL, timeout: 2500 })
 
+// 跳转实现可替换，供单测注入（jsdom 不实现真实导航）
+export const navigation = {
+  pathname: () => window.location.pathname,
+  redirect: (url) => {
+    window.location.href = url
+  }
+}
+
 async function waitForBackend() {
   for (let i = 0; i < backendWait.attempts; i++) {
     if (await backendWait.probe()) return true
@@ -95,10 +103,16 @@ http.interceptors.response.use(
       }
     }
     if (status === 401) {
-      clearAuth()
-      const loginPath = `${import.meta.env.BASE_URL}login`
-      if (window.location.pathname !== loginPath) {
-        window.location.href = loginPath
+      if ((config?.url || '').includes('/auth/login')) {
+        // 登录接口自身的 401 = 账号或密码错误：必须弹出后端文案。
+        // 此前统一走「会话过期」分支，在登录页既不跳转也不提示，表现为点击无反应（BUG-053）
+        ElMessage.error(error.response?.data?.message || '用户名或密码错误')
+      } else {
+        clearAuth()
+        const loginPath = `${import.meta.env.BASE_URL}login`
+        if (navigation.pathname() !== loginPath) {
+          navigation.redirect(loginPath)
+        }
       }
     } else {
       ElMessage.error(message)

@@ -966,3 +966,15 @@
 - **文件清单**：`frontend/src/utils/assets.js`（新增）+`assets.test.js`（新增）、`frontend/src/views/CommonDrugsView.vue`、`DrugDetailView.vue`、`ResultView.vue`、`frontend/index.html`、`deploy/frontend/nginx.conf`；文档：BUG_TRACKER（050/051/052）、CURRENT_CONTEXT、PROJECT_PROGRESS、回归明细（新增）。浏览器测试脚本与截图在 `backend/.run/`（git 忽略）。
 - **经验**：上线验收必须包含真实浏览器层（资源加载、渲染阻塞、缓存头、浏览器协议升级行为），curl/API 全绿不等于用户可用；子路径部署时所有后端返回的根绝对资源路径都要过 base 前缀 helper。
 - **状态**：完成。后端保持 **0.10.5** 零改动，前端新构建已部署生产；用户侧建议 Ctrl+F5 强刷一次。
+
+### DEC-055：登录 401 静默无提示修复——「点击登录没反应」真正根因（BUG-053，2026-12-07）
+
+- **需求**：用户提供 DevTools 截图实证「发送登录请求时网络显示 401」（`POST /yaoanjian/api/auth/login` → 401 Unauthorized），要求修复。
+- **取证（真实执行）**：公网 curl（`--data @file` 规避 PS 内联 JSON 转义假 50001 老坑）错误凭据 → `401 {"code":40101,"message":"用户名或密码错误"}`，后端行为正确且不泄露账号存在性。**根因在前端**：`http.js` 响应拦截器把所有 401 统一按「会话过期」处理（clearAuth + 仅当不在登录页时跳转），在登录页时跳转被跳过、该分支又不弹提示 → 错误凭据登录界面毫无反应。**这正是 DEC-054 未复现的「点击登录没反应」的真正根因**：上轮巡检用正确凭据，从未触发 401 分支（DEC-054 的缓存/字体/警示归因只是帮凶，本条补正结论）。用户 401 的直接原因是输入的账号在生产库不存在或密码不符（生产 users=2：demo/admin，本地注册账号不同步生产）。
+- **构思说明（编码前已输出）**：纯前端修复不动后端；401 按请求 URL 分流；跳转抽成可注入对象供 jsdom 单测；视图补 catch 消除未处理拒绝；新增单测→生产构建→部署→真实浏览器回归→落档。
+- **修复**：① `frontend/src/api/http.js`：URL 含 `/auth/login` 的 401 → `ElMessage.error(后端 message || '用户名或密码错误')`，不清态不跳转；其余 401 保持原「清态+跳转」；新增导出 `navigation`（pathname/redirect 可注入，jsdom 不实现真实导航）。② `frontend/src/views/LoginView.vue` submit 补 catch。③ `frontend/src/views/ProfileView.vue` reload 补 catch（首轮浏览器回归在会话过期场景实测命中 1 个 AxiosError pageerror，源于 reload try/finally 无 catch；修复后消失）。④ `frontend/src/api/http.test.js` 新增 4 测试（登录 401 弹文案不跳转/无文案兜底/业务 401 清态跳转/已在登录页不重复跳转）。
+- **回归（真实执行）**：vitest **62/62**（+4）；生产构建 23.23s，最终 bundle **index-FDxT8IYW.js**（1,222,977B 与公网实拉一致；本轮含一次中间构建 index-DrntukWp.js，ProfileView 补丁后二次构建部署）；服务器 dist 清空重传+chmod+nginx 重建，index 200 含 no-cache、新 JS 200、旧 bundle 404；**公网真实浏览器 9/9**（错密码弹「用户名或密码错误」并停留登录页、不存在账号同样弹提示、demo/admin 正常登录、失效 token 访问 /profile 清态跳回登录页、首页引用新 bundle、常见药品图片 20/20；0 pageerror/0 应用控制台错误/0 失败请求；测试故意构造的 401 网络层日志按场景白名单过滤属预期）；**API 21/21**（verify_prod_0105.mjs，测试会话 24/25/26 已清理）；注册接口重名探测 `409 用户名已存在`（接口正常，未写入数据，users=2 不变）。明细 `docs/testing/regression-2026-12-07-login-401-fix.md`。
+- **文件清单**：`frontend/src/api/http.js`、`frontend/src/api/http.test.js`、`frontend/src/views/LoginView.vue`、`frontend/src/views/ProfileView.vue`；文档：BUG_TRACKER（BUG-053+变更记录）、CURRENT_CONTEXT、PROJECT_PROGRESS、回归明细（新增）。浏览器脚本/截图/探测 JSON 在 `backend/.run/`（git 忽略）。
+- **经验**：全局 401 拦截必须区分「认证接口自身的失败」与「会话过期」，否则登录失败会被静默吞掉；「没反应」类问题要优先构造失败路径（错误凭据/失效 token）而不是只跑 happy path；视图层 async 加载统一补 catch，提示交给拦截器。
+- **已知限制**：其余视图 onMounted 若遇会话过期仍可能有同类瞬时控制台噪音（跳转正确），本轮仅修复实测命中的 ProfileView，未实测到的不立 BUG；浏览器对 401 的网络层日志属预期无法消除。
+- **状态**：完成。后端保持 **0.10.5** 零改动，前端新构建已部署生产；代码与文档已提交推送。用户侧：错误凭据现在会明确弹提示；生产登录用 demo/admin（密码见本地 `backend/.run/prod_creds_0105.json`，git 忽略）或公网自助注册。

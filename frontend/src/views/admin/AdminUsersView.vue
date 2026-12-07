@@ -2,7 +2,6 @@
   <div class="page page--wide">
     <p class="admin-eyebrow">Admin / Users</p>
     <h1 class="admin-title">用户 <em>账号管理</em></h1>
-    <p class="admin-sub">停用后该账号无法再登录；已签发的令牌在过期前仍可能有效，属于已知限制。</p>
 
     <form class="admin-toolbar" @submit.prevent="applyFilter">
       <div class="field">

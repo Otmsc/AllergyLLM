@@ -5,10 +5,6 @@
     <div class="search-grid">
       <div>
         <h1 class="lede">这一盒药，<br />有没有<em>你的过敏原</em>？</h1>
-        <p class="lede-sub">
-          输入药名、商品名或成分。系统把药品的每一个成分逐项与你的过敏档案比对，
-          命中的成分会单独标出，并给出它为什么命中的依据——没命中，不等于安全。
-        </p>
 
         <form class="rxbar" @submit.prevent="goSearch">
           <span class="rxbar__mark" aria-hidden="true">Rx</span>
@@ -289,14 +285,6 @@ onMounted(() => {
   height: 0.32em;
   background: rgba(179, 46, 36, 0.16);
   z-index: -1;
-}
-
-.lede-sub {
-  margin-top: 20px;
-  max-width: 46ch;
-  color: var(--ink-2);
-  font-size: var(--t-body);
-  line-height: 1.85;
 }
 
 .rxbar {

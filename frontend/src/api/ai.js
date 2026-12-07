@@ -81,6 +81,19 @@ export function agentChatStream(payload, callbacks) {
       const reader = response.body.getReader()
       const decoder = new TextDecoder('utf-8')
       let buffer = ''
+      // 收到 done/error 终态事件后，服务端关闭连接属正常收尾，不再视为意外中断
+      let settled = false
+      const dispatch = {
+        ...callbacks,
+        onDone: (data) => {
+          settled = true
+          callbacks.onDone?.(data)
+        },
+        onError: (error) => {
+          settled = true
+          callbacks.onError?.(error)
+        }
+      }
 
       const pump = () =>
         reader
@@ -88,19 +101,20 @@ export function agentChatStream(payload, callbacks) {
           .then(({ done, value }) => {
             clearTimeout(timer)
             if (done) {
-              if (buffer.trim()) handleChunk(buffer, callbacks)
-              callbacks.onError?.(new Error('流式连接意外结束'))
+              if (buffer.trim()) handleChunk(buffer, dispatch)
+              if (!settled) callbacks.onError?.(new Error('流式连接意外结束'))
               return
             }
             buffer += decoder.decode(value, { stream: true })
             const events = buffer.split('\n\n')
             buffer = events.pop() || ''
-            events.forEach((raw) => handleChunk(raw, callbacks))
+            events.forEach((raw) => handleChunk(raw, dispatch))
             return pump()
           })
           .catch((error) => {
             clearTimeout(timer)
             if (error?.name === 'AbortError') return
+            if (settled) return
             callbacks.onError?.(new Error('连接中断：请点击重试'))
           })
 

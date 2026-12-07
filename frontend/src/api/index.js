@@ -26,6 +26,10 @@ export const listDrugRegistry = (keyword, page = 1, size = 20) =>
   http.get('/drugs/registry', { params: { keyword, page, size } })
 export const getDrug = (drugId) => http.get(`/drugs/${drugId}`)
 
+// 知识图谱公开查询：成分关联的过敏原（含审核状态），供药品详情页关系图使用
+export const listIngredientAllergens = (ingredientId, page = 1, size = 50) =>
+  http.get(`/knowledge/ingredients/${ingredientId}/allergens`, { params: { page, size } })
+
 export const createScreening = (data) => http.post('/screenings', data)
 export const getScreening = (screeningId) => http.get(`/screenings/${screeningId}`)
 export const listScreenings = (profileId, page = 1, size = 10) =>
@@ -95,3 +99,13 @@ export const adminCreateRule = (data) => http.post('/admin/rules', data)
 export const adminReviewRule = (relationId, data) => http.put(`/admin/rules/${relationId}/review`, data)
 
 export const adminListMedications = (params) => http.get('/admin/medications', { params })
+
+// ------------------------------ 管理端 AI 对话审计（v0.10.4） ------------------------------
+
+export const adminListAiConversations = (params) => http.get('/admin/ai/conversations', { params })
+export const adminListAiMessages = (conversationId, params) =>
+  http.get(`/admin/ai/conversations/${conversationId}/messages`, { params })
+export const adminListAiToolAudit = (conversationId, params) =>
+  http.get(`/admin/ai/conversations/${conversationId}/tools`, { params })
+export const adminGetAiAuditPolicy = () => http.get('/admin/ai/audit-policy')
+export const adminCleanupAiAudit = () => http.post('/admin/ai/cleanup')

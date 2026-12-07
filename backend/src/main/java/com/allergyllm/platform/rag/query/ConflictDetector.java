@@ -4,8 +4,10 @@ import com.hnucm.allergy.rag.dto.RagViews;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.regex.Pattern;
 
@@ -65,7 +67,7 @@ public class ConflictDetector {
                 }
             }
             if (hasNegative ^ hasPositive) {
-                polarities.add(new Polarity(document.title(), hasNegative, hasPositive));
+                polarities.add(new Polarity(document, hasNegative, hasPositive));
             }
         }
         boolean hasNegative = polarities.stream().anyMatch(Polarity::negative);
@@ -74,13 +76,76 @@ public class ConflictDetector {
             return new Result(false, List.of());
         }
         List<String> notes = new ArrayList<>();
-        String negativeTitle = polarities.stream()
-                .filter(Polarity::negative).map(Polarity::title).findFirst().orElse("文档A");
-        String positiveTitle = polarities.stream()
-                .filter(Polarity::positive).map(Polarity::title).findFirst().orElse("文档B");
+        RagViews.DocumentHit negativeDoc = polarities.stream()
+                .filter(Polarity::negative).map(Polarity::document).findFirst().orElse(null);
+        RagViews.DocumentHit positiveDoc = polarities.stream()
+                .filter(Polarity::positive).map(Polarity::document).findFirst().orElse(null);
+        String negativeTitle = negativeDoc == null ? "文档A" : negativeDoc.title();
+        String positiveTitle = positiveDoc == null ? "文档B" : positiveDoc.title();
         notes.add("《" + negativeTitle + "》出现禁用/不宜等否定表述，而《" + positiveTitle
                 + "》出现可用/安全等肯定表述，证据相互矛盾，请人工核对原始资料。");
+        // 权威分级与时效只用于帮人工排序核对顺序，不构成对错裁决。
+        if (negativeDoc != null) {
+            notes.add(sourceProfile(negativeDoc));
+        }
+        if (positiveDoc != null && positiveDoc != negativeDoc) {
+            notes.add(sourceProfile(positiveDoc));
+        }
+        String versionNote = multiVersionNote(documents);
+        if (versionNote != null) {
+            notes.add(versionNote);
+        }
         return new Result(true, List.copyOf(notes));
+    }
+
+    private String sourceProfile(RagViews.DocumentHit document) {
+        return "《" + document.title() + "》来源分级：" + authorityLabel(document.sourceType())
+                + "；发布日期 " + dateLabel(document.publishDate())
+                + "；修订日期 " + dateLabel(document.revisionDate())
+                + "；版本 " + (document.version() == null || document.version().isBlank()
+                        ? "未标注" : document.version()) + "。";
+    }
+
+    private String authorityLabel(String sourceType) {
+        if (sourceType == null) {
+            return "未标注";
+        }
+        return switch (sourceType) {
+            case "REGULATORY_LABEL" -> "监管来源（药监核准说明书，核对优先级最高）";
+            case "OFFICIAL_DATABASE" -> "官方数据库";
+            case "PUBLIC_DATABASE" -> "公开资料";
+            case "MANUAL_REVIEW" -> "人工整理资料";
+            default -> "其他来源";
+        };
+    }
+
+    private String dateLabel(java.time.LocalDate date) {
+        return date == null ? "未标注" : date.toString();
+    }
+
+    /** 同一药品出现多个说明书版本时提示按修订日期核对；仅在已判定冲突时追加。 */
+    private String multiVersionNote(List<RagViews.DocumentHit> documents) {
+        Map<Long, Set<String>> versionsByDrug = new LinkedHashMap<>();
+        Map<Long, String> drugNames = new LinkedHashMap<>();
+        for (RagViews.DocumentHit document : documents) {
+            if (!"DRUG_LABEL".equals(document.docType()) || document.applicableDrugId() == null
+                    || document.version() == null || document.version().isBlank()) {
+                continue;
+            }
+            versionsByDrug.computeIfAbsent(document.applicableDrugId(), key -> new LinkedHashSet<>())
+                    .add(document.version());
+            drugNames.putIfAbsent(document.applicableDrugId(),
+                    document.applicableDrugNames() == null ? "药品#" + document.applicableDrugId()
+                            : document.applicableDrugNames());
+        }
+        for (Map.Entry<Long, Set<String>> entry : versionsByDrug.entrySet()) {
+            if (entry.getValue().size() >= 2) {
+                return "同一药品（" + drugNames.get(entry.getKey()) + "）命中多个说明书版本（"
+                        + String.join("、", entry.getValue())
+                        + "），差异可能来自版本更新，请优先核对修订日期较新的版本；本提示不构成裁决。";
+            }
+        }
+        return null;
     }
 
     private boolean containsAllergen(String text, String allergen) {
@@ -94,7 +159,7 @@ public class ConflictDetector {
                 && text.contains(allergen.substring(0, allergen.length() - 1));
     }
 
-    private record Polarity(String title, boolean negative, boolean positive) {
+    private record Polarity(RagViews.DocumentHit document, boolean negative, boolean positive) {
     }
 
     public record Result(boolean detected, List<String> notes) {

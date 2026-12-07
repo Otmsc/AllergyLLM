@@ -307,7 +307,6 @@ import {
   getScreening,
   getScreeningAdvice
 } from '../api'
-import { prefs } from '../stores/prefs'
 import { setSpectrum } from '../stores/session'
 import {
   INGREDIENT_ROLE_TEXT,
@@ -326,7 +325,6 @@ const adviceLoading = ref(false)
 const adviceError = ref('')
 const sourcesOpen = ref(false)
 const ritualVisible = ref(false)
-const isFull = computed(() => prefs.uiMode === 'full')
 
 const baseMeta = computed(() => riskMeta(screening.value))
 const isNoHit = computed(
@@ -570,9 +568,7 @@ const basisRows = computed(() => {
   return hitDetails.value
 })
 
-const canPlayRitual = computed(
-  () => isFull.value && !isIncomplete.value
-)
+const canPlayRitual = computed(() => !isIncomplete.value)
 
 const adviceSections = computed(() => {
   if (!advice.value) return []
@@ -698,7 +694,7 @@ async function load() {
           ? '未完成筛查'
           : displayMeta.value.label
     )
-    if (isFull.value && displayMeta.value.tone !== 'gray') {
+    if (displayMeta.value.tone !== 'gray') {
       const played = sessionStorage.getItem(`allergy.ritual.${id}`)
       ritualVisible.value = !played
     }

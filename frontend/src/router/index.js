@@ -24,7 +24,8 @@ const routes = [
       { path: 'drugs', name: 'admin-drugs', component: () => import('../views/admin/AdminDrugsView.vue') },
       { path: 'rules', name: 'admin-rules', component: () => import('../views/admin/AdminRulesView.vue') },
       { path: 'medications', name: 'admin-medications', component: () => import('../views/admin/AdminMedicationsView.vue') },
-      { path: 'reference', name: 'admin-reference', component: () => import('../views/admin/AdminReferenceView.vue') }
+      { path: 'reference', name: 'admin-reference', component: () => import('../views/admin/AdminReferenceView.vue') },
+      { path: 'conversations', name: 'admin-conversations', component: () => import('../views/admin/AdminConversationsView.vue') }
     ]
   },
   {

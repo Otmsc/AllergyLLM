@@ -11,6 +11,8 @@ import com.hnucm.allergy.rag.RagProperties;
 import com.hnucm.allergy.rag.dto.RagViews;
 import com.hnucm.allergy.rag.query.QueryUnderstandingService;
 import com.hnucm.allergy.rag.support.TextSnippet;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDate;
@@ -32,6 +34,8 @@ import java.util.stream.Collectors;
 @Component
 public class Bm25Retriever {
 
+    private static final Logger log = LoggerFactory.getLogger(Bm25Retriever.class);
+
     private final RagDocumentMapper documentMapper;
     private final RagChunkMapper chunkMapper;
     private final KnowledgeSourceMapper sourceMapper;
@@ -52,6 +56,19 @@ public class Bm25Retriever {
 
     public void invalidate() {
         index = null;
+    }
+
+    /**
+     * 预热/重建索引：先在局部构建完整新快照，再一次性替换 volatile 引用，
+     * 构建期间旧索引（若有）继续对外服务，检索侧永远读到不可变快照。
+     */
+    public int warmup() {
+        long start = System.currentTimeMillis();
+        IndexSnapshot fresh = build();
+        this.index = fresh;
+        int entries = fresh.entries().size();
+        log.info("BM25 索引预热完成 entries={} elapsedMs={}", entries, System.currentTimeMillis() - start);
+        return entries;
     }
 
     public List<RetrievalHit> retrieve(QueryUnderstandingService.QueryUnderstanding query,

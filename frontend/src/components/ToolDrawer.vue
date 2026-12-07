@@ -6,7 +6,7 @@
         <div class="drawer__head">
           <div>
             <h2 id="toolsTitle" class="drawer__title">工具</h2>
-            <p class="drawer__sub">阅读偏好 · 账号</p>
+            <p class="drawer__sub">账号</p>
           </div>
           <button ref="closeBtn" class="icon-btn" type="button" aria-label="关闭工具面板" @click="close">
             <AppIcon name="close" :w="16" :h="16" />
@@ -14,34 +14,6 @@
         </div>
 
         <div class="drawer__body">
-          <section class="drawer__group">
-            <p class="drawer__group-title">阅读偏好</p>
-            <div class="drawer__row">
-              <span class="drawer__row-text">
-                <span class="drawer__row-title">界面模式</span>
-                <span class="drawer__row-desc">完整版增加比对过程演示，不改变任何结论。</span>
-              </span>
-              <span class="seg-pill" role="group" aria-label="界面模式">
-                <button
-                  type="button"
-                  :class="{ 'is-active': prefs.uiMode === 'default' }"
-                  :aria-pressed="prefs.uiMode === 'default'"
-                  @click="setUiMode('default')"
-                >
-                  默认
-                </button>
-                <button
-                  type="button"
-                  :class="{ 'is-active': prefs.uiMode === 'full' }"
-                  :aria-pressed="prefs.uiMode === 'full'"
-                  @click="setUiMode('full')"
-                >
-                  完整
-                </button>
-              </span>
-            </div>
-          </section>
-
           <section class="drawer__group">
             <p class="drawer__group-title">账号</p>
             <div class="drawer__row" style="cursor: default">
@@ -81,10 +53,6 @@ import { ElMessageBox } from 'element-plus'
 import AppIcon from './AppIcon.vue'
 import { auth, clearAuth } from '../stores/auth'
 import { resetSession } from '../stores/session'
-import {
-  prefs,
-  setUiMode
-} from '../stores/prefs'
 
 const props = defineProps({
   modelValue: { type: Boolean, default: false }

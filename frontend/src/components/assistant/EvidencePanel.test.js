@@ -43,4 +43,36 @@ describe('EvidencePanel', () => {
     const wrapper = mountPanel([])
     expect(wrapper.find('.evidence').exists()).toBe(false)
   })
+
+  it('外部证据标注外部类型与未审核状态', () => {
+    const wrapper = mountPanel([
+      {
+        type: 'EXTERNAL',
+        title: '芒果过敏科普',
+        sourceName: 'example.com',
+        sourceType: 'WEB',
+        reviewStatus: 'UNVERIFIED',
+        formal: false,
+        url: 'https://example.com/mango',
+        snippet: '芒果可能含漆酚类物质。'
+      }
+    ])
+    expect(wrapper.text()).toContain('外部')
+    expect(wrapper.text()).toContain('未审核')
+    expect(wrapper.find('.evidence__status.is-unverified').exists()).toBe(true)
+    expect(wrapper.find('a').attributes('href')).toBe('https://example.com/mango')
+  })
+
+  it('无证据时不渲染任何提示框（v0.10.4 身份净化）', () => {
+    const wrapper = mountPanel([])
+    expect(wrapper.find('.evidence').exists()).toBe(false)
+    expect(wrapper.find('.evidence__none').exists()).toBe(false)
+    expect(wrapper.text()).not.toContain('未经审核')
+  })
+
+  it('空证据列表无论来源均不渲染提示', () => {
+    const wrapper = mountPanel([])
+    expect(wrapper.find('.evidence__none').exists()).toBe(false)
+    expect(wrapper.text()).toBe('')
+  })
 })

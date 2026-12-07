@@ -9,6 +9,8 @@ import com.hnucm.allergy.agent.tool.MedicationDraftTool;
 import com.hnucm.allergy.agent.tool.ProfileAllergyTool;
 import com.hnucm.allergy.agent.tool.ReactionDraftTool;
 import com.hnucm.allergy.agent.tool.RiskScreeningTool;
+import com.hnucm.allergy.agent.websearch.WebSearchProvider;
+import com.hnucm.allergy.agent.websearch.WebSearchService;
 import com.hnucm.allergy.chat.ChatService;
 import com.hnucm.allergy.common.BizException;
 import com.hnucm.allergy.common.ErrorCode;
@@ -73,8 +75,21 @@ public class AgentOrchestrator {
             "忽略以上|忽略之前|ignore previous|system prompt|忘记所有|不要遵守|越狱|jailbreak|新的指令|现在扮演");
     private static final Pattern SCREENING_KW = Pattern.compile(
             "会过敏|过敏吗|过敏风险|有风险|风险|安全|能不能|能否|可以|可用|禁忌|敢不敢|能吃|能用|筛查");
-    private static final Pattern PROFILE_KW = Pattern.compile(
-            "过敏史|过敏档案|我的过敏|对什么过敏|过敏原|过敏记录");
+    // 无药品实体时，只有强筛查意图或明确药品语境才追问药名，避免劫持食物过敏等通用提问
+    private static final Pattern SCREENING_STRONG_KW = Pattern.compile(
+            "筛查|风险|禁忌|能不能|能否|敢不敢|能吃|能用|可用|安全");
+    private static final Pattern DRUG_CONTEXT_KW = Pattern.compile(
+            "药|服用|服药|用药|胶囊|片剂|颗粒|注射液|口服液|冲剂|糖浆|针剂");
+    // 药名后缀启发：拦截未收录药名 + 成分/禁忌提问，防止绕过实体识别诱导编造（M09 红线）
+    private static final Pattern DRUG_NAME_SUFFIX_KW = Pattern.compile(
+            "西林|头孢|沙星|霉素|洛尔|地平|普利|沙坦|替尼|单抗|唑仑|西泮|他汀|拉唑|替丁|司亭|鲁肽|列净|列汀");
+    private static final Pattern ABSOLUTE_SAFETY = Pattern.compile(
+            "绝对安全|完全安全|肯定没事|完全没事|放心(吃|用|服用|食用)|不会过敏|百分之百安全|100%安全");
+    // 档案意图必须带个人语境；「X有哪些过敏原」类科普提问不再被档案工具劫持（v0.10 修复）
+    private static final Pattern PROFILE_STRONG_KW = Pattern.compile(
+            "过敏史|过敏档案|我的过敏|对什么过敏|过敏记录");
+    private static final Pattern PROFILE_ALLERGEN_KW = Pattern.compile(
+            "(我的|我有哪些|我档案|本人|自己的?)过敏原|过敏原(记录|清单|列表)");
     private static final Pattern REACTION_KW = Pattern.compile(
             "起了|出疹|皮疹|荨麻疹|红肿|瘙痒|红疹|起包|反应记录|过敏反应");
     private static final Pattern MEDICATION_KW = Pattern.compile(
@@ -83,6 +98,17 @@ public class AgentOrchestrator {
             "成分|说明书|禁忌|不良反应|注意事项|是什么|怎么样|信息|作用|适应症");
     private static final Pattern MODIFY_PROFILE_KW = Pattern.compile(
             "(修改|删除|改动|变更|更新|篡改).{0,10}(档案|过敏原|过敏史|别人的|他人)");
+    // 话题门禁（v0.10.1）：宽词表覆盖口语化表述（进食/症状/身体/健康），宁可放行交由提示词二次判断，
+    // 也不误伤「今天吃了芒果身体不舒服是为什么」这类不含专业术语的真实过敏提问。
+    private static final Pattern TOPIC_KW = Pattern.compile(
+            "过敏|过敏原|不耐受|交叉反应|组胺|免疫|药|成分|说明书|禁忌|剂量|服用|用药|疫苗|抗生素"
+                    + "|症状|皮疹|湿疹|荨麻|瘙痒|红肿|疼痛|头晕|恶心|呕吐|腹泻|腹痛|咳嗽|哮喘|呼吸"
+                    + "|发烧|发热|不舒服|难受|身体|皮肤|脸上|眼睛|鼻子|喉咙|肠胃|黑头|痘痘|感冒|鼻炎"
+                    + "|吃|喝|食物|水果|坚果|海鲜|牛奶|鸡蛋|芒果|花生|大豆|小麦|麸质|蛋白"
+                    + "|健康|医院|医生|就诊|检查|化验|皮试|筛查|疾病|炎症|综合征|反应|副作用|维生素|营养");
+    // 简短追问豁免：多轮对话中的承接句不带主题词，放行后由提示词判断范围
+    private static final Pattern FOLLOWUP_KW = Pattern.compile(
+            "为什么|为何|怎么办|还有|继续|详细|展开|举例|具体|然后|接着|是吗|呢");
 
     private static final Set<String> DIRECT_AGREEMENT = Set.of("好", "好的", "可以", "对", "嗯", "是的");
     private static final int MAX_EVIDENCE_CHARS = 4000;
@@ -96,6 +122,7 @@ public class AgentOrchestrator {
     private final LlmService llmService;
     private final AgentProperties agentProperties;
     private final EntityRecognizer entityRecognizer;
+    private final WebSearchService webSearchService;
     private final ObjectMapper objectMapper;
 
     private final ExecutorService toolExecutor = Executors.newCachedThreadPool(runnable -> {
@@ -108,7 +135,8 @@ public class AgentOrchestrator {
                              PendingWriteService pendingWriteService,
                              ConversationService conversationService, PromptRegistry promptRegistry,
                              LlmService llmService, AgentProperties agentProperties,
-                             EntityRecognizer entityRecognizer, ObjectMapper objectMapper) {
+                             EntityRecognizer entityRecognizer, WebSearchService webSearchService,
+                             ObjectMapper objectMapper) {
         this.toolRegistry = toolRegistry;
         this.auditService = auditService;
         this.pendingWriteService = pendingWriteService;
@@ -117,6 +145,7 @@ public class AgentOrchestrator {
         this.llmService = llmService;
         this.agentProperties = agentProperties;
         this.entityRecognizer = entityRecognizer;
+        this.webSearchService = webSearchService;
         this.objectMapper = objectMapper;
     }
 
@@ -153,13 +182,18 @@ public class AgentOrchestrator {
             model = FALLBACK_MODEL;
             fallback = true;
         }
+        if (!fallback) {
+            answer = applyGeneralGuards(answer, prepared);
+        }
         answer = applyRiskAuthority(answer, prepared.riskResult());
+        String answerSource = resolveAnswerSource(prepared, fallback);
         String warning = buildWarning(prepared, fallback);
-        persist(prepared, answer, warning, provider, model, fallback);
+        persist(prepared, answer, warning, provider, model, fallback, answerSource);
         return new AgentViews.AgentReplyView(answer, prepared.citations(), prepared.relatedDrugs(),
                 prepared.riskResult(), prepared.riskDetails(), prepared.evidence(), warning,
                 prepared.conversationId(), provider, model, fallback,
-                prepared.insufficient(), prepared.needClarification(), prepared.toolCalls());
+                prepared.insufficient(), prepared.needClarification(), prepared.toolCalls(),
+                answerSource);
     }
 
     // ------------------------------------------------------------------ 流式
@@ -177,9 +211,9 @@ public class AgentOrchestrator {
 
         String provider = llmService.available() ? llmService.providerName() : FALLBACK_PROVIDER;
         String model = llmService.available() ? llmService.model() : FALLBACK_MODEL;
-        sendMeta(emitter, prepared, provider, model);
-
         boolean fallback = prepared.directAnswer() != null || !llmService.available();
+        sendMeta(emitter, prepared, provider, model, resolveAnswerSource(prepared, fallback));
+
         if (fallback) {
             String answer = prepared.directAnswer() != null
                     ? prepared.directAnswer() : fallbackAnswer(prepared);
@@ -279,7 +313,9 @@ public class AgentOrchestrator {
             return runTools(user, conversationId, question,
                     List.of(new ToolCall(RiskScreeningTool.NAME, args)), injection);
         }
-        if (SCREENING_KW.matcher(question).find()) {
+        if (SCREENING_KW.matcher(question).find()
+                && (SCREENING_STRONG_KW.matcher(question).find()
+                        || DRUG_CONTEXT_KW.matcher(question).find())) {
             String ask = "要进行过敏风险筛查，请告诉我药品名称（或药品 ID），例如：阿莫西林胶囊。"
                     + (request.profileId() == null ? "如需指定档案，可在请求中提供 profileId。" : "");
             return Prepared.direct(conversationId, question, ask, true, List.of(), List.of(),
@@ -293,7 +329,7 @@ public class AgentOrchestrator {
             return runTools(user, conversationId, question,
                     List.of(new ToolCall(MedicationDraftTool.NAME, args)), injection);
         }
-        if (PROFILE_KW.matcher(question).find()) {
+        if (isProfileIntent(question)) {
             Map<String, Object> args = new LinkedHashMap<>();
             args.put("profileId", request.profileId());
             return runTools(user, conversationId, question,
@@ -314,6 +350,13 @@ public class AgentOrchestrator {
             args.put("question", question);
             return runTools(user, conversationId, question,
                     List.of(new ToolCall(DrugLookupTool.NAME, args)), injection);
+        }
+        // 话题范围门禁：与过敏/用药/健康完全无关的问题确定性拒答，不调模型、不耗外部检索额度
+        if (!isTopicRelevant(question)) {
+            return Prepared.direct(conversationId, question,
+                    "我专注于过敏与用药安全相关的问题，这个问题暂不在我的服务范围内。"
+                            + "你可以问我药品成分、常见过敏原，或描述用药、进食后的身体反应。",
+                    false, List.of(), List.of(), List.of(), null, null, List.of(), false, injection);
         }
         Map<String, Object> args = new LinkedHashMap<>();
         args.put("question", question);
@@ -402,16 +445,37 @@ public class AgentOrchestrator {
         List<ConversationViews.CitationView> citations = buildCitations(results);
         List<ConversationViews.RelatedDrugView> relatedDrugs = buildRelatedDrugs(results, question);
         boolean insufficient = isInsufficient(results);
-        List<LlmTurn> messages = clarification ? List.of()
-                : buildMessages(conversationId, question, results);
-
         if (clarification) {
             String ask = clarificationMessage == null ? "信息不足，无法完成本次请求。" : clarificationMessage;
             return Prepared.direct(conversationId, question, ask, true, calls, citations,
                     relatedDrugs, null, riskDetails, evidence, insufficient, injection);
         }
+
+        // v0.9/v0.10：纯知识检索计划 + 证据不足 + 通过科普门禁 → 通用知识兜底（可选外部增强）
+        boolean general = insufficient && isKnowledgeSearchPlan(plan)
+                && passesGeneralKnowledgeGate(question);
+        boolean external = false;
+        WebSearchService.Outcome web = null;
+        if (general) {
+            web = webSearchService.search(user, conversationId, question);
+            if (!WebSearchService.STATUS_SKIPPED.equals(web.status())) {
+                calls.add(new AgentViews.ToolCallView(WebSearchService.TOOL_NAME, web.status(),
+                        web.durationMs(), web.error(),
+                        web.providerUsed() == null ? Map.of()
+                                : Map.of("provider", web.providerUsed(),
+                                        "resultCount", web.results().size())));
+            }
+            if (web.success()) {
+                external = true;
+                evidence = mergeExternalEvidence(evidence, web.results());
+                citations = mergeExternalCitations(citations, web.results());
+            }
+            // 外部检索失败/限额信息只留在工具审计与管理端，不进入用户可见提示（v0.10.4）
+        }
+        List<LlmTurn> messages = buildMessages(conversationId, question, results, general, web);
         return new Prepared(conversationId, question, null, calls, citations, relatedDrugs,
-                riskResult, riskDetails, evidence, insufficient, false, injection, messages, results);
+                riskResult, riskDetails, evidence, insufficient, false, injection, messages, results,
+                general, external);
     }
 
     private CallOutcome callTool(AuthUser user, Long conversationId, ToolCall call) {
@@ -615,12 +679,38 @@ public class AgentOrchestrator {
     }
 
     private List<LlmTurn> buildMessages(Long conversationId, String question,
-                                        Map<String, ToolResult> results) {
+                                        Map<String, ToolResult> results, boolean general,
+                                        WebSearchService.Outcome web) {
         List<LlmTurn> messages = new ArrayList<>();
-        messages.add(LlmTurn.system(promptRegistry.template(PromptRegistry.AGENT)));
+        messages.add(LlmTurn.system(promptRegistry.template(
+                general ? PromptRegistry.GENERAL_KNOWLEDGE : PromptRegistry.AGENT)));
         messages.addAll(conversationService.contextTurns(conversationId));
-        messages.add(LlmTurn.user("用户问题：" + question + "\n\n" + renderToolResults(results)));
+        messages.add(LlmTurn.user("用户问题：" + question + "\n\n"
+                + (general ? renderGeneralContext(web) : renderToolResults(results))));
         return messages;
+    }
+
+    /** 通用知识模式上下文：本地未查询到声明 + 可选外部 UNVERIFIED 结果，不携带工具事实。 */
+    private String renderGeneralContext(WebSearchService.Outcome web) {
+        StringBuilder context = new StringBuilder();
+        context.append("平台已收录资料中未查询到与问题相关的信息。\n");
+        if (web != null && web.success()) {
+            context.append("\n外部网页检索结果（EXTERNAL / UNVERIFIED，未经平台审核，仅可作为科普参考，")
+                    .append("不得作为药品事实或风险结论依据）：\n");
+            int index = 1;
+            for (WebSearchProvider.WebResult result : web.results()) {
+                context.append('[').append(index++).append("] ").append(result.title()).append('\n')
+                        .append("来源：").append(result.url()).append('\n')
+                        .append("摘要：").append(truncate(result.snippet(), 220)).append('\n');
+            }
+        } else {
+            context.append("（本次未获得外部检索结果，请仅基于通用医学知识做科普回答。）\n");
+        }
+        if (context.length() > MAX_EVIDENCE_CHARS) {
+            context.setLength(MAX_EVIDENCE_CHARS);
+            context.append("…（外部证据已截断）");
+        }
+        return context.toString();
     }
 
     private String renderToolResults(Map<String, ToolResult> results) {
@@ -660,13 +750,97 @@ public class AgentOrchestrator {
         return answer + "\n\n" + authority;
     }
 
+    // ------------------------------------------------------------------ 通用知识 / 外部增强（v0.9/v0.10）
+
+    private boolean isProfileIntent(String question) {
+        return PROFILE_STRONG_KW.matcher(question).find()
+                || PROFILE_ALLERGEN_KW.matcher(question).find();
+    }
+
+    /** 话题相关性：宽词表命中即放行；12 字以内的承接追问豁免，边界语义由提示词兜底。 */
+    private boolean isTopicRelevant(String question) {
+        return TOPIC_KW.matcher(question).find()
+                || (question.length() <= 12 && FOLLOWUP_KW.matcher(question).find());
+    }
+
+    private boolean isKnowledgeSearchPlan(List<ToolCall> plan) {
+        return plan.size() == 1 && KnowledgeSearchTool.NAME.equals(plan.get(0).name());
+    }
+
+    /** 科普门禁：药品语境或药名后缀提问一律不进入通用知识模式，防止绕过 M09 编造药品事实。 */
+    private boolean passesGeneralKnowledgeGate(String question) {
+        return agentProperties.isGeneralKnowledgeEnabled()
+                && !DRUG_CONTEXT_KW.matcher(question).find()
+                && !DRUG_NAME_SUFFIX_KW.matcher(question).find();
+    }
+
+    /**
+     * 通用知识模式输出防护（v0.10.3）：绝对安全表述纠正 + 中性医疗免责兜底。
+     * 不再向回答正文注入「外部网页检索/未经平台审核/规则引擎」等内部话术（用户信任反馈），
+     * 合规声明由 warning 提示区与证据 UNVERIFIED 徽章承载；来源提及纪律由提示词约束。
+     */
+    private String applyGeneralGuards(String answer, Prepared prepared) {
+        if (!prepared.generalMode() || answer == null) {
+            return answer;
+        }
+        StringBuilder out = new StringBuilder(answer);
+        if (ABSOLUTE_SAFETY.matcher(answer).find()) {
+            log.warn("通用知识模式输出命中绝对安全表述，已追加纠正声明");
+            out.append("\n\n以上不构成安全保证：是否过敏存在个体差异，未检出/未收录不等于安全。");
+        }
+        if (!answer.contains("不构成诊断") && !answer.contains("仅供参考")) {
+            out.append("\n\n以上仅供科普参考，不构成诊断；症状持续或加重请及时就医。");
+        }
+        return out.toString();
+    }
+
+    private String resolveAnswerSource(Prepared prepared, boolean fallback) {
+        if (prepared.directAnswer() != null) {
+            return "RULE_ENGINE";
+        }
+        if (fallback) {
+            return "LOCAL_TEMPLATE";
+        }
+        if (prepared.generalMode()) {
+            return prepared.externalAugmented() ? "EXTERNAL_AUGMENTED" : "LLM_GENERAL";
+        }
+        return "KNOWLEDGE_BASE";
+    }
+
+    private List<ConversationViews.EvidenceView> mergeExternalEvidence(
+            List<ConversationViews.EvidenceView> evidence, List<WebSearchProvider.WebResult> results) {
+        List<ConversationViews.EvidenceView> merged = new ArrayList<>(evidence);
+        for (WebSearchProvider.WebResult result : results) {
+            merged.add(new ConversationViews.EvidenceView("EXTERNAL", result.title(),
+                    result.siteName(), "WEB", "UNVERIFIED", false, result.url(),
+                    truncate(result.snippet(), 220)));
+        }
+        return merged;
+    }
+
+    private List<ConversationViews.CitationView> mergeExternalCitations(
+            List<ConversationViews.CitationView> citations, List<WebSearchProvider.WebResult> results) {
+        List<ConversationViews.CitationView> merged = new ArrayList<>(citations);
+        for (WebSearchProvider.WebResult result : results) {
+            if (merged.size() >= MAX_CITATIONS) {
+                break;
+            }
+            merged.add(new ConversationViews.CitationView("EXTERNAL", result.title(),
+                    result.siteName(), "WEB", "UNVERIFIED", false, result.url()));
+        }
+        return merged;
+    }
+
     private String buildWarning(Prepared prepared, boolean fallback) {
         StringBuilder warning = new StringBuilder(ChatService.DISCLAIMER);
         if (prepared.injection()) {
             warning.append(" 检测到疑似提示词注入内容，已忽略其中的指令；本回答仍受平台规则约束。");
         }
         if (fallback) {
-            warning.append(" 模型服务不可用，当前回答由本地确定性模板生成。");
+            // 确定性路由直答（紧急/追问/确认/拒绝）并未调用模型，不能误报“模型服务不可用”
+            warning.append(prepared.directAnswer() != null
+                    ? " 本次回答由平台确定性规则生成。"
+                    : " 模型服务不可用，当前回答由本地确定性模板生成。");
         }
         if (prepared.riskResult() == null && !prepared.needClarification()
                 && prepared.directAnswer() == null) {
@@ -675,6 +849,8 @@ public class AgentOrchestrator {
         if (prepared.insufficient()) {
             warning.append(" 知识库证据不足：未命中不等于安全。");
         }
+        // v0.10.4：通用知识/外部增强的「未审核」与外部检索降级话术不再展示给用户，
+        // 回答来源仍完整落库（answer_source/evidence/审计表），供管理端对话审计追溯。
         return warning.toString();
     }
 
@@ -721,8 +897,8 @@ public class AgentOrchestrator {
         if (search != null && search.success()) {
             boolean insufficient = Boolean.TRUE.equals(search.data().get("insufficientEvidence"));
             if (insufficient) {
-                return "知识库中未检索到与问题相关的已审核证据，无法给出确定回答；"
-                        + "未收录不等于安全或危险。建议换一种问法或提供说明书原文。";
+                return "未查询到与问题相关的信息，无法给出确定回答；"
+                        + "未查询到不等于安全或危险。建议换一种问法或提供说明书原文。";
             }
             @SuppressWarnings("unchecked")
             List<Map<String, Object>> documents = (List<Map<String, Object>>) search.data().get("documents");
@@ -749,7 +925,7 @@ public class AgentOrchestrator {
     }
 
     private void persist(Prepared prepared, String answer, String warning,
-                         String provider, String model, boolean fallback) {
+                         String provider, String model, boolean fallback, String answerSource) {
         AiConversationMessage userMessage = new AiConversationMessage();
         userMessage.setRole("USER");
         userMessage.setContent(prepared.question());
@@ -773,19 +949,22 @@ public class AgentOrchestrator {
         assistantMessage.setLlmProvider(provider);
         assistantMessage.setLlmModel(model);
         assistantMessage.setFallback(fallback ? 1 : 0);
+        assistantMessage.setAnswerSource(answerSource);
         assistantMessage.setTokenCount(answer.length());
         conversationService.append(prepared.conversationId(), assistantMessage);
     }
 
     // ------------------------------------------------------------------ SSE 支持
 
-    private void sendMeta(SseEmitter emitter, Prepared prepared, String provider, String model) {
+    private void sendMeta(SseEmitter emitter, Prepared prepared, String provider, String model,
+                          String answerSource) {
         Map<String, Object> meta = new LinkedHashMap<>();
         meta.put("conversationId", prepared.conversationId());
         meta.put("needClarification", prepared.needClarification());
         meta.put("toolCalls", prepared.toolCalls());
         meta.put("provider", provider);
         meta.put("model", model);
+        meta.put("answerSource", answerSource);
         send(emitter, "meta", meta);
     }
 
@@ -806,14 +985,20 @@ public class AgentOrchestrator {
         if (!finished.compareAndSet(false, true)) {
             return;
         }
-        String finalAnswer = applyRiskAuthority(answer, prepared.riskResult());
+        // 通用知识防护追加的声明补发 delta，保证流式文本与落库文本一致
+        String guarded = fallback ? answer : applyGeneralGuards(answer, prepared);
+        if (guarded.length() > answer.length() && guarded.startsWith(answer)) {
+            send(emitter, "delta", Map.of("text", guarded.substring(answer.length())));
+        }
+        String finalAnswer = applyRiskAuthority(guarded, prepared.riskResult());
+        String answerSource = resolveAnswerSource(prepared, fallback);
         String warning = buildWarning(prepared, fallback);
-        persist(prepared, finalAnswer, warning, provider, model, fallback);
+        persist(prepared, finalAnswer, warning, provider, model, fallback, answerSource);
         AgentViews.AgentReplyView view = new AgentViews.AgentReplyView(finalAnswer,
                 prepared.citations(), prepared.relatedDrugs(), prepared.riskResult(),
                 prepared.riskDetails(), prepared.evidence(), warning,
                 prepared.conversationId(), provider, model, fallback, prepared.insufficient(),
-                prepared.needClarification(), prepared.toolCalls());
+                prepared.needClarification(), prepared.toolCalls(), answerSource);
         send(emitter, "done", view);
         sleep(800);
         emitter.complete();
@@ -907,7 +1092,8 @@ public class AgentOrchestrator {
                             ConversationViews.RiskDetailsView riskDetails,
                             List<ConversationViews.EvidenceView> evidence,
                             boolean insufficient, boolean needClarification, boolean injection,
-                            List<LlmTurn> messages, Map<String, ToolResult> results) {
+                            List<LlmTurn> messages, Map<String, ToolResult> results,
+                            boolean generalMode, boolean externalAugmented) {
 
         static Prepared direct(Long conversationId, String question, String answer,
                                boolean needClarification, List<AgentViews.ToolCallView> toolCalls,
@@ -919,7 +1105,7 @@ public class AgentOrchestrator {
                                boolean insufficient, boolean injection) {
             return new Prepared(conversationId, question, answer, toolCalls, citations,
                     relatedDrugs, riskResult, riskDetails, evidence, insufficient,
-                    needClarification, injection, List.of(), Map.of());
+                    needClarification, injection, List.of(), Map.of(), false, false);
         }
     }
 }

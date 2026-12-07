@@ -23,6 +23,7 @@ public class PromptRegistry {
     public static final String EMERGENCY = "emergency";
     public static final String NON_MEDICAL = "nonMedical";
     public static final String AGENT = "agent";
+    public static final String GENERAL_KNOWLEDGE = "generalKnowledge";
 
     private Map<String, String> prompts = new HashMap<>();
 

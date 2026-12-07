@@ -7,6 +7,47 @@ const http = axios.create({
   timeout: 15000
 })
 
+// IDE 后端冷启动需数十秒，期间前端已可访问；连接级失败先探测后端就绪再重试一次，
+// 避免「前端先起、后端未就绪」窗口内登录直接报错（BUG-047）。
+// 等待预算 20 次×1.5s≈30s：实测 12s 不足以覆盖 IDE 冷启动，用户仍在窗口内报错。
+// probe 可替换，供单测注入。
+export const backendWait = {
+  attempts: 20,
+  intervalMs: 1500,
+  probe: async () => {
+    try {
+      // 任何后端 HTTP 响应（含 401/405）都说明已监听；Vite 代理连不上时返回 500 纯文本
+      const res = await probeClient.get('/auth/login', { validateStatus: () => true })
+      return !(res.status >= 500 && typeof res.data !== 'object')
+    } catch {
+      return false
+    }
+  }
+}
+
+const probeClient = axios.create({ baseURL: http.defaults.baseURL, timeout: 2500 })
+
+async function waitForBackend() {
+  for (let i = 0; i < backendWait.attempts; i++) {
+    if (await backendWait.probe()) return true
+    if (i < backendWait.attempts - 1) {
+      await new Promise((resolve) => setTimeout(resolve, backendWait.intervalMs))
+    }
+  }
+  return false
+}
+
+function isBackendUnreachable(error) {
+  // 超时请求可能已到达后端，不自动重试
+  if (error.code === 'ECONNABORTED') return false
+  if (!error.response) return true
+  const { status, data } = error.response
+  // 502/504 或代理级 500（纯文本）= 连接失败，请求未被后端处理，重试安全
+  return status === 502 || (status >= 500 && typeof data !== 'object')
+}
+
+let startupNoticeShown = false
+
 http.interceptors.request.use((config) => {
   const token = localStorage.getItem('allergy_token')
   if (token) {
@@ -27,7 +68,20 @@ http.interceptors.response.use(
     }
     return body
   },
-  (error) => {
+  async (error) => {
+    const config = error.config
+    if (config && !config._backendRetried && isBackendUnreachable(error)) {
+      config._backendRetried = true
+      if (!startupNoticeShown) {
+        startupNoticeShown = true
+        ElMessage.info('后端服务尚未就绪，正在等待启动…')
+      }
+      const ready = await waitForBackend()
+      if (ready) {
+        startupNoticeShown = false
+        return http.request(config)
+      }
+    }
     const status = error.response?.status
     let message = error.response?.data?.message || ''
     if (!message) {
@@ -37,7 +91,7 @@ http.interceptors.response.use(
       } else if (status && status >= 500) {
         message = '服务器响应异常：请确认后端服务已启动（http://127.0.0.1:8080）'
       } else {
-        message = '无法连接服务器：请确认后端服务已启动（http://127.0.0.1:8080）'
+        message = '无法连接服务器：请确认 IDE 后端已启动完成（http://127.0.0.1:8080）'
       }
     }
     if (status === 401) {

@@ -8,12 +8,15 @@ import com.hnucm.allergy.agent.tool.KnowledgeSearchTool;
 import com.hnucm.allergy.agent.tool.MedicationDraftTool;
 import com.hnucm.allergy.agent.tool.ReactionDraftTool;
 import com.hnucm.allergy.agent.tool.RiskScreeningTool;
+import com.hnucm.allergy.agent.websearch.WebSearchProvider;
+import com.hnucm.allergy.agent.websearch.WebSearchService;
 import com.hnucm.allergy.common.BizException;
 import com.hnucm.allergy.common.ErrorCode;
 import com.hnucm.allergy.conversation.ConversationService;
 import com.hnucm.allergy.conversation.dto.ConversationViews;
 import com.hnucm.allergy.llm.LlmReply;
 import com.hnucm.allergy.llm.LlmService;
+import com.hnucm.allergy.llm.LlmTurn;
 import com.hnucm.allergy.llm.PromptRegistry;
 import com.hnucm.allergy.rag.dto.RagViews;
 import com.hnucm.allergy.rag.query.EntityRecognizer;
@@ -38,6 +41,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.never;
@@ -64,6 +68,8 @@ class AgentOrchestratorTest {
     private LlmService llmService;
     @Mock
     private EntityRecognizer entityRecognizer;
+    @Mock
+    private WebSearchService webSearchService;
 
     private AgentOrchestrator orchestrator;
     private final AuthUser user = new AuthUser(2L, "user", "USER");
@@ -74,10 +80,11 @@ class AgentOrchestratorTest {
         Map<String, String> prompts = new HashMap<>();
         prompts.put("agent", "你是用药安全助手。只能依据工具调用结果作答，不得编造；"
                 + "风险结论只能复述规则引擎结果；写操作必须经用户确认。");
+        prompts.put("generalKnowledge", "你是医学科普兜底模式：仅输出通用知识，不得给出药品事实或风险结论。");
         registry.setPrompts(prompts);
         orchestrator = new AgentOrchestrator(toolRegistry, auditService, pendingWriteService,
                 conversationService, registry, llmService, new AgentProperties(),
-                entityRecognizer, new ObjectMapper());
+                entityRecognizer, webSearchService, new ObjectMapper());
         when(conversationService.create(any(), any())).thenReturn(
                 new ConversationViews.ConversationView(1L, "标题", 0, 1,
                         LocalDateTime.now(), LocalDateTime.now()));
@@ -85,6 +92,10 @@ class AgentOrchestratorTest {
         when(llmService.available()).thenReturn(false);
         when(llmService.providerName()).thenReturn("DEEPSEEK");
         when(llmService.model()).thenReturn("deepseek-chat");
+        // 默认外部检索关闭（SKIPPED 不产生工具调用视图），保持既有 12 类场景断言稳定
+        when(webSearchService.search(any(), any(), anyString())).thenReturn(
+                new WebSearchService.Outcome(WebSearchService.STATUS_SKIPPED, null, List.of(),
+                        "外部检索未启用", 0));
     }
 
     private void drugEntity(String question) {
@@ -172,6 +183,51 @@ class AgentOrchestratorTest {
     }
 
     @Test
+    void foodAllergyQuestionRoutesToKnowledgeSearch() {
+        String question = "每次吃芒果都会过敏 这是怎么回事";
+        when(entityRecognizer.recognize(question)).thenReturn(List.of());
+        when(toolRegistry.call(eq(KnowledgeSearchTool.NAME), any(), any()))
+                .thenReturn(ToolResult.ok(KnowledgeSearchTool.NAME,
+                        Map.of("insufficientEvidence", true, "hits", List.of())));
+
+        AgentViews.AgentReplyView reply =
+                orchestrator.chat(user, request(question, null, null, null));
+
+        assertThat(reply.needClarification()).isFalse();
+        assertThat(reply.answer()).doesNotContain("要进行过敏风险筛查");
+        assertThat(reply.toolCalls()).extracting(AgentViews.ToolCallView::toolName)
+                .containsExactly(KnowledgeSearchTool.NAME);
+    }
+
+    @Test
+    void drugContextWithoutDrugNameStillClarifies() {
+        String question = "这个药会过敏吗";
+        when(entityRecognizer.recognize(question)).thenReturn(List.of());
+
+        AgentViews.AgentReplyView reply =
+                orchestrator.chat(user, request(question, null, null, null));
+
+        assertThat(reply.needClarification()).isTrue();
+        assertThat(reply.answer()).contains("药品名称");
+        assertThat(reply.warning()).contains("确定性规则");
+        assertThat(reply.warning()).doesNotContain("模型服务不可用");
+        verify(toolRegistry, never()).call(anyString(), any(), any());
+    }
+
+    @Test
+    void strongScreeningIntentWithoutDrugStillClarifies() {
+        String question = "有过敏风险吗";
+        when(entityRecognizer.recognize(question)).thenReturn(List.of());
+
+        AgentViews.AgentReplyView reply =
+                orchestrator.chat(user, request(question, null, null, null));
+
+        assertThat(reply.needClarification()).isTrue();
+        assertThat(reply.answer()).contains("药品名称");
+        verify(toolRegistry, never()).call(anyString(), any(), any());
+    }
+
+    @Test
     void invalidParameterIsDeniedAndAudited() {
         when(toolRegistry.call(eq(RiskScreeningTool.NAME), any(), any()))
                 .thenThrow(new BizException(ErrorCode.NOT_FOUND, "药品不存在或已停用，请重新选择"));
@@ -192,7 +248,7 @@ class AgentOrchestratorTest {
                 .thenThrow(new RuntimeException("数据库连接失败"));
 
         AgentViews.AgentReplyView reply =
-                orchestrator.chat(user, request("天气怎么样", null, null, null));
+                orchestrator.chat(user, request("过敏原检测的原理是什么", null, null, null));
 
         assertThat(reply.toolCalls()).hasSize(1);
         assertThat(reply.toolCalls().get(0).status()).isEqualTo(ToolAuditService.FAILED);
@@ -353,5 +409,265 @@ class AgentOrchestratorTest {
         assertThat(reply.toolCalls()).extracting(AgentViews.ToolCallView::toolName)
                 .containsExactly(ReactionDraftTool.NAME);
         verify(pendingWriteService, never()).executePending(anyLong(), anyLong());
+    }
+
+    // ------------------------------------------------------------------ v0.9/v0.10 通用知识兜底与外部增强
+
+    private void insufficientKnowledge(String question) {
+        when(entityRecognizer.recognize(question)).thenReturn(List.of());
+        when(toolRegistry.call(eq(KnowledgeSearchTool.NAME), any(), any()))
+                .thenReturn(ToolResult.ok(KnowledgeSearchTool.NAME,
+                        Map.of("insufficientEvidence", true, "hits", List.of())));
+    }
+
+    private WebSearchService.Outcome webSuccess() {
+        return new WebSearchService.Outcome(ToolAuditService.SUCCESS, "BING_HTML",
+                List.of(new WebSearchProvider.WebResult("芒果过敏科普", "https://example.com/mango",
+                        "芒果可能含漆酚类物质，部分人群会出现接触性过敏反应。", "example.com")),
+                null, 120);
+    }
+
+    @Test
+    void foodAllergenQuestionFallsBackToGeneralKnowledge() {
+        String question = "芒果有哪些过敏原";
+        insufficientKnowledge(question);
+        when(llmService.available()).thenReturn(true);
+        when(llmService.chat(anyList())).thenReturn(new LlmReply(
+                "芒果相关过敏多与漆酚类物质及特定蛋白有关，个体差异较大。", "stop", "deepseek-chat"));
+
+        AgentViews.AgentReplyView reply = orchestrator.chat(user, request(question, null, null, null));
+
+        assertThat(reply.answerSource()).isEqualTo("LLM_GENERAL");
+        // v0.10.3：正文不注入内部话术，仅补中性医疗免责
+        assertThat(reply.answer()).startsWith("芒果相关过敏多与漆酚类物质")
+                .contains("以上仅供科普参考，不构成诊断")
+                .doesNotContain("未经平台").doesNotContain("外部网页检索")
+                .doesNotContain("本回答不包含正式风险等级");
+        assertThat(reply.riskResult()).isNull();
+        // v0.10.4：未审核话术不再展示给用户，来源仍落库供管理端审计
+        assertThat(reply.warning()).doesNotContain("未经平台知识库审核")
+                .doesNotContain("外部网页检索");
+        // 使用科普提示词而非工具事实提示词
+        verify(llmService).chat(argThat((List<LlmTurn> turns) ->
+                turns.get(0).content().contains("科普兜底")));
+        verify(webSearchService, times(1)).search(any(), any(), eq(question));
+    }
+
+    @Test
+    void unknownDrugSuffixNeverEntersGeneralMode() {
+        String question = "虚构霉素有哪些成分";
+        insufficientKnowledge(question);
+
+        AgentViews.AgentReplyView reply = orchestrator.chat(user, request(question, null, null, null));
+
+        assertThat(reply.answer()).contains("未查询到");
+        assertThat(reply.answerSource()).isEqualTo("LOCAL_TEMPLATE");
+        verify(webSearchService, never()).search(any(), any(), anyString());
+    }
+
+    @Test
+    void drugContextBlocksGeneralKnowledge() {
+        String question = "这种胶囊有哪些过敏原";
+        insufficientKnowledge(question);
+
+        AgentViews.AgentReplyView reply = orchestrator.chat(user, request(question, null, null, null));
+
+        assertThat(reply.answer()).contains("未查询到");
+        verify(webSearchService, never()).search(any(), any(), anyString());
+    }
+
+    @Test
+    void myAllergenListRoutesToProfileTool() {
+        String question = "我的过敏原有哪些";
+        when(toolRegistry.call(eq(com.hnucm.allergy.agent.tool.ProfileAllergyTool.NAME), any(), any()))
+                .thenReturn(ToolResult.ok(com.hnucm.allergy.agent.tool.ProfileAllergyTool.NAME,
+                        Map.of("profileName", "默认档案", "allergies", List.of())));
+
+        AgentViews.AgentReplyView reply = orchestrator.chat(user, request(question, null, 7L, null));
+
+        assertThat(reply.toolCalls()).extracting(AgentViews.ToolCallView::toolName)
+                .containsExactly(com.hnucm.allergy.agent.tool.ProfileAllergyTool.NAME);
+        verify(toolRegistry, never()).call(eq(KnowledgeSearchTool.NAME), any(), any());
+    }
+
+    @Test
+    void commonAllergenQuestionIsGeneralKnowledgeNotProfile() {
+        String question = "常见过敏原有哪些";
+        insufficientKnowledge(question);
+        when(llmService.available()).thenReturn(true);
+        when(llmService.chat(anyList())).thenReturn(new LlmReply(
+                "常见过敏原包括尘螨、花粉、霉菌、宠物皮屑，以及牛奶、鸡蛋、花生、坚果、海鲜等食物。",
+                "stop", "deepseek-chat"));
+
+        AgentViews.AgentReplyView reply = orchestrator.chat(user, request(question, null, 7L, null));
+
+        assertThat(reply.answerSource()).isEqualTo("LLM_GENERAL");
+        assertThat(reply.toolCalls()).extracting(AgentViews.ToolCallView::toolName)
+                .containsExactly(KnowledgeSearchTool.NAME);
+        verify(toolRegistry, never()).call(
+                eq(com.hnucm.allergy.agent.tool.ProfileAllergyTool.NAME), any(), any());
+    }
+
+    @Test
+    void colloquialSymptomQuestionPassesTopicGate() {
+        String question = "今天吃了芒果身体不舒服是为什么";
+        insufficientKnowledge(question);
+        when(llmService.available()).thenReturn(true);
+        when(llmService.chat(anyList())).thenReturn(new LlmReply(
+                "进食后不适可能与食物过敏或不耐受有关，建议留意症状并咨询医生。", "stop", "deepseek-chat"));
+
+        AgentViews.AgentReplyView reply = orchestrator.chat(user, request(question, null, null, null));
+
+        assertThat(reply.answerSource()).isEqualTo("LLM_GENERAL");
+        assertThat(reply.toolCalls()).extracting(AgentViews.ToolCallView::toolName)
+                .containsExactly(KnowledgeSearchTool.NAME);
+    }
+
+    @Test
+    void offTopicQuestionDeclinedWithoutModelOrSearch() {
+        String question = "帮我写一首关于春天的诗";
+
+        AgentViews.AgentReplyView reply = orchestrator.chat(user, request(question, null, null, null));
+
+        assertThat(reply.answer()).contains("服务范围");
+        assertThat(reply.answerSource()).isEqualTo("RULE_ENGINE");
+        assertThat(reply.toolCalls()).isEmpty();
+        verify(llmService, never()).chat(anyList());
+        verify(webSearchService, never()).search(any(), any(), anyString());
+    }
+
+    @Test
+    void shortFollowUpQuestionPassesTopicGate() {
+        String question = "为什么会这样呢";
+        insufficientKnowledge(question);
+        when(llmService.available()).thenReturn(true);
+        when(llmService.chat(anyList())).thenReturn(new LlmReply("承接上文的科普解释。", "stop", "deepseek-chat"));
+
+        AgentViews.AgentReplyView reply = orchestrator.chat(user, request(question, null, null, null));
+
+        assertThat(reply.toolCalls()).extracting(AgentViews.ToolCallView::toolName)
+                .containsExactly(KnowledgeSearchTool.NAME);
+    }
+
+    @Test
+    void externalResultsAugmentGeneralAnswer() {
+        String question = "芒果有哪些过敏原";
+        insufficientKnowledge(question);
+        when(webSearchService.search(any(), any(), anyString())).thenReturn(webSuccess());
+        when(llmService.available()).thenReturn(true);
+        when(llmService.chat(anyList())).thenReturn(new LlmReply("芒果过敏科普信息。", "stop", "deepseek-chat"));
+
+        AgentViews.AgentReplyView reply = orchestrator.chat(user, request(question, null, null, null));
+
+        assertThat(reply.answerSource()).isEqualTo("EXTERNAL_AUGMENTED");
+        assertThat(reply.answer()).startsWith("芒果过敏科普信息。")
+                .doesNotContain("外部网页检索").doesNotContain("未经平台审核");
+        assertThat(reply.evidence()).anySatisfy(item -> {
+            assertThat(item.type()).isEqualTo("EXTERNAL");
+            assertThat(item.reviewStatus()).isEqualTo("UNVERIFIED");
+            assertThat(item.formal()).isFalse();
+        });
+        assertThat(reply.citations()).anyMatch(c -> "https://example.com/mango".equals(c.url()));
+        assertThat(reply.warning()).doesNotContain("外部网页检索内容")
+                .doesNotContain("未经审核");
+        assertThat(reply.toolCalls()).extracting(AgentViews.ToolCallView::toolName)
+                .containsExactly(KnowledgeSearchTool.NAME, WebSearchService.TOOL_NAME);
+        assertThat(reply.riskResult()).isNull();
+    }
+
+    @Test
+    void generalAnswerWithOwnDisclaimerGetsNoExtraSuffix() {
+        // v0.10.3：模型已写中性免责时不再追加兜底句，正文无内部话术
+        String question = "芒果有哪些过敏原";
+        insufficientKnowledge(question);
+        when(llmService.available()).thenReturn(true);
+        when(llmService.chat(anyList())).thenReturn(new LlmReply(
+                "芒果过敏多与特定蛋白有关。以上不构成诊断，症状持续请及时就医。", "stop", "deepseek-chat"));
+
+        AgentViews.AgentReplyView reply = orchestrator.chat(user, request(question, null, null, null));
+
+        assertThat(reply.answer())
+                .isEqualTo("芒果过敏多与特定蛋白有关。以上不构成诊断，症状持续请及时就医。")
+                .doesNotContain("以上仅供科普参考");
+    }
+
+    @Test
+    void quotaDeniedDegradesToGeneralKnowledge() {
+        String question = "芒果有哪些过敏原";
+        insufficientKnowledge(question);
+        when(webSearchService.search(any(), any(), anyString())).thenReturn(
+                new WebSearchService.Outcome(ToolAuditService.DENIED, null, List.of(),
+                        "今日个人外部检索额度已用完（50 次/日），本次回答基于模型通用知识。", 5));
+        when(llmService.available()).thenReturn(true);
+        when(llmService.chat(anyList())).thenReturn(new LlmReply("通用科普。", "stop", "deepseek-chat"));
+
+        AgentViews.AgentReplyView reply = orchestrator.chat(user, request(question, null, null, null));
+
+        assertThat(reply.answerSource()).isEqualTo("LLM_GENERAL");
+        // v0.10.4：限额话术只留在工具调用审计，不进入用户提示
+        assertThat(reply.warning()).doesNotContain("额度已用完");
+        assertThat(reply.toolCalls()).anyMatch(call -> WebSearchService.TOOL_NAME.equals(call.toolName())
+                && ToolAuditService.DENIED.equals(call.status()));
+    }
+
+    @Test
+    void webFailureLeavesNoteAndGeneralAnswer() {
+        String question = "芒果有哪些过敏原";
+        insufficientKnowledge(question);
+        when(webSearchService.search(any(), any(), anyString())).thenReturn(
+                new WebSearchService.Outcome(ToolAuditService.FAILED, null, List.of(),
+                        "BING_HTML: 空壳页；BOCHA: HTTP 403", 300));
+        when(llmService.available()).thenReturn(true);
+        when(llmService.chat(anyList())).thenReturn(new LlmReply("通用科普。", "stop", "deepseek-chat"));
+
+        AgentViews.AgentReplyView reply = orchestrator.chat(user, request(question, null, null, null));
+
+        assertThat(reply.answerSource()).isEqualTo("LLM_GENERAL");
+        assertThat(reply.warning()).doesNotContain("外部检索暂不可用");
+    }
+
+    @Test
+    void absoluteSafetyClaimGetsCorrection() {
+        String question = "芒果有哪些过敏原";
+        insufficientKnowledge(question);
+        when(llmService.available()).thenReturn(true);
+        when(llmService.chat(anyList())).thenReturn(new LlmReply(
+                "吃芒果绝对安全，不会过敏。", "stop", "deepseek-chat"));
+
+        AgentViews.AgentReplyView reply = orchestrator.chat(user, request(question, null, null, null));
+
+        assertThat(reply.answer()).contains("以上不构成安全保证");
+        assertThat(reply.riskResult()).isNull();
+    }
+
+    @Test
+    void generalKnowledgeSwitchOffKeepsRefusal() {
+        AgentProperties off = new AgentProperties();
+        off.setGeneralKnowledgeEnabled(false);
+        PromptRegistry registry = new PromptRegistry();
+        Map<String, String> prompts = new HashMap<>();
+        prompts.put("agent", "工具事实提示词");
+        prompts.put("generalKnowledge", "科普兜底提示词");
+        registry.setPrompts(prompts);
+        AgentOrchestrator local = new AgentOrchestrator(toolRegistry, auditService,
+                pendingWriteService, conversationService, registry, llmService, off,
+                entityRecognizer, webSearchService, new ObjectMapper());
+        String question = "芒果有哪些过敏原";
+        insufficientKnowledge(question);
+
+        AgentViews.AgentReplyView reply = local.chat(user, request(question, null, null, null));
+
+        assertThat(reply.answer()).contains("未查询到");
+        assertThat(reply.answerSource()).isEqualTo("LOCAL_TEMPLATE");
+        verify(webSearchService, never()).search(any(), any(), anyString());
+    }
+
+    @Test
+    void emergencyAnswerSourceIsRuleEngine() {
+        AgentViews.AgentReplyView reply = orchestrator.chat(user,
+                request("吃芒果后呼吸困难", null, null, null));
+
+        assertThat(reply.answerSource()).isEqualTo("RULE_ENGINE");
+        verify(webSearchService, never()).search(any(), any(), anyString());
     }
 }

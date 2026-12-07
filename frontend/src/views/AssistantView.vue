@@ -5,7 +5,6 @@
     <header class="page-head ai-head">
       <div class="page-head__titles">
         <h1>问药之前，<em>先问清楚</em>。</h1>
-        <p>助手会调用平台药品库、过敏档案与规则引擎作答；风险结论只来自规则引擎，写操作须经你确认。</p>
       </div>
       <div class="page-head__actions">
         <span class="mode-tag" :class="status.modelConfigured ? 'is-model' : 'is-local'">
@@ -23,10 +22,6 @@
         <div class="home__mark" aria-hidden="true">AI</div>
         <div class="home__text">
           <p class="home__hello">你好，我是药安鉴 AI 助手。</p>
-          <p class="home__desc">
-            可以帮你查药品成分与说明书、查看过敏档案、筛查用药风险、整理用药与反应记录。
-            回答均基于平台已审核知识库，风险判定以规则引擎结果为准。
-          </p>
         </div>
       </div>
 
@@ -110,12 +105,21 @@
         </div>
         <div class="chat__actions">
           <button class="btn btn--quiet btn--sm" type="button" @click="openHistory">历史</button>
+          <button
+            class="btn btn--quiet btn--sm"
+            type="button"
+            :disabled="!messages.length || streaming"
+            title="把当前对话导出为 Markdown 文件"
+            @click="exportConversation"
+          >
+            导出
+          </button>
           <button class="btn btn--quiet btn--sm" type="button" @click="newChat">新对话</button>
         </div>
       </div>
 
       <div ref="scrollBox" class="chat__body" aria-live="polite">
-        <p v-if="loadingHistory" class="chat__loading mono">正在加载历史消息…</p>
+        <SkeletonBlock v-if="loadingHistory" variant="chat" :rows="4" />
 
         <template v-for="msg in messages" :key="msg.id">
           <!-- 用户消息 -->
@@ -130,7 +134,9 @@
           <!-- AI 消息 -->
           <article v-else class="msg msg--ai" :class="{ 'msg--error': msg.status === 'error' }">
             <div class="msg__top">
-              <p class="msg__cap mono">AI 助手 · {{ providerLabel(msg) }}</p>
+              <p class="msg__cap mono">
+                AI 助手 · {{ providerLabel(msg) }}
+              </p>
               <div class="msg__actions">
                 <button v-if="msg.status === 'streaming'" class="msg__action msg__action--stop mono" type="button" @click="stopGenerating">
                   停止生成
@@ -156,7 +162,7 @@
             </p>
             <p v-if="msg.status === 'stopped'" class="msg__warn">已停止生成。</p>
             <p v-if="msg.fallback" class="msg__warn">
-              模型服务不可用，本次回答由本地确定性模板生成。
+              本次回答由本地确定性模板生成，具体原因见下方说明。
             </p>
 
             <!-- 风险结果卡片（数据只来自后端规则引擎） -->
@@ -168,8 +174,6 @@
             <!-- 用户确认交互（待确认写入 / 写入结果） -->
             <ConfirmCard :tool-calls="msg.toolCalls" :busy="confirming" @confirm="confirmWrite(msg)" />
 
-            <!-- 工具调用摘要 -->
-            <p v-if="toolCallsLine(msg)" class="msg__tools mono">{{ toolCallsLine(msg) }}</p>
             <p v-if="msg.warning" class="msg__note">{{ msg.warning }}</p>
           </article>
         </template>
@@ -214,11 +218,22 @@
         <button class="btn btn--ghost btn--block btn--sm" type="button" @click="newChat">
           + 新建对话
         </button>
-        <p v-if="!conversations.length" class="history__empty">
+        <input
+          v-model.trim="historyKeyword"
+          class="history__search"
+          type="search"
+          placeholder="搜索会话标题…"
+          aria-label="搜索会话标题"
+        />
+        <SkeletonBlock v-if="loadingConversations && !conversations.length" :rows="4" />
+        <p v-else-if="!conversations.length" class="history__empty">
           暂无历史会话。开始提问后将自动保存会话。
         </p>
-        <ul class="history__list">
-          <li v-for="conv in conversations" :key="conv.conversationId" class="history__item">
+        <p v-else-if="!filteredConversations.length" class="history__empty">
+          没有匹配「{{ historyKeyword }}」的会话。
+        </p>
+        <ul v-else class="history__list">
+          <li v-for="conv in filteredConversations" :key="conv.conversationId" class="history__item">
             <button class="history__main" type="button" @click="selectConversation(conv)">
               <b>{{ conv.title || '未命名会话' }}</b>
               <small class="mono">{{ conv.messageCount || 0 }} 条消息 · {{ shortTime(conv.updatedAt) }}</small>
@@ -249,6 +264,9 @@ import { renderMarkdown } from '../utils/markdown'
 import RiskResultCard from '../components/assistant/RiskResultCard.vue'
 import EvidencePanel from '../components/assistant/EvidencePanel.vue'
 import ConfirmCard from '../components/assistant/ConfirmCard.vue'
+import SkeletonBlock from '../components/SkeletonBlock.vue'
+import { downloadConversationMarkdown } from '../utils/conversationExport'
+import { sanitizeWarning } from '../utils/warningText'
 
 const DISCLAIMER =
   'AI 回答仅用于用药信息整理，不构成诊断或处方；风险判定以规则引擎结果和医生、药师意见为准。'
@@ -263,6 +281,8 @@ const streaming = ref(false)
 const confirming = ref(false)
 const loadingHistory = ref(false)
 const historyOpen = ref(false)
+const historyKeyword = ref('')
+const loadingConversations = ref(false)
 const quick = ref(null)
 const scrollBox = ref(null)
 const composerInput = ref(null)
@@ -279,6 +299,14 @@ const suggestions = [
 const drawerSize = computed(() =>
   typeof window !== 'undefined' && window.innerWidth < 560 ? '100%' : '420px'
 )
+
+const filteredConversations = computed(() => {
+  const keyword = historyKeyword.value.toLowerCase()
+  if (!keyword) return conversations.value
+  return conversations.value.filter((conv) =>
+    (conv.title || '').toLowerCase().includes(keyword)
+  )
+})
 
 // ------------------------------------------------------------------ 基础工具
 
@@ -305,16 +333,9 @@ function shortTime(value) {
 
 function providerLabel(msg) {
   if (msg.status === 'streaming') return '生成中'
-  if (msg.fallback) return '本地模板 · 模型降级'
+  if (msg.fallback) return '本地模板'
   if (msg.provider) return `${msg.provider} · ${msg.model || ''}`
   return '药安鉴 AI 助手'
-}
-
-function toolCallsLine(msg) {
-  const calls = (msg.toolCalls || []).filter((item) => item && item.toolName)
-  if (!calls.length) return ''
-  const labels = { SUCCESS: '成功', FAILED: '失败', DENIED: '拒绝' }
-  return '工具调用 · ' + calls.map((item) => `${item.toolName} ${labels[item.status] || item.status}`).join(' / ')
 }
 
 async function scrollToBottom() {
@@ -355,6 +376,7 @@ function newAssistantMessage() {
     provider: '',
     model: '',
     fallback: false,
+    answerSource: '',
     citations: [],
     evidence: [],
     riskDetails: null,
@@ -371,11 +393,12 @@ function fillAssistantMessage(msg, data, finalStatus) {
   msg.provider = data.provider || ''
   msg.model = data.model || ''
   msg.fallback = Boolean(data.fallback)
+  msg.answerSource = data.answerSource || ''
   msg.citations = data.citations || []
   msg.evidence = data.evidence || []
   msg.riskDetails = data.riskDetails || null
   msg.riskResult = data.riskResult || null
-  msg.warning = data.warning || ''
+  msg.warning = sanitizeWarning(data.warning)
   msg.toolCalls = data.toolCalls || []
   msg.time = now()
 }
@@ -406,11 +429,12 @@ function toHistoryMessage(message) {
     provider: message.llmProvider || '',
     model: message.llmModel || '',
     fallback: Boolean(message.fallback),
+    answerSource: message.answerSource || '',
     citations: message.citations || [],
     evidence: message.evidence || [],
     riskDetails: message.riskDetails || null,
     riskResult: message.riskResult || null,
-    warning: message.warning || '',
+    warning: sanitizeWarning(message.warning),
     toolCalls: [],
     error: ''
   }
@@ -447,6 +471,7 @@ function send(text) {
         if (!conversationId.value && meta.conversationId) {
           conversationId.value = meta.conversationId
         }
+        if (meta.answerSource) assistant.answerSource = meta.answerSource
       },
       onDelta: (delta) => {
         if (delta) {
@@ -522,11 +547,29 @@ async function confirmWrite(aiMessage) {
 // ------------------------------------------------------------------ 会话历史
 
 async function loadConversations() {
+  loadingConversations.value = true
   try {
     const page = await listAiConversations()
     conversations.value = page.items || []
   } catch {
     /* 401 由拦截器统一处理 */
+  } finally {
+    loadingConversations.value = false
+  }
+}
+
+function exportConversation() {
+  const usable = messages.value.filter((m) => m.content && m.status !== 'streaming')
+  if (!usable.length) {
+    ElMessage.warning('当前没有可导出的对话内容。')
+    return
+  }
+  const conv = conversations.value.find((c) => c.conversationId === conversationId.value)
+  try {
+    downloadConversationMarkdown(usable, { title: conv?.title || '' })
+    ElMessage.success('已导出 Markdown 文件')
+  } catch {
+    ElMessage.error('导出失败，请稍后重试。')
   }
 }
 
@@ -703,13 +746,6 @@ onMounted(() => {
   font-family: var(--f-display);
   font-size: 22px;
   color: var(--ink);
-}
-
-.home__desc {
-  margin-top: 6px;
-  font-size: 13px;
-  line-height: 1.8;
-  color: var(--ink-2);
 }
 
 .home__cap {
@@ -1068,13 +1104,6 @@ onMounted(() => {
   color: #7C4E0C;
 }
 
-.msg__tools {
-  margin-top: 10px;
-  font-size: 9px;
-  letter-spacing: 0.06em;
-  color: var(--ink-3);
-}
-
 .msg__note {
   margin-top: 10px;
   padding-top: 8px;
@@ -1146,6 +1175,22 @@ onMounted(() => {
   font-size: 12.5px;
   line-height: 1.7;
   color: var(--ink-3);
+}
+
+.history__search {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: var(--card);
+  font-size: 13px;
+  color: var(--ink);
+  margin: 10px 0;
+}
+
+.history__search:focus {
+  outline: none;
+  border-color: var(--line-2);
 }
 
 .history__list {

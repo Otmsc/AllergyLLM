@@ -116,13 +116,17 @@ public class RagDocumentService {
             throw new BizException(ErrorCode.VALIDATION, "读取上传文件失败");
         }
 
-        String raw;
+        DocumentParser.ParseOutcome outcome;
         try {
-            raw = parseService.parse(originalFileName, bytes);
+            outcome = parseService.parseWithOutcome(originalFileName, bytes);
         } catch (BizException ex) {
             throw ex;
         } catch (Exception ex) {
             throw new BizException(ErrorCode.VALIDATION, "文档解析失败：" + ex.getMessage());
+        }
+        String raw = outcome.text();
+        if (outcome.ocrApplied()) {
+            log.warn("上传文档使用 OCR 提取文本 file={}，入库后需人工逐字核对再审核", originalFileName);
         }
         String clean = textCleaner.clean(raw);
         if (clean.length() < 30) {
@@ -161,7 +165,8 @@ public class RagDocumentService {
         document.setPreviousDocumentId(latest == null ? null : latest.getDocumentId());
         document.setRecordStatus(1);
         document.setCreatedBy(userId);
-        document.setMetadataJson(metadataJson(metadata, originalFileName, fileHash, userId));
+        document.setMetadataJson(metadataJson(metadata, originalFileName, fileHash, userId,
+                outcome.ocrApplied()));
 
         List<String> chunkTexts = chunker.chunk(clean,
                 properties.getChunkSize(), properties.getChunkOverlap());
@@ -373,7 +378,7 @@ public class RagDocumentService {
     }
 
     private String metadataJson(DocumentMetadataExtractor.ExtractResult metadata, String originalFileName,
-                                String fileHash, Long userId) {
+                                String fileHash, Long userId, boolean ocrApplied) {
         Map<String, Object> map = new LinkedHashMap<>();
         map.put("docType", metadata.docType());
         map.put("applicableDrugId", metadata.applicableDrugId());
@@ -382,6 +387,10 @@ public class RagDocumentService {
         map.put("fileHash", fileHash);
         map.put("uploadedBy", userId);
         map.put("parser", "text/docx/pdf");
+        if (ocrApplied) {
+            map.put("ocr", true);
+            map.put("ocrNote", "OCR 提取，低置信度，需人工逐字核对");
+        }
         return writeJson(map);
     }
 

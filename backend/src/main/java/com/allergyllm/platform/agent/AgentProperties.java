@@ -17,4 +17,7 @@ public class AgentProperties {
 
     /** 单个工具最大执行时间（毫秒），超时按失败处理并审计。 */
     private long toolTimeoutMs = 3000;
+
+    /** 通用知识兜底开关（v0.9.0）：关闭后 KNOWLEDGE_SEARCH 证据不足时维持拒答。 */
+    private boolean generalKnowledgeEnabled = true;
 }

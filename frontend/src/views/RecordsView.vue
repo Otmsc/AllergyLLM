@@ -3,9 +3,6 @@
     <p class="eyebrow"><span>Screen 04</span><span>用药与反应记录</span></p>
 
     <h1 class="rec-title">这次用药，后来怎么样了</h1>
-    <p class="rec-sub">
-      筛查只是事前；记录把「查过什么、结论是什么」留下来。下一次查药时，这些结论会自动进入比对依据。
-    </p>
 
     <div class="records-tools">
       <button
@@ -74,13 +71,40 @@
     <section class="ledger ledger--block">
       <div class="block-head">
         <h2 class="block-title">反应日志</h2>
-        <span class="block-count mono">{{ reactionTotal }} 条</span>
+        <div class="block-head__right">
+          <div v-if="reactions.length" class="view-toggle" role="group" aria-label="反应日志视图">
+            <button
+              type="button"
+              class="view-toggle__btn"
+              :class="{ 'view-toggle__btn--on': reactionView === 'list' }"
+              @click="reactionView = 'list'"
+            >
+              列表
+            </button>
+            <button
+              type="button"
+              class="view-toggle__btn"
+              :class="{ 'view-toggle__btn--on': reactionView === 'timeline' }"
+              @click="reactionView = 'timeline'"
+            >
+              时间线
+            </button>
+          </div>
+          <span class="block-count mono">{{ reactionTotal }} 条</span>
+        </div>
       </div>
 
       <p v-if="loadingReactions" class="tiny block-loading">正在读取反应日志…</p>
       <p v-else-if="!reactions.length" class="block-empty">
         还没有反应日志。用药后若出现皮疹、呼吸困难等表现，记下来便于复诊时说明。
       </p>
+      <ReactionTimeline
+        v-else-if="reactionView === 'timeline'"
+        :items="reactions"
+        :can-edit="canEdit"
+        @edit="openReaction"
+        @remove="removeReaction"
+      />
       <div v-else class="rec-list">
         <div v-for="item in reactions" :key="item.reactionId" class="rec-row rec-row--reaction">
           <span class="rec-row__time mono">{{ formatDate(item.occurredAt) }}</span>
@@ -187,9 +211,6 @@
       <aside class="records-side">
         <section class="side-block">
           <p class="side-cap mono">复诊摘要</p>
-          <p class="side-body">
-            生成一页纯文本：过敏史、筛查结论与规则依据，可直接给医生看。摘要不含姓名、手机号等身份信息。
-          </p>
           <button class="btn btn--solid btn--block btn--sm" type="button" @click="copyClinic">
             生成并复制摘要
           </button>
@@ -227,7 +248,6 @@
               <span>{{ axisLabels[0] }}</span><span>{{ axisLabels[1] }}</span><span>{{ axisLabels[2] }}</span><span>今天</span>
             </div>
           </div>
-          <p class="tiny" style="margin-top: 10px">统计窗口为最近 90 天；颜色只标风险，不标装饰。</p>
         </section>
 
         <section class="side-block">
@@ -278,6 +298,7 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import RecordDrawer from '../components/RecordDrawer.vue'
+import ReactionTimeline from '../components/ReactionTimeline.vue'
 import {
   deleteMedication,
   deleteReaction,
@@ -317,6 +338,7 @@ const loadingMeds = ref(false)
 const loadingReactions = ref(false)
 const loadingMedMore = ref(false)
 const loadingReactionMore = ref(false)
+const reactionView = ref('list')
 const medicationDrawer = ref(false)
 const reactionDrawer = ref(false)
 const editingMedication = ref(null)
@@ -677,14 +699,6 @@ onMounted(loadAll)
   font-size: var(--t-h1);
 }
 
-.rec-sub {
-  max-width: 56ch;
-  margin-top: 8px;
-  color: var(--ink-2);
-  font-size: 0.9375rem;
-  line-height: 1.8;
-}
-
 .records-tools {
   display: flex;
   flex-wrap: wrap;
@@ -714,6 +728,37 @@ onMounted(loadAll)
 .block-count {
   font-size: 10px;
   color: var(--ink-3);
+}
+
+.block-head__right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.view-toggle {
+  display: inline-flex;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.view-toggle__btn {
+  padding: 4px 10px;
+  border: none;
+  background: var(--card);
+  font-size: 11.5px;
+  color: var(--ink-3);
+  cursor: pointer;
+}
+
+.view-toggle__btn + .view-toggle__btn {
+  border-left: 1px solid var(--line);
+}
+
+.view-toggle__btn--on {
+  background: var(--ink);
+  color: var(--paper);
 }
 
 .block-empty,
@@ -946,13 +991,6 @@ onMounted(loadAll)
   letter-spacing: 0.16em;
   color: var(--ink-3);
   text-transform: uppercase;
-}
-
-.side-body {
-  margin: 10px 0 14px;
-  font-size: 12.5px;
-  line-height: 1.75;
-  color: var(--ink-2);
 }
 
 .btn--solid {

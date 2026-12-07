@@ -21,14 +21,6 @@
   color: var(--red);
 }
 
-.admin-sub {
-  margin-top: 8px;
-  max-width: 76ch;
-  font-size: 0.875rem;
-  line-height: 1.8;
-  color: var(--ink-3);
-}
-
 .admin-toolbar {
   display: flex;
   flex-wrap: wrap;

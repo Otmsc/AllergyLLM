@@ -7,11 +7,13 @@ import com.hnucm.allergy.common.ErrorCode;
 import com.hnucm.allergy.mapper.AllergenMapper;
 import com.hnucm.allergy.mapper.ProfileAccessMapper;
 import com.hnucm.allergy.mapper.ProfileAllergyMapper;
+import com.hnucm.allergy.mapper.ScreeningDetailMapper;
 import com.hnucm.allergy.mapper.UserProfileMapper;
 import com.hnucm.allergy.profile.dto.AllergyRequest;
 import com.hnucm.allergy.profile.dto.AllergyView;
 import com.hnucm.allergy.profile.dto.ProfileRequest;
 import com.hnucm.allergy.profile.dto.ProfileView;
+import com.hnucm.allergy.screening.ScreeningDetail;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -36,13 +38,16 @@ public class ProfileService {
     private final ProfileAccessMapper accessMapper;
     private final ProfileAllergyMapper allergyMapper;
     private final AllergenMapper allergenMapper;
+    private final ScreeningDetailMapper screeningDetailMapper;
 
     public ProfileService(UserProfileMapper profileMapper, ProfileAccessMapper accessMapper,
-                          ProfileAllergyMapper allergyMapper, AllergenMapper allergenMapper) {
+                          ProfileAllergyMapper allergyMapper, AllergenMapper allergenMapper,
+                          ScreeningDetailMapper screeningDetailMapper) {
         this.profileMapper = profileMapper;
         this.accessMapper = accessMapper;
         this.allergyMapper = allergyMapper;
         this.allergenMapper = allergenMapper;
+        this.screeningDetailMapper = screeningDetailMapper;
     }
 
     public List<ProfileView> listAccessible(Long userId) {
@@ -184,6 +189,10 @@ public class ProfileService {
         if (existing == null || !existing.getProfileId().equals(profileId)) {
             throw new BizException(ErrorCode.NOT_FOUND, "过敏记录不存在");
         }
+        // 筛查明细可能外键引用该记录：先置空引用再删除，快照字段保留筛查历史（BUG-058）
+        screeningDetailMapper.update(null, Wrappers.<ScreeningDetail>lambdaUpdate()
+                .eq(ScreeningDetail::getProfileAllergyId, allergyId)
+                .set(ScreeningDetail::getProfileAllergyId, null));
         allergyMapper.deleteById(allergyId);
     }
 

@@ -44,8 +44,8 @@
 
       <p class="filehint">{{ completenessHint }}。</p>
 
-      <div v-if="profiles.length > 1" class="profiles">
-        <span class="profiles__cap mono">切换档案</span>
+      <div v-if="profiles.length" class="profiles">
+        <span class="profiles__cap mono">{{ profiles.length > 1 ? '切换档案' : '我的档案' }}</span>
         <button
           v-for="item in profiles"
           :key="item.profileId"
@@ -56,6 +56,9 @@
         >
           {{ item.profileName }}
           <small class="mono">{{ profileShortLabel(item) }}</small>
+        </button>
+        <button class="profiles__opt profiles__new" type="button" @click="openCreateProfile">
+          ＋ 新建档案
         </button>
       </div>
 
@@ -221,6 +224,88 @@
       :record="editing"
       @saved="reload"
     />
+
+    <!-- 家属邀请抽屉：脚本逻辑早已存在，模板此前缺失导致按钮无反应（BUG-057） -->
+    <el-drawer v-model="inviteDrawer" title="生成家属邀请码" size="min(380px, 92vw)" append-to-body>
+      <div class="invite-form">
+        <p class="tiny">
+          邀请码用于让家属访问「{{ profile?.profileName }}」的过敏档案。
+          只读权限仅可查看；可编辑权限还能代录过敏记录。请只把邀请码发给你信任的家属。
+        </p>
+        <label class="invite-field">
+          <span>家属权限</span>
+          <select v-model="invitePermission" class="input">
+            <option value="VIEW">只读（推荐）</option>
+            <option value="EDIT">可编辑</option>
+          </select>
+        </label>
+        <label class="invite-field">
+          <span>有效期</span>
+          <select v-model.number="inviteExpireHours" class="input">
+            <option :value="24">24 小时</option>
+            <option :value="168">7 天</option>
+            <option :value="672">28 天</option>
+          </select>
+        </label>
+        <button
+          class="btn btn--primary btn--block"
+          type="button"
+          :disabled="inviteGenerating"
+          @click="generateInvite"
+        >
+          {{ inviteGenerating ? '生成中…' : '生成邀请码' }}
+        </button>
+        <div v-if="generatedInvite" class="invite-result">
+          <p class="tiny">邀请码（{{ generatedInviteExpiresAt }} 前有效）：</p>
+          <textarea
+            class="input invite-code"
+            readonly
+            rows="5"
+            :value="generatedInvite"
+            @focus="$event.target.select()"
+          ></textarea>
+          <button class="btn btn--ghost btn--sm" type="button" @click="copyInviteCode">复制邀请码</button>
+        </div>
+      </div>
+    </el-drawer>
+
+    <!-- 新建档案对话框：已有档案的用户此前没有任何建档入口（BUG-056） -->
+    <el-dialog v-model="createDialogOpen" title="新建档案" width="min(420px, 92vw)" append-to-body>
+      <div class="invite-form">
+        <label class="invite-field">
+          <span>档案名称</span>
+          <input
+            v-model.trim="createForm.profileName"
+            class="input"
+            type="text"
+            maxlength="50"
+            placeholder="例如：妈妈的过敏档案"
+          />
+        </label>
+        <label class="invite-field">
+          <span>与本人关系</span>
+          <select v-model="createForm.relationToOwner" class="input">
+            <option value="SELF">本人</option>
+            <option value="PARENT">父母</option>
+            <option value="CHILD">子女</option>
+            <option value="SPOUSE">配偶</option>
+            <option value="OTHER">其他</option>
+          </select>
+        </label>
+        <p class="tiny">为家属单独建档后，查药和筛查时可切换到对应档案，避免用本人过敏史误判家属用药。</p>
+      </div>
+      <template #footer>
+        <button class="btn btn--ghost" type="button" @click="createDialogOpen = false">取消</button>
+        <button
+          class="btn btn--primary"
+          type="button"
+          :disabled="creating || !createForm.profileName.trim()"
+          @click="submitCreateProfile"
+        >
+          {{ creating ? '创建中…' : '创建' }}
+        </button>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
@@ -230,6 +315,7 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import AllergenModal from '../components/AllergenModal.vue'
 import {
   createFamilyInvite,
+  createProfile,
   deleteAllergy,
   listAllergies,
   listFamilyMembers,
@@ -423,8 +509,39 @@ async function createFirstProfile() {
     ElMessage.success('档案已建立，请添加过敏记录')
     modalOpen.value = true
     await reload()
-  } catch {
-    /* 取消 */
+  } catch (err) {
+    // 只忽略用户取消；真实错误必须留下痕迹，避免再次静默失败（BUG-056）
+    if (err !== 'cancel' && err !== 'close') console.error('[profile] 创建主档案失败', err)
+  } finally {
+    creating.value = false
+  }
+}
+
+const createDialogOpen = ref(false)
+const createForm = ref({ profileName: '', relationToOwner: 'OTHER' })
+
+function openCreateProfile() {
+  createForm.value = { profileName: '', relationToOwner: 'OTHER' }
+  createDialogOpen.value = true
+}
+
+async function submitCreateProfile() {
+  const name = createForm.value.profileName.trim()
+  if (!name) return
+  creating.value = true
+  try {
+    const created = await createProfile({
+      profileName: name,
+      relationToOwner: createForm.value.relationToOwner,
+      remark: null,
+      isDefault: 0
+    })
+    createDialogOpen.value = false
+    setActiveProfile(created.profileId)
+    ElMessage.success('档案已建立，请添加过敏记录')
+    await reload()
+  } catch (err) {
+    console.error('[profile] 新建档案失败', err)
   } finally {
     creating.value = false
   }
@@ -432,7 +549,10 @@ async function createFirstProfile() {
 
 watch(
   () => session.profileId,
-  () => reload()
+  () => {
+    reload()
+    loadMembers().catch(() => {})
+  }
 )
 
 // -------------------- 家属绑定 --------------------
@@ -443,6 +563,7 @@ const invitePermission = ref('VIEW')
 const inviteExpireHours = ref(24 * 7)
 const generatedInvite = ref(null)
 const generatedInviteExpiresAt = ref('')
+const inviteGenerating = ref(false)
 const acceptCode = ref('')
 const accepting = ref(false)
 
@@ -466,6 +587,7 @@ function openInvite() {
 
 async function generateInvite() {
   if (!profile.value) return
+  inviteGenerating.value = true
   try {
     const res = await createFamilyInvite(profile.value.profileId, {
       permissionCode: invitePermission.value,
@@ -479,6 +601,8 @@ async function generateInvite() {
     ElMessage.success('邀请码已生成，可复制发送给家属')
   } catch {
     /* 错误已由拦截器提示 */
+  } finally {
+    inviteGenerating.value = false
   }
 }
 
@@ -691,6 +815,50 @@ function formatMemberDate(value) {
   background: var(--paper-2);
   color: var(--ink);
   font-weight: 600;
+}
+
+.profiles__new {
+  border-style: dashed;
+  color: var(--ink-3);
+}
+
+.profiles__new:hover {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+/* ---------- 邀请抽屉 / 新建档案对话框 ---------- */
+.invite-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.invite-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12.5px;
+  color: var(--ink-2);
+}
+
+.invite-field > span {
+  font-weight: 600;
+}
+
+.invite-result {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.invite-code {
+  font-family: var(--f-mono);
+  font-size: 11px;
+  word-break: break-all;
+  resize: none;
 }
 
 /* ---------- 过敏清单 ---------- */

@@ -6,7 +6,6 @@
     <form class="rxbar rxbar--sm" @submit.prevent="applyFilter">
       <span class="rxbar__mark" aria-hidden="true">Rx</span>
       <input v-model.trim="filterKeyword" type="search" placeholder="在本地药库内再筛一次..." />
-      <button class="rxbar__go" type="submit" :disabled="!filterKeyword">筛选</button>
       <button v-if="filterKeyword" class="rxbar__reset" type="button" @click="clearFilter">清除</button>
     </form>
 
@@ -91,6 +90,7 @@ import { useRouter } from 'vue-router'
 import { listDrugRegistry } from '../api'
 import SkeletonBlock from '../components/SkeletonBlock.vue'
 import { resolveAssetUrl } from '../utils/assets'
+import { debounce } from '../utils/debounce'
 
 const PLACEHOLDER = resolveAssetUrl('/img/drug-placeholder.svg')
 const router = useRouter()
@@ -129,8 +129,24 @@ async function load() {
   }
 }
 
-function applyFilter() { page.value = 1; appliedKeyword.value = filterKeyword.value; load() }
-function clearFilter() { filterKeyword.value = ''; appliedKeyword.value = ''; page.value = 1; load() }
+const debouncedFilter = debounce(applyFilter, 300)
+
+watch(filterKeyword, (value) => {
+  if (!value) {
+    debouncedFilter.cancel()
+    applyFilter()
+    return
+  }
+  debouncedFilter()
+})
+
+function applyFilter() {
+  debouncedFilter.cancel()
+  page.value = 1
+  appliedKeyword.value = filterKeyword.value
+  load()
+}
+function clearFilter() { filterKeyword.value = '' }
 function goPage(p) {
   pageError.value = ''
   if (loading.value || !Number.isInteger(p) || p < 1 || p > totalPages.value || p === page.value) return
@@ -231,7 +247,6 @@ onMounted(load)
   outline-offset: 1px;
 }
 
-.rxbar__go,
 .rxbar__reset {
   flex: none;
   height: 40px;
@@ -242,22 +257,6 @@ onMounted(load)
   letter-spacing: 0.04em;
   cursor: pointer;
   transition: background 0.18s, border-color 0.18s, color 0.18s;
-}
-
-.rxbar__go {
-  border: 1px solid var(--ink);
-  background: var(--ink);
-  color: var(--paper);
-}
-
-.rxbar__go:hover {
-  border-color: var(--red-deep);
-  background: var(--red-deep);
-}
-
-.rxbar__go:disabled {
-  opacity: 0.42;
-  cursor: not-allowed;
 }
 
 .rxbar__reset {

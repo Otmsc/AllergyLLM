@@ -9,7 +9,6 @@
         <input id="drug-keyword" v-model.trim="keyword" class="input" type="search" placeholder="输入关键词" />
       </div>
       <div class="admin-toolbar__spacer" />
-      <button class="btn btn--primary btn--sm" type="submit" :disabled="loading">查询</button>
       <button class="btn btn--ghost btn--sm" type="button" :disabled="loading" @click="reset">重置</button>
       <button class="btn btn--sm" type="button" @click="openCreate">新增药品</button>
     </form>
@@ -179,7 +178,6 @@
           <input id="ingredient-keyword" v-model.trim="ingredientKeyword" class="input" type="search"
                  placeholder="成分名称" @keyup.enter="searchIngredients" />
         </div>
-        <button class="btn btn--ghost btn--sm" type="button" @click="searchIngredients">搜索</button>
       </div>
 
       <div class="admin-form-grid" style="margin-top: 14px">
@@ -220,7 +218,7 @@
 </template>
 
 <script setup>
-import { computed, onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import AdminDialog from '../../components/AdminDialog.vue'
 import {
@@ -232,6 +230,7 @@ import {
   adminRemoveDrugIngredient,
   adminUpdateDrug
 } from '../../api'
+import { debounce } from '../../utils/debounce'
 
 const gridStyle = {
   gridTemplateColumns: '52px minmax(160px, 1.6fr) 130px 130px minmax(120px, 1fr) 56px 70px 140px'
@@ -306,7 +305,19 @@ async function load() {
   }
 }
 
+const debouncedApply = debounce(applyFilter, 300)
+
+watch(keyword, (value) => {
+  if (!value) {
+    debouncedApply.cancel()
+    applyFilter()
+    return
+  }
+  debouncedApply()
+})
+
 function applyFilter() {
+  debouncedApply.cancel()
   page.value = 1
   appliedKeyword.value = keyword.value
   load()
@@ -314,7 +325,6 @@ function applyFilter() {
 
 function reset() {
   keyword.value = ''
-  applyFilter()
 }
 
 function goPage(target) {
@@ -382,12 +392,13 @@ async function submitDrug() {
 
 async function openIngredients(drug) {
   activeDrug.value = drug
-  ingredientDialogOpen.value = true
   linkForm.ingredientId = 0
   linkForm.ingredientRole = 'ACTIVE'
   linkForm.contentDesc = ''
   linkForm.sortNo = 0
+  // 先清空关键词再打开弹窗：sync watch 在弹窗未开时跳过，避免重复请求
   ingredientKeyword.value = ''
+  ingredientDialogOpen.value = true
   await Promise.all([loadLinks(), loadIngredientOptions()])
 }
 
@@ -418,7 +429,22 @@ async function loadIngredientOptions() {
   }
 }
 
+const debouncedIngredientSearch = debounce(() => {
+  if (ingredientDialogOpen.value) loadIngredientOptions()
+}, 300)
+
+watch(ingredientKeyword, (value) => {
+  if (!ingredientDialogOpen.value) return
+  if (!value) {
+    debouncedIngredientSearch.cancel()
+    loadIngredientOptions()
+    return
+  }
+  debouncedIngredientSearch()
+}, { flush: 'sync' })
+
 function searchIngredients() {
+  debouncedIngredientSearch.cancel()
   loadIngredientOptions()
 }
 

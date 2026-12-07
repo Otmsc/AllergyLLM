@@ -1,6 +1,7 @@
 # AI 助手 RAG 已知限制优化构思与实施（DEC-046 构思 / DEC-047 实施）
 
 > 状态：**DEC-047（2026-12-06）已按每项最优方案实施**，实施结果见本文 §9；后端本地 **0.10.5**（未提交未部署）。
+> 2026-12-07 DEC-061 更新：项 1 语义 Embedding 已实施并部署（SiliconFlow BAAI/bge-m3，阈值 0.46+库外药名守卫 B2，附带 A2 向量快照），**生产=本地=0.10.10**，实施记录见 §10。
 > 本文 §1–§8 为 DEC-046 构思原文（保留备查）。实施前已按项目 SKILL §1b 输出构思说明并经用户确认。
 
 ## 0. 当前基线（2026-12-06 实测口径）
@@ -122,7 +123,7 @@ OCR 产物标记 `ocr=true` 与低置信度，**人工审核标准不放松**，
 
 | 项 | 选定方案 | 状态 | 实测结果 / 待办 |
 | --- | --- | --- | --- |
-| 1 语义 Embedding | 1A 远程 API | **代码/脚本就绪，待 Key** | `scripts/enable_semantic_embedding.ps1` 一键启用（Key 仅进程 env→重启 8081→reindex→v1+v2 双评测）。无 Embedding Key，未真实启用；当前评测仍 LOCAL_HASH 口径 |
+| 1 语义 Embedding | 1A 远程 API | **已实施（2026-12-07 DEC-061）** | SiliconFlow BAAI/bge-m3（1024 维）接入生产+本地，1245 分段重嵌入，阈值扫描 0.40–0.60 后选 **0.46+DrugEntityGuard**；v1 **20/20**（P95=1805ms）、v2 **59/60**（P95=2650ms，唯一失败 V2-23 知识缺口留 E1）；reindex 改 strict+重试修复 BUG-060。见 §10 与 `docs/testing/regression-2026-12-07-semantic-b2-deploy.md` |
 | 2 独立金标测试集 | 60 条分层 v2 | **完成** | `test-data/rag_testset_v2.json`（9 类别，冻结）；evaluate_rag.ps1 +forbiddenTerms/byCategory。实测 **55/60**、Recall@5=0.96、MRR=0.8807、P95=156ms；5 失败根因 DB 取证登记 BUG-045（P2 库外药名误召回）/BUG-046（P3 单字过敏原/口语症状），不为通过率改金标 |
 | 3 BM25 预热 | 3A 启动预热 | **完成** | ApplicationReadyEvent 异步预热 + 原子替换（RAG_WARMUP_ENABLED 可关）；v1 回归 20/20，**P95 793→286ms**；单测 6 条 |
 | 4 冲突检测扩展 | 保守第一步 | **完成（第一步）** | 来源权威分级（监管/官方/公开/人工）+ 发布修订日期 + 版本；同药多 DRUG_LABEL 版本提示仅 detected=true 时追加；**仍提示非裁决**。剂量/规格/禁忌维度未做（多规格合法差异误报风险，需先设计保守规则）。单测 +3、v2 冲突 2/2 |
@@ -131,5 +132,23 @@ OCR 产物标记 `ocr=true` 与低置信度，**人工审核标准不放松**，
 
 - 全量单测 **247/247**（+14）；回归明细 `docs/testing/regression-2026-12-06-rag-optimization.md`。
 - 版本 0.10.4→**0.10.5**；无表结构变更、无新迁移；**未提交 Git、未部署**（生产仍 0.8.0）。
-- 后续优先级：① 拿到 Embedding Key 后跑一键脚本并重测 v1/v2（预期改善 BUG-046 与部分 BUG-045）；
-  ② BUG-045 库外药名守卫精细化设计（不得误伤科普提问）；③ OCR 真实引擎环境；④ 冲突剂量/禁忌维度保守规则。
+- 后续优先级：~~① 拿到 Embedding Key 后跑一键脚本并重测 v1/v2~~、~~② BUG-045 库外药名守卫精细化设计~~
+  （①②已于 2026-12-07 DEC-061 完成，见 §10）；③ OCR 真实引擎环境；④ 冲突剂量/禁忌维度保守规则；
+  ⑤ rerank 与金标 v3（口语变体排序不稳定）；⑥ E1 知识扩充补 V2-23 桃子 OAS 专题。
+
+## 10. DEC-061 实施记录（2026-12-07，项 1 语义 Embedding + 库外药名守卫 + 向量快照）
+
+- **接入**：SiliconFlow BAAI/bge-m3（1024 维，OpenAI 兼容 /embeddings），Key 仅服务器 .env(600) 与本地进程 env，不入仓库；
+  `enable_semantic_embedding.ps1` 默认 jar 更新 0.10.10；compose/.env.example 新增 AI_EMBEDDING_BASE_URL/API_KEY/MODEL/DIM + RAG_VECTOR_MIN_SCORE。
+- **阈值重扫**（0.10.9 中间构建，语义无守卫）：0.30 首轮 v1 17/20、v2 51/60（仅会话记录未存档）；0.40→18/20、52/60；0.45→18/20、55/60；
+  0.50→19/20、55/60；0.55→19/20、56/60；0.60→19/20（Q14 误伤）、56/60。纯阈值治不了库外药名 BM25 子串误召回 → **选 0.46 + B2 守卫**。
+- **B2 守卫**：新增 `rag/query/DrugEntityGuard`（27 药名词缀+候选 2–6 汉字+matchKey≥3，词典/正文双向覆盖检查），
+  仅「检索有结果但图谱零正式关联且词典零覆盖」时判证据不足；科普提问不受影响（常见过敏原/芒果实测 KEEP）。
+- **A2 向量快照**：VectorRetriever 不可变快照常驻（启动预热+原子替换+懒构建双检），查询零 DB 读取；BM25+向量双预热（4744ms/2424ms）。
+- **BUG-060（P1）修复**：reindex 远程嵌入失败旧代码静默降级哈希；改 embedDocumentsStrict（已配置远程时失败抛错）+3 次重试（1s/2s 退避）；
+  评测期 5 次远程瞬时失败（4×octet-stream+1×400 code20015）全部第 2 次重试吸收。查询路径保留降级（可用性优先）。
+- **最终评测**（REMOTE bge-m3，fallback=false）：v1 **20/20**（Recall=1、MRR=0.9688、P95=1805ms）、
+  v2 **59/60**（Recall=0.98、MRR=0.9057、P95=2650ms）；唯一失败 V2-23＝桃子 OAS 专题缺失（知识缺口留 E1）。
+  存档 `test-data/rag_eval_semantic_v1/v2.json`；mvn **283/283**（+28）、vitest **79/79**（+7 防抖）。
+- **部署**：生产 0.10.10（含 V009），生产 reindex 120 文档/1245 分段 bge-m3 61,973ms，`verify_prod_0105.mjs` **21/21**、生产探针 **6/6**。
+- 明细：`docs/testing/regression-2026-12-07-semantic-b2-deploy.md`；版本 0.10.8→**0.10.10**（0.10.9 为扫描中间构建未部署）。

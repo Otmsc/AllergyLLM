@@ -15,7 +15,6 @@
         />
       </div>
       <div class="admin-toolbar__spacer" />
-      <button class="btn btn--primary btn--sm" type="submit" :disabled="loading">查询</button>
       <button class="btn btn--ghost btn--sm" type="button" :disabled="loading" @click="reset">重置</button>
       <button class="btn btn--ghost btn--sm" type="button" :disabled="cleaning" @click="cleanup">
         {{ cleaning ? '清理中…' : '清理过期数据' }}
@@ -154,7 +153,7 @@
 </template>
 
 <script setup>
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import {
   adminCleanupAiAudit,
@@ -164,6 +163,7 @@ import {
   adminListAiToolAudit
 } from '../../api'
 import { formatDateTime } from '../../utils/format'
+import { debounce } from '../../utils/debounce'
 
 const gridStyle = {
   gridTemplateColumns: 'minmax(200px, 2fr) 120px 70px 80px 150px 150px 80px'
@@ -293,7 +293,19 @@ async function loadPolicy() {
   }
 }
 
+const debouncedApply = debounce(applyFilter, 300)
+
+watch(username, (value) => {
+  if (!value) {
+    debouncedApply.cancel()
+    applyFilter()
+    return
+  }
+  debouncedApply()
+})
+
 function applyFilter() {
+  debouncedApply.cancel()
   page.value = 1
   appliedUsername.value = username.value
   load()
@@ -301,7 +313,6 @@ function applyFilter() {
 
 function reset() {
   username.value = ''
-  applyFilter()
 }
 
 function goPage(target) {

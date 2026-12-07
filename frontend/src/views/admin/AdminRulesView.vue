@@ -18,7 +18,6 @@
         <input id="rule-keyword" v-model.trim="keyword" class="input" type="search" placeholder="输入关键词" />
       </div>
       <div class="admin-toolbar__spacer" />
-      <button class="btn btn--primary btn--sm" type="submit" :disabled="loading">查询</button>
       <button class="btn btn--ghost btn--sm" type="button" :disabled="loading" @click="reset">重置</button>
       <button class="btn btn--sm" type="button" @click="openCreate">新建规则</button>
     </form>
@@ -134,7 +133,7 @@
 </template>
 
 <script setup>
-import { computed, onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import AdminDialog from '../../components/AdminDialog.vue'
 import {
@@ -145,6 +144,7 @@ import {
   adminReviewRule
 } from '../../api'
 import { formatDateTime, MATCH_TYPE_LABEL } from '../../utils/format'
+import { debounce } from '../../utils/debounce'
 
 const gridStyle = {
   gridTemplateColumns: 'minmax(170px, 1.5fr) 90px 70px minmax(160px, 1.6fr) 110px 80px 140px 110px'
@@ -217,7 +217,19 @@ async function load() {
   }
 }
 
+const debouncedApply = debounce(applyFilter, 300)
+
+watch([reviewStatus, keyword], ([, kw], [, oldKw]) => {
+  if (kw === oldKw || !kw) {
+    debouncedApply.cancel()
+    applyFilter()
+    return
+  }
+  debouncedApply()
+})
+
 function applyFilter() {
+  debouncedApply.cancel()
   page.value = 1
   applied.value = { reviewStatus: reviewStatus.value, keyword: keyword.value }
   load()
@@ -226,7 +238,6 @@ function applyFilter() {
 function reset() {
   reviewStatus.value = ''
   keyword.value = ''
-  applyFilter()
 }
 
 function goPage(target) {
@@ -272,11 +283,11 @@ async function submitRule() {
     ElMessage.success('规则已提交，等待审核')
     createOpen.value = false
     if (!applied.value.reviewStatus) {
+      // watch 检测到审核状态变化后会自动刷新列表
       reviewStatus.value = 'PENDING'
-      applied.value = { reviewStatus: 'PENDING', keyword: applied.value.keyword }
-      page.value = 1
+    } else {
+      await load()
     }
-    await load()
   } catch (e) {
     formError.value = e?.response?.data?.message || '提交失败'
   } finally {

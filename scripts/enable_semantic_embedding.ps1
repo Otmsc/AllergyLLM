@@ -8,7 +8,7 @@ param(
     [string]$BaseUrl = "https://api.siliconflow.cn/v1",
     [string]$Model = "BAAI/bge-m3",
     [int]$Dimension = 1024,
-    [string]$Jar = "target/allergy-platform-0.10.5.jar",
+    [string]$Jar = "target/allergy-platform-0.10.10.jar",
     [int]$Port = 8081,
     [string]$AdminUser = "admin",
     [string]$AdminPassword = "123456"
@@ -45,7 +45,9 @@ if ($conn) {
 # 3. 启动后端并等待就绪
 $java = "C:\Users\tom\.jdks\ms-17.0.19\bin\java.exe"
 Start-Process -FilePath $java -ArgumentList "-jar", $Jar, "--server.port=$Port" `
-    -WorkingDirectory (Join-Path $root "backend") -WindowStyle Hidden
+    -WorkingDirectory (Join-Path $root "backend") -WindowStyle Hidden `
+    -RedirectStandardOutput (Join-Path $runDir "semantic-8081.out.log") `
+    -RedirectStandardError (Join-Path $runDir "semantic-8081.err.log")
 $base = "http://127.0.0.1:$Port"
 $ready = $false
 for ($i = 0; $i -lt 60; $i++) {

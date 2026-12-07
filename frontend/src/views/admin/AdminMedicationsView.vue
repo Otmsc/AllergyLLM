@@ -27,7 +27,6 @@
         </select>
       </div>
       <div class="admin-toolbar__spacer" />
-      <button class="btn btn--primary btn--sm" type="submit" :disabled="loading">查询</button>
       <button class="btn btn--ghost btn--sm" type="button" :disabled="loading" @click="reset">重置</button>
     </form>
 
@@ -92,10 +91,11 @@
 </template>
 
 <script setup>
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { ElMessage } from 'element-plus'
 import { adminListMedications } from '../../api'
 import { formatDateTime } from '../../utils/format'
+import { debounce } from '../../utils/debounce'
 
 const gridStyle = {
   gridTemplateColumns: 'minmax(160px, 1.5fr) minmax(110px, 1fr) 150px 80px minmax(160px, 1.3fr) 120px'
@@ -167,7 +167,19 @@ async function load() {
   }
 }
 
+const debouncedApply = debounce(applyFilter, 300)
+
+watch([fromDate, toDate, drugName, reactionType], ([, , drug], [, , oldDrug]) => {
+  if (drug === oldDrug || !drug) {
+    debouncedApply.cancel()
+    applyFilter()
+    return
+  }
+  debouncedApply()
+})
+
 function applyFilter() {
+  debouncedApply.cancel()
   if (fromDate.value && toDate.value && fromDate.value > toDate.value) {
     ElMessage.warning('开始日期不能晚于结束日期')
     return
@@ -187,7 +199,6 @@ function reset() {
   toDate.value = ''
   drugName.value = ''
   reactionType.value = ''
-  applyFilter()
 }
 
 function goPage(target) {

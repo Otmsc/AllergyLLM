@@ -6,18 +6,38 @@
       <div>
         <h1 class="lede">这一盒药，<br />有没有<em>你的过敏原</em>？</h1>
 
-        <form class="rxbar" @submit.prevent="goSearch">
-          <span class="rxbar__mark" aria-hidden="true">Rx</span>
-          <input
-            id="drugKeyword"
-            v-model.trim="keyword"
-            type="search"
-            placeholder="例如：阿莫西林克拉维酸钾片 / 布洛芬"
-            aria-label="输入药品名称"
-            autocomplete="off"
-          />
-          <button class="rxbar__go" type="submit" :disabled="keyword.length < 2">核对</button>
-        </form>
+        <div class="rxwrap">
+          <form class="rxbar" @submit.prevent="goSearch">
+            <span class="rxbar__mark" aria-hidden="true">Rx</span>
+            <input
+              id="drugKeyword"
+              v-model.trim="keyword"
+              type="search"
+              placeholder="例如：阿莫西林克拉维酸钾片 / 布洛芬"
+              aria-label="输入药品名称"
+              autocomplete="off"
+              @keydown.esc="closeSuggestions"
+              @blur="closeSuggestions"
+            />
+            <button class="rxbar__go" type="submit" :disabled="keyword.length < 2">核对</button>
+          </form>
+          <div v-if="suggestOpen && (suggestLoading || suggestions.length)" class="rx-suggest">
+            <p v-if="suggestLoading && !suggestions.length" class="rx-suggest__hint mono">正在检索本地药库…</p>
+            <button
+              v-for="item in suggestions"
+              :key="item.drugId"
+              class="rx-suggest__row"
+              type="button"
+              @mousedown.prevent
+              @click="pickSuggestion(item)"
+            >
+              <span class="rx-suggest__name">{{ item.genericName }}</span>
+              <span class="rx-suggest__meta mono">
+                {{ item.dosageForm || '剂型未记录' }} · {{ item.strength || '规格未记录' }}
+              </span>
+            </button>
+          </div>
+        </div>
         <p class="hint">支持标准名 · 商品名 · 常见别名；同名不同规格会分别列出</p>
 
         <div v-if="session.searchHistory.length" class="recentq">
@@ -107,12 +127,13 @@
 </template>
 
 <script setup>
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
-import { listAllergies, listScreenings } from '../api'
+import { listAllergies, listScreenings, searchDrugs } from '../api'
 import { session, pushSearchHistory, clearSearchHistory } from '../stores/session'
 import { riskMeta, shortDate } from '../utils/risk'
+import { debounce } from '../utils/debounce'
 
 const router = useRouter()
 const keyword = ref('')
@@ -120,6 +141,50 @@ const recent = ref([])
 const allRecords = ref([])
 const allergies = ref([])
 const loadingRecent = ref(false)
+const suggestions = ref([])
+const suggestOpen = ref(false)
+const suggestLoading = ref(false)
+let suggestSeq = 0
+
+async function loadSuggestions(value) {
+  const seq = ++suggestSeq
+  suggestLoading.value = true
+  try {
+    const page = await searchDrugs(value, 1, 6)
+    if (seq !== suggestSeq) return
+    suggestions.value = page?.items || []
+    suggestOpen.value = true
+  } catch {
+    if (seq !== suggestSeq) return
+    suggestions.value = []
+    suggestOpen.value = false
+  } finally {
+    if (seq === suggestSeq) suggestLoading.value = false
+  }
+}
+
+const debouncedSuggest = debounce(loadSuggestions, 300)
+
+watch(keyword, (value) => {
+  if (!value || value.length < 2) {
+    debouncedSuggest.cancel()
+    suggestSeq += 1
+    suggestions.value = []
+    suggestOpen.value = false
+    suggestLoading.value = false
+    return
+  }
+  suggestLoading.value = true
+  debouncedSuggest(value)
+})
+
+function closeSuggestions() {
+  suggestOpen.value = false
+}
+
+function pickSuggestion(item) {
+  useKeyword(item.genericName)
+}
 
 const allergyCount = computed(() => allergies.value.length)
 
@@ -226,6 +291,10 @@ function goSearch() {
 function useKeyword(text) {
   const value = String(text || '').trim()
   if (!value) return
+  debouncedSuggest.cancel()
+  suggestSeq += 1
+  suggestOpen.value = false
+  suggestLoading.value = false
   pushSearchHistory(value)
   router.push({ path: '/candidates', query: { keyword: value } })
 }
@@ -287,13 +356,70 @@ onMounted(() => {
   z-index: -1;
 }
 
-.rxbar {
+.rxwrap {
+  position: relative;
   margin-top: 32px;
+}
+
+.rxbar {
   display: flex;
   align-items: stretch;
   border: 1.5px solid var(--ink);
   background: var(--card);
   box-shadow: 4px 4px 0 var(--line-2);
+}
+
+.rx-suggest {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  z-index: 40;
+  border: 1.5px solid var(--ink);
+  background: var(--card);
+  box-shadow: 4px 4px 0 var(--line-2);
+}
+
+.rx-suggest__hint {
+  padding: 10px 14px;
+  font-size: 11px;
+  color: var(--ink-3);
+}
+
+.rx-suggest__row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 14px;
+  border: 0;
+  border-bottom: 1px dotted var(--line-2);
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.rx-suggest__row:last-child {
+  border-bottom: 0;
+}
+
+.rx-suggest__row:hover {
+  background: var(--paper-2);
+}
+
+.rx-suggest__name {
+  font-size: 13.5px;
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rx-suggest__meta {
+  flex: none;
+  font-size: 10px;
+  color: var(--ink-3);
 }
 
 .rxbar__mark {

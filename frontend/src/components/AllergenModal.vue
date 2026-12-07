@@ -177,6 +177,7 @@ import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { ElMessage } from 'element-plus'
 import AppIcon from './AppIcon.vue'
 import { addAllergy, listAllergens, updateAllergy } from '../api'
+import { debounce } from '../utils/debounce'
 
 const props = defineProps({
   modelValue: { type: Boolean, default: false },
@@ -204,7 +205,6 @@ const confirmed = ref(false)
 const confirmedDate = ref('')
 const sourceType = ref('SELF_REPORTED')
 const saving = ref(false)
-let searchTimer = null
 
 const CATEGORY_LABEL = {
   DRUG: '药物过敏原',
@@ -234,13 +234,15 @@ async function loadAllergens() {
   }
 }
 
+const debouncedSearch = debounce(loadAllergens, 300)
+
 function onSearch() {
-  clearTimeout(searchTimer)
-  searchTimer = setTimeout(loadAllergens, 260)
+  debouncedSearch()
 }
 
 function clearKeyword() {
   keyword.value = ''
+  debouncedSearch.cancel()
   loadAllergens()
 }
 
@@ -258,6 +260,7 @@ function toggleReaction(chip) {
 function reset() {
   const record = props.record
   keyword.value = ''
+  debouncedSearch.cancel()
   selectedId.value = record?.allergenId || null
   selectedName.value = record?.allergenName || ''
   reactions.value = record?.reactionDesc
@@ -288,6 +291,7 @@ watch(
 
 onBeforeUnmount(() => {
   document.removeEventListener('keydown', onKeydown)
+  debouncedSearch.cancel()
 })
 
 function close() {

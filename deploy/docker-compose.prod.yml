@@ -60,6 +60,12 @@ services:
       LLM_MODEL: ${LLM_MODEL:-deepseek-chat}
       WEB_SEARCH_API_KEY: ${WEB_SEARCH_API_KEY:-}
       AGENT_TOOL_TIMEOUT_MS: ${AGENT_TOOL_TIMEOUT_MS:-8000}
+      AI_EMBEDDING_BASE_URL: ${AI_EMBEDDING_BASE_URL:-https://api.siliconflow.cn/v1}
+      AI_EMBEDDING_API_KEY: ${AI_EMBEDDING_API_KEY:-}
+      AI_EMBEDDING_MODEL: ${AI_EMBEDDING_MODEL:-BAAI/bge-m3}
+      AI_EMBEDDING_DIM: ${AI_EMBEDDING_DIM:-1024}
+      # 语义向量最低余弦相似度阈值；-1=按提供方自动（远程 0.30）。DEC-061 实测后固化为选定值
+      RAG_VECTOR_MIN_SCORE: ${RAG_VECTOR_MIN_SCORE:--1}
       APP_CORS_ORIGINS: ${APP_CORS_ORIGINS:-https://101.37.241.65,http://101.37.241.65}
       TZ: Asia/Shanghai
     volumes:

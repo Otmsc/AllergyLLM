@@ -122,8 +122,8 @@
 1. **无域名 HTTPS**：复用宿主 TCM 自签名 IP 证书，浏览器提示不受信任；未实现正式域名 HTTPS，也未配置 HTTP→HTTPS 强制跳转（80 端口与 MiShop 共存、证书不受信任，强跳会破坏可用性）。
 2. **备份无异地容灾**：备份与数据同盘，云盘故障场景无法恢复；后续可加对象存储异地同步。
 3. **资源受限**：1.8GB 内存与两个既有服务共存（swap 已用约 1GB），并发容量面向课程演示规模，未做 >20 并发与浸泡测试（承接 BUG-021）。
-4. **RAG 向量为本地哈希嵌入**（非语义模型），召回质量以阶段七评测为准（承接 BUG-022）；APPROVED 规则仅 3 条，"未命中≠安全"话术兜底。
-5. 生产 DeepSeek Key 为用户提供的开发 Key 复用，建议正式运营前更换独立生产 Key 并配置用量告警。
+4. ~~RAG 向量为本地哈希嵌入~~（**2026-12-07 DEC-061 已解决**：生产接入 SiliconFlow BAAI/bge-m3 语义嵌入，阈值 0.46+库外药名守卫，v1 20/20、v2 59/60，见 §11）；~~APPROVED 规则仅 3 条~~（DEC-044 起 78 条，10 条 PENDING 待人工审核），"未命中≠安全"话术兜底保留。
+5. ~~生产 DeepSeek Key 复用开发 Key~~（**2026-12-07 DEC-061 C3 已完成**：生产更换独立 DeepSeek Key，仅服务器 .env(600)，不入 Git）；用量告警仍未配置。
 
 ## 9. 验收结论
 
@@ -182,3 +182,31 @@
 
 - **0.10.5 升级验收：通过（19/19，P0=0，BUG-048 已修复并回归）**；生产=本地=0.10.5，代码与文档均已推送远程。
 - 已知限制承接 §8：无域名自签名 HTTPS、备份同盘、DeepSeek Key 复用开发 Key、本地哈希嵌入（语义脚本待 Key）、OCR 待 Python 环境。
+
+## 11. 0.10.10 升级验收（2026-12-07，DEC-061）
+
+用户指令「所有搜索改防抖实时搜索，确认部署，SiliconFlow Key 接入语义 Embedding，DeepSeek Key2 作独立生产 Key」，执行 0.10.7→0.10.10 生产升级（0.10.8 家属备注/复制降级 + 0.10.10 语义检索/守卫/快照/防抖；0.10.9 为阈值扫描中间构建未部署）。
+
+### 11.1 升级内容
+
+- 代码：DEC-058（家属备注 V009、邀请码 execCommand 降级复制、成员列表样式）+ DEC-061（SiliconFlow BAAI/bge-m3 语义 Embedding、阈值 0.46、DrugEntityGuard 库外药名守卫、向量快照常驻查询零 DB、reindex strict+重试修复 BUG-060、前端全部搜索 300ms 防抖）。
+- 数据库：**V009 幂等迁移生产执行并核对**（版本表 1/V009/V008/V007，`profile_access.member_remark` 存在）；知识数据未动（120 文档/1245 分段/78 APPROVED 规则），用户数据未触碰。
+- 配置：服务器 `.env` 扩至 **14 变量**（新增 AI_EMBEDDING_BASE_URL/API_KEY/MODEL/DIM、RAG_VECTOR_MIN_SCORE=0.46；APP_VERSION=0.10.10；**LLM_API_KEY 更换为独立生产 Key＝C3**）；Key 仅 .env(600) 不入 Git；旧配置备份 .env.bak-0.10.7。
+- 向量：生产 `POST /api/admin/rag/reindex` 全量重嵌入 **120 文档/1245 分段 bge-m3，61,973ms，code=0**。
+
+### 11.2 上线检查（真实公网实测）
+
+- `verify_prod_0105.mjs` **21/21**：静态资源实拉（index-BKlF6efB.js 1,223,037B / index-xqLVvUcB.css 388,494B）、demo/admin 双登录、药品查询 total=4、RAG docs=5 来源完整、科普 KNOWLEDGE_BASE、RISK_SCREENING SUCCESS+高风险警示+无绝对安全表述、规则引擎 HIGH/MATCHED、SSE 167 事件含 done、admin 审计 total=48、40301/401 权限边界；测试会话 47–49 已清理。
+- 语义/守卫专项探针 **6/6**：demo 登录 258ms；芒果 insuff=false docs=3 top1=芒果专题（1749ms）；替格瑞洛（287ms）/司美格鲁肽（1695ms）insuff=true（B2 生效，库外药名不再误召回）；家属备注路由未登录 **401 code=40101 非 404**（V009 路由生效）；口语虾变体 insuff=false docs=5（top1=美洛昔康说明书，排序不稳定为已知限制）。
+- 三容器 healthy（backend/nginx 0.10.10，mysql 8.0.34 未动）；共存服务 MiShop(:18080=200)/TCM(:18081=401 正常)/宿主 nginx HTTPS 200 未动。
+
+### 11.3 备份与回滚
+
+- 升级前自动备份 `backups/allergy_llm_20261207_201740.sql.gz`（**932,172B**），保留策略执行。
+- 回滚：`./scripts/deploy.sh rollback 0.10.7`（0.10.7 镜像仍在本机；V009 为增量加列，对 0.10.7 兼容，schema 不自动回滚）。
+
+### 11.4 结论
+
+- **0.10.10 升级验收：通过（21/21 + 探针 6/6，P0=0，BUG-060 已修复并回归）**；生产=本地=0.10.10。
+- 本地代码与文档已提交，**推送远程待用户确认**。
+- 已知限制承接 §8：无域名自签名 HTTPS、备份同盘（C1/C2 仍欠）；语义侧新限制见 `AI_RAG_DESIGN.md` §15 项 7 与 `docs/testing/regression-2026-12-07-semantic-b2-deploy.md` §9（口语排序、远程嵌入 P95、查询降级、0.46 扩库重扫、B2 过拒取舍）。

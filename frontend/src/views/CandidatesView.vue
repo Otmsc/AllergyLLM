@@ -9,7 +9,6 @@
         <button v-if="keyword" class="cand-search__clear" type="button" aria-label="清空关键词" @click="keyword = ''">
           ×
         </button>
-        <button class="cand-search__go" type="submit">检索</button>
       </div>
     </form>
 
@@ -138,6 +137,7 @@ import DoseIcon from '../components/DoseIcon.vue'
 import { createScreening, listScreenings, searchDrugs } from '../api'
 import { session, pushSearchHistory } from '../stores/session'
 import { riskMeta, riskTagText } from '../utils/risk'
+import { debounce } from '../utils/debounce'
 
 const route = useRoute()
 const router = useRouter()
@@ -201,38 +201,68 @@ async function loadLastScreenings() {
   }
 }
 
-async function search() {
-  const value = String(route.query.keyword || '').trim()
-  activeKeyword.value = value
-  keyword.value = value
+let searchSeq = 0
+
+async function runSearch(value) {
+  const seq = ++searchSeq
+  const text = String(value || '').trim()
+  activeKeyword.value = text
   filterForm.value = ''
   filterManufacturer.value = ''
-  if (value.length < 2) {
+  if (text.length < 2) {
     items.value = []
     total.value = 0
-    if (value) ElMessage.warning('请至少输入 2 个字')
+    loading.value = false
     return
   }
   loading.value = true
   try {
-    const page = await searchDrugs(value, 1, 20)
+    const page = await searchDrugs(text, 1, 20)
+    if (seq !== searchSeq) return
     items.value = page?.items || []
     total.value = page?.total || items.value.length
   } catch {
+    if (seq !== searchSeq) return
     items.value = []
     total.value = 0
   } finally {
-    loading.value = false
+    if (seq === searchSeq) loading.value = false
   }
 }
+
+function syncUrl(value) {
+  router.replace({ path: '/candidates', query: value ? { keyword: value } : {} })
+}
+
+const debouncedLiveSearch = debounce((value) => {
+  runSearch(value)
+  syncUrl(value)
+}, 300)
+
+watch(keyword, (value) => {
+  if (value === activeKeyword.value) return
+  if (!value) {
+    debouncedLiveSearch.cancel()
+    runSearch('')
+    syncUrl('')
+    return
+  }
+  if (value.length < 2) {
+    debouncedLiveSearch.cancel()
+    return
+  }
+  debouncedLiveSearch(value)
+})
 
 function submitSearch() {
   if (keyword.value.length < 2) {
     ElMessage.warning('请至少输入 2 个字')
     return
   }
+  debouncedLiveSearch.cancel()
   pushSearchHistory(keyword.value)
-  router.push({ path: '/candidates', query: { keyword: keyword.value } })
+  if (keyword.value !== activeKeyword.value) runSearch(keyword.value)
+  syncUrl(keyword.value)
 }
 
 async function pick(drug) {
@@ -255,10 +285,18 @@ async function pick(drug) {
   }
 }
 
-watch(() => route.query.keyword, search)
+watch(() => route.query.keyword, (next) => {
+  const value = String(next || '').trim()
+  if (value === keyword.value) return
+  debouncedLiveSearch.cancel()
+  keyword.value = value
+  runSearch(value)
+})
 
 onMounted(() => {
-  search()
+  const initial = String(route.query.keyword || '').trim()
+  keyword.value = initial
+  runSearch(initial)
   loadLastScreenings()
 })
 </script>
@@ -290,7 +328,7 @@ onMounted(() => {
   width: 100%;
   max-width: 760px;
   height: 52px;
-  padding: 0 0 0 14px;
+  padding: 0 14px;
   border: 1.5px solid var(--ink);
   background: var(--card);
   box-shadow: 4px 4px 0 var(--line-2);
@@ -325,23 +363,6 @@ onMounted(() => {
   font-size: 16px;
   line-height: 1;
   cursor: pointer;
-}
-
-.cand-search__go {
-  flex: none;
-  align-self: stretch;
-  padding: 0 20px;
-  border: 0;
-  border-left: 1.5px solid var(--ink);
-  background: var(--ink);
-  color: var(--paper);
-  font-size: 13px;
-  letter-spacing: 0.08em;
-  cursor: pointer;
-}
-
-.cand-search__go:hover {
-  background: var(--red-deep);
 }
 
 .cand-head {

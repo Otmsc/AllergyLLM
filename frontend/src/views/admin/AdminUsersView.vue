@@ -25,7 +25,6 @@
         </select>
       </div>
       <div class="admin-toolbar__spacer" />
-      <button class="btn btn--primary btn--sm" type="submit" :disabled="loading">查询</button>
       <button class="btn btn--ghost btn--sm" type="button" :disabled="loading" @click="reset">重置</button>
     </form>
 
@@ -97,10 +96,11 @@
 </template>
 
 <script setup>
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { adminListUsers, adminUpdateUserStatus } from '../../api'
 import { formatDateTime } from '../../utils/format'
+import { debounce } from '../../utils/debounce'
 
 const gridStyle = {
   gridTemplateColumns: 'minmax(150px, 1.2fr) 90px minmax(180px, 1.4fr) 80px 150px 100px'
@@ -146,7 +146,19 @@ async function load() {
   }
 }
 
+const debouncedApply = debounce(applyFilter, 300)
+
+watch([keyword, roleCode, accountStatus], ([kw], [oldKw]) => {
+  if (kw === oldKw || !kw) {
+    debouncedApply.cancel()
+    applyFilter()
+    return
+  }
+  debouncedApply()
+})
+
 function applyFilter() {
+  debouncedApply.cancel()
   page.value = 1
   applied.value = { keyword: keyword.value, roleCode: roleCode.value, accountStatus: accountStatus.value }
   load()
@@ -156,7 +168,6 @@ function reset() {
   keyword.value = ''
   roleCode.value = ''
   accountStatus.value = ''
-  applyFilter()
 }
 
 function goPage(target) {

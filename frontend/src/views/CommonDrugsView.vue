@@ -42,7 +42,7 @@
           @keydown.enter="goDetail(d)"
         >
           <span class="ledger-row__c ledger-row__c--img">
-            <img :src="d.imageUrl || PLACEHOLDER" :alt="d.genericName" class="drug-thumb" loading="lazy"
+            <img :src="resolveAssetUrl(d.imageUrl) || PLACEHOLDER" :alt="d.genericName" class="drug-thumb" loading="lazy"
                  @error="onImgError" />
           </span>
           <span class="ledger-row__c ledger-row__c--idx mono">{{ (page - 1) * pageSize + i + 1 }}</span>
@@ -90,8 +90,9 @@ import { computed, ref, watch, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { listDrugRegistry } from '../api'
 import SkeletonBlock from '../components/SkeletonBlock.vue'
+import { resolveAssetUrl } from '../utils/assets'
 
-const PLACEHOLDER = '/img/drug-placeholder.svg'
+const PLACEHOLDER = resolveAssetUrl('/img/drug-placeholder.svg')
 const router = useRouter()
 
 const records = ref([])

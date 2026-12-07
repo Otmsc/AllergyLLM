@@ -12,7 +12,7 @@
     <div v-else-if="drug" class="detail-grid">
       <aside class="detail-side">
         <div class="drug-photo">
-          <img :src="drug.imageUrl || PLACEHOLDER" :alt="drug.genericName || '药品'"
+          <img :src="resolveAssetUrl(drug.imageUrl) || PLACEHOLDER" :alt="drug.genericName || '药品'"
                @error="onImgError" />
           <span class="drug-photo__cap mono">{{ drug.genericName || '未记录' }}</span>
         </div>
@@ -88,8 +88,9 @@ import { useRoute, useRouter } from 'vue-router'
 import { getDrug, listIngredientAllergens } from '../api'
 import IngredientGraph from '../components/IngredientGraph.vue'
 import SkeletonBlock from '../components/SkeletonBlock.vue'
+import { resolveAssetUrl } from '../utils/assets'
 
-const PLACEHOLDER = '/img/drug-placeholder.svg'
+const PLACEHOLDER = resolveAssetUrl('/img/drug-placeholder.svg')
 const route = useRoute()
 const router = useRouter()
 

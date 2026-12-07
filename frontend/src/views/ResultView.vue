@@ -232,7 +232,7 @@
       <section class="basis">
         <h3>药品信息与来源</h3>
         <div class="drug-photo" v-if="drug?.imageUrl">
-          <img :src="drug.imageUrl" :alt="(drug?.genericName || screening.drugName || '药品') + ' 外观图片'" />
+          <img :src="resolveAssetUrl(drug.imageUrl)" :alt="(drug?.genericName || screening.drugName || '药品') + ' 外观图片'" />
           <span class="drug-photo__cap mono">{{ drug?.genericName || screening.drugName }} · 图示</span>
         </div>
         <dl class="info-list">
@@ -308,6 +308,7 @@ import {
   getScreeningAdvice
 } from '../api'
 import { setSpectrum } from '../stores/session'
+import { resolveAssetUrl } from '../utils/assets'
 import {
   INGREDIENT_ROLE_TEXT,
   RISK_META,

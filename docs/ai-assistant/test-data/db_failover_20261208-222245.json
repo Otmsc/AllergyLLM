@@ -1,0 +1,121 @@
+{
+  "script": "verify_db_failover.ps1",
+  "mysqlPidInjected": 25092,
+  "results": [
+    {
+      "at": "22:19:10",
+      "name": "前置:隔离栈进程存活",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "at": "22:19:12",
+      "name": "前置:记录 mysqld PID 即 3307 端口持有者",
+      "pass": true,
+      "detail": "listener=25092 recorded=25092"
+    },
+    {
+      "at": "22:19:13",
+      "name": "前置:health UP",
+      "pass": true,
+      "detail": "0s"
+    },
+    {
+      "at": "22:19:13",
+      "name": "前置:user 登录 200",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "at": "22:19:13",
+      "name": "前置:药品查询 code=0",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "at": "22:19:46",
+      "name": "段1:health 变 DOWN",
+      "pass": true,
+      "detail": "30s"
+    },
+    {
+      "at": "22:20:16",
+      "name": "段1:登录返回受控 JSON 错误(无堆栈/45s 内)",
+      "pass": true,
+      "detail": "status=500 elapsed=30052ms code=50001 msg=系统内部错误"
+    },
+    {
+      "at": "22:20:46",
+      "name": "段1:药品查询返回受控 JSON 错误",
+      "pass": true,
+      "detail": "status=401 elapsed=30042ms code=40101 msg=未登录或登录已失效"
+    },
+    {
+      "at": "22:21:16",
+      "name": "段1:AI 问答诚实失败且不伪造安全结论",
+      "pass": true,
+      "detail": "elapsed=30020ms honestEvent=False controlledJson=True noFake=True"
+    },
+    {
+      "at": "22:21:27",
+      "name": "段2:60s 内登录恢复 200",
+      "pass": true,
+      "detail": "11s"
+    },
+    {
+      "at": "22:21:27",
+      "name": "段2:后端 PID 未变(无需重启后端)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "at": "22:21:27",
+      "name": "段2:health 恢复 UP",
+      "pass": true,
+      "detail": "0s"
+    },
+    {
+      "at": "22:21:27",
+      "name": "段2:药品查询恢复 code=0",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "at": "22:21:29",
+      "name": "段2:RAG 检索恢复且有证据",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "at": "22:22:04",
+      "name": "段3:优雅停机后 health DOWN",
+      "pass": true,
+      "detail": "30s"
+    },
+    {
+      "at": "22:22:34",
+      "name": "段3:停机期间登录受控 JSON 错误",
+      "pass": true,
+      "detail": "status=500 elapsed=30035ms code=50001 msg=系统内部错误"
+    },
+    {
+      "at": "22:22:45",
+      "name": "段3:再次恢复登录 200",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "at": "22:22:45",
+      "name": "段3:后端 PID 仍未变",
+      "pass": true,
+      "detail": ""
+    }
+  ],
+  "baseUrl": "http://127.0.0.1:8082",
+  "date": "2026-12-08 22:22:45",
+  "failed": 0,
+  "total": 18,
+  "backendPid": 23348,
+  "sseCrashExcerpt": "{\"code\":40101,\"message\":\"未登录或登录已失效\"}",
+  "toolAuditDuringOutage": ""
+}

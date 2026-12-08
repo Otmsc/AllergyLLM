@@ -1085,3 +1085,16 @@
 - **范围外**：金标 v3（A3）、E05 集成触发、课程报告/PPT/演示脚本（BUG-010）；零代码改动、不部署、不触碰共享库 3306/IDE 8080 进程/生产。
 - **用户确认项**：方案与范围确认（必需）；知悉约 200–300 次真实 DeepSeek 调用（开发 Key，元级成本）；无需新 Key/新安装（不装 Docker）。
 - **状态**：构思完成，未实施。同步更新 BUG_TRACKER（005/021 备注+变更记录行）/CURRENT_CONTEXT（十七更新+§H 指针）/PROJECT_PROGRESS（§5 1/2/14 项+里程碑行）/DOCUMENT_INDEX（项目管理 6→7 份）。按 SKILL §〇 第 7 条常设授权提交并推送远程。
+
+### DEC-067：BUG-005/BUG-021 修复实施（T1–T7，进行中，2026-12-08）
+
+- **需求**：用户确认 DEC-066 方案全部 T1–T7（「确认 完成后同步更新所有文档」）。执行序 T1→T2→T5→T3→T4（浸泡 60min 后台跑，期间写 T6/T7）。全部开发机口径，不部署；共享 MySQL 3306、IDE 8080、vite 5173、生产 101.37.241.65 全程零接触；压测/浸泡/E2E 互不同时运行。
+- **T1 隔离测试栈（完成）**：新增 `scripts/teststack/teststack.ps1`（start / stop / status / seed，`-WithFrontend` 可选起 vite 5174）。MySQL 8.0.34 第二实例：datadir `D:\mysql\allergy-teststack`（纯 ASCII，见踩坑①）、端口 3307 仅绑 127.0.0.1、root 空密码仅本机；PID 记录 `backend/.run/teststack/mysql.pid`，新增 Get-PortOwner / Sync-MySqlPid 双校验（端口持有者 PID + 命令行含 datadir 才认领，防杀错进程）。后端 8082 跑 0.10.10 jar，`DB_URL`/`SERVER_PORT`/LLM/Embedding 全部环境变量注入（bge-m3 口径同 IDE），零业务代码改动。种子=schema+V002–V009+测试账号（user/admin，口径同仓库既有脚本）。新增 `scripts/teststack/sync_knowledge_from_dev.ps1`：`deploy/seed/knowledge_data.sql.gz` 为 101 文档旧快照，改用 mysqldump `--single-transaction` **只读**导出共享库 23 张知识表（139 药/120 文档/1245 分段/78 APPROVED 规则）导入隔离库，不复制任何用户数据表，导入后触发 RAG 重建索引。
+- **T2 E03 运行时断连注入（完成，18/18 PASS）**：新增 `scripts/verify_db_failover.ps1`，证据 `docs/ai-assistant/test-data/db_failover_20261208-222245.json`（第三轮最终版；中间产物 221110 已删除）。
+  - 前置 5 项 PASS（隔离栈 health UP、登录 200、药品 200、RAG 有证据、PID=3307 端口持有者校验）。
+  - 段 1 taskkill /F 崩溃注入：health 变 DOWN（≤30s）；登录 HTTP 500 + code=50001 统一 JSON 错误体（无堆栈泄露），等待 ~30s 受 Hikari connectionTimeout 默认 30s 约束；带 token 药品查询 401 + code=40101 ~30s（JwtAuthFilter 查库失败 fail-closed，属正确安全行为）；SSE 返回受控 JSON 错误、无伪造风险结果（noFake=true）。断连期间请求进不了 Agent，toolAuditDuringOutage 为空——作为 E05 部分证据如实记录，不虚构工具超时审计。
+  - 段 2 重启恢复：同 datadir 重启 mysqld 后 **11s** 登录恢复 200，后端 PID 23348 全程不变（Hikari 自动重建连接，无需重启后端），health UP，RAG 检索有证据命中。
+  - 段 3 mysqladmin shutdown 优雅停机：health DOWN / 登录 500 受控错误，重启后再次恢复，后端 PID 仍不变。计划内停机与崩溃两条路径均覆盖。
+- **踩坑记录（真实发生）**：①本机中文主机名「电脑」+ ANSI 代码页导致 mysqld --initialize 的 datadir 路径解析失败 → datadir 改纯 ASCII `D:\mysql\allergy-teststack`；②机器重启后 PID 复用 + PID 文件滞后导致差点杀错进程 → 脚本加端口持有者校验，命令行含 datadir 才认领，函数内 Write-Host 防返回值管道污染；③actuator 响应 Content-Type 为 `application/vnd.spring-boot.actuator.v3+json`，Invoke-WebRequest 的 .Content 返回 byte[] → 探针需 `[Text.Encoding]::UTF8.GetString(...)`；④SSE 断连断言初版按「事件流内 error」写，实际 JwtAuthFilter fail-closed 在进 Agent 前就返回受控 JSON → 断言语义改为接受受控 JSON 错误（安全行为正确）；⑤22:14 机器重启全栈进程消失 → `teststack.ps1 start -WithFrontend` 一键恢复；⑥前两轮 false start（脚本自身缺陷修复后重跑），只保留最终轮证据。
+- **当前栈**：MySQL 3307（pid 5884，段 3 重启后）、后端 8082（pid 23348，0.10.10 jar + bge-m3）、vite 5174（pid 15256）。
+- **状态**：T1/T2 完成，本条目随 T5–T7 推进增量补全；生产=本地基线 0.10.10 不变（T3 实施时升 0.10.11）。

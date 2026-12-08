@@ -107,7 +107,7 @@ BUG_TRACKER 统一登记，目前 60 条（BUG-001–060），每条含级别、
 
 **Q21. 描述一下系统总体架构。**
 
-四层：Vue 3 前端（用户端 8 路由 + 管理端 7 页面）→ RESTful API → Spring Boot 3 后端（28 个 Controller、31 个 Service，按业务域分包）→ MySQL 8（37 张表）。外部依赖三类 API：DeepSeek LLM、SiliconFlow Embedding、博查搜索，全部可降级。核心架构约束是「确定性核心 + 可降级外围」：风险判定走独立规则引擎，AI 只做解释，AI 全挂时核心筛查仍可用。部署形态是 Docker Compose 三容器加宿主 Nginx 反代，公网子路径 /yaoanjian/ 访问。
+四层：Vue 3 前端（用户端 10 视图 + 管理端 7 页面）→ RESTful API → Spring Boot 3 后端（27 个 Controller、32 个 Service，按业务域分包）→ MySQL 8（37 张表）。外部依赖三类 API：DeepSeek LLM、SiliconFlow Embedding、博查搜索，全部可降级。核心架构约束是「确定性核心 + 可降级外围」：风险判定走独立规则引擎，AI 只做解释，AI 全挂时核心筛查仍可用。部署形态是 Docker Compose 三容器加宿主 Nginx 反代，公网子路径 /yaoanjian/ 访问。
 
 **Q22. 为什么前后端分离？**
 
@@ -127,7 +127,7 @@ docs/design 有全套：用例图（3 参与者与系统边界，含严格版）
 
 **Q26. 后端模块怎么划分？为什么按业务域分包？**
 
-按业务域分包：user、profile、allergen、knowledge、kg（知识图谱）、screening、medication、family、ai、rag、agent、llm、chat、conversation、admin，加横切的 security、config、common、mapper。每个域内自带 Controller / Service / Mapper，跨域调用走 Service 接口。好处是高内聚：改 AI 不碰筛查，改家属不碰知识库；新功能按域定位。相比按层分包（所有 controller 放一起），域分包对单人全栈与将来拆分都更友好。28 个 Controller、31 个 Service 的边界与 37 张表的域划分一致。
+按业务域分包：user、profile、allergen、knowledge、kg（知识图谱）、screening、medication、family、ai、rag、agent、llm、chat、conversation、admin，加横切的 security、config、common、mapper。每个域内自带 Controller / Service / Mapper，跨域调用走 Service 接口。好处是高内聚：改 AI 不碰筛查，改家属不碰知识库；新功能按域定位。相比按层分包（所有 controller 放一起），域分包对单人全栈与将来拆分都更友好。27 个 Controller、32 个 Service 的边界与 37 张表的域划分一致。
 
 **Q27. 高内聚低耦合在项目里体现在哪？**
 
@@ -139,7 +139,7 @@ docs/design 有全套：用例图（3 参与者与系统边界，含严格版）
 
 **Q29. 接口怎么设计的？什么是契约先行？**
 
-设计收口阶段先产出 OPENAPI.yaml（初版 20 路径、43 schema），定义统一响应 ApiResponse{code,message,data} 与错误码表，前后端按契约开发。RESTful 约定：资源名词、GET 读 / POST 写 / PUT 改 / DELETE 删，状态码语义化（401 未认证、403 无权限、404 不存在、409 冲突、400 参数错）。springdoc 运行时生成 Swagger UI 供调试。已知文档债：静态 YAML 停留在初版，未随 28 个 Controller 的现状全量同步，以运行时 Swagger 为准，这是待补项，答辩主动说明。
+设计收口阶段先产出 OPENAPI.yaml（初版 20 路径、43 schema），定义统一响应 ApiResponse{code,message,data} 与错误码表，前后端按契约开发。RESTful 约定：资源名词、GET 读 / POST 写 / PUT 改 / DELETE 删，状态码语义化（401 未认证、403 无权限、404 不存在、409 冲突、400 参数错）。springdoc 运行时生成 Swagger UI 供调试。已知文档债：静态 YAML 停留在初版，未随 27 个 Controller 的现状全量同步，以运行时 Swagger 为准，这是待补项，答辩主动说明。
 
 **Q30. 并发量扩大 100 倍，架构哪里先崩？怎么演进？**
 
@@ -363,7 +363,7 @@ BUG-049：公网 index.html 200 但页面空白。分层取证：浏览器控制
 
 **Q80. 怎么保证前后端契约一致？**
 
-设计期 OpenAPI 契约先行，统一响应结构与错误码表让前端一次封装 http.js；运行期 Swagger UI 实时调试；每次联调回归脚本断言真实接口（状态码 + 体结构 + 业务字段），例如全功能重审 78/78 覆盖用户端与管理端全部接口。契约变更走 DEC 记录。已知文档债：静态 OPENAPI.yaml 停留在初版（20 路径），未随 28 个 Controller 的现状全量同步，以运行时 Swagger 为准，这是待补项，答辩主动说明而不是被问穿。
+设计期 OpenAPI 契约先行，统一响应结构与错误码表让前端一次封装 http.js；运行期 Swagger UI 实时调试；每次联调回归脚本断言真实接口（状态码 + 体结构 + 业务字段），例如全功能重审 78/78 覆盖用户端与管理端全部接口。契约变更走 DEC 记录。已知文档债：静态 OPENAPI.yaml 停留在初版（20 路径），未随 27 个 Controller 的现状全量同步，以运行时 Swagger 为准，这是待补项，答辩主动说明而不是被问穿。
 
 ---
 

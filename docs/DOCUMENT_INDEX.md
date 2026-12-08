@@ -171,7 +171,7 @@
 | 资产 | 说明 |
 | --- | --- |
 | `schema.sql` / `sample_data.sql` | 全库建表基线（与 `deploy/init/01-schema.sql` 同步）/ 样例数据 |
-| `OPENAPI.yaml` | **初版 20 路径，未同步现有 28 Controller；接口契约以运行时 Swagger（`/swagger-ui.html`）为准** |
+| `OPENAPI.yaml` | **初版 20 路径，未同步现有 27 Controller（DEC-065 实数更正）；接口契约以运行时 Swagger（`/swagger-ui.html`）为准** |
 | `ER_DIAGRAM.drawio` + `er-page1~7.png` | 7 页手绘风格 Chen 记法 ER 图（37 实体/381 属性，DEC-051，draw.io CLI 导出） |
 | `use-case / class / sequence / activity / communication / state / family-class` 各 `.svg`+`.png` | UML 图（答辩用） |
 | `design-system.md` / `design-direction.md` / `page-design-spec.md` / `ui-audit-report.md` / `AI_PROMPT.md` | BLISTER 设计体系与页面规范 |

@@ -10,7 +10,7 @@
 - **定位**：药安鉴——药物过敏智能筛查平台。从课程设计做到真实云服务器部署的 Vue 3 + Spring Boot 全栈项目，叠加完整 AI 助手链路（知识图谱 → 混合 RAG → LLM → 单 Agent）。
 - **核心闭环**：用户过敏档案 × 药品成分图谱 → **确定性规则引擎筛查（风险唯一权威）** → LLM 只负责解释与整理，不做风险判定。
 - **技术栈**：Vue 3.5 + Vite 5.4 + Element Plus 2.8 / Java 17 + Spring Boot 3.2.5 + MyBatis-Plus 3.5.7 / MySQL 8.0.34 / DeepSeek（对话）+ SiliconFlow BAAI/bge-m3（语义向量）/ Docker Compose + Nginx。
-- **规模**：37 张表、28 Controller / 31 Service；139 药品、290 成分、220 药-成分关联、78 条 APPROVED 规则（另 10 条 PENDING）；RAG 120 文档 / 1245 分段 / 160 来源。
+- **规模**：37 张表、27 Controller / 32 Service（DEC-065 rg 实数更正）；139 药品、290 成分、220 药-成分关联、78 条 APPROVED 规则（另 10 条 PENDING）；RAG 120 文档 / 1245 分段 / 160 来源。
 - **生产形态**：阿里云 ECS（2 vCPU / 1.8GB + 2GB swap），`/opt/yaoanjian` 三容器，经宿主 nginx 接入 `http(s)://101.37.241.65/yaoanjian/`（HTTPS 为自签名 IP 证书，无域名）。
 - **五条铁律**（先背下来再读代码）：
   1. 规则引擎输出是风险结果的唯一权威，AI 文本必须与之一致。

@@ -1,6 +1,6 @@
 # 项目文档总索引（DOCUMENT_INDEX）
 
-> 更新时间：2026-12-08（DEC-064）
+> 更新时间：2026-12-08（DEC-066）
 > 事实口径：后端 **0.10.10**，生产=本地；AI 助手阶段一~八全部完成，阶段七验收 **169/169（P0=0）**。
 > 用途：一页找到全仓库所有文档——每份回答什么问题、放在哪里、冲突时以谁为准。本文件只做地图，不重复文档内容；细节一律打开原文。
 > 配套学习文档：`docs/LEARNING_GUIDE.md`（按阶段的学习路线）。
@@ -9,18 +9,19 @@
 
 1. 文档与代码/配置/实测结果冲突 → 以代码与可验证结果为准，差异记入 `CURRENT_CONTEXT.md`。
 2. 当前进度与断点 → 以 `PROJECT_PROGRESS.md` + `CURRENT_CONTEXT.md` 为准（其他文档中的状态行可能是历史快照）。
-3. 决策与问题细节 → `DEVELOPMENT_LOG.md`（ISSUE-001~008、DEC-001~064）与 `BUG_TRACKER.md`（编号至 BUG-060，实际登记 54 个，034–039 未启用）。
+3. 决策与问题细节 → `DEVELOPMENT_LOG.md`（ISSUE-001~008、DEC-001~066）与 `BUG_TRACKER.md`（编号至 BUG-060，实际登记 54 个，034–039 未启用）。
 4. AI 八阶段计划 → `docs/ai-assistant/AI_DEVELOPMENT_PLAN.md`（用户重排后的权威版）。
 
-## 1. 项目管理文档（docs/project-management/，6 份）
+## 1. 项目管理文档（docs/project-management/，7 份）
 
 | 文档 | 回答的问题 | 备注 |
 | --- | --- | --- |
 | `PROJECT_OVERVIEW.md` | 项目是什么、技术栈、核心约束 | 主体为 2026-11-25 快照 + 后续现状修订；只放长期稳定信息 |
 | `PROJECT_PROGRESS.md` | 处于哪个阶段、模块完成度、验收结论 | 阶段视角；功能表与里程碑表按 DEC 追加 |
-| `DEVELOPMENT_LOG.md` | 踩过哪些坑、怎么解决、决策依据 | ISSUE-001~008（初始化期）+ DEC-001~064（决策/问题条目，含文件清单与验证数字） |
+| `DEVELOPMENT_LOG.md` | 踩过哪些坑、怎么解决、决策依据 | ISSUE-001~008（初始化期）+ DEC-001~066（决策/问题条目，含文件清单与验证数字） |
 | `CURRENT_CONTEXT.md` | 现在做什么、断点在哪、下一步 | 交接视角；头部更新栏按时间追加，最新一条在末尾 |
 | `BUG_TRACKER.md` | 缺陷全生命周期：级别/复现/根因/修复/状态 | BUG-001~060（实际 54 个）+ 版本变更记录表 |
+| `BUG005_BUG021_FIX_PLAN.md` | BUG-005/021 怎么修：T1–T7 执行方案 | DEC-066 构思待确认；断连注入/浸泡/并发/E2E/SRS/用例/架构图 |
 | `DEVELOPMENT_PLAN.md` | 课程阶段计划（早期） | **2026-11-29 快照，状态列未随进度更新**；进度一律以 PROGRESS/CURRENT_CONTEXT 为准 |
 
 协作规范：`.trae/skills/project-handover/SKILL.md` —— 固定事实（§〇：仓库/服务器/生产形态/AI 开发路径）、开发前构思说明（§1b）、技术改进落档（§1c）、功能完成自动 commit+push 常设授权（§〇 第 7 条）。**每次开发前必读**。

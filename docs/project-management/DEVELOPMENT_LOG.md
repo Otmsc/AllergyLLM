@@ -1076,3 +1076,12 @@
 - **交付**（7 文件）：① PROJECT_PROGRESS.md——头部日期、§2 阶段二/三/四补证据、**阶段六/七/八升已完成**、阶段九补基线、阶段十改「部署完成+文档大部分完成」、§3 三 bullet 重写（7 已完成/3 部分完成）、§4 成果表刷新并新增数据成果行、§5 重写（1/2/3/5/6/12/13 项+新增 14–17 项缺口清单）、§8 追加本里程碑；② CURRENT_CONTEXT.md——当前阶段行尾、十六更新栏、§A 首段计数与结尾、§H 项 3 重写；③ DEVELOPMENT_LOG.md 本条目；④ BUG_TRACKER.md——BUG-005/010 备注按已交付证据更新（状态与日期不动）；⑤⑥⑦ DOCUMENT_INDEX.md / LEARNING_GUIDE.md / SE_FULLSTACK_DEFENSE_100.md——28/31→27/32 计数更正（含答辩 100 问「用户端 8 路由」→10 视图）。DEVELOPMENT_LOG 历史条目（DEC-063/064 的 28/31）按「不改写历史」原则保留。
 - **范围**：纯文档，零代码改动、不部署、不打 tag、无新 BUG；后端保持 0.10.10，生产不变；无需回归测试（沿用 mvn 283 / vitest 79 基线）；密钥扫描 docs/ 零命中。
 - **状态**：完成。按 SKILL §〇 第 7 条常设授权提交并推送远程。
+
+### DEC-066：BUG-005/BUG-021 修复执行方案构思（纯文档交付，无代码改动，2026-12-08）
+
+- **需求**：用户要求「构思修复方案 BUG-005 正式 SRS、文字用例、系统级架构图；测试缺口：数据库断连注入、小时级浸泡、更高并发、前端 E2E」。本轮仅构思（SKILL §1b），实施待用户确认。
+- **环境实证**：本机无 Docker（`docker` 命令不存在，DEC-059 D6 假设不成立）；MySQL 8.0.34 二进制在 `D:\mysql\mysql-8.0.34-winx64\mysql-8.0.34-winx64\bin\mysqld.exe`，可起第二实例；共享库 3306 不可动；k6 v2.4.0 在 `backend/.run`；drawio 桌面版 `D:\draw\draw.io\draw.io.exe`（DEC-046/051 已用 CLI 导出）；actuator 依赖已在 pom、prod 仅暴露 health、SecurityConfig 仅放行 `/actuator/health`；`DB_URL`/`SERVER_PORT` 环境变量可覆盖；frontend 未装 playwright（DEC-054 起有 Playwright+本机 Chrome 先例）；路由实证 10 用户视图+7 管理页面。
+- **交付**：新增 `docs/project-management/BUG005_BUG021_FIX_PLAN.md`（T1–T7 每包含方案/技术/环境/新建修改文件/原理/验收/工时）：T1 隔离测试栈（mysqld 第二实例 3307 + 后端 8082 + vite 5174，datadir 入 `backend/.run/teststack/`，种子=schema+V002–V009+知识数据）；T2 E03 三段注入（taskkill 崩溃/重启恢复≤60s 无需重启后端/mysqladmin 优雅停机，新建 `scripts/verify_db_failover.ps1`）；T3 `MANAGEMENT_ENDPOINTS` 环境变量控制 actuator 暴露（默认 health 生产不变）+ admin token 采集 Hikari 指标 + `scripts/loadtest/k6_stress.js` 20→50→100 VU（SSE 5→10，真实 DeepSeek）；T4 `k6_soak.js` 60 分钟低负载 + 15s 采样 RSS/Hikari/连接数（判据区分 JVM 平台期与真泄漏）；T5 Playwright E2E 10–12 spec 于 `frontend/e2e/`（channel chrome 复用本机浏览器零下载，跑隔离栈，覆盖 DEC-055/057/058 回归场景）；T6 SRS `docs/requirements/SRS.md`（29148 简化模板 + FR/NFR 编号 + 需求追踪矩阵 + 权限矩阵附录，只写已实现需求）；T7 `docs/requirements/USE_CASES.md` + `scripts/generate_architecture_drawio.mjs` 生成 `docs/design/ARCHITECTURE.drawio` 两页（系统总览+模块划分）+ drawio CLI 导出 2 PNG。执行序 T1→T2→T5→T3→T4（浸泡后台跑时并行写 T6/T7）；总工时约 4.5–5.5 天。
+- **范围外**：金标 v3（A3）、E05 集成触发、课程报告/PPT/演示脚本（BUG-010）；零代码改动、不部署、不触碰共享库 3306/IDE 8080 进程/生产。
+- **用户确认项**：方案与范围确认（必需）；知悉约 200–300 次真实 DeepSeek 调用（开发 Key，元级成本）；无需新 Key/新安装（不装 Docker）。
+- **状态**：构思完成，未实施。同步更新 BUG_TRACKER（005/021 备注+变更记录行）/CURRENT_CONTEXT（十七更新+§H 指针）/PROJECT_PROGRESS（§5 1/2/14 项+里程碑行）/DOCUMENT_INDEX（项目管理 6→7 份）。按 SKILL §〇 第 7 条常设授权提交并推送远程。

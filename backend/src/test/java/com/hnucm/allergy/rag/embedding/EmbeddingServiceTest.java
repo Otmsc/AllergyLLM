@@ -122,6 +122,52 @@ class EmbeddingServiceTest {
         assertThat(service.embedDocumentsStrict(null)).isEmpty();
     }
 
+    /** DEC-067 T3：相同查询文本命中缓存，不再重复调用远程 Embedding。 */
+    @Test
+    void queryCacheAvoidsRepeatedRemoteCalls() {
+        remoteAvailable(true);
+        when(remoteProvider.embedBatch(anyList())).thenReturn(vectors(1));
+
+        EmbeddingResult first = service.embedQuery("阿莫西林胶囊的禁忌是什么");
+        EmbeddingResult second = service.embedQuery("阿莫西林胶囊的禁忌是什么");
+
+        assertThat(first.provider()).isEqualTo("REMOTE");
+        assertThat(second).isSameAs(first);
+        verify(remoteProvider, times(1)).embedBatch(anyList());
+    }
+
+    /** DEC-067 T3：远程失败降级的哈希向量不入缓存，下次查询仍尝试远程。 */
+    @Test
+    void queryCacheDoesNotStoreFallbackVectors() {
+        remoteAvailable(true);
+        // 单批 3 次重试全部失败才会降级；第 4 次调用（下一次查询）恢复
+        when(remoteProvider.embedBatch(anyList()))
+                .thenThrow(new IllegalStateException("服务不可用"))
+                .thenThrow(new IllegalStateException("服务不可用"))
+                .thenThrow(new IllegalStateException("服务不可用"))
+                .thenReturn(vectors(1));
+
+        EmbeddingResult degraded = service.embedQuery("查询文本");
+        assertThat(degraded.provider()).isEqualTo("LOCAL_HASH");
+
+        EmbeddingResult recovered = service.embedQuery("查询文本");
+        assertThat(recovered.provider()).isEqualTo("REMOTE");
+        verify(remoteProvider, times(4)).embedBatch(anyList());
+    }
+
+    /** DEC-067 T3：未配置远程时本地哈希路径行为不变（不走缓存）。 */
+    @Test
+    void queryWithoutRemoteStillUsesLocalHash() {
+        remoteAvailable(false);
+
+        EmbeddingResult first = service.embedQuery("查询文本");
+        EmbeddingResult second = service.embedQuery("查询文本");
+
+        assertThat(first.provider()).isEqualTo("LOCAL_HASH");
+        assertThat(second.provider()).isEqualTo("LOCAL_HASH");
+        verify(localProvider, times(2)).embed(anyString());
+    }
+
     @Test
     void strictSplitsBatchesByConfiguredSize() {
         remoteAvailable(true);

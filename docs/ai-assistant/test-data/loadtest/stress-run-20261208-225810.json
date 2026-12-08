@@ -1,0 +1,10 @@
+{
+  "note": "开发机口径；RAG 查询向量命中 T3 LRU 缓存；SSE 真实调用 DeepSeek；隔离栈 8082/3307",
+  "k6Exit": 0,
+  "managementEndpoints": "health,metrics",
+  "baseUrl": "http://127.0.0.1:8082",
+  "endedAt": "2026-12-08T23:03:47+08:00",
+  "script": "k6_stress.js",
+  "backendPid": 38744,
+  "startedAt": "2026-12-08T22:58:13+08:00"
+}

@@ -1101,5 +1101,12 @@
   - 首轮 15/20，5 个失败均为测试侧问题，未发现产品缺陷：①含药品实体的问题被 `AgentOrchestrator.prepare` 确定性路由到 DRUG_LOOKUP，而证据卡只由 KNOWLEDGE_SEARCH/RISK_SCREENING 结果装配（buildEvidence）→ 两处真实问答改用无药品实体、且在 RAG 语义评测集有金标文档的「牛奶过敏和乳糖不耐受是一回事吗」（top1=牛奶过敏与乳糖不耐受的区别），确定性走 KNOWLEDGE_SEARCH；②AdminDialog 有两个「关闭」（× 的 aria-label 与页脚文字按钮）触发 strict mode 冲突 → 改用 `.admin-modal__close`；③Vue Router 不对 query 斜杠做百分号编码，`redirect=%2Frecords` 断言错误 → 改 `new URL().searchParams.get('redirect')` 语义断言；④`injectAuth` 的 addInitScript 每次导航重新注入，401 清态后失效 token 又被写回 → 失效 token 测试改先加载同源文档再一次性 `page.evaluate` 写入；⑤后端规则查重不区分审核状态（AdminKnowledgeService.createRule），驳回的 E2E 规则永久占用「成分+过敏原+匹配方式」组合 → 测试先经 API 取全量规则与下拉同口径前 50 条基础数据，预计算空闲 UNCERTAIN 组合，保证可重复执行（无删除规则接口，不做 DB 直写）。
   - 验证：全量 **20/20 PASS（48.1s，2026-12-08 22:47 轮）**，零 skip；vitest **79/79** 不回归（vite.config test.include 仅 src/**/*.test.js，与 e2e 目录互不干扰）。回归记录 `docs/testing/E2E_REGRESSION_20261208.md`。
   - 已知限制：单 worker 串行；2 个真实 DeepSeek 测试依赖外网与 API 配额（整体超时分别放宽至 300s/240s，断言不放宽）；证据卡断言依赖意图路由确定性，路由规则变更时需重选用例问题。
-- **当前栈**：MySQL 3307（pid 5884，段 3 重启后）、后端 8082（pid 23348，0.10.10 jar + bge-m3）、vite 5174（pid 15256）。
-- **状态**：T1/T2/T5 完成，本条目随 T3/T4/T6/T7 推进增量补全；生产=本地基线 0.10.10 不变（T3 实施时升 0.10.11）。
+- **T3 Hikari 指标 + 更高并发压测（完成，k6 exit=0 全阈值通过）**：
+  - 代码：`EmbeddingService.embedQuery` 新增查询向量有界 LRU 缓存（1024 条 ≈4MB；只缓存 REMOTE 非 fallback，降级哈希不入缓存防 BUG-060 混检）+3 单测；`application.yml` +management 段 `${MANAGEMENT_ENDPOINTS:health}`（默认生产行为不变）；pom **0.10.10→0.10.11**，mvn **286/286 PASS**；`teststack.ps1` 默认 Jar 同步。SecurityConfig 零改动（JwtAuthFilter 全路径解析 Bearer，admin token 实测可访问 /actuator/metrics）。
+  - **实施偏差**：原方案假设 rag 为纯 DB/缓存路径，实测 embedQuery 无缓存、每查询远程调 SiliconFlow，100 VU 会打爆外部 API；故先加缓存再压测（预热 6 条查询），稳态 rag 为 BM25+向量快照+DB 路径。
+  - 脚本：新增 `scripts/loadtest/k6_stress.js`（drug/rag 阶梯 20→50→100 VU 各 25s 稳态窗 + SSE 5→10 VU，stage 标签分阶段阈值）+ `run_stress.ps1`（admin 登录→metrics 检查→预热→5s 采样 Job→k6）；DEC-047 基线脚本冻结未动。
+  - 结果（22:58:13–23:03:47，证据 `docs/ai-assistant/test-data/loadtest/*-20261208-225810.*`）：23539 请求 **0 失败**、46913 断言 100%、23538 迭代 0 中断（drug 11777 / rag 11598 / SSE 163）；drug p95 总体 9.99ms（vu100 段 10.14ms）、rag p95 21.95ms（vu100 段 22.24ms）、SSE p95 2.87s / 22366 事件 / **0 错误**。资源：RSS 峰值 784.1MB、MySQL 连接恒 11、**Hikari active 峰值 3/10、pending 恒 0、timeout 0**——100 VU（≈200 req/s）下池远未饱和（服务时间 6–14ms，理论需 1.3–2.9 连接与实测吻合），"池满排队"未出现，如实记录。
+  - 踩坑：①k6 v2.4 summary-export 指标数值直接在 metric 对象下（无 `.values` 包装层），按旧假设 PS 取值全空，`run_soak.ps1` 判读函数已修正；②嵌套 `powershell -NoProfile -File`（PS 5.1）按 ANSI 读 UTF-8 无 BOM 脚本致乱码解析错，须外层 shell 直接 `& .\scripts\...ps1`；③`-ManagementEndpoints health,metrics` 必须加引号否则逗号解析成数组。
+  - 回归记录 `docs/testing/LOADTEST_STRESS_20261208.md`（含已知限制：sleep 0.5s 限制发压速率、缓存未命中路径与长回答 SSE 未覆盖、开发机口径）。
+- **当前栈**：MySQL 3307（pid 5884）、后端 8082（**pid 38744，0.10.11 jar** + bge-m3 + MANAGEMENT_ENDPOINTS=health,metrics）、vite 5174（pid 15256）。
+- **状态**：T1/T2/T5/T3 完成，本条目随 T4/T6/T7 推进增量补全；本地基线升 **0.10.11**，生产仍 0.10.10（部署不在本轮）。

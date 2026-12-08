@@ -13,7 +13,7 @@ param(
     [Parameter(Position = 0)][ValidateSet('start', 'stop', 'status', 'seed')][string]$Command = 'status',
     [switch]$WithFrontend,
     [switch]$SkipReindex,
-    [string]$Jar = 'backend/target/allergy-platform-0.10.10.jar',
+    [string]$Jar = 'backend/target/allergy-platform-0.10.11.jar',
     [string]$ManagementEndpoints = 'health'
 )
 

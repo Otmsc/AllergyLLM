@@ -117,6 +117,13 @@ springdoc:
   swagger-ui:
     path: /swagger-ui.html
 
+# DEC-067 T3：默认仅暴露 health（生产行为不变）；压测进程注入 MANAGEMENT_ENDPOINTS=health,metrics
+management:
+  endpoints:
+    web:
+      exposure:
+        include: ${MANAGEMENT_ENDPOINTS:health}
+
 logging:
   level:
     com.hnucm.allergy: INFO

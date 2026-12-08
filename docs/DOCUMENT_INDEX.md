@@ -1,7 +1,7 @@
 # 项目文档总索引（DOCUMENT_INDEX）
 
-> 更新时间：2026-12-08（DEC-066）
-> 事实口径：后端 **0.10.10**，生产=本地；AI 助手阶段一~八全部完成，阶段七验收 **169/169（P0=0）**。
+> 更新时间：2026-12-09（DEC-067）
+> 事实口径：后端本地 **0.10.11** / 生产 **0.10.10**（DEC-067 本地演进未部署）；AI 助手阶段一~八全部完成，阶段七验收 **169/169（P0=0）**。
 > 用途：一页找到全仓库所有文档——每份回答什么问题、放在哪里、冲突时以谁为准。本文件只做地图，不重复文档内容；细节一律打开原文。
 > 配套学习文档：`docs/LEARNING_GUIDE.md`（按阶段的学习路线）。
 
@@ -9,7 +9,7 @@
 
 1. 文档与代码/配置/实测结果冲突 → 以代码与可验证结果为准，差异记入 `CURRENT_CONTEXT.md`。
 2. 当前进度与断点 → 以 `PROJECT_PROGRESS.md` + `CURRENT_CONTEXT.md` 为准（其他文档中的状态行可能是历史快照）。
-3. 决策与问题细节 → `DEVELOPMENT_LOG.md`（ISSUE-001~008、DEC-001~066）与 `BUG_TRACKER.md`（编号至 BUG-060，实际登记 54 个，034–039 未启用）。
+3. 决策与问题细节 → `DEVELOPMENT_LOG.md`（ISSUE-001~008、DEC-001~067）与 `BUG_TRACKER.md`（编号至 BUG-060，实际登记 54 个，034–039 未启用）。
 4. AI 八阶段计划 → `docs/ai-assistant/AI_DEVELOPMENT_PLAN.md`（用户重排后的权威版）。
 
 ## 1. 项目管理文档（docs/project-management/，7 份）
@@ -18,10 +18,10 @@
 | --- | --- | --- |
 | `PROJECT_OVERVIEW.md` | 项目是什么、技术栈、核心约束 | 主体为 2026-11-25 快照 + 后续现状修订；只放长期稳定信息 |
 | `PROJECT_PROGRESS.md` | 处于哪个阶段、模块完成度、验收结论 | 阶段视角；功能表与里程碑表按 DEC 追加 |
-| `DEVELOPMENT_LOG.md` | 踩过哪些坑、怎么解决、决策依据 | ISSUE-001~008（初始化期）+ DEC-001~066（决策/问题条目，含文件清单与验证数字） |
+| `DEVELOPMENT_LOG.md` | 踩过哪些坑、怎么解决、决策依据 | ISSUE-001~008（初始化期）+ DEC-001~067（决策/问题条目，含文件清单与验证数字） |
 | `CURRENT_CONTEXT.md` | 现在做什么、断点在哪、下一步 | 交接视角；头部更新栏按时间追加，最新一条在末尾 |
 | `BUG_TRACKER.md` | 缺陷全生命周期：级别/复现/根因/修复/状态 | BUG-001~060（实际 54 个）+ 版本变更记录表 |
-| `BUG005_BUG021_FIX_PLAN.md` | BUG-005/021 怎么修：T1–T7 执行方案 | DEC-066 构思待确认；断连注入/浸泡/并发/E2E/SRS/用例/架构图 |
+| `BUG005_BUG021_FIX_PLAN.md` | BUG-005/021 怎么修：T1–T7 执行方案 | DEC-066 构思，DEC-067 已实施完成（BUG-005 已解决/021 部分解决）；断连注入/浸泡/并发/E2E/SRS/用例/架构图 |
 | `DEVELOPMENT_PLAN.md` | 课程阶段计划（早期） | **2026-11-29 快照，状态列未随进度更新**；进度一律以 PROGRESS/CURRENT_CONTEXT 为准 |
 
 协作规范：`.trae/skills/project-handover/SKILL.md` —— 固定事实（§〇：仓库/服务器/生产形态/AI 开发路径）、开发前构思说明（§1b）、技术改进落档（§1c）、功能完成自动 commit+push 常设授权（§〇 第 7 条）。**每次开发前必读**。
@@ -91,12 +91,13 @@
 | `rag_testset_v2.json` | 金标 v2（60 条 9 类别独立冻结集，DEC-047） |
 | `rag_eval_results*.json`、`rag_eval_t0.*.json` | 哈希向量时代评测与阈值扫描存档 |
 | `rag_eval_semantic_v1.json` / `rag_eval_semantic_v2.json` | 语义 bge-m3 终评存档（DEC-061：v1 20/20、v2 59/60） |
-| `loadtest/` | k6 压测汇总 JSON + 资源采样 CSV（DEC-047） |
+| `loadtest/` | k6 压测汇总 JSON + 资源采样 CSV（DEC-047；DEC-067 两批：20261208-225810 压测 / 20261208-231012 浸泡三件套） |
+| `db_failover_20261208-222245.json` | T2 数据库断连注入证据（18/18 PASS，恢复 11s，DEC-067） |
 | `knowledge-graph-test.csv` / `knowledge-instruction-test.xlsx` | 知识导入样例 |
 
 ## 3. 测试文档（docs/testing/）
 
-### 3.1 报告（5 份）
+### 3.1 报告（6 份）
 
 | 文档 | 内容 |
 | --- | --- |
@@ -105,8 +106,9 @@
 | `AI_SECURITY_REVIEW.md` | 权限/隐私/提示词注入安全审查 |
 | `AI_MEDICAL_SAFETY_REVIEW.md` | 医疗安全 M01–M10 审查（规则引擎唯一权威） |
 | `TEST_REPORT.md` | 课程阶段九系统测试报告（**含测试账号信息，仅限内部查阅，不得复制到对外材料**） |
+| `COVERAGE_CLOSURE_REPORT.md` | BUG-021 测试缺口收口总报告（T1–T5 实测数字 + 剩余缺口，DEC-067） |
 
-### 3.2 回归记录（21 份）→ 决策映射
+### 3.2 回归记录（24 份）→ 决策映射
 
 | 回归记录 | 对应决策 | 主题 |
 | --- | --- | --- |
@@ -131,6 +133,9 @@
 | `regression-2026-12-07-profile-invite-audit.md` | DEC-057 | 家属邀请/新建档案修复 + 全功能重审（API 78/78） |
 | `regression-2026-12-07-family-remark-copy.md` | DEC-058 | 家属备注 + HTTP 降级复制 |
 | `regression-2026-12-07-semantic-b2-deploy.md` | DEC-061 | 语义 Embedding + 实体守卫 + 向量快照 + 生产 0.10.10 |
+| `E2E_REGRESSION_20261208.md` | DEC-067 | 前端 Playwright E2E 20/20（T5） |
+| `LOADTEST_STRESS_20261208.md` | DEC-067 | 100 VU 高并发压测 23539 请求 0 失败（T3） |
+| `LOADTEST_SOAK_20261208.md` | DEC-067 | 60min 浸泡 overallPass=true（T4） |
 
 纯文档/设计类决策无回归文件：DEC-046/049/051/059/060/062/063/064（交付物即文档本身）。
 
@@ -174,6 +179,7 @@
 | `schema.sql` / `sample_data.sql` | 全库建表基线（与 `deploy/init/01-schema.sql` 同步）/ 样例数据 |
 | `OPENAPI.yaml` | **初版 20 路径，未同步现有 27 Controller（DEC-065 实数更正）；接口契约以运行时 Swagger（`/swagger-ui.html`）为准** |
 | `ER_DIAGRAM.drawio` + `er-page1~7.png` | 7 页手绘风格 Chen 记法 ER 图（37 实体/381 属性，DEC-051，draw.io CLI 导出） |
+| `ARCHITECTURE.drawio` + `architecture-page1-overview.png` / `architecture-page2-modules.png` | 2 页系统级架构图（页1 总览 40 单元/17 连线、页2 模块依赖 67 单元/41 边，DEC-067 T7，draw.io CLI 导出） |
 | `use-case / class / sequence / activity / communication / state / family-class` 各 `.svg`+`.png` | UML 图（答辩用） |
 | `design-system.md` / `design-direction.md` / `page-design-spec.md` / `ui-audit-report.md` / `AI_PROMPT.md` | BLISTER 设计体系与页面规范 |
 | `archive/`（6 份）+ `reference/v1.2/` | 历史视觉方案归档（Evidence Ledger/Calm Care 等）与 v1.2 原型参考 |
@@ -182,6 +188,13 @@
 ### 5.2 docs/interface-design/
 
 `README.md`（导航）、`药安鉴_界面设计文档.docx`（V1.1，37 页真实运行截图）、`界面设计与功能说明书.pdf`、`界面设计阶段交付.zip`、`admin-prototype.html` / `functional-document.html`、`screenshots/`（v1/v2/v3 三代截图）。
+
+### 5.3 docs/requirements/
+
+| 文档 | 内容 |
+| --- | --- |
+| `SRS.md` | 正式软件需求规格说明书（9 章：功能需求/非功能 NFR/权限矩阵/约束与验收，DEC-067 T6，BUG-005 收口） |
+| `USE_CASES.md` | 文字用例描述（22 个 UC：主/备/异常流与前后置条件，与用例图节点一一对应，DEC-067 T7） |
 
 ## 6. 求职与答辩材料（docs/career/，2 份）
 
@@ -196,11 +209,12 @@
 | --- | --- | --- |
 | 真实接口验证 | `verify_system_test / verify_knowledge_graph / verify_ai_chat / verify_agent / verify_stage7 / verify_stage7_exceptions / verify_general_knowledge / verify_admin_ai_audit`（.ps1）、`verify_dec044_agent / verify_dec044_search / verify_prod_0105`（.mjs） | 各阶段真实接口断言（阶段七合计 169/169；生产升级断言 21/21） |
 | RAG 评测 | `evaluate_rag.ps1`（`-TestSet` 可指定金标） | Recall@K / MRR / 准确率 / 耗时 |
-| 压测 | `loadtest/k6_rag.js` + `run_loadtest.ps1` | k6 并发 + SSE + 资源采样 |
+| 压测 | `loadtest/k6_rag.js` + `run_loadtest.ps1`、`k6_stress.js` + `run_stress.ps1`（100 VU，DEC-067）、`k6_soak.js` + `run_soak.ps1`（60min + 自动判读，DEC-067） | k6 并发 + SSE + 资源采样 + 高并发/浸泡 |
+| 隔离测试栈 | `teststack/teststack.ps1` / `teststack/sync_knowledge_from_dev.ps1` / `verify_db_failover.ps1` | MySQL 3307 第二实例 + 8082/5174 隔离栈、知识基线只读同步、断连注入 18/18（DEC-067 T1/T2） |
 | 环境自检 | `check_dev_ready.ps1` / `enable_semantic_embedding.ps1` | 开发就绪三段自检 / 语义 Embedding 一键启用（-Jar 需传当前版本） |
 | 数据丰富 | `enrich_drugs*.mjs` / `enrich_knowledge_2026.mjs` / `fetch_images_*.mjs` / `fix_images_dec044.mjs` / `supplement_cn_labels.mjs` / `dec044_bocha_probe.mjs` / `dec045_*.mjs` | DEC-044/045 知识与图片补全（字段级证据留存） |
 | SQL 补充 | `supplement_reference_and_rules.sql` / `_cn_label_supplement.sql` / `_enrich_safety.sql` | 数据补充脚本 |
-| 设计生成 | `generate_er_drawio.mjs` / `draw_er_diagram.mjs` | ER 图生成（DEC-046/051） |
+| 设计生成 | `generate_er_drawio.mjs` / `draw_er_diagram.mjs` / `generate_architecture_drawio.mjs` | ER 图生成（DEC-046/051）/ 系统架构图生成（DEC-067 T7） |
 | 其他 | `gen_seed.js` / `HashPwd.java` / `ocr_pdf.py` | 种子生成 / BCrypt 哈希工具 / OCR 外部引擎（D1 储备，默认关闭） |
 | 语料目录 | `knowledge-2026/`（15 txt）/ `dec045-labels/`（4 md） | 知识丰富语料 |
 | 过程中间证据 | `_dec044_*` / `_dec045_*` | 取证与丰富过程存档（审计追溯用） |

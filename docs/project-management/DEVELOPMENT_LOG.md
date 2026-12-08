@@ -1059,3 +1059,12 @@
 - **事实核对**：全部回答映射仓库实测记录——28 Controller / 31 Service、37 表 / 38 外键、Compose 三容器（internal data 网络、内存 512/768/64m、容器 Nginx 绑 127.0.0.1:8090）、备份日 7 周 4 + DEC-034 真实恢复演练、k6 压测（1940 请求 0 失败 / SSE 7108 事件 0 错误 / RSS 峰值 913.3MB / MySQL 连接恒 11）、金标 v1 20/20 + v2 59/60（MRR 0.9057、唯一失败 V2-23 桃子知识缺口）、mvn 283 / vitest 79、阶段七 169 条验收、BUG-048/049/053/054 生产逃逸复盘、DEC-052 19/19 + DEC-061 21/21 生产断言；actuator 依赖经 pom.xml 核实、AI 篇 Q8/Q9 交叉引用经标题核实。无 Key、无账号密码、无 SSH 细节。
 - **范围**：纯文档，零代码改动、不部署、无新 BUG；后端保持 0.10.10，生产不变。
 - **状态**：完成。按 SKILL §〇 第 7 条常设授权提交并推送远程。
+
+### DEC-064：文档总索引与项目学习指南（纯文档交付，无代码改动，2026-12-08）
+
+- **需求**：用户要求「把先前要求的开发记录 和AI开发记录文档 全部整理出来 然后整理一份该项目的学习文档」。
+- **交付**：① 新增 `docs/DOCUMENT_INDEX.md`——全仓库文档总索引，9 节：项目管理 6 份（含协作 SKILL 入口）、AI 助手 23 份按 6 组分类 + test-data 资产、测试 5 报告 + **21 份回归→DEC 映射表** + 结果 JSON、部署 4 份 + deploy/ 资产表、设计与接口（design/interface-design）、career 2 份、scripts 分组清单、根目录与本地辅助（backend/.run 不入仓库）、5 场景阅读顺序；头部注明事实口径（0.10.10）与权威冲突规则。② 新增 `docs/LEARNING_GUIDE.md`——项目学习指南，15 节：项目一页纸（含五条铁律）、阶段 0–8 学习路线（环境启动/数据库建模/后端骨架/认证安全/前端工程/AI 全链路五小节/测试五层/部署运维/演进方向）、十大设计决策、TOP10 踩坑复盘、10 条动手练习、20 条术语表、延伸阅读；全部路径、配置与数字取自仓库真实文件与实测记录。
+- **事实核对**：文档清单经 `rg --files docs` 逐一核实（project-management 6 / ai-assistant 23 / testing 5 报告+21 回归 / deployment 4 / career 2）；回归→DEC 映射对照 CURRENT_CONTEXT 更新栏逐条核对；代码事实经目录与源码核实（后端 20 业务包、7 个 AgentTool 实现、ToolRegistry 白名单、ChatService.java:143 SseEmitter 180_000L、前端 10 用户+7 管理视图、components/assistant 三卡片、utils/debounce 等）；application.yml 全量配置核对（RRF k=60、分段 450/80、外部搜索 50/200/30s/6s、LLM 15s/5s/重试2/500ms、工具 8s、审计 90 天 03:30、bge-m3/1024）；pom.xml 0.10.10、package.json 0.3.0（指南如实标注前端版本号不同步）；BUG 编号实际 54 个（034–039 未启用）；37 表=基线 20+V002 9+V003 3+V004 2+V005 2+V008 1 逐表核对。
+- **诚实口径**：索引显式标注过时文档——project-management/DEVELOPMENT_PLAN.md 为 2026-11-29 早期快照（进度以 PROGRESS/CURRENT_CONTEXT 为准）、OPENAPI.yaml 初版 20 路径未同步 28 Controller（以运行时 Swagger 为准）、CRAG 评审原文 10 次/日为历史口径（现行 50，DEC-037）、PROJECT_OVERVIEW 主体为 11-25 快照+修订；TEST_REPORT.md 含测试账号信息，标注仅限内部查阅，未复制任何凭据进新文档。
+- **范围**：纯文档，零代码改动、不部署、无新 BUG；后端保持 0.10.10，生产不变；无需回归测试（沿用 mvn 283 / vitest 79 基线）。
+- **状态**：完成。按 SKILL §〇 第 7 条常设授权提交并推送远程。

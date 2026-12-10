@@ -29,4 +29,7 @@ public class LlmProperties {
     private int maxTokens = 1024;
     /** 流式读取等待数据行的最长时间，防止半开连接挂死。 */
     private int streamReadTimeoutMs = 30000;
+    /** DEC-069 成本估算单价（元/百万 token）：仅用于管理端估算展示，非账单实扣。 */
+    private double pricePromptPerM = 2.0;
+    private double priceCompletionPerM = 3.0;
 }

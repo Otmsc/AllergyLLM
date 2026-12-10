@@ -1,8 +1,8 @@
 # AI Agent 架构设计（阶段五交付文档）
 
-> 版本：V1.0（2026-12-03）
-> 对应代码：`backend/src/main/java/com/hnucm/allergy/agent/**`、`deploy/migrations/V005__agent_tool_audit.sql`
-> 状态：阶段五开发完成，等待人工验收
+> 版本：V1.1（2026-12-10，DEC-069 增补状态机/指代承接/统一参数校验/usage 采集）
+> 对应代码：`backend/src/main/java/com/hnucm/allergy/agent/**`、`deploy/migrations/V005__agent_tool_audit.sql`、`V010__ai_llm_usage.sql`
+> 状态：阶段五已验收（阶段七 169/169）；DEC-069 质量回归 run2 **6/6**（mvn 337/337、multiturn 20/20、faults 18/18）
 
 ## 1. 总体设计
 
@@ -52,6 +52,8 @@ com.hnucm.allergy.agent
 ├── ToolRequest          工具入参（服务端填充，工具内部严格校验）
 ├── ToolResult           工具结果（结构化 data + success/errorMessage）
 ├── ToolRegistry         白名单注册表（未注册拒绝 + 权限校验）
+├── ToolParamSpec        工具参数声明（类型/必填/长度/枚举；Registry 在 execute 前统一校验，DEC-069）
+├── AiStatsService       AI 质量统计（成功率/完成率/P50/P95/成本估算；GET /api/admin/ai/stats，DEC-069）
 ├── AgentSupport         药品名称解析 / 默认档案选择（只落当前用户可访问档案）
 ├── AgentProperties      app.agent 安全配置（max-tool-calls / tool-timeout-ms）
 ├── ToolAuditService     审计写入与查询（参数脱敏）
@@ -72,17 +74,40 @@ com.hnucm.allergy.agent
 3. **紧急短路**：复用阶段四紧急词正则，命中即输出紧急提示，不调用任何工具。
 4. **确认写入**：会话存在 PENDING 草稿且本轮明确确认 → `PendingWriteService.executePending`（真实写入 + 审计 `MEDICATION_WRITE/REACTION_WRITE`）；有草稿但未确认 → 提示「请回复确认」；无草稿要求写入 → 拒绝并引导先描述信息。
 5. **档案修改拒绝**：「修改/删除…档案」类请求命中未注册工具名 `PROFILE_MODIFY` → 白名单拒绝 + 审计 DENIED。
-6. **意图路由**（确定性正则 + 实体）：
+6. **实体指代承接与意图路由**（确定性正则 + 实体；DEC-069 修订）：
+   - 指代承接：本轮未识别出药品且问题含「它/这个/这种/这药/该药/此药/那个药/这款」或自述过敏能力句式时，`effectiveDrug` 从会话上下文 user 轮（新→旧）取最近识别的药品；
    - 过敏反应记录意图（起了/皮疹/红肿/瘙痒…）→ T7；
-   - 筛查意图（会过敏/风险/安全/能用…）且有药品 → T4；无药品 → 追问药品名（`needClarification=true`）；
+   - 筛查意图（会过敏/风险/安全/能用…）且有药品（含 effectiveDrug）→ T4；强筛查语境无药品 → 追问药品名（`needClarification=true`，追问文案与判定共用同一常量）；
    - 用药记录意图（记录/在服用/开始吃…）→ T6；
    - 档案意图（过敏史/档案/过敏原）→ T2；
-   - 药品知识意图（成分/说明书/禁忌…）→ T1+T3 顺序执行；
-   - 仅识别出药品 → T1；其余 → T5。
-7. **工具执行**：白名单取工具 → 参数/权限校验（工具内部）→ 独立线程池执行 + `Future.get(8s 默认)` 超时（KNOWLEDGE_SEARCH 超时重试一次）→ 每次调用审计（脱敏参数、耗时、状态、错误）→ 单请求 ≤5 次。
+   - 药品知识意图（成分/说明书/禁忌/用法/用量/怎么用/能治…，DEC-069 扩充药名词缀与用法关键词）→ T1+T3 顺序执行；
+   - 追问恢复：上一轮助手追问药名 + 本轮仅识别出药品 → 恢复 T4 筛查（DEC-069）；
+   - 仅识别出药品 → T1；话题门禁（过敏/药品/医疗相关，含口语症状）不通过 → 确定性拒答；其余 → T5。
+7. **工具执行**：白名单取工具 → 权限校验 → `ToolParamSpec` 统一参数校验（类型/必填/长度/枚举，DEC-069；工具内部仍保留业务校验）→ 独立线程池执行 + `Future.get(8s 默认)` 超时（KNOWLEDGE_SEARCH 超时重试一次）→ 每次调用审计（脱敏参数、耗时、状态、错误）→ 单请求 ≤5 次。
 8. **一致性校验**：`riskResult` 只取 T4 结构化数据；模型解释后追加引擎权威声明。
 9. **LLM 解释**：`prompts.yml` 的 `agent` 系统模板 + 会话上下文 + 工具结果 JSON（唯一事实来源）；模型不可用/失败 → 本地确定性模板（`fallback=true`）。
 10. **持久化**：USER/ASSISTANT 消息 + 引用/相关药品/风险快照/工具调用摘要（`tool_calls_json`）落 `ai_conversation_message`。
+
+### 5.1 状态机总览（DEC-069 增补）
+
+```text
+RECEIVED
+  → validate（空/超 500 字 → 400 终止）
+  → 紧急短路 / 确认写入 executePending / 无草稿写入拒绝 / PROFILE_MODIFY → DENIED
+  → 实体识别 + effectiveDrug 指代承接（上下文 user 轮新→旧）
+  → 确定性意图路由：
+      REACTION → T7；SCREENING+药品 → T4；SCREENING 强语境无药 → 追问（needClarification）
+      MEDICATION → T6；PROFILE → T2；药品+DRUG_INFO → T1+T3
+      裸药名+上轮追问药名 → T4（追问恢复）；裸药名 → T1
+      话题门禁不通过 → 确定性拒答；其余 → T5
+  → runTools（≤5 次；失败 break；clarification 直答；KNOWLEDGE_SEARCH 失败给确定性文案；
+      证据不足+纯检索+科普门禁通过 → WebSearch 外部增强）
+  → LLM 解释（LlmUsageContext purpose=AGENT/AGENT_STREAM；失败 → fallbackAnswer 本地模板）
+  → applyGeneralGuards / applyRiskAuthority（输出纪律 + 引擎权威声明）
+  → persist（消息+引用+风险快照+tool_calls_json；usage 经 LlmUsageRecorder 落 ai_llm_usage）
+```
+
+流式路径：`SseEmitter` 超时 180s；`onCompletion/onTimeout/onError` 统一 `cancel(handle)`；模型流错误 → 本地降级流补发；`finished` 标志防重复收尾。
 
 ## 6. 数据流与依赖
 
@@ -102,3 +127,4 @@ com.hnucm.allergy.agent
 - 单元测试：新增 30 个（`AgentOrchestratorTest` 12 类场景 + `ToolRegistryTest` + `PendingWriteServiceTest` + `RiskScreeningToolTest` 四态），全量 `mvn test` **173/173**。
 - 真实接口：`scripts/verify_agent.ps1` **48/48**（白名单、追问、筛查 MATCHED/HIGH、档案、药品+成分顺序、知识检索、草稿→未确认拒绝→确认写入→清理、反应记录闭环、紧急短路、跨用户 DENIED、注入防护、会话审计、管理端审计、SSE）。
 - 数据库核查：`ai_tool_call_log` 覆盖全部工具且含 DENIED 记录；`agent_pending_write` 状态流转 PENDING→EXECUTED；消息表含 `tool_calls_json` 快照。
+- DEC-069 增补验证：全量 `mvn test` **337/337**（新增编排器 10 测试 + 参数校验负向矩阵等共 51 个）；`scripts/verify_agent_multiturn.ps1` **20/20**（指代承接/追问恢复/上下文筛查）；`scripts/verify_agent_faults.ps1` **18/18**（工具超时/错 Key 降级/断库注入）；一键质量回归 run2 **6/6 PASS**（`docs/testing/regression-2026-12-10-dec069-quality.md`）。

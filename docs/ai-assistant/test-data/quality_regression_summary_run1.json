@@ -1,0 +1,79 @@
+{
+  "generatedAt": "2026-12-10 16:26:02",
+  "baseUrl": "http://127.0.0.1:8082",
+  "totalSteps": 10,
+  "failedSteps": 5,
+  "skipped": [],
+  "steps": [
+    {
+      "name": "backend-unit-tests",
+      "exitCode": 0,
+      "status": "PASS",
+      "durationSeconds": 81.6,
+      "log": "C:\\Users\\tom\\Desktop\\软件工程课程设计\\backend\\.run\\teststack\\regression-mvn.log"
+    },
+    {
+      "name": "frontend-vitest",
+      "exitCode": 0,
+      "status": "PASS",
+      "durationSeconds": 19.1,
+      "log": "C:\\Users\\tom\\Desktop\\软件工程课程设计\\backend\\.run\\teststack\\regression-vitest.log"
+    },
+    {
+      "name": "rag-v1",
+      "exitCode": 0,
+      "status": "PASS",
+      "durationSeconds": 40.3,
+      "log": "C:\\Users\\tom\\Desktop\\软件工程课程设计\\backend\\.run\\teststack\\regression-rag-v1.log"
+    },
+    {
+      "name": "rag-v2",
+      "exitCode": 1,
+      "status": "FAIL",
+      "durationSeconds": 45.4,
+      "log": "C:\\Users\\tom\\Desktop\\软件工程课程设计\\backend\\.run\\teststack\\regression-rag-v2.log"
+    },
+    {
+      "name": "rag-v3",
+      "exitCode": 1,
+      "status": "FAIL",
+      "durationSeconds": 20.6,
+      "log": "C:\\Users\\tom\\Desktop\\软件工程课程设计\\backend\\.run\\teststack\\regression-rag-v3.log"
+    },
+    {
+      "name": "faithfulness",
+      "exitCode": 1,
+      "status": "FAIL",
+      "durationSeconds": 117.2,
+      "log": "C:\\Users\\tom\\Desktop\\软件工程课程设计\\backend\\.run\\teststack\\regression-faithfulness.log"
+    },
+    {
+      "name": "agent-multiturn",
+      "exitCode": 1,
+      "status": "FAIL",
+      "durationSeconds": 10.7,
+      "log": "C:\\Users\\tom\\Desktop\\软件工程课程设计\\backend\\.run\\teststack\\regression-multiturn.log"
+    },
+    {
+      "name": "agent-integration",
+      "exitCode": 0,
+      "status": "PASS",
+      "durationSeconds": 18.9,
+      "log": "C:\\Users\\tom\\Desktop\\软件工程课程设计\\backend\\.run\\teststack\\regression-agent.log"
+    },
+    {
+      "name": "admin-stats-smoke",
+      "exitCode": 0,
+      "status": "PASS",
+      "durationSeconds": 0.5,
+      "log": "C:\\Users\\tom\\Desktop\\软件工程课程设计\\backend\\.run\\teststack\\regression-stats.log"
+    },
+    {
+      "name": "agent-faults",
+      "exitCode": 1,
+      "status": "FAIL",
+      "durationSeconds": 1160.2,
+      "log": "C:\\Users\\tom\\Desktop\\软件工程课程设计\\backend\\.run\\teststack\\regression-faults.log"
+    }
+  ]
+}

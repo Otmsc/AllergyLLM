@@ -7,14 +7,18 @@
 # 用法：
 #   pwsh -File scripts/teststack/teststack.ps1 start [-WithFrontend] [-Jar <jar>] [-ManagementEndpoints health,metrics]
 #   pwsh -File scripts/teststack/teststack.ps1 stop | status | seed
+#   pwsh -File scripts/teststack/teststack.ps1 restart-backend [-Jar <jar>] [-ExtraEnvJson <file>]
+#     restart-backend 仅重启本栈记录的后端 PID（DEC-069）；-ExtraEnvJson 指向 JSON 文件
+#     （env 名→值），在 run.xml/embedding 配置之后应用，用于故障注入与 RAG 通道消融。
 # 密钥来源：backend/.run/AllergyApplication.run.xml（DB/JWT/LLM/WEB_SEARCH）+
 #           backend/.run/teststack/embedding.json（语义 Embedding，可选；缺省走本地哈希）。
 param(
-    [Parameter(Position = 0)][ValidateSet('start', 'stop', 'status', 'seed')][string]$Command = 'status',
+    [Parameter(Position = 0)][ValidateSet('start', 'stop', 'status', 'seed', 'restart-backend')][string]$Command = 'status',
     [switch]$WithFrontend,
     [switch]$SkipReindex,
-    [string]$Jar = 'backend/target/allergy-platform-0.10.11.jar',
-    [string]$ManagementEndpoints = 'health'
+    [string]$Jar = 'backend/target/allergy-platform-0.11.1.jar',
+    [string]$ManagementEndpoints = 'health',
+    [string]$ExtraEnvJson = ''
 )
 
 $ErrorActionPreference = 'Stop'
@@ -161,6 +165,41 @@ function Get-EmbeddingConfig {
     return $null
 }
 
+function Stop-StackBackend {
+    # 仅终止本栈记录的后端 PID；端口被非记录进程占用时由 Start-StackBackend 的守卫拒绝
+    if (Test-OurProcess 'backend' 'java') {
+        $procId = Get-OurPid 'backend'
+        Stop-Process -Id $procId -Force
+        Write-Step "已停止 backend pid=$procId"
+    }
+    Remove-Item (Join-Path $runDir 'backend.pid') -ErrorAction SilentlyContinue
+}
+
+# DEC-069：长驻服务必须经中间 pwsh（ShellExecute，无句柄继承）拉起。
+# 直接 Start-Process 重定向会让 java/node 继承调用方的重定向管道句柄，
+# 使 `pwsh -File ... *> log` 这类编排脚本在子进程退出后仍等待管道闭合而挂起。
+# 环境变量经 ShellExecute 默认环境继承链传递，ExtraEnvJson 覆盖仍然生效。
+function Start-ServerDetached([string]$FilePath, [string[]]$ArgumentList, [string]$WorkingDirectory,
+                              [string]$OutLog, [string]$ErrLog) {
+    $pidFile = Join-Path $runDir ('launch-' + [IO.Path]::GetFileName($OutLog) + '.pid')
+    Remove-Item -LiteralPath $pidFile -ErrorAction SilentlyContinue
+    $quote = { param($s) "'" + ([string]$s).Replace("'", "''") + "'" }
+    $argExpr = ($ArgumentList | ForEach-Object { & $quote $_ }) -join ','
+    $inner = "`$p = Start-Process -FilePath $(& $quote $FilePath) -ArgumentList $argExpr " +
+        "-WorkingDirectory $(& $quote $WorkingDirectory) -WindowStyle Hidden -PassThru " +
+        "-RedirectStandardOutput $(& $quote $OutLog) -RedirectStandardError $(& $quote $ErrLog); " +
+        "Set-Content -LiteralPath $(& $quote $pidFile) -Value `$p.Id"
+    Start-Process -FilePath 'pwsh' -ArgumentList '-NoProfile', '-Command', $inner -WindowStyle Hidden | Out-Null
+    for ($i = 0; $i -lt 30; $i++) {
+        Start-Sleep -Milliseconds 500
+        if (Test-Path -LiteralPath $pidFile) {
+            $launchPid = (Get-Content -LiteralPath $pidFile -Raw).Trim()
+            return [int]$launchPid
+        }
+    }
+    throw "脱离式启动未在 15 秒内返回 PID：$FilePath（见 $ErrLog）"
+}
+
 function Start-StackBackend {
     if (Test-OurProcess 'backend' 'java') { Write-Step '后端 8082 已在运行'; return }
     Assert-PortFree 8082 'backend' 'java'
@@ -186,12 +225,19 @@ function Start-StackBackend {
         Remove-Item Env:AI_EMBEDDING_API_KEY -ErrorAction SilentlyContinue
         Remove-Item Env:AI_EMBEDDING_BASE_URL -ErrorAction SilentlyContinue
     }
+    if ($ExtraEnvJson) {
+        if (-not (Test-Path $ExtraEnvJson)) { throw "ExtraEnvJson 文件不存在：$ExtraEnvJson" }
+        $overrides = Get-Content $ExtraEnvJson -Raw | ConvertFrom-Json
+        foreach ($prop in $overrides.PSObject.Properties) {
+            Set-Item -Path ('Env:' + $prop.Name) -Value ([string]$prop.Value)
+            Write-Step "env 覆盖：$($prop.Name)（值不打印）"
+        }
+    }
     Write-Step "启动隔离后端 8082：$Jar（embedding=$(if($emb){$emb.model}else{'local-hash'})，management=$ManagementEndpoints）"
-    $p = Start-Process -FilePath $java -ArgumentList '-jar', $jarAbs, '--server.port=8082' `
-        -WorkingDirectory (Join-Path $root 'backend') -WindowStyle Hidden -PassThru `
-        -RedirectStandardOutput (Join-Path $runDir 'backend.out.log') `
-        -RedirectStandardError (Join-Path $runDir 'backend.err.log')
-    Save-OurPid 'backend' $p.Id
+    $backendPid = Start-ServerDetached -FilePath $java -ArgumentList @('-jar', $jarAbs, '--server.port=8082') `
+        -WorkingDirectory (Join-Path $root 'backend') `
+        -OutLog (Join-Path $runDir 'backend.out.log') -ErrLog (Join-Path $runDir 'backend.err.log')
+    Save-OurPid 'backend' $backendPid
     $ok = $false
     for ($i = 0; $i -lt 90; $i++) {
         Start-Sleep -Seconds 2
@@ -243,11 +289,11 @@ function Start-StackVite {
     Assert-PortFree 5174 'vite' 'node'
     $env:VITE_API_TARGET = $base
     $node = (Get-Command node).Source
-    $p = Start-Process -FilePath $node -ArgumentList 'node_modules/vite/bin/vite.js', '--port', '5174', '--strictPort' `
-        -WorkingDirectory (Join-Path $root 'frontend') -WindowStyle Hidden -PassThru `
-        -RedirectStandardOutput (Join-Path $runDir 'vite.out.log') `
-        -RedirectStandardError (Join-Path $runDir 'vite.err.log')
-    Save-OurPid 'vite' $p.Id
+    $vitePid = Start-ServerDetached -FilePath $node `
+        -ArgumentList @('node_modules/vite/bin/vite.js', '--port', '5174', '--strictPort') `
+        -WorkingDirectory (Join-Path $root 'frontend') `
+        -OutLog (Join-Path $runDir 'vite.out.log') -ErrLog (Join-Path $runDir 'vite.err.log')
+    Save-OurPid 'vite' $vitePid
     $ok = $false
     for ($i = 0; $i -lt 30; $i++) {
         Start-Sleep -Seconds 1
@@ -334,4 +380,8 @@ switch ($Command) {
     }
     'stop' { Stop-Stack }
     'status' { Show-Status }
+    'restart-backend' {
+        Stop-StackBackend
+        Start-StackBackend
+    }
 }

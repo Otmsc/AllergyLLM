@@ -1,7 +1,7 @@
 # 项目学习指南（LEARNING_GUIDE）
 
-> 更新时间：2026-12-08（DEC-064）
-> 事实口径：后端 **0.10.10**，生产=本地；文中全部路径、配置与数字均来自仓库真实文件与实测记录（出处见各节「相关记录」）。
+> 更新时间：2026-12-10（DEC-070）
+> 事实口径：后端 **0.11.1**，生产=本地；文中全部路径、配置与数字均来自仓库真实文件与实测记录（出处见各节「相关记录」）。
 > 适用对象：课程组成员、新接手的 Agent、想以本项目为样本学习「全栈 + AI 应用开发」的读者。
 > 配套文档：`docs/DOCUMENT_INDEX.md`（全仓库文档地图）。文档与代码冲突时，以代码为准。
 
@@ -163,9 +163,9 @@
 
 **降级链**：远程 Embedding 失败 → 查询路径降级哈希（BM25 仍工作）；但 **reindex 路径 strict 失败 + 3 次重试**，禁止静默降级（BUG-060）。
 
-**评测**：`scripts/evaluate_rag.ps1` + 金标 v1/v2（`docs/ai-assistant/test-data/`）。语义终评 v1 20/20（MRR 0.9688）、v2 59/60（MRR 0.9057，唯一失败 V2-23 桃子专题缺失=知识缺口）。BM25 预热把首查 P95 从 793ms 降到 286ms（哈希时代，DEC-047）。
+**评测**：`scripts/evaluate_rag.ps1` + 金标 v1/v2/v3（`docs/ai-assistant/test-data/`，合计 150 条）。语义终评 v1 20/20（MRR 0.9688）、v2 59/60（MRR 0.9057，唯一失败 V2-23 桃子专题缺失=知识缺口）、v3 61/70（MRR 0.9328，九条失败冻结=BUG-045/046/061）。DEC-069 补齐 NDCG@5/@10、BM25/向量/混合九组通道消融（三个集合混合通道均最优）与忠实度 36 条双轨评测（确定性断言为准 + LLM judge 参考，run2 36/36 hardFail=0）。BM25 预热把首查 P95 从 793ms 降到 286ms（哈希时代，DEC-047）。
 
-文档：`AI_RAG_DESIGN.md`、`AI_RAG_OPTIMIZATION_PLAN.md`（§9/§10 实施记录）。相关记录：DEC-028/047/061。
+文档：`AI_RAG_DESIGN.md`、`AI_RAG_OPTIMIZATION_PLAN.md`（§9/§10 实施记录）、`AI_RAG_EVALUATION_V3.md`。相关记录：DEC-028/047/061/069。
 
 ### 7.3 LLM 服务（llm 包）
 
@@ -177,11 +177,13 @@
 ### 7.4 单 Agent 与工具（agent 包）
 
 - `AgentTool` 统一接口 + `ToolRegistry` 白名单，**7 个业务工具**（`agent/tool/`）：DrugLookup、ProfileAllergy、IngredientLookup、RiskScreening、KnowledgeSearch、MedicationDraft、ReactionDraft。
+- `ToolParamSpec` 统一参数校验（DEC-069）：7 工具声明式 schema（类型/必填/长度/枚举），权限校验后、execute 前拦截，负向矩阵单测覆盖。
 - `AgentOrchestrator` **确定性调度**（不是自由 ReAct）：紧急症状 120 短路 → 话题门禁（宽词表覆盖口语）→ 意图路由 → 工具调用（单次 ≤5 个、单工具 8s 超时、KNOWLEDGE_SEARCH 超时重试一次）→ 风险一致性校验 → 审计。
+- **多轮上下文（DEC-069）**：指代消解 `effectiveDrug` 承接上轮药名、筛查追问标记 + 裸药名恢复筛查意图、话题门禁扩充新药词缀与用法关键词（multiturn 专项 20/20）。
 - **两段式确认写入**：Draft 工具只产草稿（agent_pending_write）→ 前端 ConfirmCard → 用户确认 → 真实写入（PendingWriteService）。
 - **CRAG 外部增强**（`agent/websearch/`）：检索不足时 Bing 网页抓取 → 失效切博查 API；限额 50 次/人/日 + 全局 200 次/日 + 30s 间隔（MySQL 原子扣减）；外部证据 EXTERNAL/UNVERIFIED 永不进规则引擎。
 - **审计与清理**：ai_tool_call_log 全量留痕；管理端对话审计页（DEC-043）；保留 90 天，每日 03:30 cron 清理（AiAuditCleanupService）。
-- 文档：`AI_AGENT_ARCHITECTURE.md`、`AI_AGENT_TOOLS.md`、`AI_AGENT_SECURITY.md`、`AI_CRAG_FEASIBILITY_REVIEW.md`。相关记录：DEC-030/036/037/038/043/056。
+- 文档：`AI_AGENT_ARCHITECTURE.md`、`AI_AGENT_TOOLS.md`、`AI_AGENT_SECURITY.md`、`AI_CRAG_FEASIBILITY_REVIEW.md`。相关记录：DEC-030/036/037/038/043/056/069。
 
 ### 7.5 会话与助手体验（chat / conversation / assistant 包）
 
@@ -191,17 +193,24 @@
 - 前端：`AssistantView.vue` + 三卡片 + `api/ai.js`（见阶段 4）。
 - 相关记录：DEC-029/031/035/043。
 
+### 7.6 质量评估与 AI 工程化（DEC-069/070）
+
+- **一键质量回归**：`scripts/run_quality_regression.ps1`（强制 :8082 隔离栈守卫 + 8 个 -Skip 开关）串起 mvn / vitest / RAG 三集合 / 忠实度 / multiturn / faults / stats，汇总 JSON 落 `test-data/quality_regression_summary*.json`；run1 10 步 5 败 → TDD 修复 → run2 6/6 PASS。
+- **Usage 采集与统计**：V010 `ai_llm_usage` 记录 model/tokens/首 token 延迟/总耗时（不记录问答正文），随审计 03:30/90 天清理；`GET /api/admin/ai/stats?days=7` 输出工具成功率/任务完成率/P50/P95/成本估算（配置单价估算，非账单），管理端统计卡片展示。
+- **生产专项断言**：`scripts/verify_prod_0111.mjs` 10/10（stats 结构与窗口 clamp、llmCalls≥1 证明 V010 生产生效、越权 401/40301、新旧 bundle 404/200）。
+- 相关记录：DEC-069/070；`AI_FOUR_STAGE_OPTIMIZATION_PLAN.md`、`AI_RAG_EVALUATION_V3.md`。
+
 ## 8. 阶段 6：测试与质量保障
 
 **目标**：理解本项目的五层测试体系，学会「真实断言 + 留痕」的回归文化。
 
 | 层 | 工具 | 当前基线 |
 | --- | --- | --- |
-| 单元测试 | mvn test / vitest | **283/283、79/79** |
-| 真实接口探针 | `scripts/verify_*.ps1/.mjs` | 阶段七合计 **169/169**（医疗 M01–M10、安全 S01–S09、异常注入 16/16） |
-| RAG 评测 | `evaluate_rag.ps1` + 冻结金标 | v1 20/20、v2 59/60（Recall@K/MRR/准确率/耗时） |
-| 性能压测 | k6（`scripts/loadtest/`） | 3m20.7s、1940 请求 0 失败；drug p95 16.06ms、rag p95 118.67ms、SSE p95 3.37s、7108 事件 0 错；RSS 峰值 913.3MB、MySQL 连接恒 11 |
-| 真实浏览器 + 生产断言 | Playwright + `verify_prod_0105.mjs` | 每轮 9/9 浏览器巡检；生产升级断言 21/21 |
+| 单元测试 | mvn test / vitest | **337/337、82/82** |
+| 真实接口探针 | `scripts/verify_*.ps1/.mjs` | 阶段七合计 **169/169**（医疗 M01–M10、安全 S01–S09、异常注入 16/16）；DEC-067/069 增断连注入 18/18、multiturn 20/20、faults 18/18 |
+| RAG 评测 | `evaluate_rag.ps1` + 冻结金标 | v1 20/20、v2 59/60、v3 61/70（Recall@K/MRR/NDCG/耗时，九组消融）；忠实度 36/36 hardFail=0 |
+| 性能压测 | k6（`scripts/loadtest/`） | 3m20.7s、1940 请求 0 失败；drug p95 16.06ms、rag p95 118.67ms、SSE p95 3.37s、7108 事件 0 错；RSS 峰值 913.3MB、MySQL 连接恒 11；DEC-067 增 100 VU 压测 23539 请求 0 失败、60min 浸泡 1551 请求 0 失败 |
+| 真实浏览器 + 生产断言 | Playwright E2E + `verify_prod_0105/0111.mjs` | E2E **20/20**（DEC-067）；0.11.1 升级断言 **21/21 + 10/10**（DEC-070） |
 
 **回归记录规范**：每轮改动一份 `docs/testing/regression-*.md`，必含复现步骤、根因、修复、真实测试数字、已知限制；映射表见 `DOCUMENT_INDEX.md` §3.2。测试数据必须清理（带守卫 SQL + 先备份）。
 
@@ -213,19 +222,20 @@
 
 **编排**（`deploy/docker-compose.prod.yml`）：mysql 8.0.34（mem 512m、buffer 128M、max-conn 80，**仅 internal data 网络，不暴露公网**）/ backend（768m）/ nginx（64m，绑 127.0.0.1:8090，由宿主 nginx 增量接入 `/yaoanjian/`，与既有项目共存）；4 命名卷、日志 10m×3 轮转、健康检查、自动重启。
 
-**发布链**：`local/upload.ps1`（**清理旧产物**，BUG-048 教训）→ `scripts/deploy.sh up`（自动预备份 → 迁移 → 重建 → 健康检查）→ `verify_prod_0105.mjs` 21 断言（含静态资源实拉、双登录、筛查 HIGH/MATCHED、SSE done、越权 401/403）→ 失败 `deploy.sh rollback <版本>`。
+**发布链**：`local/upload.ps1`（**清理旧产物**，BUG-048 教训）→ 存量库**手动执行新迁移**（`02-migrations.sh` 仅空库首次初始化自动执行，V009/V010 均此模式）→ `scripts/deploy.sh up`（自动预备份 → 重建 → 健康检查）→ `verify_prod_0105.mjs` 21 断言（含静态资源实拉、双登录、筛查 HIGH/MATCHED、SSE done、越权 401/403）+ 版本专项脚本（0.11.1 轮 `verify_prod_0111.mjs` 10/10）→ 失败 `deploy.sh rollback <版本>`。
 
 **备份**：每日 7 份 + 每周 4 份保留；**恢复能力靠真实演练验证**（DEC-034 独立库恢复 + 行数比对），不是「备份命令成功」就算数。
 
 **四个生产逃逸教训**（详见阶段 12）：BUG-048 双 jar 覆盖、BUG-049 权限白屏、BUG-052 index 缓存、BUG-054 超时误杀。
 
-文档：`DEPLOYMENT_GUIDE.md`、`SERVER_OPERATIONS.md`、`DEPLOYMENT_CHECKLIST.md`、`DEPLOYMENT_ACCEPTANCE.md`。相关记录：DEC-034/052/053/056/061。
+文档：`DEPLOYMENT_GUIDE.md`、`SERVER_OPERATIONS.md`、`DEPLOYMENT_CHECKLIST.md`、`DEPLOYMENT_ACCEPTANCE.md`。相关记录：DEC-034/052/053/056/061/069/070。
 
 ## 10. 阶段 8：演进方向（选读）
 
-- `AI_GAP_CLOSURE_PLAN.md`（DEC-059）：15 项短板四组 A/B/C/D；**A1 生产升级、A2 向量快照、B1 语义 Embedding、B2 实体守卫、C3 独立生产 Key 已实施**（DEC-061）。
-- `AI_CAPABILITY_ROADMAP.md`（DEC-060）：E1 知识扩充与数据溯源（NMPA 定向采集）/ E2 Playwright 自动化 E2E / E3 学术实验矩阵 / E4 药物相互作用检查 / E5 多 Agent 对比 / E6 长辈模式+语音 / E7 RAGAS 类生成忠实度评测——均未实施，启动前按 SKILL §1b 确认。
-- 当前已知限制（诚实清单）：V2-23 桃子专题缺失、口语变体排序不稳、自签名 IP 证书无域名、备份同盘无异地、10 条 PENDING 规则待审核、远程嵌入 P95 高于哈希。
+- `AI_GAP_CLOSURE_PLAN.md`（DEC-059）：15 项短板四组 A/B/C/D；**A1 生产升级、A2 向量快照、B1 语义 Embedding、B2 实体守卫、C3 独立生产 Key 已实施**（DEC-061）；A3 金标 v3 已实施（DEC-069）；生产版本漂移已由 DEC-070 消除（生产=本地 0.11.1）。
+- `AI_CAPABILITY_ROADMAP.md`（DEC-060）：**E2 Playwright 自动化 E2E 已实施（DEC-067，20/20）、E7 生成忠实度评测已实施（DEC-069，双轨 36 条）**；E1 知识扩充与数据溯源（NMPA 定向采集）/ E3 学术实验矩阵（检索消融部分已由 DEC-069 覆盖）/ E4 药物相互作用检查 / E5 多 Agent 对比 / E6 长辈模式+语音仍未实施，启动前按 SKILL §1b 确认。
+- `AI_FOUR_STAGE_OPTIMIZATION_PLAN.md`（DEC-068）：阶段一/二/四统计已实施（DEC-069）、阶段四部署收口已完成（DEC-070）；阶段三 Python sidecar 可选未实施。
+- 当前已知限制（诚实清单）：V2-23 桃子专题缺失、口语变体排序不稳、BUG-061 剂型/盐型子串陷阱（v3 九条失败冻结）、自签名 IP 证书无域名、备份同盘无异地、10 条 PENDING 规则待审核、远程嵌入 P95 高于哈希、ER 图 37 实体未含 V010 新表、忠实度 10 条人工抽检待执行。
 
 ## 11. 值得学习的十大设计决策
 

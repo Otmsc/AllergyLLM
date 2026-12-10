@@ -111,3 +111,4 @@ export const adminListAiToolAudit = (conversationId, params) =>
   http.get(`/admin/ai/conversations/${conversationId}/tools`, { params })
 export const adminGetAiAuditPolicy = () => http.get('/admin/ai/audit-policy')
 export const adminCleanupAiAudit = () => http.post('/admin/ai/cleanup')
+export const adminGetAiStats = (days) => http.get('/admin/ai/stats', { params: { days } })

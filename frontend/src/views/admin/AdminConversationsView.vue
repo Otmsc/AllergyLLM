@@ -26,6 +26,57 @@
       自动清理{{ policy.cleanupEnabled ? '已开启' : '已关闭' }}
     </p>
 
+    <section class="ai-stats" aria-label="AI 质量统计">
+      <div class="ai-stats__head">
+        <span class="ai-stats__cap mono">AI 质量统计</span>
+        <select
+          v-model.number="statsDays"
+          class="input ai-stats__days"
+          data-test="stats-days"
+          aria-label="统计窗口"
+          @change="loadStats"
+        >
+          <option :value="7">近 7 天</option>
+          <option :value="30">近 30 天</option>
+          <option :value="90">近 90 天</option>
+        </select>
+      </div>
+      <div v-if="statsLoading" class="admin-note">统计加载中…</div>
+      <template v-else-if="stats">
+        <div class="ai-stats__grid">
+          <div class="ai-stats__item">
+            <span class="ai-stats__value">{{ percent(stats.tools.successRate) }}</span>
+            <span class="ai-stats__label">工具成功率（{{ stats.tools.success }}/{{ stats.tools.success + stats.tools.failed }}，拒绝 {{ stats.tools.denied }}）</span>
+          </div>
+          <div class="ai-stats__item">
+            <span class="ai-stats__value">{{ percent(stats.completion.completionRate) }}</span>
+            <span class="ai-stats__label">任务完成率（{{ stats.completion.completed }}/{{ stats.completion.conversations }} 会话）</span>
+          </div>
+          <div class="ai-stats__item">
+            <span class="ai-stats__value">{{ stats.llm.calls }}</span>
+            <span class="ai-stats__label">LLM 调用 · {{ stats.llm.totalTokens }} tokens</span>
+          </div>
+          <div class="ai-stats__item">
+            <span class="ai-stats__value">{{ stats.llm.p95ElapsedMs != null ? `${stats.llm.p95ElapsedMs}ms` : '—' }}</span>
+            <span class="ai-stats__label">响应 P95（P50 {{ stats.llm.p50ElapsedMs != null ? `${stats.llm.p50ElapsedMs}ms` : '—' }}）</span>
+          </div>
+          <div class="ai-stats__item">
+            <span class="ai-stats__value">{{ stats.llm.p95FirstTokenMs != null ? `${stats.llm.p95FirstTokenMs}ms` : '—' }}</span>
+            <span class="ai-stats__label">流式首 token P95</span>
+          </div>
+          <div class="ai-stats__item">
+            <span class="ai-stats__value">¥{{ stats.llm.estimatedCostYuan }}</span>
+            <span class="ai-stats__label">成本估算（按配置单价，非实扣）</span>
+          </div>
+        </div>
+        <div v-if="stats.tools.perTool?.length" class="ai-stats__tools">
+          <span v-for="item in stats.tools.perTool" :key="item.toolName" class="ai-stats__tool mono">
+            {{ toolLabel(item.toolName) }} {{ item.success }}/{{ item.total }} · {{ Math.round(item.avgDurationMs) }}ms
+          </span>
+        </div>
+      </template>
+    </section>
+
     <div v-if="loading" class="admin-empty">正在加载会话…</div>
     <div v-else-if="error" class="admin-empty">{{ error }}</div>
     <div v-else-if="!rows.length" class="admin-empty">没有符合条件的 AI 会话。</div>
@@ -158,6 +209,7 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import {
   adminCleanupAiAudit,
   adminGetAiAuditPolicy,
+  adminGetAiStats,
   adminListAiConversations,
   adminListAiMessages,
   adminListAiToolAudit
@@ -179,6 +231,9 @@ const loading = ref(false)
 const error = ref('')
 const policy = ref(null)
 const cleaning = ref(false)
+const stats = ref(null)
+const statsLoading = ref(false)
+const statsDays = ref(7)
 
 const detailOpen = ref(false)
 const detailLoading = ref(false)
@@ -293,6 +348,21 @@ async function loadPolicy() {
   }
 }
 
+function percent(value) {
+  return `${((value ?? 0) * 100).toFixed(1)}%`
+}
+
+async function loadStats() {
+  statsLoading.value = true
+  try {
+    stats.value = await adminGetAiStats(statsDays.value)
+  } catch {
+    stats.value = null
+  } finally {
+    statsLoading.value = false
+  }
+}
+
 const debouncedApply = debounce(applyFilter, 300)
 
 watch(username, (value) => {
@@ -370,10 +440,76 @@ async function cleanup() {
 onMounted(() => {
   load()
   loadPolicy()
+  loadStats()
 })
 </script>
 
 <style scoped>
+.ai-stats {
+  margin: 14px 0;
+  padding: 12px 0;
+  border-top: 1px solid var(--line-2);
+  border-bottom: 1px solid var(--line-2);
+}
+
+.ai-stats__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.ai-stats__cap {
+  font-size: 9.5px;
+  letter-spacing: 0.08em;
+  color: var(--ink-3);
+}
+
+.ai-stats__days {
+  width: 110px;
+  padding: 4px 8px;
+  font-size: 11.5px;
+}
+
+.ai-stats__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px 16px;
+  margin-top: 10px;
+}
+
+.ai-stats__item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.ai-stats__value {
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.ai-stats__label {
+  font-size: 10px;
+  line-height: 1.5;
+  color: var(--ink-3);
+  word-break: break-word;
+}
+
+.ai-stats__tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin-top: 10px;
+}
+
+.ai-stats__tool {
+  font-size: 10px;
+  color: var(--ink-2);
+}
+
 .audit-msgs {
   display: flex;
   flex-direction: column;

@@ -1,6 +1,6 @@
 # 药安鉴部署指南（DEPLOYMENT_GUIDE）
 
-阶段八交付。适用版本：后端 **0.10.5** / 前端同版本构建产物（2026-12-07 DEC-052 升级，验收见 DEPLOYMENT_ACCEPTANCE §10；初版 0.8.0 部署记录见 §1–9）。
+阶段八交付。适用版本：后端 **0.11.1** / 前端同版本构建产物（2026-12-10 DEC-070 升级，验收见 DEPLOYMENT_ACCEPTANCE §12；0.10.5 升级记录见 §10、初版 0.8.0 部署记录见 §1–9）。
 升级注意：`upload.ps1` 会先清理服务器旧 jar 与 dist；Dockerfile 按 `APP_VERSION` 精确 COPY jar，升级前先改服务器 `.env` 的 `APP_VERSION`（或由升级脚本 sed）。
 本文档不包含任何真实密钥；生产密钥仅存在于服务器 `/opt/yaoanjian/.env`（权限 600）。
 
@@ -32,7 +32,7 @@
 | `deploy/nginx/host-yaoanjian.conf` | 宿主 nginx 增量片段（80 与 443 两个 server 块内 include） |
 | `deploy/.env.example` | 生产环境变量模板（真实值仅服务器端） |
 | `deploy/init/01-schema.sql` | 权威 DDL（20 表，与 docs/design/schema.sql 一致） |
-| `deploy/init/02-migrations.sh` + `deploy/migrations/V002..V006.sql` | 首次初始化按序执行迁移 |
+| `deploy/init/02-migrations.sh` + `deploy/migrations/V002..V010.sql` | 首次初始化（空库）按版本序执行全部迁移；存量库升级需手动执行新迁移（§4） |
 | `deploy/init/03-seed.sh` + `deploy/seed/knowledge_data.sql.gz` | 知识种子（13 张知识表，**不含任何用户数据**） |
 | `deploy/scripts/server-setup.sh` | 服务器一次性初始化（swap / Docker / 目录） |
 | `deploy/scripts/deploy.sh` | 服务器端构建启动 / 回滚 |
@@ -44,7 +44,7 @@
 
 1. 本地构建（Windows，pwsh 7）：
    ```powershell
-   mvn -f backend/pom.xml package          # 174 测试须全过
+   mvn -f backend/pom.xml package          # 337 测试须全过
    cd frontend
    $env:VITE_BASE="/yaoanjian/"; $env:VITE_API_BASE="/yaoanjian/api"
    npm run build; cd ..
@@ -66,18 +66,23 @@
    nginx -t && systemctl reload nginx
    ```
 6. 启动：`cd /opt/yaoanjian && ./scripts/deploy.sh up`。
-   MySQL 首次启动自动执行 schema → V002..V006 迁移 → 知识种子（看 `docker compose logs mysql`）。
+   MySQL 首次启动自动执行 schema → V002..V010 迁移 → 知识种子（看 `docker compose logs mysql`）。
 7. 初始化账号与向量：
    - 通过 `POST /yaoanjian/api/auth/register` 注册管理员与演示账号（强口令）；
    - SQL 将管理员 `sys_user.role_code` 置为 `ADMIN`；
    - 演示账号经 API 建档并录入青霉素过敏；
-   - 管理员登录后 `POST /api/admin/rag/reindex` 重建向量（本地哈希嵌入，确定性）。
+   - 管理员登录后 `POST /api/admin/rag/reindex` 重建向量（SiliconFlow bge-m3 语义嵌入，1024 维；reindex 路径远程失败 strict 报错重试，不静默降级）。
 8. 上线检查：按 `DEPLOYMENT_CHECKLIST.md` 逐项执行并记录真实结果。
 9. 备份 cron（root crontab）：`30 3 * * * /opt/yaoanjian/scripts/backup.sh`。
 
 ## 4. 升级与回滚
 
-- 升级：本地构建新版本 jar/dist → `upload.ps1 -Version <new>` → 服务器 `.env` 改 `APP_VERSION=<new>` → `./scripts/deploy.sh up`（自动先备份数据库）。镜像按版本 tag 保留，旧 tag 不删除。
+- 升级：本地构建新版本 jar/dist → `upload.ps1 -Version <new>` → **存量库手动执行新迁移**（`02-migrations.sh` 仅空库首次初始化自动执行；V009/V010 均此模式）→ 服务器 `.env` 改 `APP_VERSION=<new>` → `./scripts/deploy.sh up`（自动先备份数据库）。镜像按版本 tag 保留，旧 tag 不删除。
+  V010 实际执行命令（DEC-070）：
+  ```bash
+  ssh xiaomi-server 'cd /opt/yaoanjian && docker compose -f docker-compose.prod.yml exec -T mysql sh -c "mysql -uroot -p\$MYSQL_ROOT_PASSWORD allergy_llm < /migrations/V010__ai_llm_usage.sql"'
+  ```
+  执行后核对 `knowledge_schema_version` 登记与新表结构，再启动新版本 jar。
 - 回滚：`./scripts/deploy.sh rollback 0.8.0`（校验镜像存在后切 tag 重启）。**数据库结构不自动回滚**；若新版本含不兼容迁移，需用备份走生产恢复流程。
 - 迁移只增不改（V00x 追加式），旧版本 jar 兼容新 schema 的加列变更。
 
@@ -92,5 +97,5 @@
 
 - 无域名，HTTPS 为自签名 IP 证书，不能声称正式 HTTPS 域名访问。
 - 1.8GB 内存与既有两服务共存，并发容量有限（面向课程演示规模）。
-- RAG 向量为确定性本地哈希嵌入（非语义模型），召回质量以阶段七评测为准。
+- RAG 向量为 SiliconFlow bge-m3 语义嵌入（DEC-061 起），查询路径远程失败降级哈希（BM25 仍工作）；召回质量以 `AI_RAG_EVALUATION_V3.md` 为准（v3 混合 61/70，九条失败为冻结已知限制）。
 - 备份保存在同一云盘 `/opt/yaoanjian/backups`，未做异地容灾。

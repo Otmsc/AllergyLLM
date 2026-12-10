@@ -210,3 +210,34 @@
 - **0.10.10 升级验收：通过（21/21 + 探针 6/6，P0=0，BUG-060 已修复并回归）**；生产=本地=0.10.10。
 - 本地代码与文档已提交并推送远程（**188956d**，feature/stage-4-frontend）。
 - 已知限制承接 §8：无域名自签名 HTTPS、备份同盘（C1/C2 仍欠）；语义侧新限制见 `AI_RAG_DESIGN.md` §15 项 7 与 `docs/testing/regression-2026-12-07-semantic-b2-deploy.md` §9（口语排序、远程嵌入 P95、查询降级、0.46 扩库重扫、B2 过拒取舍）。
+
+## 12. 0.11.1 升级验收（2026-12-10，DEC-070）
+
+> 升级路径：生产 0.10.10 → **0.11.1**（DEC-069 四阶段优化成果上生产；本轮无代码改动，纯部署+文档）。
+> 完整实测记录：`docs/testing/regression-2026-12-10-dec070-prod-deploy.md`。
+
+### 12.1 升级内容
+
+- 代码：DEC-069 全部改动（编排器 4 修复、ToolParamSpec 统一参数校验、V010 usage 采集、`GET /api/admin/ai/stats`、hikari 超时 5s、管理端统计卡片；mvn 337/337、vitest 82/82、一键回归 run2 6/6）。本轮未再改代码、未重跑 mvn。
+- 数据库：**V010 `ai_llm_usage` 幂等迁移生产手动执行并核对**（版本表 V002/004/005/006/007/008/009/010，V003 无登记行属历史正常口径）；表数 **37→38**；知识数据未动（120 文档/1245 分段/78 APPROVED 规则），用户数据未触碰。
+- 配置：服务器 `.env` `APP_VERSION=0.11.1`，14 键齐全；旧配置备份 `.env.bak-0.10.10`；Key 仅 .env(600) 不入 Git。
+- 前端：生产构建 27.38s；新主 bundle **index-DeN5TfAU.js**（公网实拉 **1,223,037B**）；CSS index-xqLVvUcB.css 388,494B 不变；旧 bundle index-BKlF6efB.js 升级后 **404**（已断言）。
+- 向量：无需重嵌入（bge-m3 快照与 DEC-061 配置未变，mysql 容器 up 7 天未动）。
+
+### 12.2 上线检查（真实公网实测）
+
+- `verify_prod_0105.mjs` **21/21**：健康 UP、demo/admin 双登录、药品查询 total=4、RAG docs=5 top1=常见过敏原总览、科普 KNOWLEDGE_BASE 1474ms、规则引擎 HIGH/MATCHED 161ms、SSE **171 事件** 2797ms 含 done、admin 审计 total=52、40301/401 权限边界；奶茶问题 KNOWLEDGE_BASE（webSearch 未触发，内部证据已足属预期）；测试会话 51–53 已清理。
+- `verify_prod_0111.mjs` **10/10**（新脚本）：stats 结构完整（days=7 tools=61 llmCalls=4 cost=0.0112 元**配置单价估算非账单** p95=2014ms）、llmCalls>=1 证 **V010 采集链路生产生效**、days 999→90 / 0→1 clamp、demo 40301、未登录 401、新旧 bundle 200/404。
+- 三容器 healthy（backend/nginx **0.11.1**，mysql 8.0.34 未动）；宿主 nginx HTTPS(-k) 200；共存 MiShop(:18080)=200、**TCM(:18081) 根路径 404**（DEC-061 记 401 为探针口径差异，进程 7 天未重启，非本轮影响，如实记录不称回归）；backend 近 10 分钟 ERROR=0。
+
+### 12.3 备份与回滚
+
+- 升级前自动备份 `backups/allergy_llm_20261210_200933.sql.gz`（**6,043,803B**），retention 执行。
+- 回滚：`./scripts/deploy.sh rollback 0.10.10`（0.10.10/0.10.7/0.10.6/0.10.5/0.8.0 镜像全留；V010 为增量建表，对 0.10.10 兼容，schema 不自动回滚）；磁盘余 27G。
+- 数据基线：**生产 users=3（原基线 2）**，第三账号 user(3) 为 2026-12-07 16:06:27 正常注册的 USER 账号，admin/demo 完好未触碰；验收基线更新为 users=3。
+
+### 12.4 结论
+
+- **0.11.1 升级验收：通过（21/21 + 10/10，P0=0）**；生产=本地=**0.11.1**，生产版本漂移消除。
+- 本地代码与文档已提交并推送远程（feature/stage-4-frontend）。
+- 已知限制承接 §8 与回归记录 §9：无域名自签名 HTTPS、备份同盘（C1/C2 仍欠）；ER 图 37 实体未含 `ai_llm_usage`（下次绘图补）；忠实度 10 条人工抽检待执行；stats 成本为配置单价估算非账单、生产样本量小 P95 仅供趋势参考；BUG-061 剂型陷阱待处理。

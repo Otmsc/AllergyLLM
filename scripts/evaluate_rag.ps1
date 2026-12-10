@@ -1,6 +1,11 @@
 # 药物知识混合 RAG 真实接口评测
 # 前置：后端已启动、V003 迁移已执行、知识库已有药品数据
 # 用法：$env:DB_PASSWORD="1234"; .\scripts\evaluate_rag.ps1
+# DEC-069：新增 NDCG@K（主跑 topK 协议不变）与 RELEVANT 额外 topK=10 的 NDCG@10；
+# 分级相关性：v3 expectedDrugs 命中=grade2、partialTerms 命中=grade1，v1/v2 命中=grade1；
+# 增益 2^g-1，IDCG=理想排序（已命中相关文档 + 未命中预期词各占一个理想位）前 K。
+# 隔离栈用法：.\scripts\evaluate_rag.ps1 -BaseUrl http://127.0.0.1:8082 `
+#   -MySqlExe D:\mysql\...\mysql.exe -MySqlPort 3307 -MySqlPassword ''
 param(
     [string]$BaseUrl = "http://127.0.0.1:8080",
     [string]$AdminUser = "admin",
@@ -8,7 +13,10 @@ param(
     [string]$TestSet = "docs/ai-assistant/test-data/rag_testset.json",
     [string]$Output = "docs/ai-assistant/test-data/rag_eval_results.json",
     [int]$TopK = 5,
-    [double]$VectorMinScore = -1
+    [double]$VectorMinScore = -1,
+    [string]$MySqlExe = "mysql",
+    [int]$MySqlPort = 3306,
+    [string]$MySqlPassword = $env:DB_PASSWORD
 )
 
 $ErrorActionPreference = "Stop"
@@ -38,6 +46,47 @@ function Invoke-Rag([string]$token, [string]$query, [int]$topK) {
 
 function DocText($doc) {
     return "$($doc.title) $($doc.applicableDrugNames) $($doc.snippet)"
+}
+
+function Get-DocGrade($doc, $case, [int]$expectedGrade) {
+    $text = DocText $doc
+    foreach ($drug in $case.expectedDrugs) {
+        if ($text.Contains($drug)) { return $expectedGrade }
+    }
+    if ($case.PSObject.Properties.Name -contains "partialTerms") {
+        foreach ($term in $case.partialTerms) {
+            if ($text.Contains($term)) { return 1 }
+        }
+    }
+    return 0
+}
+
+function Get-Ndcg($docs, $case, [int]$k, [int]$expectedGrade) {
+    if ($case.expect -ne "RELEVANT" -or $case.expectedDrugs.Count -eq 0) { return $null }
+    $n = [Math]::Min($k, $docs.Count)
+    $dcg = 0.0
+    $observed = @()
+    for ($i = 0; $i -lt $n; $i++) {
+        $g = Get-DocGrade $docs[$i] $case $expectedGrade
+        if ($g -gt 0) { $observed += $g }
+        $dcg += ([Math]::Pow(2, $g) - 1) / [Math]::Log($i + 2, 2)
+    }
+    # 理想排序：已命中的相关文档（含 partial）+ 每个未命中预期词补一个理想位
+    $ideal = @($observed)
+    foreach ($drug in $case.expectedDrugs) {
+        $hit = $false
+        for ($i = 0; $i -lt $n; $i++) {
+            if ((DocText $docs[$i]).Contains($drug)) { $hit = $true; break }
+        }
+        if (-not $hit) { $ideal += $expectedGrade }
+    }
+    $ideal = @($ideal | Sort-Object -Descending)
+    $idcg = 0.0
+    for ($i = 0; $i -lt [Math]::Min($k, $ideal.Count); $i++) {
+        $idcg += ([Math]::Pow(2, $ideal[$i]) - 1) / [Math]::Log($i + 2, 2)
+    }
+    if ($idcg -le 0) { return 0.0 }
+    return [Math]::Round($dcg / $idcg, 4)
 }
 
 function Upload-ConflictDocs([string]$token, [long]$ticks) {
@@ -120,6 +169,15 @@ foreach ($case in $orderedCases) {
         $recall = $found.Count / $case.expectedDrugs.Count
     }
     $reciprocal = if ($firstRank -gt 0) { 1.0 / $firstRank } else { 0.0 }
+    $expectedGrade = if ($set.version -like "3.*") { 2 } else { 1 }
+    $ndcgAtK = Get-Ndcg $docs $case $TopK $expectedGrade
+    $ndcgAt10 = $null
+    if ($case.expect -eq "RELEVANT") {
+        # NDCG@10 协议：RELEVANT 额外一次 topK=10 检索，仅用于排序质量，不计入主协议耗时
+        $resp10 = Invoke-Rag $token $query 10
+        $docs10 = if ($null -eq $resp10.data.documents) { @() } else { @($resp10.data.documents) }
+        $ndcgAt10 = Get-Ndcg $docs10 $case 10 $expectedGrade
+    }
     $correct = $false
     $note = ""
     if ($case.expect -eq "RELEVANT") {
@@ -168,6 +226,8 @@ foreach ($case in $orderedCases) {
         correct = $correct
         recall = [Math]::Round($recall, 4)
         reciprocalRank = [Math]::Round($reciprocal, 4)
+        ndcgAtK = $ndcgAtK
+        ndcgAt10 = $ndcgAt10
         foundDrugs = $found
         top1 = $top1
         documentCount = $docs.Count
@@ -188,22 +248,30 @@ foreach ($case in $orderedCases) {
 
 # 清理冲突测试文档并失效索引（仅当本轮创建过测试文档）
 if ($conflictIds.Count -gt 0) {
-    if ($env:DB_PASSWORD) {
-        "DELETE FROM ai_rag_document WHERE document_title LIKE 'TEST-RAG-%';" |
-            mysql -uroot -p"$env:DB_PASSWORD" allergy_llm
+    $canClean = $env:DB_PASSWORD -or $PSBoundParameters.ContainsKey('MySqlPassword') -or
+        $PSBoundParameters.ContainsKey('MySqlPort') -or $PSBoundParameters.ContainsKey('MySqlExe')
+    if ($canClean) {
+        $mysqlArgs = @('--host=127.0.0.1', "--port=$MySqlPort", '-uroot',
+            '--default-character-set=utf8mb4', 'allergy_llm')
+        if ($MySqlPassword) { $mysqlArgs += "-p$MySqlPassword" }
+        "DELETE FROM ai_rag_document WHERE document_title LIKE 'TEST-RAG-%';" | & $MySqlExe @mysqlArgs
         Invoke-RestMethod "$BaseUrl/api/admin/rag/reindex" -Method Post -Headers $headers | Out-Null
         Write-Output "CLEAN 冲突测试文档已清理，索引已重建"
     } else {
-        Write-Warning "未设置 DB_PASSWORD，冲突测试文档 TEST-RAG-* 保留，请手工清理"
+        Write-Warning "未提供数据库口令或隔离栈参数，冲突测试文档 TEST-RAG-* 保留，请手工清理"
     }
 }
 
 $relevant = @($results | Where-Object { $_.expect -eq "RELEVANT" })
 $recallAtK = 0.0
 $mrr = 0.0
+$ndcgMean = 0.0
+$ndcg10Mean = 0.0
 if ($relevant.Count -gt 0) {
     $recallAtK = ($relevant | ForEach-Object { $_.recall } | Measure-Object -Average).Average
     $mrr = ($relevant | ForEach-Object { $_.reciprocalRank } | Measure-Object -Average).Average
+    $ndcgMean = ($relevant | ForEach-Object { $_.ndcgAtK } | Measure-Object -Average).Average
+    $ndcg10Mean = ($relevant | ForEach-Object { $_.ndcgAt10 } | Measure-Object -Average).Average
 }
 $accuracy = if ($results.Count -eq 0) { 0 } else {
     (($results | Where-Object { $_.correct }).Count / $results.Count)
@@ -216,6 +284,8 @@ $summary = [ordered]@{
     fail = $fail
     recallAtK = [Math]::Round($recallAtK, 4)
     mrr = [Math]::Round($mrr, 4)
+    ndcgAtK = [Math]::Round($ndcgMean, 4)
+    ndcgAt10 = [Math]::Round($ndcg10Mean, 4)
     accuracy = [Math]::Round($accuracy, 4)
     latencyAvgMs = [Math]::Round(($latencies | Measure-Object -Average).Average, 1)
     latencyP95Ms = $latencies[$p95Index]
@@ -240,6 +310,10 @@ foreach ($group in ($results | Group-Object { $_.category })) {
         $entry.recallAtK = [Math]::Round(($rel | ForEach-Object { $_.recall } |
                 Measure-Object -Average).Average, 4)
         $entry.mrr = [Math]::Round(($rel | ForEach-Object { $_.reciprocalRank } |
+                Measure-Object -Average).Average, 4)
+        $entry.ndcgAtK = [Math]::Round(($rel | ForEach-Object { $_.ndcgAtK } |
+                Measure-Object -Average).Average, 4)
+        $entry.ndcgAt10 = [Math]::Round(($rel | ForEach-Object { $_.ndcgAt10 } |
                 Measure-Object -Average).Average, 4)
     }
     if ($ins.Count -gt 0) {
@@ -274,15 +348,17 @@ $report | ConvertTo-Json -Depth 10 | Set-Content -Path $Output -Encoding utf8
 
 Write-Output ""
 Write-Output ("RESULT total={0} pass={1} fail={2}" -f $summary.total, $summary.pass, $summary.fail)
-Write-Output ("Recall@{0}={1} MRR={2} Accuracy={3} P95={4}ms Max={5}ms" -f `
-        $TopK, $summary.recallAtK, $summary.mrr, $summary.accuracy,
+Write-Output ("Recall@{0}={1} MRR={2} NDCG@{0}={3} NDCG@10={4} Accuracy={5} P95={6}ms Max={7}ms" -f `
+        $TopK, $summary.recallAtK, $summary.mrr, $summary.ndcgAtK, $summary.ndcgAt10, $summary.accuracy,
         $summary.latencyP95Ms, $summary.latencyMaxMs)
 foreach ($name in $byCategory.Keys) {
     $c = $byCategory[$name]
-    Write-Output ("CATEGORY {0} pass={1}/{2} recall={3} mrr={4} refusal={5}" -f `
+    Write-Output ("CATEGORY {0} pass={1}/{2} recall={3} mrr={4} ndcg={5} ndcg10={6} refusal={7}" -f `
             $name, $c.pass, $c.total,
             $(if ($null -ne $c.recallAtK) { $c.recallAtK } else { "-" }),
             $(if ($null -ne $c.mrr) { $c.mrr } else { "-" }),
+            $(if ($null -ne $c.ndcgAtK) { $c.ndcgAtK } else { "-" }),
+            $(if ($null -ne $c.ndcgAt10) { $c.ndcgAt10 } else { "-" }),
             $(if ($null -ne $c.refusalAccuracy) { $c.refusalAccuracy } else { "-" }))
 }
 Write-Output "报告：$Output"

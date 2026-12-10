@@ -1,0 +1,56 @@
+{
+  "generatedAt": "2026-12-10 16:48:28",
+  "baseUrl": "http://127.0.0.1:8082",
+  "totalSteps": 6,
+  "failedSteps": 0,
+  "skipped": [
+    "frontend-vitest",
+    "rag-v1",
+    "rag-v2",
+    "rag-v3"
+  ],
+  "steps": [
+    {
+      "name": "backend-unit-tests",
+      "exitCode": 0,
+      "status": "PASS",
+      "durationSeconds": 80.6,
+      "log": "C:\\Users\\tom\\Desktop\\软件工程课程设计\\backend\\.run\\teststack\\regression-mvn.log"
+    },
+    {
+      "name": "faithfulness",
+      "exitCode": 0,
+      "status": "PASS",
+      "durationSeconds": 72.5,
+      "log": "C:\\Users\\tom\\Desktop\\软件工程课程设计\\backend\\.run\\teststack\\regression-faithfulness.log"
+    },
+    {
+      "name": "agent-multiturn",
+      "exitCode": 0,
+      "status": "PASS",
+      "durationSeconds": 9.9,
+      "log": "C:\\Users\\tom\\Desktop\\软件工程课程设计\\backend\\.run\\teststack\\regression-multiturn.log"
+    },
+    {
+      "name": "agent-integration",
+      "exitCode": 0,
+      "status": "PASS",
+      "durationSeconds": 16.5,
+      "log": "C:\\Users\\tom\\Desktop\\软件工程课程设计\\backend\\.run\\teststack\\regression-agent.log"
+    },
+    {
+      "name": "admin-stats-smoke",
+      "exitCode": 0,
+      "status": "PASS",
+      "durationSeconds": 0.5,
+      "log": "C:\\Users\\tom\\Desktop\\软件工程课程设计\\backend\\.run\\teststack\\regression-stats.log"
+    },
+    {
+      "name": "agent-faults",
+      "exitCode": 0,
+      "status": "PASS",
+      "durationSeconds": 186.5,
+      "log": "C:\\Users\\tom\\Desktop\\软件工程课程设计\\backend\\.run\\teststack\\regression-faults.log"
+    }
+  ]
+}

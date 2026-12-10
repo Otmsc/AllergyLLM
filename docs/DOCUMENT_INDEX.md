@@ -1,7 +1,7 @@
 # 项目文档总索引（DOCUMENT_INDEX）
 
-> 更新时间：2026-12-09（DEC-067）
-> 事实口径：后端本地 **0.10.11** / 生产 **0.10.10**（DEC-067 本地演进未部署）；AI 助手阶段一~八全部完成，阶段七验收 **169/169（P0=0）**。
+> 更新时间：2026-12-10（DEC-070）
+> 事实口径：后端本地=生产 **0.11.1**（DEC-070 已部署，公网 21/21+10/10）；AI 助手阶段一~八全部完成，阶段七验收 **169/169（P0=0）**。
 > 用途：一页找到全仓库所有文档——每份回答什么问题、放在哪里、冲突时以谁为准。本文件只做地图，不重复文档内容；细节一律打开原文。
 > 配套学习文档：`docs/LEARNING_GUIDE.md`（按阶段的学习路线）。
 
@@ -9,7 +9,7 @@
 
 1. 文档与代码/配置/实测结果冲突 → 以代码与可验证结果为准，差异记入 `CURRENT_CONTEXT.md`。
 2. 当前进度与断点 → 以 `PROJECT_PROGRESS.md` + `CURRENT_CONTEXT.md` 为准（其他文档中的状态行可能是历史快照）。
-3. 决策与问题细节 → `DEVELOPMENT_LOG.md`（ISSUE-001~008、DEC-001~067）与 `BUG_TRACKER.md`（编号至 BUG-060，实际登记 54 个，034–039 未启用）。
+3. 决策与问题细节 → `DEVELOPMENT_LOG.md`（ISSUE-001~008、DEC-001~069）与 `BUG_TRACKER.md`（编号至 BUG-063，实际登记 57 个，034–039 未启用）。
 4. AI 八阶段计划 → `docs/ai-assistant/AI_DEVELOPMENT_PLAN.md`（用户重排后的权威版）。
 
 ## 1. 项目管理文档（docs/project-management/，7 份）
@@ -18,15 +18,15 @@
 | --- | --- | --- |
 | `PROJECT_OVERVIEW.md` | 项目是什么、技术栈、核心约束 | 主体为 2026-11-25 快照 + 后续现状修订；只放长期稳定信息 |
 | `PROJECT_PROGRESS.md` | 处于哪个阶段、模块完成度、验收结论 | 阶段视角；功能表与里程碑表按 DEC 追加 |
-| `DEVELOPMENT_LOG.md` | 踩过哪些坑、怎么解决、决策依据 | ISSUE-001~008（初始化期）+ DEC-001~067（决策/问题条目，含文件清单与验证数字） |
+| `DEVELOPMENT_LOG.md` | 踩过哪些坑、怎么解决、决策依据 | ISSUE-001~008（初始化期）+ DEC-001~069（决策/问题条目，含文件清单与验证数字） |
 | `CURRENT_CONTEXT.md` | 现在做什么、断点在哪、下一步 | 交接视角；头部更新栏按时间追加，最新一条在末尾 |
-| `BUG_TRACKER.md` | 缺陷全生命周期：级别/复现/根因/修复/状态 | BUG-001~060（实际 54 个）+ 版本变更记录表 |
-| `BUG005_BUG021_FIX_PLAN.md` | BUG-005/021 怎么修：T1–T7 执行方案 | DEC-066 构思，DEC-067 已实施完成（BUG-005 已解决/021 部分解决）；断连注入/浸泡/并发/E2E/SRS/用例/架构图 |
+| `BUG_TRACKER.md` | 缺陷全生命周期：级别/复现/根因/修复/状态 | BUG-001~063（实际 57 个）+ 版本变更记录表 |
+| `BUG005_BUG021_FIX_PLAN.md` | BUG-005/021 怎么修：T1–T7 执行方案 | DEC-066 构思，DEC-067 实施 + DEC-069 收口（BUG-005/021 均已解决）；断连注入/浸泡/并发/E2E/SRS/用例/架构图 |
 | `DEVELOPMENT_PLAN.md` | 课程阶段计划（早期） | **2026-11-29 快照，状态列未随进度更新**；进度一律以 PROGRESS/CURRENT_CONTEXT 为准 |
 
-协作规范：`.trae/skills/project-handover/SKILL.md` —— 固定事实（§〇：仓库/服务器/生产形态/AI 开发路径）、开发前构思说明（§1b）、技术改进落档（§1c）、功能完成自动 commit+push 常设授权（§〇 第 7 条）。**每次开发前必读**。
+协作规范：`.trae/skills/project-handover/SKILL.md` —— 固定事实（§〇：仓库/服务器/生产形态/AI 开发路径）、开发前构思说明（§1b）、技术改进落档（§1c）、commit/push 仅在用户明确要求时执行（§〇 第 7 条，2026-12-10 修订）。**每次开发前必读**。
 
-## 2. AI 助手文档（docs/ai-assistant/，23 份）
+## 2. AI 助手文档（docs/ai-assistant/，25 份）
 
 ### 2.1 总体与架构（6 份）
 
@@ -50,13 +50,14 @@
 | `AI_KNOWLEDGE_IMPORT_GUIDE.md` | CSV/XLSX 导入规范与错误导出 |
 | `AI_GENERAL_KNOWLEDGE_DESIGN.md` | 通用知识兜底设计（已实现 v0.9.0，DEC-036） |
 
-### 2.3 RAG（5 份）
+### 2.3 RAG（6 份）
 
 | 文档 | 用途 |
 | --- | --- |
 | `AI_RAG_DESIGN.md` | 混合 RAG 全设计（分段/BM25/向量/RRF/图谱增强/冲突提示；§15 已知限制随实测更新） |
 | `AI_RAG_API.md` | RAG 检索与管理接口契约 |
 | `AI_RAG_EVALUATION.md` | 评测口径与金标测试集说明 |
+| `AI_RAG_EVALUATION_V3.md` | 金标 v3 + 九组通道消融 + NDCG + 忠实度双轨正式评测报告（DEC-069；三集合计 150 条） |
 | `AI_RAG_OPTIMIZATION_PLAN.md` | 优化计划与实施记录（§9=DEC-047 六项优化，§10=DEC-061 语义 Embedding 实施） |
 | `AI_CRAG_FEASIBILITY_REVIEW.md` | CRAG 外部增强可行性评审（已实现 DEC-036；**评审原文限额 10 次/日为历史口径，现行 50 次/人/日，DEC-037 调整**，以 `application.yml` 为准） |
 
@@ -76,12 +77,13 @@
 | `AI_AGENT_TOOLS.md` | 7 个白名单业务工具契约 |
 | `AI_AGENT_SECURITY.md` | 注入防护/越权/确认写入/审计设计 |
 
-### 2.6 演进规划（2 份）
+### 2.6 演进规划（3 份）
 
 | 文档 | 用途 |
 | --- | --- |
 | `AI_GAP_CLOSURE_PLAN.md` | 短板补全 15 项四组 A/B/C/D（DEC-059；A1/A2/B1/B2/C3 已实施，状态行已更新） |
 | `AI_CAPABILITY_ROADMAP.md` | 能力扩展 E1–E7 + 里程碑 M1–M5（DEC-060；与 GAP 冲突处以本文件为最新口径） |
+| `AI_FOUR_STAGE_OPTIMIZATION_PLAN.md` | 四阶段优化构思与可行性评估（DEC-068；RAG 评估/Agent 工程/Python sidecar/AI 工程化；**阶段一/二/四统计已实施（DEC-069）**，阶段三与部署收口未实施，与 GAP/ROADMAP 冲突处以本文件为最新口径） |
 
 ### 2.7 测试数据资产（test-data/）
 
@@ -89,6 +91,10 @@
 | --- | --- |
 | `rag_testset.json` | 金标 v1（20 条，围绕种子文档） |
 | `rag_testset_v2.json` | 金标 v2（60 条 9 类别独立冻结集，DEC-047） |
+| `rag_testset_v3.json` | 金标 v3（70 条 7 类别含对抗 30，分级相关度支撑 NDCG，先标注后冻结，DEC-069） |
+| `rag_eval_v{1,2,3}_{bm25,vector,both}.json` | 九组通道消融证据（3 金标 × BM25/向量/混合，DEC-069） |
+| `faithfulness_testset.json` / `faithfulness_eval_results.json` / `faithfulness_manual_review.md` | 忠实度双轨 36 条测试集 / run2 结果（36/36 hardFail=0）/ 10 条人工抽检清单（待执行，DEC-069） |
+| `quality_regression_summary*.json` | 一键质量回归汇总（run1 10 步 5 败 → run2 6/6 PASS，DEC-069） |
 | `rag_eval_results*.json`、`rag_eval_t0.*.json` | 哈希向量时代评测与阈值扫描存档 |
 | `rag_eval_semantic_v1.json` / `rag_eval_semantic_v2.json` | 语义 bge-m3 终评存档（DEC-061：v1 20/20、v2 59/60） |
 | `loadtest/` | k6 压测汇总 JSON + 资源采样 CSV（DEC-047；DEC-067 两批：20261208-225810 压测 / 20261208-231012 浸泡三件套） |
@@ -108,7 +114,7 @@
 | `TEST_REPORT.md` | 课程阶段九系统测试报告（**含测试账号信息，仅限内部查阅，不得复制到对外材料**） |
 | `COVERAGE_CLOSURE_REPORT.md` | BUG-021 测试缺口收口总报告（T1–T5 实测数字 + 剩余缺口，DEC-067） |
 
-### 3.2 回归记录（24 份）→ 决策映射
+### 3.2 回归记录（25 份）→ 决策映射
 
 | 回归记录 | 对应决策 | 主题 |
 | --- | --- | --- |
@@ -136,8 +142,10 @@
 | `E2E_REGRESSION_20261208.md` | DEC-067 | 前端 Playwright E2E 20/20（T5） |
 | `LOADTEST_STRESS_20261208.md` | DEC-067 | 100 VU 高并发压测 23539 请求 0 失败（T3） |
 | `LOADTEST_SOAK_20261208.md` | DEC-067 | 60min 浸泡 overallPass=true（T4） |
+| `regression-2026-12-10-dec069-quality.md` | DEC-069 | 四阶段实施质量回归（run2 6/6：mvn 337/337、multiturn 20/20、faults 18/18、忠实度 36/36） |
+| `regression-2026-12-10-dec070-prod-deploy.md` | DEC-070 | 生产升级 0.11.1 部署验收（21/21+10/10，V010 手动执行，备份 6,043,803B，users 基线 2→3） |
 
-纯文档/设计类决策无回归文件：DEC-046/049/051/059/060/062/063/064（交付物即文档本身）。
+纯文档/设计类决策无回归文件：DEC-046/049/051/059/060/062/063/064/065/066/068（交付物即文档本身）。
 
 ### 3.3 结果 JSON
 
@@ -152,7 +160,7 @@
 | `DEPLOYMENT_GUIDE.md` | 部署操作手册（上传→迁移→重建→验证→回滚） |
 | `SERVER_OPERATIONS.md` | 日常运维（容器/日志/备份/恢复/磁盘/健康） |
 | `DEPLOYMENT_CHECKLIST.md` | 部署前检查清单 |
-| `DEPLOYMENT_ACCEPTANCE.md` | 部署验收报告（初版 16/16；§10=DEC-052 升级 19/19；§11=DEC-061 升级 21/21） |
+| `DEPLOYMENT_ACCEPTANCE.md` | 部署验收报告（初版 16/16；§10=DEC-052 升级 19/19；§11=DEC-061 升级 21/21；§12=DEC-070 升级 21/21+10/10） |
 | `stage8_smoke_results.json` | 阶段八公网冒烟明细 |
 
 ### 4.2 部署资产（deploy/）
@@ -207,10 +215,11 @@
 
 | 分组 | 文件 | 用途 |
 | --- | --- | --- |
-| 真实接口验证 | `verify_system_test / verify_knowledge_graph / verify_ai_chat / verify_agent / verify_stage7 / verify_stage7_exceptions / verify_general_knowledge / verify_admin_ai_audit`（.ps1）、`verify_dec044_agent / verify_dec044_search / verify_prod_0105`（.mjs） | 各阶段真实接口断言（阶段七合计 169/169；生产升级断言 21/21） |
-| RAG 评测 | `evaluate_rag.ps1`（`-TestSet` 可指定金标） | Recall@K / MRR / 准确率 / 耗时 |
+| 真实接口验证 | `verify_system_test / verify_knowledge_graph / verify_ai_chat / verify_agent / verify_stage7 / verify_stage7_exceptions / verify_general_knowledge / verify_admin_ai_audit`（.ps1）、`verify_dec044_agent / verify_dec044_search / verify_prod_0105 / verify_prod_0111`（.mjs） | 各阶段真实接口断言（阶段七合计 169/169；生产升级断言 21/21 + 0.11.1 专项 10/10） |
+| RAG 评测 | `evaluate_rag.ps1`（`-TestSet` 可指定金标；通道开关走后端 env `RAG_BM25_ENABLED`/`RAG_VECTOR_ENABLED`） | Recall@K / MRR / NDCG@5/@10 / 准确率 / 耗时（DEC-069 增 NDCG 与九组消融） |
+| 质量回归（DEC-069） | `run_quality_regression.ps1`（强制 :8082 + 8 个 -Skip 开关）/ `evaluate_faithfulness.ps1` / `verify_agent_multiturn.ps1` / `verify_agent_faults.ps1` | 一键 10 步质量回归 / 忠实度双轨 36 条 / 多轮上下文 20 断言 / 异常注入 18 断言（工具超时/错 Key 降级/断库） |
 | 压测 | `loadtest/k6_rag.js` + `run_loadtest.ps1`、`k6_stress.js` + `run_stress.ps1`（100 VU，DEC-067）、`k6_soak.js` + `run_soak.ps1`（60min + 自动判读，DEC-067） | k6 并发 + SSE + 资源采样 + 高并发/浸泡 |
-| 隔离测试栈 | `teststack/teststack.ps1` / `teststack/sync_knowledge_from_dev.ps1` / `verify_db_failover.ps1` | MySQL 3307 第二实例 + 8082/5174 隔离栈、知识基线只读同步、断连注入 18/18（DEC-067 T1/T2） |
+| 隔离测试栈 | `teststack/teststack.ps1`（含 Start-ServerDetached 分离启动，BUG-062 修复）/ `teststack/sync_knowledge_from_dev.ps1` / `verify_db_failover.ps1` | MySQL 3307 第二实例 + 8082/5174 隔离栈、知识基线只读同步、断连注入 18/18（DEC-067 T1/T2） |
 | 环境自检 | `check_dev_ready.ps1` / `enable_semantic_embedding.ps1` | 开发就绪三段自检 / 语义 Embedding 一键启用（-Jar 需传当前版本） |
 | 数据丰富 | `enrich_drugs*.mjs` / `enrich_knowledge_2026.mjs` / `fetch_images_*.mjs` / `fix_images_dec044.mjs` / `supplement_cn_labels.mjs` / `dec044_bocha_probe.mjs` / `dec045_*.mjs` | DEC-044/045 知识与图片补全（字段级证据留存） |
 | SQL 补充 | `supplement_reference_and_rules.sql` / `_cn_label_supplement.sql` / `_enrich_safety.sql` | 数据补充脚本 |

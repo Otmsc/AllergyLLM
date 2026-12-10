@@ -1,6 +1,7 @@
 package com.hnucm.allergy.agent.tool;
 
 import com.hnucm.allergy.agent.AgentTool;
+import com.hnucm.allergy.agent.ToolParamSpec;
 import com.hnucm.allergy.agent.ToolRequest;
 import com.hnucm.allergy.agent.ToolResult;
 import com.hnucm.allergy.rag.RagSearchService;
@@ -36,6 +37,11 @@ public class KnowledgeSearchTool implements AgentTool {
     @Override
     public String description() {
         return "检索已审核知识库文档与知识图谱关系，返回证据片段、来源与审核状态";
+    }
+
+    @Override
+    public List<ToolParamSpec> paramSchema() {
+        return List.of(ToolParamSpec.requiredString("question", 500));
     }
 
     @Override

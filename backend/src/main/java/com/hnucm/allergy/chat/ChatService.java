@@ -12,6 +12,7 @@ import com.hnucm.allergy.llm.LlmProvider;
 import com.hnucm.allergy.llm.LlmReply;
 import com.hnucm.allergy.llm.LlmService;
 import com.hnucm.allergy.llm.LlmTurn;
+import com.hnucm.allergy.llm.LlmUsageContext;
 import com.hnucm.allergy.llm.PromptRegistry;
 import com.hnucm.allergy.llm.StreamHandle;
 import com.hnucm.allergy.rag.RagSearchService;
@@ -98,6 +99,7 @@ public class ChatService {
         String model;
         boolean fallback;
         if (llmService.available()) {
+            LlmUsageContext.set(user.userId(), conversationId, "CHAT");
             try {
                 LlmReply reply = llmService.chat(messages);
                 answer = reply.content();
@@ -110,6 +112,8 @@ public class ChatService {
                 provider = FALLBACK_PROVIDER;
                 model = FALLBACK_MODEL;
                 fallback = true;
+            } finally {
+                LlmUsageContext.clear();
             }
         } else {
             answer = fallbackAnswer(question, retrieval);
@@ -159,7 +163,10 @@ public class ChatService {
             return emitter;
         }
 
-        StreamHandle handle = llmService.stream(messages, new LlmProvider.StreamSink() {
+        LlmUsageContext.set(user.userId(), conversationId, "CHAT_STREAM");
+        StreamHandle handle;
+        try {
+            handle = llmService.stream(messages, new LlmProvider.StreamSink() {
             @Override
             public void onDelta(String text) {
                 buffer.append(text);
@@ -186,7 +193,10 @@ public class ChatService {
                             FALLBACK_PROVIDER, FALLBACK_MODEL, true);
                 }
             }
-        });
+            });
+        } finally {
+            LlmUsageContext.clear();
+        }
         if (handle.active()) {
             handles.put(emitter, handle);
         }

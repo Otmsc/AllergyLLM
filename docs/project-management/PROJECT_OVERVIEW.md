@@ -19,7 +19,7 @@
 | 目标数据库 | MySQL 8.0，共 20 张表 | 数据库设计说明书 p.1 |
 | 项目定位 | 辅助筛查与信息整理；**不作诊断、不代替医生或药师** | 选题.txt；竞品报告 p.2；可行性报告 p.4 |
 | 技术栈 | Vue 3 + Vite + Element Plus / Java 17 + Spring Boot 3 / MyBatis-Plus / MySQL 8.0 / RESTful + Swagger | 既定方案；可行性报告 p.6 |
-| 当前代码状态 | 用户端 8 个路由 + 管理端 6 个页面 + Spring Boot 后端 0.8.0 + 规则引擎 + 家属/用药/AI 建议 + AI 助手全链路（知识图谱/混合 RAG/DeepSeek 问答/Agent/SSE 前端）均已可运行，并已部署阿里云生产环境（2026-12-03 现状，取代 2026-11-25 快照） | `CURRENT_CONTEXT.md`、`PROJECT_PROGRESS.md`、`docs/deployment/DEPLOYMENT_ACCEPTANCE.md` |
+| 当前代码状态 | 用户端 10 个视图 + 管理端 7 个页面 + Spring Boot 后端 **0.11.1**（生产=本地）+ 规则引擎 + 家属/用药/AI 建议 + AI 助手全链路（知识图谱/混合 RAG 语义检索/DeepSeek 问答/Agent/SSE 前端/质量回归与 usage 统计）均已可运行，已部署阿里云生产环境并通过 0.11.1 升级验收 21/21+10/10（2026-12-10 DEC-070 现状，取代 2026-12-03 快照） | `CURRENT_CONTEXT.md`、`PROJECT_PROGRESS.md`、`docs/deployment/DEPLOYMENT_ACCEPTANCE.md` §12 |
 
 **一句话描述**：面向有明确药物过敏史的个人及家属，在查询药品时依据药品成分与个人过敏档案给出可解释的风险提示，并提供非诊断性质的辅助说明。
 
@@ -200,7 +200,7 @@ MySQL 8.0（知识库、档案、筛查记录、AI 记录、审计日志）
 
 ### 9.1 规模
 
-- MySQL 8.0，共 **20 张表**，5 幅 E-R 图（1 总图 + 4 分图）。
+- MySQL 8.0，设计基线共 **20 张表**，5 幅 E-R 图（1 总图 + 4 分图）；迭代后现行为 **38 张表**（V002–V010 追加式迁移，见 `CURRENT_CONTEXT.md`）。
 - 规划数据量：药品 100-500 条、成分 200-1,000 条、过敏原 50-100 项、测试用户 50-200 人、日志/AI 记录 500-5,000 条（可行性报告 p.4-5）。
 - 字符集 utf8mb4，主键统一 `BIGINT UNSIGNED` 自增，关联表设外键与唯一约束（数据库说明书 p.18）。
 

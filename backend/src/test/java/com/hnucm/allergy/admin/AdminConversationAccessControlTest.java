@@ -3,6 +3,7 @@ package com.hnucm.allergy.admin;
 import com.hnucm.allergy.agent.AdminConversationController;
 import com.hnucm.allergy.agent.AdminConversationService;
 import com.hnucm.allergy.agent.AiAuditCleanupService;
+import com.hnucm.allergy.agent.AiStatsService;
 import com.hnucm.allergy.common.PageView;
 import com.hnucm.allergy.mapper.SysUserMapper;
 import com.hnucm.allergy.security.JwtAuthFilter;
@@ -49,6 +50,9 @@ class AdminConversationAccessControlTest {
     private AiAuditCleanupService cleanupService;
 
     @MockBean
+    private AiStatsService statsService;
+
+    @MockBean
     private SysUserMapper userMapper;
 
     @Test
@@ -64,6 +68,8 @@ class AdminConversationAccessControlTest {
                 .andExpect(status().isForbidden());
         mockMvc.perform(post("/api/admin/ai/cleanup"))
                 .andExpect(status().isForbidden());
+        mockMvc.perform(get("/api/admin/ai/stats"))
+                .andExpect(status().isForbidden());
     }
 
     @Test
@@ -76,5 +82,26 @@ class AdminConversationAccessControlTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.code").value(0))
                 .andExpect(jsonPath("$.data.total").value(0));
+    }
+
+    @Test
+    void statsEndpointIsAdminOnly() throws Exception {
+        mockMvc.perform(get("/api/admin/ai/stats"))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    void adminShouldReadStats() throws Exception {
+        when(statsService.stats(anyInt())).thenReturn(new AiStatsService.StatsView(7,
+                java.time.LocalDateTime.now().minusDays(7),
+                new AiStatsService.ToolStats(0, 0, 0, 0, 0.0, 0.0, List.of()),
+                new AiStatsService.CompletionStats(0, 0, 0.0),
+                new AiStatsService.LlmStats(0, 0, 0, 0, 0.0, null, null, null, null, List.of())));
+
+        mockMvc.perform(get("/api/admin/ai/stats").param("days", "7"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.code").value(0))
+                .andExpect(jsonPath("$.data.days").value(7));
     }
 }

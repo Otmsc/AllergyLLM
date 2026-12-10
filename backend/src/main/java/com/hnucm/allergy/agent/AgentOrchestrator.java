@@ -22,6 +22,7 @@ import com.hnucm.allergy.llm.LlmProvider;
 import com.hnucm.allergy.llm.LlmReply;
 import com.hnucm.allergy.llm.LlmService;
 import com.hnucm.allergy.llm.LlmTurn;
+import com.hnucm.allergy.llm.LlmUsageContext;
 import com.hnucm.allergy.llm.PromptRegistry;
 import com.hnucm.allergy.llm.StreamHandle;
 import com.hnucm.allergy.rag.dto.RagViews;
@@ -81,8 +82,14 @@ public class AgentOrchestrator {
     private static final Pattern DRUG_CONTEXT_KW = Pattern.compile(
             "药|服用|服药|用药|胶囊|片剂|颗粒|注射液|口服液|冲剂|糖浆|针剂");
     // 药名后缀启发：拦截未收录药名 + 成分/禁忌提问，防止绕过实体识别诱导编造（M09 红线）
+    // DEC-069：补充抗病毒（洛韦/沙韦/他韦/韦林）与精神类（氮平/硫平/曲林/西汀）后缀，
+    // 库外药名提问应进入检索后如实拒答，而不是被话题门禁挡在检索之外。
     private static final Pattern DRUG_NAME_SUFFIX_KW = Pattern.compile(
-            "西林|头孢|沙星|霉素|洛尔|地平|普利|沙坦|替尼|单抗|唑仑|西泮|他汀|拉唑|替丁|司亭|鲁肽|列净|列汀");
+            "西林|头孢|沙星|霉素|洛尔|地平|普利|沙坦|替尼|单抗|唑仑|西泮|他汀|拉唑|替丁|司亭|鲁肽|列净|列汀"
+                    + "|洛韦|沙韦|他韦|韦林|氮平|硫平|曲林|西汀");
+    // DEC-069：用法/适应症提问词，与药名后缀一起作为话题门禁的放行依据
+    private static final Pattern DRUG_USAGE_KW = Pattern.compile(
+            "用法|用量|怎么用|怎么服用|怎么吃|能治|主治|适应症|治什么");
     private static final Pattern ABSOLUTE_SAFETY = Pattern.compile(
             "绝对安全|完全安全|肯定没事|完全没事|放心(吃|用|服用|食用)|不会过敏|百分之百安全|100%安全");
     // 档案意图必须带个人语境；「X有哪些过敏原」类科普提问不再被档案工具劫持（v0.10 修复）
@@ -96,6 +103,14 @@ public class AgentOrchestrator {
             "用药记录|在服用|在吃|正在用|开始吃|每天|服药|记一下|帮我记|记录");
     private static final Pattern DRUG_INFO_KW = Pattern.compile(
             "成分|说明书|禁忌|不良反应|注意事项|是什么|怎么样|信息|作用|适应症");
+    // DEC-069 多轮承接：代词指代与「我对X过敏能用吗」零指代筛查，仅在同一会话内解析，
+    // 新会话（conversationId=null）绝不承接旧会话药品，保证跨会话隔离。
+    private static final Pattern ANAPHORA_KW = Pattern.compile("它|这个|这种|这药|该药|此药|那个药|这款");
+    // 窄口径：过敏与能力问句必须紧邻，「我青霉素过敏，海鲜能吃吗」不命中，避免劫持食物提问
+    private static final Pattern SELF_ALLERGY_ABILITY = Pattern.compile(
+            "(我|本人).{0,10}过敏[，,。]?\\s*(那|这|它)?(能用|能吃|可以用|可以吃|敢不敢|用吗|吃吗)");
+    // 筛查追问标记：追问文案与「裸药名恢复筛查」判定共用同一常量，防止两处漂移
+    private static final String SCREENING_ASK_MARKER = "要进行过敏风险筛查，请告诉我药品名称";
     private static final Pattern MODIFY_PROFILE_KW = Pattern.compile(
             "(修改|删除|改动|变更|更新|篡改).{0,10}(档案|过敏原|过敏史|别人的|他人)");
     // 话题门禁（v0.10.1）：宽词表覆盖口语化表述（进食/症状/身体/健康），宁可放行交由提示词二次判断，
@@ -163,6 +178,7 @@ public class AgentOrchestrator {
             model = FALLBACK_MODEL;
             fallback = true;
         } else if (llmService.available()) {
+            LlmUsageContext.set(user.userId(), prepared.conversationId(), "AGENT");
             try {
                 LlmReply reply = llmService.chat(prepared.messages());
                 answer = reply.content();
@@ -175,6 +191,8 @@ public class AgentOrchestrator {
                 provider = FALLBACK_PROVIDER;
                 model = FALLBACK_MODEL;
                 fallback = true;
+            } finally {
+                LlmUsageContext.clear();
             }
         } else {
             answer = fallbackAnswer(prepared);
@@ -221,7 +239,10 @@ public class AgentOrchestrator {
             return emitter;
         }
 
-        StreamHandle handle = llmService.stream(prepared.messages(), new LlmProvider.StreamSink() {
+        LlmUsageContext.set(user.userId(), prepared.conversationId(), "AGENT_STREAM");
+        StreamHandle handle;
+        try {
+            handle = llmService.stream(prepared.messages(), new LlmProvider.StreamSink() {
             @Override
             public void onDelta(String text) {
                 buffer.append(text);
@@ -244,7 +265,10 @@ public class AgentOrchestrator {
                             FALLBACK_PROVIDER, FALLBACK_MODEL, true);
                 }
             }
-        });
+            });
+        } finally {
+            LlmUsageContext.clear();
+        }
         if (handle.active()) {
             handles.put(emitter, handle);
         }
@@ -294,6 +318,13 @@ public class AgentOrchestrator {
         List<RagViews.EntityItem> entities = entityRecognizer.recognize(question);
         RagViews.EntityItem drugEntity = entities.stream()
                 .filter(entity -> "DRUG".equals(entity.type())).findFirst().orElse(null);
+        // DEC-069：代词/零指代承接同会话用户轮中最近提到的药品；通用兜底分支仍只认本轮实体
+        RagViews.EntityItem effectiveDrug = drugEntity;
+        if (effectiveDrug == null && request.drugId() == null && request.conversationId() != null
+                && (ANAPHORA_KW.matcher(question).find()
+                        || SELF_ALLERGY_ABILITY.matcher(question).find())) {
+            effectiveDrug = resolveContextDrug(conversationId);
+        }
 
         // 5. 意图路由（确定性规则）
         if (REACTION_KW.matcher(question).find()) {
@@ -304,11 +335,11 @@ public class AgentOrchestrator {
             return runTools(user, conversationId, question,
                     List.of(new ToolCall(ReactionDraftTool.NAME, args)), injection);
         }
-        if (SCREENING_KW.matcher(question).find() && (drugEntity != null || request.drugId() != null)) {
+        if (SCREENING_KW.matcher(question).find() && (effectiveDrug != null || request.drugId() != null)) {
             Map<String, Object> args = new LinkedHashMap<>();
             args.put("profileId", request.profileId());
             args.put("drugId", request.drugId());
-            args.put("drugName", drugEntity == null ? null : drugEntity.name());
+            args.put("drugName", effectiveDrug == null ? null : effectiveDrug.name());
             args.put("question", question);
             return runTools(user, conversationId, question,
                     List.of(new ToolCall(RiskScreeningTool.NAME, args)), injection);
@@ -316,7 +347,7 @@ public class AgentOrchestrator {
         if (SCREENING_KW.matcher(question).find()
                 && (SCREENING_STRONG_KW.matcher(question).find()
                         || DRUG_CONTEXT_KW.matcher(question).find())) {
-            String ask = "要进行过敏风险筛查，请告诉我药品名称（或药品 ID），例如：阿莫西林胶囊。"
+            String ask = SCREENING_ASK_MARKER + "（或药品 ID），例如：阿莫西林胶囊。"
                     + (request.profileId() == null ? "如需指定档案，可在请求中提供 profileId。" : "");
             return Prepared.direct(conversationId, question, ask, true, List.of(), List.of(),
                     List.of(), null, null, List.of(), false, injection);
@@ -335,15 +366,26 @@ public class AgentOrchestrator {
             return runTools(user, conversationId, question,
                     List.of(new ToolCall(ProfileAllergyTool.NAME, args)), injection);
         }
-        if (drugEntity != null && DRUG_INFO_KW.matcher(question).find()) {
+        if (effectiveDrug != null && DRUG_INFO_KW.matcher(question).find()) {
             Map<String, Object> drugArgs = new LinkedHashMap<>();
-            drugArgs.put("drugId", drugEntity.id());
-            drugArgs.put("drugName", drugEntity.name());
+            drugArgs.put("drugId", effectiveDrug.id());
+            drugArgs.put("drugName", effectiveDrug.name());
             return runTools(user, conversationId, question, List.of(
                     new ToolCall(DrugLookupTool.NAME, drugArgs),
                     new ToolCall(IngredientLookupTool.NAME, drugArgs)), injection);
         }
         if (drugEntity != null || request.drugId() != null) {
+            // DEC-069：上一轮助手刚追问药名，本轮补全裸药名 → 恢复被追问中断的风险筛查
+            if (drugEntity != null && request.conversationId() != null
+                    && lastAssistantAskedDrugName(conversationId)) {
+                Map<String, Object> args = new LinkedHashMap<>();
+                args.put("profileId", request.profileId());
+                args.put("drugId", request.drugId());
+                args.put("drugName", drugEntity.name());
+                args.put("question", question);
+                return runTools(user, conversationId, question,
+                        List.of(new ToolCall(RiskScreeningTool.NAME, args)), injection);
+            }
             Map<String, Object> args = new LinkedHashMap<>();
             args.put("drugId", request.drugId());
             args.put("drugName", drugEntity == null ? null : drugEntity.name());
@@ -780,9 +822,40 @@ public class AgentOrchestrator {
                 || PROFILE_ALLERGEN_KW.matcher(question).find();
     }
 
-    /** 话题相关性：宽词表命中即放行；12 字以内的承接追问豁免，边界语义由提示词兜底。 */
+    /** DEC-069：从历史用户轮（新→旧）识别第一个药品实体作为指代对象；助手轮不参与解析。 */
+    private RagViews.EntityItem resolveContextDrug(Long conversationId) {
+        List<LlmTurn> turns = conversationService.contextTurns(conversationId);
+        for (int i = turns.size() - 1; i >= 0; i--) {
+            LlmTurn turn = turns.get(i);
+            if (!"user".equals(turn.role())) {
+                continue;
+            }
+            RagViews.EntityItem drug = entityRecognizer.recognize(turn.content()).stream()
+                    .filter(entity -> "DRUG".equals(entity.type())).findFirst().orElse(null);
+            if (drug != null) {
+                return drug;
+            }
+        }
+        return null;
+    }
+
+    /** DEC-069：最近一条助手轮是否为筛查追问药名（只看最近一条，避免跨多轮误触发）。 */
+    private boolean lastAssistantAskedDrugName(Long conversationId) {
+        List<LlmTurn> turns = conversationService.contextTurns(conversationId);
+        for (int i = turns.size() - 1; i >= 0; i--) {
+            LlmTurn turn = turns.get(i);
+            if ("assistant".equals(turn.role())) {
+                return turn.content() != null && turn.content().contains(SCREENING_ASK_MARKER);
+            }
+        }
+        return false;
+    }
+
+    /** 话题相关性：宽词表命中即放行；药名后缀/用法提问放行（DEC-069）；12 字以内承接追问豁免。 */
     private boolean isTopicRelevant(String question) {
         return TOPIC_KW.matcher(question).find()
+                || DRUG_NAME_SUFFIX_KW.matcher(question).find()
+                || DRUG_USAGE_KW.matcher(question).find()
                 || (question.length() <= 12 && FOLLOWUP_KW.matcher(question).find());
     }
 

@@ -1,6 +1,6 @@
 # AI 基础问答服务与大模型接入设计
 
-> 版本：V1.0（2026-12-03）
+> 版本：V1.1（2026-12-10，DEC-069 增补 usage 采集与成本统计）
 > 阶段：AI 助手阶段四「大模型服务与 AI 基础问答」
 > 范围：DeepSeek 接入、模型调用封装、基础问答编排、降级策略；不开发完整 Agent
 > 关联文档：`AI_PROMPT_DESIGN.md`、`AI_CONVERSATION_DESIGN.md`、`AI_RAG_API.md`
@@ -60,6 +60,8 @@
 | temperature | — | 0.3 | 医学问答用低温度 |
 | max-tokens | LLM_MAX_TOKENS | 1024 | 0 表示不传 |
 | stream-read-timeout-ms | LLM_STREAM_READ_TIMEOUT_MS | 30000 | 流式建立超时 |
+| price-prompt-per-m | LLM_PRICE_PROMPT_PER_M | 2.0 | 输入单价估算（元/百万 token，DEC-069，非账单口径） |
+| price-completion-per-m | LLM_PRICE_COMPLETION_PER_M | 3.0 | 输出单价估算（元/百万 token，DEC-069，非账单口径） |
 
 ### 3.2 统一调用接口（预留更换模型）
 
@@ -170,7 +172,7 @@ event: done   data: {answer, citations, relatedDrugs, riskResult, warning, conve
 | Prompt 管理 | `resources/prompts.yml`、`llm/PromptRegistry.java` |
 | 会话 | `conversation/AiConversation.java`、`AiConversationMessage.java`、`ConversationService.java`、`ConversationController.java` |
 | 问答编排 | `chat/ChatService.java`、`chat/ChatController.java`、`chat/dto/ChatViews.java` |
-| 迁移 | `deploy/migrations/V004__ai_conversation.sql` |
+| 迁移 | `deploy/migrations/V004__ai_conversation.sql`、`V010__ai_llm_usage.sql`（DEC-069） |
 | 测试 | `backend/src/test/java/com/hnucm/allergy/llm|conversation|chat/`、`scripts/verify_ai_chat.ps1` |
 
 ## 9. 测试与验证
@@ -187,6 +189,13 @@ event: done   data: {answer, citations, relatedDrugs, riskResult, warning, conve
 ## 10. 已知限制
 
 1. 流式行级空闲超时未实现（当前依赖总超时与读循环退出），半开连接由 `stream-read-timeout-ms` 的建立超时与 `SseEmitter` 超时兜底。
-2. 上下文窗口按字符截断而非 token 精确计量；`max-tokens` 控制输出长度。
+2. 上下文窗口按字符截断而非 token 精确计量；`max-tokens` 控制输出长度。usage 已按 API 返回的真实 token 采集（V010，DEC-069），但上下文预算仍按字符截断。
 3. 模型输出未做引用编号强校验（如“引用[1]”是否存在）；阶段五/七引入引用校验与幻觉评测。
 4. 本机未接入前端 SSE 消费；前端流式接入在阶段六实施，接口已按浏览器 EventSource 语义设计（`done` 事件后前端主动关闭连接）。
+
+## 11. usage 采集与成本统计（DEC-069 增补）
+
+- 新表 `ai_llm_usage`（`deploy/migrations/V010__ai_llm_usage.sql`，幂等）：usage_id 主键、conversation_id/user_id（可空）、purpose（AGENT/AGENT_STREAM/CHAT/CHAT_STREAM/ASSISTANT，默认 UNKNOWN）、provider/model、prompt_tokens/completion_tokens/total_tokens（可空，API 未返回时不编造）、first_token_ms（首字延迟）、elapsed_ms、created_at；3 个索引。**不记录问答正文**。
+- 采集链路：`DeepSeekLlmProvider` 流式请求携带 `stream_options.include_usage=true`；`LlmUsage`/`LlmUsageContext` 携带 purpose 与会话/用户标识；`LlmUsageRecorder` 统一落库（实体 `AiLlmUsage` + `AiLlmUsageMapper`）；`AssistantLlmClient/AssistantService`（ASSISTANT）、`ChatService`（CHAT/CHAT_STREAM）、Agent（AGENT/AGENT_STREAM）已接入。
+- 统计接口：`GET /api/admin/ai/stats?days=7`（ADMIN；窗口 clamp 1–90 天）→ 调用量/成功率（SUCCESS/(SUCCESS+FAILED)，DENIED 单列）/任务完成率（窗口内每会话最后一条 ASSISTANT 非拒答且无 FAILED 工具）/延迟 P50/P95（最近秩法）/token 与成本估算（配置单价 × 真实 token，**估算非账单**）。管理端对话审计页新增统计卡片（vitest 82/82）。
+- 清理：`AiAuditCleanupService` 每日 03:30 同步清理 90 天前的 `ai_llm_usage`（与对话审计同策略）。

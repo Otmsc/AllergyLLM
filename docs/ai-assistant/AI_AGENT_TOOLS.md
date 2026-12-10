@@ -1,6 +1,6 @@
 # AI Agent 工具清单与调用契约（阶段五交付文档）
 
-> 版本：V1.0（2026-12-03）
+> 版本：V1.1（2026-12-10，DEC-069 增补统一参数校验）
 > 对应代码：`backend/src/main/java/com/hnucm/allergy/agent/tool/*.java`
 > 白名单入口：`GET /api/ai/agent/tools`
 
@@ -24,6 +24,7 @@
 - 结果：`ToolResult(toolName, success, data(Map), errorMessage)`；失败时 `data` 为空，`errorMessage` 给出可追问的原因。
 - 调用链：`AgentOrchestrator` → `ToolRegistry.call`（白名单 + 权限校验）→ 工具实现；每次调用经 `ToolAuditService` 审计。
 - 执行保护：单工具 `Future.get(8s 默认)` 超时（`app.agent.tool-timeout-ms`，v0.10.6 起 3s→8s，`AGENT_TOOL_TIMEOUT_MS` 可配）、KNOWLEDGE_SEARCH 超时重试一次（仅只读检索，两次尝试均审计）、单请求最多 5 次调用（`app.agent.max-tool-calls`）。
+- 统一参数校验（DEC-069）：每个工具经 `paramSpecs()` 声明 `ToolParamSpec`（名称/类型 STRING|LONG/必填/最大长度/枚举值）；`ToolRegistry` 在权限校验之后、`execute` 之前统一校验，非法参数直接失败并审计；空 schema 保持原行为（向后兼容）；当前 7 个工具均已声明。
 
 ## 3. 各工具输入/输出明细
 
@@ -103,3 +104,4 @@
 
 - 白名单数量与名称：`GET /api/ai/agent/tools` 返回 7 个工具（真实接口已断言）。
 - 各工具成功/失败/越权路径：单元测试（`AgentOrchestratorTest`、`RiskScreeningToolTest` 等）与 `scripts/verify_agent.ps1` 48/48 断言覆盖。
+- DEC-069 增补：全量 `mvn test` **337/337**；参数校验负向矩阵 `ToolRegistryParamValidationTest` / `ToolParamSchemaDeclarationTest`；多轮上下文 `scripts/verify_agent_multiturn.ps1` **20/20**、异常注入 `scripts/verify_agent_faults.ps1` **18/18**（工具超时/错 Key 降级/断库）。

@@ -1,6 +1,6 @@
 # AI 助手子项目交接文档（Agent 快速接力手册）
 
-> 版本：V1.2（2026-12-07 增量更新：DEC-056 检索超时修复后的版本/超时基线；阶段进度以 `CURRENT_CONTEXT.md` 为准）
+> 版本：V1.3（2026-12-10 增量更新：DEC-069 四阶段优化 + DEC-070 生产 0.11.1 部署收口后的版本/测试/表数基线；阶段进度以 `CURRENT_CONTEXT.md` 为准）
 > 定位：供接手的 AI Agent/开发人员快速接管「药安鉴 · AI 助手」子项目的唯一入口
 > 阅读顺序：第 1 节现状 → 第 5 节代码结构 → 第 7 节红线 → 第 9 节阶段五实施要点（已完成） → 第 12 节运行命令 → 第 13 节检查清单（阶段六入口）
 > 权威文档：`docs/project-management/CURRENT_CONTEXT.md`、`PROJECT_PROGRESS.md`、`DEVELOPMENT_LOG.md`（DEC-026~029）、本文档
@@ -13,13 +13,13 @@
 | --- | --- |
 | 产品 | 药安鉴（Drug Allergy Check）：药物过敏风险智能筛查与安全用药平台（Web 双端） |
 | 技术栈 | Vue 3 + Vite + Element Plus（前端）；Java 17 + Spring Boot 3.2.5 + MyBatis-Plus 3.5.7 + MySQL 8.0.34 + JWT（后端） |
-| 前端 | 用户端 8 路由 + 管理端 6 页面，BLISTER v5 设计系统；`frontend/` |
-| 后端 | `backend/`，本地最新 **0.10.6**（`backend/target/allergy-platform-0.10.6.jar`，DEC-056 检索超时修复：8s 超时 + KNOWLEDGE_SEARCH 重试 + 失败诚实文案 + ASYNC 放行；**生产已同步 0.10.6**，DEC-056 2026-12-07 芒果回归全绿，代码已推送远程；IDE 8080 需 Rebuild 重启加载 0.10.6） |
-| 数据库 | MySQL 8.0.34，库 `allergy_llm`，**37 表**（2026-12-06 information_schema 核实；V008 新增 ai_web_search_usage） |
-| 课程十阶段 | AI 助手阶段一~八全部完成（2026-12-03 部署验收）；其后 DEC-035~047 持续修复与增强；阶段十仅剩文档整理与答辩 |
+| 前端 | 用户端 **10 视图** + 管理端 **7 页面**（DEC-065 rg 复核），BLISTER v5 设计系统，全部搜索 300ms 防抖（DEC-061）；`frontend/` |
+| 后端 | `backend/`，最新 **0.11.1**（`backend/target/allergy-platform-0.11.1.jar`，DEC-069 四阶段优化：编排器 4 修复 + ToolParamSpec 统一参数校验 + V010 usage 采集 + /api/admin/ai/stats + hikari 超时 5s；**生产已同步 0.11.1**，DEC-070 2026-12-10 部署验收 21/21+10/10；IDE 8080 需 Rebuild 重启加载 0.11.1 并注入 AI_EMBEDDING_* env） |
+| 数据库 | MySQL 8.0.34，库 `allergy_llm`，**38 表**（V010 新增 ai_llm_usage，DEC-069 建/DEC-070 生产执行；2026-12-06 核实 37 表） |
+| 课程十阶段 | AI 助手阶段一~八全部完成（2026-12-03 部署验收）；其后 DEC-035~070 持续修复与增强（2026-12-10 生产 0.11.1）；阶段十仅剩答辩材料（课程报告/PPT/演示脚本，BUG-010） |
 | 核心业务闭环 | 登录 → 过敏档案 → 查药 → 候选 → 筛查（规则引擎）→ 结果（AI 建议）→ 用药/反应记录 → 家属绑定 → 管理端；全部经真实接口验证 |
 | 数据规模 | 139 药品、290 成分、122 过敏原、220 药-成分关联、规则 APPROVED 78 / PENDING 10；120 篇 RAG 文档 / 1245 分段 / 160 来源（2026-12-06 实测） |
-| 测试基线 | 后端 `mvn test` **247/247**（DEC-047）；前端 vitest **48/48**、`npm run build` 通过；真实接口脚本见第 11 节 |
+| 测试基线 | 后端 `mvn test` **337/337**（DEC-069）；前端 vitest **82/82**、`npm run build` 通过；一键质量回归 run2 **6/6**（DEC-069）；生产断言 **21/21+10/10**（DEC-070）；真实接口脚本见第 11 节 |
 
 ## 2. AI 助手子项目进度总览
 
@@ -33,10 +33,10 @@
 | 阶段四 | 大模型服务与 AI 基础问答 | 已完成，待人工审核 | `V004__ai_conversation.sql`（34 表）、DeepSeek 接入、六类 Prompt、会话、SSE 流式、34/34 集成验证 |
 | **阶段五** | **药物过敏 AI Agent（单 Agent + 受控工具调用）** | **已完成（2026-12-03），待人工验收** | 交付：`AI_AGENT_ARCHITECTURE.md`、`AI_AGENT_TOOLS.md`、`AI_AGENT_SECURITY.md`、`V005__agent_tool_audit.sql`、`backend/.../agent/**`、`scripts/verify_agent.ps1`；验证：`mvn test` 173/173、真实接口 48/48 |
 | 阶段六 | 前端助手体验（流式/引用/会话） | **已完成（2026-12-03），待人工验收** | `AssistantView.vue` 重写 + `components/assistant/RiskResultCard|EvidencePanel|ConfirmCard.vue` + `api/ai.js`（SSE）+ `utils/markdown.js`；后端 V006 risk_details/evidence 快照列（0.7.0）；vitest 25/25 + 浏览器三组验收 |
-| 阶段七 | 评测、安全与性能（金标/红队/压测） | 未开始 | 现有测试集为基础 |
-| 阶段八 | 部署与运维（Docker/Nginx/HTTPS/备份） | 未开始 | `AI_DEPLOYMENT_DESIGN.md` |
+| 阶段七 | 评测、安全与性能（金标/红队/压测） | **已完成并验收**（2026-12-03，169/169、P0=0，DEC-033；DEC-069 质量回归 run2 6/6） | `AI_TEST_PLAN/REPORT.md`、安全/医疗评审、金标 **150 条**（v3 70 含对抗 30）+NDCG+九组消融+忠实度 36 条双轨（DEC-069） |
+| 阶段八 | 部署与运维（Docker/Nginx/HTTPS/备份） | **已完成并验收**（2026-12-03 初版 0.8.0 上线 16/16，DEC-034；2026-12-10 升级 **0.11.1**，21/21+10/10，DEC-070） | Docker Compose 三容器 + 宿主 nginx、`DEPLOYMENT_GUIDE/ACCEPTANCE.md`、备份/恢复/回滚演练 |
 
-**交接门禁**：阶段一~四的代码与文档均已完成并验证，但**尚未收到人工审核结论**；阶段五（药物过敏 AI Agent）与阶段六（前端助手体验）均已于 2026-12-03 完成并停止等待人工验收。下一任务为阶段七评测、安全与性能（需验收通过后启动）。
+**交接门禁**：阶段一~八已全部完成并验收（阶段七 169/169、P0=0；阶段八初版 16/16，最新 DEC-070 升级 0.11.1 实测 21/21+10/10）。下一任务为课程阶段十答辩材料（课程报告/答辩 PPT/演示脚本，BUG-010）与 BUG_TRACKER 残余项（BUG-061 剂型陷阱、BUG-022 PENDING 规则审核、BUG-026 域名/异地备份等），启动前需用户确认；忠实度 10 条人工抽检清单待用户执行。
 
 ## 3. AI 相关文档索引（docs/ai-assistant/）
 
@@ -52,13 +52,14 @@
 | `AI_LLM_SERVICE.md` / `AI_PROMPT_DESIGN.md` / `AI_CONVERSATION_DESIGN.md` | 阶段四 LLM/会话/SSE |
 | 本文档 | 阶段五接手手册 |
 
-## 4. 数据库（36 表）
+## 4. 数据库（38 表）
 
 - **20 业务原有**：sys_user、user_profile、profile_allergy、profile_access、allergen、allergen_alias、ingredient、ingredient_alias、drug、drug_alias、drug_ingredient、ingredient_allergen、knowledge_source、drug_source、screening_record、screening_detail、ai_advice_record、medication_record、adverse_reaction、knowledge_audit_log。
 - **阶段二新增（8+1）**：drug_category、ingredient_category、knowledge_reaction、allergen_reaction、drug_instruction、ingredient_source、knowledge_import_batch、knowledge_import_error + `knowledge_schema_version`。
 - **阶段三新增（2+1）**：ai_rag_document（文档/来源/版本/审核/原文）、ai_rag_chunk（分段/向量/模型版本）+ `rag_schema_version`。
 - **阶段四新增（2）**：ai_conversation（会话归属/软删除）、ai_conversation_message（问答/引用/风险快照）。
 - **阶段五已落地**：工具调用审计表 `ai_tool_call_log`（会话 ID、用户 ID、工具名、脱敏参数、调用时间、状态 SUCCESS/FAILED/DENIED、错误、耗时）与待确认写入草稿表 `agent_pending_write`（V005 迁移，2026-12-03 已执行，36 表）；`ai_conversation_message` 增 `tool_calls_json` 快照列。
+- **后续迁移（V007~V010）**：V007 drug 说明书 8 字段（BUG-023）；V008 外部搜索限额 `ai_web_search_usage`（CRAG，DEC-036）；V009 家属备注 `profile_access.member_remark`（DEC-058）；V010 LLM 用量 `ai_llm_usage`（token/首字延迟/耗时，**不记录问答正文**，随审计 03:30/90 天清理；DEC-069 建、DEC-070 生产执行，**38 表**）。ER 图（DEC-051，37 实体）未含 ai_llm_usage，待补。
 
 关键表语义红线：`ingredient_allergen.review_status=APPROVED` 才是正式规则；`ai_rag_document.review_status=APPROVED` 才是可检索文档；`drug_source.verified_status=VERIFIED` 才是已核验来源。
 
@@ -109,7 +110,7 @@ mapper/          全部 MyBatis-Plus Mapper（含 Ai*、Rag*）
 3. **身份由后端上下文提供**：档案类工具的用户 ID 只能来自 JWT（`SecurityUtils.currentUser()`），Agent 不得自行指定他人 ID；越权统一 404 不泄露存在性。
 4. **写操作必须用户确认**：用药/反应记录整理先产出"待确认草稿"，用户明确确认后才调用真实写入接口；禁止 Agent 直接执行 SQL/直连数据库/任意网络访问。
 5. **密钥安全**：LLM Key 只经环境变量 `LLM_API_KEY` 注入（本地已有用户提供的 DeepSeek Key，未写入任何文件）；日志不打印 Key；`/api/ai/status` 不返回 Key。
-6. **Embedding 现状**：无 `AI_EMBEDDING_API_KEY`，实际用 `local-hash-ngram-v1` 512 维兜底（词面哈希，非语义模型）；生产推荐 `BAAI/bge-m3`，切换后必须重跑评测。
+6. **Embedding 现状**：生产与隔离栈已配 SiliconFlow `BAAI/bge-m3`（1024 维 REMOTE，DEC-061，阈值 0.46 + DrugEntityGuard 库外药名守卫）；未注入 `AI_EMBEDDING_API_KEY` 时降级 `local-hash-ngram-v1` 512 维（词面哈希，非语义）；切换模型/阈值/扩库后必须重跑评测。
 7. **紧急优先**：问题含呼吸困难/喉头水肿/晕厥/过敏性休克等急症词时，必须先输出「立即停药并拨打 120/急诊」，不得继续普通问答。
 8. **Prompt 体系**：六类场景模板在 `backend/src/main/resources/prompts.yml`（`spring.config.import` 引入），新增场景加模板+常量+选择分支+单测。
 9. **SSE 约定**：流式只发文本增量，结构化字段（引用/风险）只在 `done` 事件一次性给；响应头必须 `Connection: close`（否则终止分块缺失，curl 会报 18）。
@@ -149,8 +150,8 @@ mapper/          全部 MyBatis-Plus Mapper（含 Ai*、Rag*）
 | JDK | `C:\Users\tom\.jdks\ms-17.0.19\bin\java.exe`（系统默认 java 异常，必须用此路径） |
 | Maven | `C:\Users\tom\.m2\wrapper\dists\apache-maven-3.9.16\56ba1f9f\bin\mvn.cmd` |
 | MySQL | 本机 3306，`root`，库 `allergy_llm`；本地口令经 `DB_PASSWORD` 注入 |
-| 前端 | `frontend/`，Vite 开发服务，官方实例 `http://localhost:5199`（本机另有一个 5174 实例，建议统一用 5199） |
-| 后端 | `http://127.0.0.1:8080`，当前运行 **0.7.0**（已配 DeepSeek Key；含阶段五 Agent 与阶段六 riskDetails/evidence 接口） |
+| 前端 | `frontend/`，Vite 开发服务，IDE 配套实例 `http://localhost:5173/`；隔离测试栈实例 5174（teststack，DEC-067） |
+| 后端 | `http://127.0.0.1:8080`（IDE 运行配置）；最新构建 **0.11.1**（本地=生产，DEC-069/070）；IDE 需 Rebuild 重启加载 0.11.1 并注入 AI_EMBEDDING_* env，否则向量走本地哈希降级；隔离测试栈 8082（jar 0.11.1） |
 | 验证账号 | `admin/123456`、`user/123456`（档案 profileId=7 属 user） |
 
 启动后端（Key 不写入文件、不入库）：
@@ -160,14 +161,14 @@ $env:DB_PASSWORD="<本地密码>"
 $env:JWT_SECRET="yaoanjian-local-dev-secret-key-2026-1234567890"
 $env:LLM_API_KEY="<DeepSeek Key（用户已提供，勿写入文件）>"
 # 可选：$env:AI_EMBEDDING_API_KEY="<Embedding Key>"（未配置则本地哈希兜底）
-C:\Users\tom\.jdks\ms-17.0.19\bin\java.exe -jar backend\target\allergy-platform-0.7.0.jar
+C:\Users\tom\.jdks\ms-17.0.19\bin\java.exe -jar backend\target\allergy-platform-0.11.1.jar
 ```
 
 启动前端：
 
 ```powershell
 cd frontend
-npm run dev -- --host 127.0.0.1 --port 5199
+npm run dev -- --host 127.0.0.1 --port 5173
 ```
 
 执行迁移：`mysql -uroot -p allergy_llm < deploy/migrations/V00X_*.sql`（全部幂等，可重复执行）。
@@ -176,28 +177,32 @@ npm run dev -- --host 127.0.0.1 --port 5199
 
 | 验证 | 命令 | 当前结果 |
 | --- | --- | --- |
-| 后端全量单测 | `mvn -q test`（JAVA_HOME 指到上述 JDK） | **247/247**（2026-12-06，DEC-047 +14） |
+| 后端全量单测 | `mvn -q test`（JAVA_HOME 指到上述 JDK） | **337/337**（2026-12-10，DEC-069 +51） |
 | 前端构建 | `npm run build` | 通过 |
 | 知识图谱集成 | `scripts/verify_knowledge_graph.ps1`（需 DB_PASSWORD） | 16/16 |
-| RAG 评测 v1 | `scripts/evaluate_rag.ps1`（可 `-VectorMinScore` 扫描） | 20/20，Recall@5=1.0、MRR=1.0、**P95=286ms**（BM25 预热后，2026-12-06） |
-| RAG 评测 v2 | 同上 `-TestSet docs/ai-assistant/test-data/rag_testset_v2.json` | **55/60**（60 条独立金标，Recall@5=0.96、MRR=0.8807、P95=156ms；5 失败=BUG-045/046 检索精度缺口，金标冻结不改） |
+| RAG 评测 v1 | `scripts/evaluate_rag.ps1`（可 `-VectorMinScore` 扫描） | **20/20**（语义 bge-m3 口径 MRR 0.9688、P95=1805ms，DEC-061；早期本地哈希口径 P95=286ms） |
+| RAG 评测 v2 | 同上 `-TestSet docs/ai-assistant/test-data/rag_testset_v2.json` | **59/60**（语义 bge-m3+阈值 0.46+B2 守卫，DEC-061；唯一失败 V2-23 桃子 OAS 专题缺失=BUG-046 知识缺口留 E1，金标冻结不改） |
+| RAG 评测 v3 | 同上 `-TestSet docs/ai-assistant/test-data/rag_testset_v3.json` | **61/70**（70 条含对抗 30；Recall@5=0.9839、MRR=0.9328、NDCG@5=0.9392，三通道最优；九条失败冻结为已知限制 BUG-045/046/061，DEC-069） |
+| 忠实度双轨 | `scripts/evaluate_faithfulness.ps1`（36 条 6 类，确定性断言为准 + DeepSeek judge 仅参考） | run2 **36/36 hardFail=0**（softWarn 2；10 条人工抽检清单 27.8% 待用户执行，DEC-069） |
+| 一键质量回归 | `scripts/run_quality_regression.ps1`（强制 :8082 隔离栈 + 8 个 -Skip） | run2 **6/6 PASS**（multiturn 20/20、faults 18/18、忠实度 36/36、stats smoke，DEC-069） |
+| 生产升级断言 | `node scripts/verify_prod_0105.mjs` + `node scripts/verify_prod_0111.mjs`（凭证 backend/.run/，git 忽略） | **21/21 + 10/10**（DEC-070，0.11.1，V010 采集链路生产生效） |
 | 并发压测 | `scripts/loadtest/run_loadtest.ps1`（k6，开发机 8081） | 见 `docs/testing/regression-2026-12-06-rag-optimization.md` §7（实测数据） |
 | 基础问答集成 | `scripts/verify_ai_chat.ps1`（后端需配 LLM_API_KEY；未配则走降级分支） | 34/34 |
 | 阶段五 Agent 集成 | `scripts/verify_agent.ps1`（白名单/筛查/草稿确认写入/越权/紧急/审计/SSE） | **48/48** |
-| 阶段六前端测试 | `npx vitest run`（frontend/） | **48/48**（2026-12-05 基线）；`npm run build` 通过 |
+| 阶段六前端测试 | `npx vitest run`（frontend/） | **82/82**（2026-12-10，DEC-069 管理端统计卡片 +3）；`npm run build` 通过 |
 
 测试数据清理约定：`TEST-*` 前缀数据用完即清；`ai_conversation*` 测试行清理后再交付。
 
 ## 12. 已知限制与风险（阶段七需注意）
 
-1. 本机 Embedding 为词面哈希兜底，语义召回弱；工具五的结果质量以 BM25+实体约束为主。
+1. 语义 Embedding 已接入（SiliconFlow BAAI/bge-m3 1024 维，DEC-061，阈值 0.46+DrugEntityGuard）；IDE 8080 未注入 AI_EMBEDDING_* env 时仍降级本地哈希，对比检索质量前须先注入。
 2. 历史上下文按字符截断（8 轮 × 400 字），非 token 计量。
 3. SSE 流式行级空闲超时依赖总超时兜底；前端流式已接入（阶段六），断线采用手动重试而非自动重连。
-4. 模型输出无引用编号强校验与幻觉评测（阶段七）。
-5. 阶段一~六未收到人工审核/验收结论，验收后一并推进后续阶段。
+4. 生成侧忠实度双轨评测已补（DEC-069，36 条 hardFail=0）；10 条人工抽检清单（27.8%）待用户执行；引用编号强校验仍未做。
+5. 阶段七/八已验收（169/169、P0=0，DEC-033；部署初版 16/16，DEC-034，最新 DEC-070 升级 21/21+10/10）；阶段一~六的人工审核结论未单独出具，以阶段七全链路验收为准。
 6. ~~知识库 70 条规则中仅 3 条 APPROVED~~（2026-12-05 DEC-044 起 APPROVED **78** / PENDING 10；PENDING 不进风险判定）。
-7. RAG 检索仍为本地哈希向量（LOCAL_HASH）；语义 Embedding 一键脚本 `scripts/enable_semantic_embedding.ps1` 已备好，**待 Embedding Key** 启用后须重测 v1/v2。
-8. v2 测试集暴露两类检索精度缺口（BUG-045 库外药名误召回 / BUG-046 单字过敏原与口语症状召回弱），根治依赖语义 Embedding；Agent 层药品事实证据唯一 + 规则引擎权威不受影响。
+7. 语义 Embedding 已启用（DEC-061，生产+隔离栈）；0.46 为 120 文档库经验值，扩库需重扫阈值；远程嵌入 P95、查询降级与口语排序限制见 `AI_RAG_DESIGN.md` §15。
+8. BUG-045 **部分解决**（B2 守卫拦截多数库外药名，Guard 词缀缺口 V3-44..48 仍误召回）；BUG-046 V2-23 桃子 OAS 专题缺失留 E1；新增 BUG-061 剂型子串陷阱（DEC-069）待处理；Agent 层药品事实证据唯一 + 规则引擎权威不受影响。
 9. 扫描 PDF OCR 分支已实现（默认关闭，`RAG_OCR_ENABLED`），真实 PaddleOCR 引擎待 Python 3.10–3.12 环境验证；OCR 产物人工审核不放松。
 
 ## 13. 接手检查清单（阶段七开工前）

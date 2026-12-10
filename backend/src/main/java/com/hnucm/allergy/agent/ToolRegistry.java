@@ -49,7 +49,44 @@ public class ToolRegistry {
                 && !tool.permission().equals(context.user().roleCode())) {
             throw new BizException(ErrorCode.FORBIDDEN, "无权调用工具：" + name);
         }
+        validateParams(tool, request);
         return tool.execute(request, context);
+    }
+
+    /** 阶段二：统一参数校验（必填/类型/长度/枚举），在权限校验之后、execute 之前。 */
+    private void validateParams(AgentTool tool, ToolRequest request) {
+        for (ToolParamSpec spec : tool.paramSchema()) {
+            if (spec.type() == ToolParamSpec.ParamType.LONG) {
+                Object raw = request.args().get(spec.name());
+                if (raw == null) {
+                    if (spec.required()) {
+                        throw new BizException(ErrorCode.VALIDATION, "缺少必填参数：" + spec.name());
+                    }
+                    continue;
+                }
+                if (request.longValue(spec.name()) == null) {
+                    throw new BizException(ErrorCode.VALIDATION,
+                            "工具参数类型错误：" + spec.name() + " 需要整数");
+                }
+                continue;
+            }
+            String value = request.string(spec.name());
+            if (value == null || value.isBlank()) {
+                if (spec.required()) {
+                    throw new BizException(ErrorCode.VALIDATION, "缺少必填参数：" + spec.name());
+                }
+                continue;
+            }
+            if (spec.maxLength() != null && value.length() > spec.maxLength()) {
+                throw new BizException(ErrorCode.VALIDATION,
+                        "工具参数超长：" + spec.name() + " 最长 " + spec.maxLength() + " 字符");
+            }
+            if (spec.allowedValues() != null && !spec.allowedValues().isEmpty()
+                    && !spec.allowedValues().contains(value)) {
+                throw new BizException(ErrorCode.VALIDATION,
+                        "工具参数取值不在允许范围：" + spec.name());
+            }
+        }
     }
 
     public record ToolInfo(String name, String description, String permission) {

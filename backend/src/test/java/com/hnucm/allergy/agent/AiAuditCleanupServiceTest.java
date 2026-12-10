@@ -4,8 +4,10 @@ import com.baomidou.mybatisplus.core.MybatisConfiguration;
 import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
 import com.hnucm.allergy.conversation.AiConversation;
 import com.hnucm.allergy.conversation.AiConversationMessage;
+import com.hnucm.allergy.llm.AiLlmUsage;
 import com.hnucm.allergy.mapper.AiConversationMapper;
 import com.hnucm.allergy.mapper.AiConversationMessageMapper;
+import com.hnucm.allergy.mapper.AiLlmUsageMapper;
 import com.hnucm.allergy.mapper.AiToolCallLogMapper;
 import org.apache.ibatis.builder.MapperBuilderAssistant;
 import org.junit.jupiter.api.BeforeAll;
@@ -26,6 +28,7 @@ class AiAuditCleanupServiceTest {
     @Mock(lenient = true) private AiConversationMapper conversationMapper;
     @Mock(lenient = true) private AiConversationMessageMapper messageMapper;
     @Mock(lenient = true) private AiToolCallLogMapper toolCallLogMapper;
+    @Mock(lenient = true) private AiLlmUsageMapper llmUsageMapper;
 
     @BeforeAll
     static void initTableInfo() {
@@ -34,18 +37,20 @@ class AiAuditCleanupServiceTest {
         TableInfoHelper.initTableInfo(assistant, AiConversation.class);
         TableInfoHelper.initTableInfo(assistant, AiConversationMessage.class);
         TableInfoHelper.initTableInfo(assistant, AiToolCallLog.class);
+        TableInfoHelper.initTableInfo(assistant, AiLlmUsage.class);
     }
 
     private AiAuditCleanupService service(int retentionDays, boolean enabled) {
-        return new AiAuditCleanupService(conversationMapper, messageMapper, toolCallLogMapper,
+        return new AiAuditCleanupService(conversationMapper, messageMapper, toolCallLogMapper, llmUsageMapper,
                 retentionDays, enabled);
     }
 
     @Test
-    void cleanupDeletesExpiredRowsAcrossThreeTables() {
+    void cleanupDeletesExpiredRowsAcrossFourTables() {
         when(toolCallLogMapper.delete(any())).thenReturn(7);
         when(messageMapper.delete(any())).thenReturn(12);
         when(conversationMapper.delete(any())).thenReturn(3);
+        when(llmUsageMapper.delete(any())).thenReturn(9);
 
         AiAuditCleanupService.CleanupResult result = service(90, true).cleanup(90);
 
@@ -53,10 +58,12 @@ class AiAuditCleanupServiceTest {
         assertThat(result.toolLogs()).isEqualTo(7);
         assertThat(result.messages()).isEqualTo(12);
         assertThat(result.conversations()).isEqualTo(3);
+        assertThat(result.usageRows()).isEqualTo(9);
         assertThat(result.cutoff()).isBefore(java.time.LocalDateTime.now());
         verify(toolCallLogMapper).delete(any());
         verify(messageMapper).delete(any());
         verify(conversationMapper).delete(any());
+        verify(llmUsageMapper).delete(any());
     }
 
     @Test
@@ -77,6 +84,7 @@ class AiAuditCleanupServiceTest {
         verify(toolCallLogMapper, never()).delete(any());
         verify(messageMapper, never()).delete(any());
         verify(conversationMapper, never()).delete(any());
+        verify(llmUsageMapper, never()).delete(any());
     }
 
     @Test
@@ -85,5 +93,6 @@ class AiAuditCleanupServiceTest {
         verify(toolCallLogMapper).delete(any());
         verify(messageMapper).delete(any());
         verify(conversationMapper).delete(any());
+        verify(llmUsageMapper).delete(any());
     }
 }

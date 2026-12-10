@@ -13,6 +13,7 @@ import com.hnucm.allergy.knowledge.DrugIngredient;
 import com.hnucm.allergy.knowledge.Ingredient;
 import com.hnucm.allergy.knowledge.IngredientAllergen;
 import com.hnucm.allergy.knowledge.KnowledgeSource;
+import com.hnucm.allergy.llm.LlmUsageContext;
 import com.hnucm.allergy.mapper.AllergenMapper;
 import com.hnucm.allergy.mapper.DrugAliasMapper;
 import com.hnucm.allergy.mapper.DrugIngredientMapper;
@@ -121,10 +122,13 @@ public class AssistantService {
         boolean fallback = false;
         String answer = null;
         if (modelConfigured) {
+            LlmUsageContext.set(userId, null, "ASSISTANT");
             try {
                 answer = llmClient.chat(SYSTEM_PROMPT, history, buildUserPrompt(question, knowledge));
             } catch (Exception ex) {
                 fallback = true;
+            } finally {
+                LlmUsageContext.clear();
             }
         }
         if (answer == null || answer.isBlank()) {

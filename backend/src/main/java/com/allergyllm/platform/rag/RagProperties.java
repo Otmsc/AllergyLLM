@@ -42,6 +42,9 @@ public class RagProperties {
         private double bm25Weight = 1.2;
         private double vectorWeight = 1.0;
         private int rrfK = 60;
+        /** DEC-069 消融评测开关：关闭后跳过对应检索通道（生产默认双开）。 */
+        private boolean bm25Enabled = true;
+        private boolean vectorEnabled = true;
         /** 融合分低于最高分的该比例时视为低质量结果（有精确实体命中的结果豁免）。 */
         private double minRelativeScore = 0.25;
         private double highThreshold = 0.55;

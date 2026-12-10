@@ -3,11 +3,13 @@ package com.hnucm.allergy.agent.tool;
 import com.hnucm.allergy.agent.AgentSupport;
 import com.hnucm.allergy.agent.AgentTool;
 import com.hnucm.allergy.agent.PendingWriteService;
+import com.hnucm.allergy.agent.ToolParamSpec;
 import com.hnucm.allergy.agent.ToolRequest;
 import com.hnucm.allergy.agent.ToolResult;
 import com.hnucm.allergy.profile.dto.ProfileView;
 import org.springframework.stereotype.Component;
 
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -35,6 +37,20 @@ public class ReactionDraftTool implements AgentTool {
     @Override
     public String description() {
         return "将用户描述的过敏反应整理为结构化待确认记录（需用户明确确认后才写入）";
+    }
+
+    @Override
+    public List<ToolParamSpec> paramSchema() {
+        return List.of(
+                ToolParamSpec.optionalLong("profileId"),
+                ToolParamSpec.optionalLong("medicationId"),
+                ToolParamSpec.optionalString("drugName", 100),
+                ToolParamSpec.optionalString("occurredAt", 40),
+                ToolParamSpec.requiredString("symptomDesc", 500),
+                ToolParamSpec.optionalEnum("severityCode", 20, "LOW", "MEDIUM", "HIGH", "UNKNOWN"),
+                ToolParamSpec.optionalString("outcomeDesc", 500),
+                ToolParamSpec.optionalEnum("reportSource", 30, "SELF_REPORTED", "CLINICAL_RECORD", "OTHER"),
+                ToolParamSpec.optionalString("note", 500));
     }
 
     @Override

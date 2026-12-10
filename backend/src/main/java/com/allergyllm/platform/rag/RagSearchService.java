@@ -58,6 +58,11 @@ public class RagSearchService {
         if (includeUnreviewed && !"ADMIN".equals(user.roleCode())) {
             throw new BizException(ErrorCode.FORBIDDEN, "仅管理员可检索未审核文档或关系");
         }
+        boolean bm25Enabled = properties.getFusion().isBm25Enabled();
+        boolean vectorEnabled = properties.getFusion().isVectorEnabled();
+        if (!bm25Enabled && !vectorEnabled) {
+            throw new BizException(ErrorCode.VALIDATION, "BM25 与向量检索通道不能同时关闭");
+        }
         int topK = request.topK() == null ? properties.getDefaultTopK()
                 : Math.min(Math.max(request.topK(), 1), properties.getMaxTopK());
         int candidateK = Math.min(Math.max(topK * 5, 20), properties.getMaxCandidates());
@@ -66,12 +71,17 @@ public class RagSearchService {
 
         QueryUnderstandingService.QueryUnderstanding query =
                 queryUnderstandingService.understand(request.query());
-        EmbeddingResult queryEmbedding = embeddingService.embedQuery(query.rewritten());
+        // DEC-069 消融评测：向量通道关闭时不发起 Embedding 调用，占位结果标记 DISABLED
+        EmbeddingResult queryEmbedding = vectorEnabled
+                ? embeddingService.embedQuery(query.rewritten())
+                : new EmbeddingResult(new float[0], "disabled", "disabled", 0, "DISABLED", false);
         double vectorMinScore = resolveVectorMinScore(request.minVectorScore(), queryEmbedding);
 
-        List<RetrievalHit> bm25Hits = bm25Retriever.retrieve(query, candidateK, filter);
-        List<RetrievalHit> vectorHits = vectorRetriever.retrieve(queryEmbedding, query.entities(),
-                candidateK, filter, vectorMinScore);
+        List<RetrievalHit> bm25Hits = bm25Enabled
+                ? bm25Retriever.retrieve(query, candidateK, filter) : List.of();
+        List<RetrievalHit> vectorHits = vectorEnabled
+                ? vectorRetriever.retrieve(queryEmbedding, query.entities(), candidateK, filter, vectorMinScore)
+                : List.of();
         List<FusedHit> fused = fusionService.fuse(bm25Hits, vectorHits, topK,
                 !query.entities().isEmpty());
         List<RagViews.DocumentHit> documents = fused.stream().map(this::toDocumentHit).toList();
@@ -98,7 +108,9 @@ public class RagSearchService {
                 queryEmbedding.model(), queryEmbedding.version(), queryEmbedding.dimension(),
                 queryEmbedding.fallback(), properties.getFusion().getBm25Weight(),
                 properties.getFusion().getVectorWeight(), properties.getFusion().getRrfK(),
-                vectorMinScore, "MySQL ai_rag_chunk.embedding_json（余弦相似度）");
+                vectorMinScore, vectorEnabled
+                        ? "MySQL ai_rag_chunk.embedding_json（余弦相似度）"
+                        : "DISABLED（向量通道已关闭）");
 
         List<RagViews.EvidenceItem> evidence = mergeEvidence(documents, relations);
         return new RagViews.RagSearchResponse(request.query(), query.rewritten(), documents,
@@ -213,19 +225,34 @@ public class RagSearchService {
 
     private String reason(List<RagViews.DocumentHit> documents, List<RagViews.RelationItem> relations,
                           double topScore, boolean insufficient, EmbeddingResult embedding) {
+        String ablation = ablationSuffix();
         if (insufficient) {
-            return "未检索到足够的已审核证据，不能据此判断用药安全；未命中不等于安全。";
+            return "未检索到足够的已审核证据，不能据此判断用药安全；未命中不等于安全。" + ablation;
         }
         long formalRelations = relations.stream().filter(RagViews.RelationItem::formal).count();
         String base = "命中 " + documents.size() + " 篇已审核文档、" + formalRelations
                 + " 条已审核图谱关系；最高相关度 " + String.format("%.3f", topScore) + "。";
+        if ("DISABLED".equals(embedding.provider())) {
+            return base + ablation;
+        }
         if (embedding.fallback()) {
             return base + " 远程 Embedding 不可用，本次使用本地哈希向量降级，语义召回可能受限。";
         }
         if ("LOCAL_HASH".equals(embedding.provider())) {
             return base + " 当前未配置远程 Embedding，使用本地哈希向量，仅支持词面相近召回。";
         }
-        return base;
+        return base + ablation;
+    }
+
+    private String ablationSuffix() {
+        StringBuilder suffix = new StringBuilder();
+        if (!properties.getFusion().isBm25Enabled()) {
+            suffix.append(" 本次为消融评测：BM25 通道已关闭。");
+        }
+        if (!properties.getFusion().isVectorEnabled()) {
+            suffix.append(" 本次为消融评测：向量通道已关闭。");
+        }
+        return suffix.toString();
     }
 
     private double round(double value) {

@@ -11,6 +11,9 @@ spring:
     username: ${DB_USERNAME:root}
     password: ${DB_PASSWORD:}
     driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      # DEC-069 T3：断库时快速失败（Hikari 默认 30s 会拖挂 health 与对话请求），5s 内干净报错
+      connection-timeout: ${DB_CONNECTION_TIMEOUT_MS:5000}
   jackson:
     time-zone: Asia/Shanghai
     default-property-inclusion: non_null
@@ -48,6 +51,9 @@ app:
     temperature: 0.3
     max-tokens: ${LLM_MAX_TOKENS:1024}
     stream-read-timeout-ms: ${LLM_STREAM_READ_TIMEOUT_MS:30000}
+    # DEC-069 成本估算单价（元/百万 token）：仅用于管理端估算展示，非账单实扣
+    price-prompt-per-m: ${LLM_PRICE_PROMPT_PER_M:2.0}
+    price-completion-per-m: ${LLM_PRICE_COMPLETION_PER_M:3.0}
   agent:
     # 单 Agent 调度安全限制：单次请求最大工具调用次数与单工具超时
     max-tool-calls: ${AGENT_MAX_TOOL_CALLS:5}
@@ -95,6 +101,9 @@ app:
     fusion:
       bm25-weight: ${RAG_BM25_WEIGHT:1.2}
       vector-weight: ${RAG_VECTOR_WEIGHT:1.0}
+      # DEC-069 消融评测开关（生产默认双开；仅评测时通过环境变量关闭单通道）
+      bm25-enabled: ${RAG_BM25_ENABLED:true}
+      vector-enabled: ${RAG_VECTOR_ENABLED:true}
       rrf-k: 60
       min-relative-score: ${RAG_MIN_RELATIVE_SCORE:0.20}
       high-threshold: ${RAG_HIGH_THRESHOLD:0.55}

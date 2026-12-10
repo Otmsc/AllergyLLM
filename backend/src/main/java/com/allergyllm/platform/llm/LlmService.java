@@ -2,9 +2,12 @@ package com.hnucm.allergy.llm;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.concurrent.atomic.AtomicLong;
+import java.util.concurrent.atomic.AtomicReference;
 
 /**
  * 大模型服务门面：统一入口 + 非流式重试（网络/5xx 可重试，401/参数错误不重试）。
@@ -17,10 +20,17 @@ public class LlmService {
 
     private final LlmProvider provider;
     private final LlmProperties properties;
+    private final LlmUsageRecorder usageRecorder;
 
     public LlmService(LlmProvider provider, LlmProperties properties) {
+        this(provider, properties, LlmUsageRecorder.disabled());
+    }
+
+    @Autowired
+    public LlmService(LlmProvider provider, LlmProperties properties, LlmUsageRecorder usageRecorder) {
         this.provider = provider;
         this.properties = properties;
+        this.usageRecorder = usageRecorder;
     }
 
     public boolean available() {
@@ -43,7 +53,12 @@ public class LlmService {
         int attempts = 1 + Math.max(0, properties.getMaxRetries());
         for (int attempt = 1; attempt <= attempts; attempt++) {
             try {
-                return provider.chat(messages);
+                long start = System.nanoTime();
+                LlmReply reply = provider.chat(messages);
+                usageRecorder.record(LlmUsageContext.capture(), provider.name(),
+                        reply.model() == null ? provider.model() : reply.model(),
+                        reply.usage(), null, elapsedMs(start));
+                return reply;
             } catch (LlmException ex) {
                 last = ex;
                 boolean retryable = isRetryable(ex) && attempt < attempts;
@@ -64,7 +79,45 @@ public class LlmService {
             sink.onError(new LlmException("NOT_CONFIGURED", "未配置 LLM API Key"));
             return StreamHandle.none();
         }
-        return provider.stream(messages, sink);
+        // DEC-069：在调用线程捕获用量上下文；llm-stream 回调线程读不到 ThreadLocal
+        LlmUsageContext.Context context = LlmUsageContext.capture();
+        long start = System.nanoTime();
+        AtomicLong firstDeltaAt = new AtomicLong(-1);
+        AtomicReference<LlmUsage> usageRef = new AtomicReference<>();
+        LlmProvider.StreamSink recorded = new LlmProvider.StreamSink() {
+            @Override
+            public void onDelta(String text) {
+                firstDeltaAt.compareAndSet(-1, System.nanoTime());
+                sink.onDelta(text);
+            }
+
+            @Override
+            public void onFinish(String finishReason) {
+                try {
+                    long first = firstDeltaAt.get();
+                    usageRecorder.record(context, provider.name(), provider.model(), usageRef.get(),
+                            first < 0 ? null : (first - start) / 1_000_000, elapsedMs(start));
+                } finally {
+                    sink.onFinish(finishReason);
+                }
+            }
+
+            @Override
+            public void onError(LlmException exception) {
+                sink.onError(exception);
+            }
+
+            @Override
+            public void onUsage(LlmUsage usage) {
+                usageRef.set(usage);
+                sink.onUsage(usage);
+            }
+        };
+        return provider.stream(messages, recorded);
+    }
+
+    private long elapsedMs(long startNanos) {
+        return (System.nanoTime() - startNanos) / 1_000_000;
     }
 
     private boolean isRetryable(LlmException ex) {

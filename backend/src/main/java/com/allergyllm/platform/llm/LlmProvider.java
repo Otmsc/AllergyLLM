@@ -35,5 +35,9 @@ public interface LlmProvider {
         void onFinish(String finishReason);
 
         void onError(LlmException exception);
+
+        /** 流式 usage chunk 回调（DEC-069）；不支持的提供方可不回调。 */
+        default void onUsage(LlmUsage usage) {
+        }
     }
 }

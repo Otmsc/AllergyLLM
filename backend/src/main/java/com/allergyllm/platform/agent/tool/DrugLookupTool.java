@@ -2,6 +2,7 @@ package com.hnucm.allergy.agent.tool;
 
 import com.hnucm.allergy.agent.AgentSupport;
 import com.hnucm.allergy.agent.AgentTool;
+import com.hnucm.allergy.agent.ToolParamSpec;
 import com.hnucm.allergy.agent.ToolRequest;
 import com.hnucm.allergy.agent.ToolResult;
 import com.hnucm.allergy.kg.KnowledgeQueryService;
@@ -39,6 +40,14 @@ public class DrugLookupTool implements AgentTool {
     @Override
     public String description() {
         return "查询药品基本信息、通用名/商品名、成分、说明书与数据来源";
+    }
+
+    @Override
+    public List<ToolParamSpec> paramSchema() {
+        return List.of(
+                ToolParamSpec.optionalLong("drugId"),
+                ToolParamSpec.optionalString("drugName", 100),
+                ToolParamSpec.optionalString("question", 500));
     }
 
     @Override

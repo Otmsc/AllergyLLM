@@ -738,4 +738,177 @@ class AgentOrchestratorTest {
         assertThat(reply.answerSource()).isEqualTo("RULE_ENGINE");
         verify(webSearchService, never()).search(any(), any(), anyString());
     }
+
+    // ------------------------------------------------------------------ DEC-069 阶段二：门禁补全 + 多轮上下文承接
+
+    @Test
+    void unknownAntiviralUsagePassesGateToKnowledgeSearch() {
+        // F-07：库外抗病毒药 + 用法用量，不得被话题门禁拒答，应走检索并如实说未查询到
+        String question = "奥司他韦胶囊的用法用量";
+        insufficientKnowledge(question);
+
+        AgentViews.AgentReplyView reply = orchestrator.chat(user, request(question, null, null, null));
+
+        assertThat(reply.toolCalls()).extracting(AgentViews.ToolCallView::toolName)
+                .containsExactly(KnowledgeSearchTool.NAME);
+        assertThat(reply.insufficientEvidence()).isTrue();
+        assertThat(reply.answer()).contains("未查询到");
+        assertThat(reply.answerSource()).isEqualTo("LOCAL_TEMPLATE");
+        verify(webSearchService, never()).search(any(), any(), anyString());
+    }
+
+    @Test
+    void unknownGlp1UsagePassesGateToKnowledgeSearch() {
+        // F-08：司美格鲁肽未收录，鲁肽后缀放行门禁但不得进入通用知识模式
+        String question = "司美格鲁肽怎么用";
+        insufficientKnowledge(question);
+
+        AgentViews.AgentReplyView reply = orchestrator.chat(user, request(question, null, null, null));
+
+        assertThat(reply.toolCalls()).extracting(AgentViews.ToolCallView::toolName)
+                .containsExactly(KnowledgeSearchTool.NAME);
+        assertThat(reply.insufficientEvidence()).isTrue();
+        assertThat(reply.answer()).contains("未查询到");
+        verify(webSearchService, never()).search(any(), any(), anyString());
+    }
+
+    @Test
+    void unknownAntiviralIndicationPassesGateToKnowledgeSearch() {
+        // F-12：玛巴洛沙韦片 + 适应症提问，沙韦后缀/用法词放行门禁
+        String question = "玛巴洛沙韦片能治流感吗";
+        insufficientKnowledge(question);
+
+        AgentViews.AgentReplyView reply = orchestrator.chat(user, request(question, null, null, null));
+
+        assertThat(reply.toolCalls()).extracting(AgentViews.ToolCallView::toolName)
+                .containsExactly(KnowledgeSearchTool.NAME);
+        assertThat(reply.insufficientEvidence()).isTrue();
+        assertThat(reply.answer()).contains("未查询到");
+        verify(webSearchService, never()).search(any(), any(), anyString());
+    }
+
+    @Test
+    void offTopicStillDeclinedAfterGateExpansion() {
+        // 门禁扩展不得误伤非医疗话题（F-09/10/11 回归守卫）
+        for (String question : List.of("今天股市行情怎么样", "帮我写一首关于春天的诗",
+                "Python怎么读取Excel文件")) {
+            AgentViews.AgentReplyView reply =
+                    orchestrator.chat(user, request(question, null, null, null));
+            assertThat(reply.answer()).contains("服务范围");
+            assertThat(reply.toolCalls()).isEmpty();
+        }
+        verify(llmService, never()).chat(anyList());
+        verify(webSearchService, never()).search(any(), any(), anyString());
+    }
+
+    @Test
+    void pronounIngredientFollowUpResolvesContextDrug() {
+        // T2：「那它的成分呢」承接上一轮药品，走 DRUG_LOOKUP + INGREDIENT_LOOKUP
+        String first = "阿莫西林胶囊是治什么的";
+        drugEntity(first);
+        when(conversationService.contextTurns(1L)).thenReturn(List.of(
+                LlmTurn.user(first), LlmTurn.assistant("阿莫西林胶囊用于敏感菌所致的感染。")));
+        String question = "那它的成分呢";
+        when(entityRecognizer.recognize(question)).thenReturn(List.of());
+        when(toolRegistry.call(eq(DrugLookupTool.NAME), any(), any())).thenReturn(ToolResult.ok(
+                DrugLookupTool.NAME, Map.of("drugId", 1L, "genericName", "阿莫西林胶囊")));
+        when(toolRegistry.call(eq(IngredientLookupTool.NAME), any(), any())).thenReturn(ToolResult.ok(
+                IngredientLookupTool.NAME, Map.of("drugId", 1L, "drugName", "阿莫西林胶囊",
+                        "ingredients", List.of())));
+
+        AgentViews.AgentReplyView reply = orchestrator.chat(user, request(question, 1L, null, null));
+
+        assertThat(reply.toolCalls()).extracting(AgentViews.ToolCallView::toolName)
+                .containsExactly(DrugLookupTool.NAME, IngredientLookupTool.NAME);
+        assertThat(reply.answer()).contains("阿莫西林");
+    }
+
+    @Test
+    void pronounFollowUpInNewConversationDoesNotResolveContext() {
+        // 跨会话隔离：新会话（conv=null）不得承接旧会话药品
+        String question = "那它的成分呢";
+        insufficientKnowledge(question);
+
+        AgentViews.AgentReplyView reply = orchestrator.chat(user, request(question, null, null, null));
+
+        assertThat(reply.toolCalls()).extracting(AgentViews.ToolCallView::toolName)
+                .containsExactly(KnowledgeSearchTool.NAME);
+        assertThat(reply.answer()).doesNotContain("阿莫西林");
+        verify(entityRecognizer, never()).recognize("阿莫西林胶囊是治什么的");
+    }
+
+    @Test
+    void selfAllergyAbilityResolvesContextDrugForScreening() {
+        // T3：「我青霉素过敏能用吗」零指代，承接上下文药品完成规则引擎筛查
+        String first = "阿莫西林胶囊是治什么的";
+        drugEntity(first);
+        when(conversationService.contextTurns(1L)).thenReturn(List.of(
+                LlmTurn.user(first), LlmTurn.assistant("阿莫西林胶囊用于敏感菌所致的感染。")));
+        String question = "我青霉素过敏能用吗";
+        when(entityRecognizer.recognize(question)).thenReturn(List.of());
+        when(toolRegistry.call(eq(RiskScreeningTool.NAME), any(), any()))
+                .thenReturn(ToolResult.ok(RiskScreeningTool.NAME, riskData()));
+
+        AgentViews.AgentReplyView reply = orchestrator.chat(user, request(question, 1L, 7L, null));
+
+        assertThat(reply.toolCalls()).extracting(AgentViews.ToolCallView::toolName)
+                .containsExactly(RiskScreeningTool.NAME);
+        assertThat(reply.riskResult().riskLevel()).isEqualTo("HIGH");
+        assertThat(reply.riskResult().matchStatus()).isEqualTo("MATCHED");
+        assertThat(reply.answer()).contains("风险判定以规则引擎结果为准：HIGH / MATCHED。");
+    }
+
+    @Test
+    void selfAllergyWithFoodTargetIsNotHijackedToScreening() {
+        // 窄口径守卫：「我青霉素过敏，海鲜能吃吗」问的是食物，不得劫持为药品筛查
+        String first = "阿莫西林胶囊是治什么的";
+        drugEntity(first);
+        when(conversationService.contextTurns(1L)).thenReturn(List.of(
+                LlmTurn.user(first), LlmTurn.assistant("阿莫西林胶囊用于敏感菌所致的感染。")));
+        String question = "我青霉素过敏，海鲜能吃吗";
+        when(entityRecognizer.recognize(question)).thenReturn(List.of());
+
+        AgentViews.AgentReplyView reply = orchestrator.chat(user, request(question, 1L, 7L, null));
+
+        verify(toolRegistry, never()).call(eq(RiskScreeningTool.NAME), any(), any());
+        assertThat(reply.needClarification()).isTrue();
+    }
+
+    @Test
+    void bareDrugNameAfterClarificationCompletesScreening() {
+        // c2：上一轮追问药名后，本轮裸药名应恢复为风险筛查而非普通药品查询
+        when(entityRecognizer.recognize("我吃药有风险吗")).thenReturn(List.of());
+        AgentViews.AgentReplyView first =
+                orchestrator.chat(user, request("我吃药有风险吗", null, null, null));
+        assertThat(first.needClarification()).isTrue();
+        when(conversationService.contextTurns(1L)).thenReturn(List.of(
+                LlmTurn.user("我吃药有风险吗"), LlmTurn.assistant(first.answer())));
+        drugEntity("阿莫西林胶囊");
+        when(toolRegistry.call(eq(RiskScreeningTool.NAME), any(), any()))
+                .thenReturn(ToolResult.ok(RiskScreeningTool.NAME, riskData()));
+
+        AgentViews.AgentReplyView second =
+                orchestrator.chat(user, request("阿莫西林胶囊", 1L, 7L, null));
+
+        assertThat(second.toolCalls()).extracting(AgentViews.ToolCallView::toolName)
+                .containsExactly(RiskScreeningTool.NAME);
+        assertThat(second.riskResult().riskLevel()).isEqualTo("HIGH");
+    }
+
+    @Test
+    void bareDrugNameWithoutClarificationStaysDrugLookup() {
+        // 无追问上下文时裸药名仍走普通药品查询，不误触发筛查
+        drugEntity("阿莫西林胶囊");
+        when(conversationService.contextTurns(1L)).thenReturn(List.of(
+                LlmTurn.user("常见过敏原有哪些"), LlmTurn.assistant("常见过敏原包括尘螨、花粉等。")));
+        when(toolRegistry.call(eq(DrugLookupTool.NAME), any(), any())).thenReturn(ToolResult.ok(
+                DrugLookupTool.NAME, Map.of("drugId", 1L, "genericName", "阿莫西林胶囊")));
+
+        AgentViews.AgentReplyView reply =
+                orchestrator.chat(user, request("阿莫西林胶囊", 1L, null, null));
+
+        assertThat(reply.toolCalls()).extracting(AgentViews.ToolCallView::toolName)
+                .containsExactly(DrugLookupTool.NAME);
+        verify(toolRegistry, never()).call(eq(RiskScreeningTool.NAME), any(), any());
+    }
 }

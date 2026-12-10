@@ -2,6 +2,7 @@ package com.hnucm.allergy.agent.tool;
 
 import com.hnucm.allergy.agent.AgentSupport;
 import com.hnucm.allergy.agent.AgentTool;
+import com.hnucm.allergy.agent.ToolParamSpec;
 import com.hnucm.allergy.agent.ToolRequest;
 import com.hnucm.allergy.agent.ToolResult;
 import com.hnucm.allergy.profile.ProfileService;
@@ -38,6 +39,11 @@ public class ProfileAllergyTool implements AgentTool {
     @Override
     public String description() {
         return "查询当前登录用户本人可访问档案的过敏原、过敏反应记录与已确认过敏史";
+    }
+
+    @Override
+    public List<ToolParamSpec> paramSchema() {
+        return List.of(ToolParamSpec.optionalLong("profileId"));
     }
 
     @Override

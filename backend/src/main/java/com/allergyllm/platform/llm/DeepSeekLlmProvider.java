@@ -75,7 +75,7 @@ public class DeepSeekLlmProvider implements LlmProvider {
         }
         String finishReason = choice.path("finish_reason").asText(null);
         String model = root.path("model").asText(properties.getModel());
-        return new LlmReply(content.trim(), finishReason, model);
+        return new LlmReply(content.trim(), finishReason, model, parseUsage(root));
     }
 
     @Override
@@ -144,6 +144,13 @@ public class DeepSeekLlmProvider implements LlmProvider {
                 } catch (java.io.IOException ex) {
                     missedDeltas++;
                     continue;
+                }
+                // DEC-069：末帧 usage chunk（choices 为空）单独回调，不计入内容增量
+                if (root.path("usage").isObject()) {
+                    LlmUsage usage = parseUsage(root);
+                    if (usage != null) {
+                        sink.onUsage(usage);
+                    }
                 }
                 JsonNode choice = root.path("choices").path(0);
                 String delta = choice.path("delta").path("content").asText(null);
@@ -245,8 +252,26 @@ public class DeepSeekLlmProvider implements LlmProvider {
             body.put("max_tokens", properties.getMaxTokens());
         }
         body.put("stream", stream);
+        if (stream) {
+            // DEC-069：要求流式接口在末帧返回 usage，用于 token 统计
+            body.put("stream_options", Map.of("include_usage", true));
+        }
         body.put("messages", list);
         return body;
+    }
+
+    private LlmUsage parseUsage(JsonNode root) {
+        JsonNode usage = root.path("usage");
+        if (!usage.isObject()) {
+            return null;
+        }
+        Integer prompt = usage.hasNonNull("prompt_tokens") ? usage.get("prompt_tokens").asInt() : null;
+        Integer completion = usage.hasNonNull("completion_tokens") ? usage.get("completion_tokens").asInt() : null;
+        Integer total = usage.hasNonNull("total_tokens") ? usage.get("total_tokens").asInt() : null;
+        if (prompt == null && completion == null && total == null) {
+            return null;
+        }
+        return new LlmUsage(prompt, completion, total);
     }
 
     private HttpClient httpClient(int connectTimeoutMs) {

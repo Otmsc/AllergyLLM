@@ -19,11 +19,14 @@ public class AdminConversationController {
 
     private final AdminConversationService conversationService;
     private final AiAuditCleanupService cleanupService;
+    private final AiStatsService statsService;
 
     public AdminConversationController(AdminConversationService conversationService,
-                                       AiAuditCleanupService cleanupService) {
+                                       AiAuditCleanupService cleanupService,
+                                       AiStatsService statsService) {
         this.conversationService = conversationService;
         this.cleanupService = cleanupService;
+        this.statsService = statsService;
     }
 
     @Operation(summary = "AI 会话审计分页（仅管理员，可按用户名过滤）")
@@ -51,6 +54,12 @@ public class AdminConversationController {
             @RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "50") int size) {
         return ApiResponse.ok(conversationService.tools(conversationId, page, size));
+    }
+
+    @Operation(summary = "AI 质量统计（工具成功率/完成率/LLM 延迟与成本估算，仅管理员）")
+    @GetMapping("/stats")
+    public ApiResponse<AiStatsService.StatsView> stats(@RequestParam(defaultValue = "7") int days) {
+        return ApiResponse.ok(statsService.stats(days));
     }
 
     @Operation(summary = "审计保留策略（保留天数/自动清理开关）")

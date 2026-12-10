@@ -3,8 +3,10 @@ package com.hnucm.allergy.agent;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.hnucm.allergy.conversation.AiConversation;
 import com.hnucm.allergy.conversation.AiConversationMessage;
+import com.hnucm.allergy.llm.AiLlmUsage;
 import com.hnucm.allergy.mapper.AiConversationMapper;
 import com.hnucm.allergy.mapper.AiConversationMessageMapper;
+import com.hnucm.allergy.mapper.AiLlmUsageMapper;
 import com.hnucm.allergy.mapper.AiToolCallLogMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -27,17 +29,20 @@ public class AiAuditCleanupService {
     private final AiConversationMapper conversationMapper;
     private final AiConversationMessageMapper messageMapper;
     private final AiToolCallLogMapper toolCallLogMapper;
+    private final AiLlmUsageMapper llmUsageMapper;
     private final int retentionDays;
     private final boolean cleanupEnabled;
 
     public AiAuditCleanupService(AiConversationMapper conversationMapper,
                                  AiConversationMessageMapper messageMapper,
                                  AiToolCallLogMapper toolCallLogMapper,
+                                 AiLlmUsageMapper llmUsageMapper,
                                  @Value("${app.audit.retention-days:90}") int retentionDays,
                                  @Value("${app.audit.cleanup-enabled:true}") boolean cleanupEnabled) {
         this.conversationMapper = conversationMapper;
         this.messageMapper = messageMapper;
         this.toolCallLogMapper = toolCallLogMapper;
+        this.llmUsageMapper = llmUsageMapper;
         this.retentionDays = Math.max(retentionDays, 1);
         this.cleanupEnabled = cleanupEnabled;
     }
@@ -49,8 +54,8 @@ public class AiAuditCleanupService {
             return;
         }
         CleanupResult result = cleanup(retentionDays);
-        log.info("AI 审计自动清理完成：会话 {} 条、消息 {} 条、工具日志 {} 条（保留 {} 天，截止 {}）",
-                result.conversations(), result.messages(), result.toolLogs(),
+        log.info("AI 审计自动清理完成：会话 {} 条、消息 {} 条、工具日志 {} 条、用量记录 {} 条（保留 {} 天，截止 {}）",
+                result.conversations(), result.messages(), result.toolLogs(), result.usageRows(),
                 result.retentionDays(), result.cutoff());
     }
 
@@ -58,13 +63,15 @@ public class AiAuditCleanupService {
     public CleanupResult cleanup(int days) {
         int effective = Math.max(days, 1);
         LocalDateTime cutoff = LocalDateTime.now().minusDays(effective);
+        int usageRows = llmUsageMapper.delete(Wrappers.<AiLlmUsage>lambdaQuery()
+                .lt(AiLlmUsage::getCreatedAt, cutoff));
         int toolLogs = toolCallLogMapper.delete(Wrappers.<AiToolCallLog>lambdaQuery()
                 .lt(AiToolCallLog::getCreatedAt, cutoff));
         int messages = messageMapper.delete(Wrappers.<AiConversationMessage>lambdaQuery()
                 .lt(AiConversationMessage::getCreatedAt, cutoff));
         int conversations = conversationMapper.delete(Wrappers.<AiConversation>lambdaQuery()
                 .lt(AiConversation::getUpdatedAt, cutoff));
-        return new CleanupResult(effective, cutoff, conversations, messages, toolLogs);
+        return new CleanupResult(effective, cutoff, conversations, messages, toolLogs, usageRows);
     }
 
     public int getRetentionDays() {
@@ -76,6 +83,6 @@ public class AiAuditCleanupService {
     }
 
     public record CleanupResult(int retentionDays, LocalDateTime cutoff,
-                                int conversations, int messages, int toolLogs) {
+                                int conversations, int messages, int toolLogs, int usageRows) {
     }
 }

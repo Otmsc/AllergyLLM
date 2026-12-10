@@ -2,6 +2,7 @@ package com.hnucm.allergy.agent.tool;
 
 import com.hnucm.allergy.agent.AgentSupport;
 import com.hnucm.allergy.agent.AgentTool;
+import com.hnucm.allergy.agent.ToolParamSpec;
 import com.hnucm.allergy.agent.ToolRequest;
 import com.hnucm.allergy.agent.ToolResult;
 import com.hnucm.allergy.kg.KnowledgeQueryService;
@@ -37,6 +38,14 @@ public class IngredientLookupTool implements AgentTool {
     @Override
     public String description() {
         return "查询药品成分列表及成分关联的已审核过敏原关系（含来源与审核状态）";
+    }
+
+    @Override
+    public List<ToolParamSpec> paramSchema() {
+        return List.of(
+                ToolParamSpec.optionalLong("drugId"),
+                ToolParamSpec.optionalString("drugName", 100),
+                ToolParamSpec.optionalString("question", 500));
     }
 
     @Override

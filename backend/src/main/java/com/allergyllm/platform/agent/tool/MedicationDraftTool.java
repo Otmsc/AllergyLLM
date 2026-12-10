@@ -3,11 +3,13 @@ package com.hnucm.allergy.agent.tool;
 import com.hnucm.allergy.agent.AgentSupport;
 import com.hnucm.allergy.agent.AgentTool;
 import com.hnucm.allergy.agent.PendingWriteService;
+import com.hnucm.allergy.agent.ToolParamSpec;
 import com.hnucm.allergy.agent.ToolRequest;
 import com.hnucm.allergy.agent.ToolResult;
 import com.hnucm.allergy.profile.dto.ProfileView;
 import org.springframework.stereotype.Component;
 
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -35,6 +37,20 @@ public class MedicationDraftTool implements AgentTool {
     @Override
     public String description() {
         return "将用户口述的用药信息整理为待确认记录（需用户明确确认后才写入）";
+    }
+
+    @Override
+    public List<ToolParamSpec> paramSchema() {
+        return List.of(
+                ToolParamSpec.optionalLong("profileId"),
+                ToolParamSpec.optionalLong("drugId"),
+                ToolParamSpec.requiredString("drugName", 100),
+                ToolParamSpec.optionalString("doseDesc", 200),
+                ToolParamSpec.optionalString("frequencyDesc", 200),
+                ToolParamSpec.optionalString("startDate", 40),
+                ToolParamSpec.optionalString("endDate", 40),
+                ToolParamSpec.optionalEnum("medicationStatus", 20, "CURRENT", "COMPLETED", "STOPPED"),
+                ToolParamSpec.optionalString("note", 500));
     }
 
     @Override

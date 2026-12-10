@@ -2,6 +2,7 @@ package com.hnucm.allergy.agent.tool;
 
 import com.hnucm.allergy.agent.AgentSupport;
 import com.hnucm.allergy.agent.AgentTool;
+import com.hnucm.allergy.agent.ToolParamSpec;
 import com.hnucm.allergy.agent.ToolRequest;
 import com.hnucm.allergy.agent.ToolResult;
 import com.hnucm.allergy.profile.dto.ProfileView;
@@ -45,6 +46,15 @@ public class RiskScreeningTool implements AgentTool {
     @Override
     public String description() {
         return "调用确定性规则引擎筛查药品与个人过敏档案的匹配风险（只读，不落库）";
+    }
+
+    @Override
+    public List<ToolParamSpec> paramSchema() {
+        return List.of(
+                ToolParamSpec.optionalLong("profileId"),
+                ToolParamSpec.optionalLong("drugId"),
+                ToolParamSpec.optionalString("drugName", 100),
+                ToolParamSpec.optionalString("question", 500));
     }
 
     @Override

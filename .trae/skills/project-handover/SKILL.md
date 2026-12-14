@@ -9,7 +9,7 @@ description: 维护项目的总体认知、开发进度与跨 Agent 交接上下
 
 ## 〇、项目固定事实（每次开发前必读，2026-12-03 确认）
 
-1. **代码仓库**：`http://106.53.194.250:90/202401020204/AllergyLLM.git`（自建 Git 服务，HTTP 端口 90）。集成分支 `develop`，功能分支 `feature/stage-N-简述`；凭证由 Windows 凭据管理器加密保存，禁止明文写入仓库/文档/脚本。**合并、打 tag 等对外副作用需用户确认；commit/push 仅在用户明确要求时执行（见第 7 条，2026-12-10 修订）**。
+1. **代码仓库**：`https://github.com/Otmsc/AllergyLLM.git`（**GitHub 公开仓库**，2026-12-14 用户自行切换并核实，DEC-072；原自建 Git `http://106.53.194.250:90/202401020204/AllergyLLM.git` 已不再使用）。工作分支 `feature/stage-4-frontend` 已推送 GitHub（b4a2f54，含全部历史）；GitHub `main` 仍为建仓初始提交（与本地历史无关），**合并 main、改默认分支、打 tag 须用户确认**。功能分支命名沿用 `feature/stage-N-简述`（`develop` 为原自建 Git 历史约定）；凭证由 Windows 凭据管理器/Git Credential Manager 加密保存，禁止明文写入仓库/文档/脚本。**仓库公开：每次推送前密钥与隐私扫描必须零命中（DEC-072 已完成工作区+全历史扫描基线）；commit/push 仅在用户明确要求时执行（见第 7 条，2026-12-10 修订）**。
 2. **云服务器**：阿里云 ECS `101.37.241.65`（Alibaba Cloud Linux 3，2 vCPU / 1.8GB RAM + 2GB swap，40GB 磁盘，无域名）。SSH 用本机别名 `ssh xiaomi-server`（root + 密钥 `~/.ssh/id_ed25519_xiaomi_mall`，配置在 `~/.ssh/config`，口令/私钥不入仓库）。该服务器同时承载 MiShop 与 TCM 两个既有项目，**任何操作不得破坏共存服务**。
 3. **生产部署形态（阶段八已完成，2026-12-03）**：应用目录 `/opt/yaoanjian`，Docker Compose 三容器（mysql:8.0.34 仅内网 / backend 0.11.1 / nginx 前端 0.11.1，2026-12-10 DEC-070 升级验收 21/21+10/10），经宿主 nginx 增量接入 `http(s)://101.37.241.65/yaoanjian/`（HTTPS 为自签名 IP 证书）。生产密钥仅在服务器 `/opt/yaoanjian/.env`（600）。部署/运维/回滚见 `docs/deployment/DEPLOYMENT_GUIDE.md`、`SERVER_OPERATIONS.md`、`DEPLOYMENT_ACCEPTANCE.md`。
 4. **AI 助手最终开发路径（权威文档 `docs/ai-assistant/AI_DEVELOPMENT_PLAN.md`，用户重排后）**：阶段一架构设计 → 阶段二知识图谱 → 阶段三混合 RAG → 阶段四大模型服务与基础问答（DeepSeek）→ 阶段五药物过敏 AI Agent（单 Agent + 7 白名单工具 + 规则引擎唯一权威）→ 阶段六前端助手体验（SSE/风险卡片/证据/确认写入）→ 阶段七全链路测试与安全验收（169/169 通过）→ 阶段八云服务器部署（已完成）。**AI 八阶段全部完成**；后续为课程阶段九「文档与答辩」及 BUG_TRACKER 残余项（BUG-021/022 等），启动前需用户确认。

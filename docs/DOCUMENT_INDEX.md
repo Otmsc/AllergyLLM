@@ -1,15 +1,15 @@
 # 项目文档总索引（DOCUMENT_INDEX）
 
-> 更新时间：2026-12-10（DEC-070）
+> 更新时间：2026-12-12（DEC-071）
 > 事实口径：后端本地=生产 **0.11.1**（DEC-070 已部署，公网 21/21+10/10）；AI 助手阶段一~八全部完成，阶段七验收 **169/169（P0=0）**。
 > 用途：一页找到全仓库所有文档——每份回答什么问题、放在哪里、冲突时以谁为准。本文件只做地图，不重复文档内容；细节一律打开原文。
-> 配套学习文档：`docs/LEARNING_GUIDE.md`（按阶段的学习路线）。
+> 配套学习文档：`docs/LEARNING_GUIDE.md`（按阶段的学习路线）；`docs/AI_ENGINEER_STUDY_PLAN.md`（AI 应用工程师 61 知识点 × B 站课程章节 × 源码 × 实战任务对照学习计划，DEC-071）。
 
 **权威冲突规则**（与交接 SKILL 一致）：
 
 1. 文档与代码/配置/实测结果冲突 → 以代码与可验证结果为准，差异记入 `CURRENT_CONTEXT.md`。
 2. 当前进度与断点 → 以 `PROJECT_PROGRESS.md` + `CURRENT_CONTEXT.md` 为准（其他文档中的状态行可能是历史快照）。
-3. 决策与问题细节 → `DEVELOPMENT_LOG.md`（ISSUE-001~008、DEC-001~069）与 `BUG_TRACKER.md`（编号至 BUG-063，实际登记 57 个，034–039 未启用）。
+3. 决策与问题细节 → `DEVELOPMENT_LOG.md`（ISSUE-001~008、DEC-001~071）与 `BUG_TRACKER.md`（编号至 BUG-063，实际登记 57 个，034–039 未启用）。
 4. AI 八阶段计划 → `docs/ai-assistant/AI_DEVELOPMENT_PLAN.md`（用户重排后的权威版）。
 
 ## 1. 项目管理文档（docs/project-management/，7 份）
@@ -18,7 +18,7 @@
 | --- | --- | --- |
 | `PROJECT_OVERVIEW.md` | 项目是什么、技术栈、核心约束 | 主体为 2026-11-25 快照 + 后续现状修订；只放长期稳定信息 |
 | `PROJECT_PROGRESS.md` | 处于哪个阶段、模块完成度、验收结论 | 阶段视角；功能表与里程碑表按 DEC 追加 |
-| `DEVELOPMENT_LOG.md` | 踩过哪些坑、怎么解决、决策依据 | ISSUE-001~008（初始化期）+ DEC-001~069（决策/问题条目，含文件清单与验证数字） |
+| `DEVELOPMENT_LOG.md` | 踩过哪些坑、怎么解决、决策依据 | ISSUE-001~008（初始化期）+ DEC-001~071（决策/问题条目，含文件清单与验证数字） |
 | `CURRENT_CONTEXT.md` | 现在做什么、断点在哪、下一步 | 交接视角；头部更新栏按时间追加，最新一条在末尾 |
 | `BUG_TRACKER.md` | 缺陷全生命周期：级别/复现/根因/修复/状态 | BUG-001~063（实际 57 个）+ 版本变更记录表 |
 | `BUG005_BUG021_FIX_PLAN.md` | BUG-005/021 怎么修：T1–T7 执行方案 | DEC-066 构思，DEC-067 实施 + DEC-069 收口（BUG-005/021 均已解决）；断连注入/浸泡/并发/E2E/SRS/用例/架构图 |
@@ -145,7 +145,7 @@
 | `regression-2026-12-10-dec069-quality.md` | DEC-069 | 四阶段实施质量回归（run2 6/6：mvn 337/337、multiturn 20/20、faults 18/18、忠实度 36/36） |
 | `regression-2026-12-10-dec070-prod-deploy.md` | DEC-070 | 生产升级 0.11.1 部署验收（21/21+10/10，V010 手动执行，备份 6,043,803B，users 基线 2→3） |
 
-纯文档/设计类决策无回归文件：DEC-046/049/051/059/060/062/063/064/065/066/068（交付物即文档本身）。
+纯文档/设计类决策无回归文件：DEC-046/049/051/059/060/062/063/064/065/066/068/071（交付物即文档本身）。
 
 ### 3.3 结果 JSON
 
@@ -236,7 +236,7 @@
 
 ## 9. 推荐阅读顺序
 
-1. **新人学习**：`README.md` → `docs/LEARNING_GUIDE.md` → `PROJECT_OVERVIEW.md` → 按指南分阶段深入代码。
+1. **新人学习**：`README.md` → `docs/LEARNING_GUIDE.md` → `PROJECT_OVERVIEW.md` → 按指南分阶段深入代码；要系统补课（B 站课程+源码+实战任务对照）用 `docs/AI_ENGINEER_STUDY_PLAN.md`。
 2. **接手 Agent**：SKILL §〇 固定事实 → `CURRENT_CONTEXT.md`（最新更新栏+断点）→ `PROJECT_PROGRESS.md` → `DEVELOPMENT_LOG.md` 最近 DEC → `BUG_TRACKER.md` 未关闭项 → `AI_ASSISTANT_HANDOVER.md`。
 3. **查一次改动/缺陷**：BUG 或 DEC 编号 → `DEVELOPMENT_LOG.md` 对应条目（含文件清单）→ 本文件 §3.2 映射表找回归记录 → 代码核对。
 4. **答辩/求职**：`career/AI_PROJECT_INTERVIEW.md` → `career/SE_FULLSTACK_DEFENSE_100.md` → `AI_TEST_REPORT.md` → `DEPLOYMENT_ACCEPTANCE.md` → `design/` UML 与 ER。

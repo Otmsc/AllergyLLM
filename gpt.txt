@@ -1,0 +1,853 @@
+一、项目完整性评价：已经达到什么水平？
+先给结论：
+
+「药安鉴」已经不只是一个普通的课程设计项目，而是一个具有较完整工程体系的垂直领域 AI 应用平台。可以作为 AI 应用开发工程师实习的核心项目，甚至可以作为简历中的主项目。
+
+从你提供的 LEARNING_GUIDE 来看，这个项目最有价值的地方并不是使用了 DeepSeek、RAG 或 Agent，而是已经形成了一条比较完整的工程链路：
+药安鉴：完整业务与 AI 技术链路
+业务数据层
+
+用户过敏档案 · 药品 · 成分 · 过敏原 · 知识来源
+
+
+确定性业务层
+
+知识图谱 · 规则引擎 · 药物过敏风险筛查
+
+
+AI 应用层
+
+BM25 + 向量检索 · RRF · RAG · DeepSeek · Agent · CRAG
+
+
+应用交互层
+
+Vue3 · SSE 流式对话 · 多轮上下文 · 用户确认写入
+
+
+工程交付层
+
+自动化测试 · RAG 评测 · E2E · Docker · 云服务器部署 · 监控统计
+
+
+这条链路基本覆盖了当前企业 AI 应用开发中从数据准备到模型调用，再到产品交付的主要环节。
+1.1 项目完整性评分
+以下是基于你提供的项目指南进行的工程能力评价，不是对代码进行独立审计，也不是招聘市场的官方评分。
+评价维度	评分	评价
+业务完整性	9.0/10	有真实业务闭环，不是简单聊天机器人
+后端工程	8.5/10	分层、认证、权限、异常处理、数据库迁移
+前端工程	8.0/10	Vue3 完整页面、SSE、状态管理、组件化
+知识图谱	8.0/10	实体关联、别名、审核、溯源
+RAG 系统	9.0/10	混合检索、重排式融合、评测、降级
+Agent 系统	8.5/10	工具白名单、参数校验、多轮上下文、审计
+AI 安全	9.0/10	风险权威分离、外部证据隔离、确认写入
+测试与评估	9.0/10	单测、接口、评测集、故障注入、E2E
+部署运维	8.5/10	Docker、备份、回滚、生产验证
+AI 可观测性	7.5/10	已有 Token、延迟、工具成功率和成本估算
+
+综合工程成熟度参考评分
+8.5/10
+基于文档描述的主观评价
+
+不代表所有模块都经过独立代码审查，也不代表医疗产品已经取得临床或监管认证。
+
+1.2 最有竞争力的地方
+我认为有五个设计值得重点保留，并且应该成为你面试时重点讲解的内容。
+
+① 规则引擎与 LLM 分离
+
+这是整个项目最重要的架构决策。
+
+普通 AI 项目经常是：
+
+用户提问 → RAG → LLM → 输出答案。
+
+而药安鉴是：
+
+用户信息 → 确定性规则引擎 → 权威风险结果 → LLM 解释。
+
+这样避免了模型幻觉直接影响医疗风险判定的问题。
+
+② 混合 RAG 不只是调用向量数据库
+
+项目已经涉及：
+- 中文分词与 BM25。
+- bge-m3 Embedding。
+- 向量检索。
+- RRF 多路召回融合。
+- 图谱增强。
+- 冲突检测。
+- 实体守卫。
+- 金标数据集和检索消融实验。
+这已经涉及 RAG 工程中比较深入的内容。
+
+③ Agent 不是简单的 Function Calling Demo
+
+项目使用确定性调度、白名单工具、参数 Schema、超时重试、权限控制、审计和多轮上下文。
+
+尤其是两段式确认写入：
+
+AI 生成草稿 → 用户确认 → 后端执行写入。
+
+这是比简单地让模型调用数据库更成熟的设计。
+
+④ 已经有 AI 评测体系
+
+DEC-069/070 中的 Recall@K、MRR、NDCG、忠实度评测、通道消融和质量回归非常有价值。
+
+不少 AI 应用项目只展示几个聊天效果截图，没有回答一个关键问题：
+如何证明修改后的 RAG 比修改前更好？
+
+你这个项目已经开始用实验数据回答这个问题。
+
+⑤ 有真实生产环境
+
+阿里云 ECS、Docker Compose、Nginx、MySQL、备份恢复、自动发布、生产断言，这些让项目超出了纯本地 Demo 的范畴。
+
+1.3 目前还存在的不足
+项目已经比较完整，但不能因为功能多，就认为所有能力都已经达到企业级成熟度。
+
+我认为还需要关注以下问题：
+问题	当前情况	我的判断
+知识规模	139 药品、120 RAG 文档	适合课程及个人项目，距离真实行业知识库还有差距
+RAG 效果	v3 为 61/70	有评测意识，但仍有约 13% 的用例未命中
+Agent 复杂度	单 Agent、确定性调度	工程化较好，但没有验证复杂任务规划能力
+多 Agent	尚未实现	不属于当前项目必须补齐的内容
+Python AI 生态	主要采用 Java 实现	对 AI 应用岗位而言，值得补充
+AI 可观测性	已有 Token、耗时、成本估算	可以进一步完善模型调用链路追踪和成本分析
+数据治理	有来源、审核、版本机制	数据规模、权威来源和人工审核仍需持续完善
+生产可靠性	已有备份、回滚和压测	1.8GB 内存的小型服务器仍然是资源约束
+
+还有两个容易被忽略的地方：
+
+第一，知识图谱不等于 Neo4j。
+
+从当前指南看，知识图谱主要通过 MySQL 中的实体表、关系表实现。它属于关系型数据库上的知识关联建模，并不意味着项目已经使用 Neo4j 图数据库。面试时一定要准确描述。
+
+第二，RAG 的 61/70 不是模型回答准确率。
+
+它是特定金标集合下的检索评测结果。检索命中率、回答忠实度、最终业务正确率是不同的评价维度，不能混为一谈。
+我的最终判断
+适合 AI 应用开发实习主项目
+如果我是面试官，我会认为它具有以下价值：
+- 能证明你有完整的全栈项目开发经验。
+- 能证明你不仅会调用大模型 API，还理解 RAG 和 Agent。
+- 能证明你有一定的 AI 工程化意识。
+- 能通过实际测试数据证明你关注系统可靠性。
+- 能够围绕一个具体业务解释为什么需要 AI、AI 应该做什么、不应该做什么。
+但它还不能直接证明你掌握了模型训练、深度学习算法研发、分布式推理或者复杂 AI 系统架构。这些是不同的岗位能力。
+
+对于 AI 应用工程师实习，这并不是必须补齐的方向。
+
+二、项目涉及的知识点全景图
+我把知识点分成六大模块。这里要区分两件事：
+- 项目知识点：你已经在项目中使用的技术。
+- 需要掌握的知识点：你必须能独立解释、修改和实现，才能真正将项目能力转化为个人能力。
+AI 应用工程师知识体系
+01. 后端工程
+项目已覆盖
+
+Java · Spring Boot · MyBatis-Plus · MySQL · JWT · Redis 基础 · RESTful API
+
+
+02. 前端工程
+项目已覆盖
+
+Vue3 · JavaScript · Axios · Element Plus · SSE · 响应式状态管理
+
+
+03. 大模型基础
+项目已覆盖
+
+LLM API · Prompt Engineering · Token · Embedding · 模型参数 · 流式输出
+
+
+04. RAG 知识库
+项目已覆盖
+
+文档解析 · Chunking · BM25 · 向量检索 · RRF · Graph RAG · CRAG · RAG Evaluation
+
+
+05. Agent 智能体
+项目已覆盖
+
+Function Calling · Tool Calling · Agent Workflow · 状态管理 · 多轮对话 · Human-in-the-loop
+
+
+06. AI 工程化
+项目已覆盖
+
+自动化测试 · RAG 评测 · 安全控制 · 日志监控 · Docker · Nginx · Linux · CI/CD
+
+
+下面逐个拆解。
+2.1 Java 后端与数据库
+知识点	需要掌握的内容	在项目中的应用
+Java 基础	集合、泛型、异常、Stream、并发	业务逻辑
+Spring Boot	IOC、DI、自动配置、配置管理	后端框架
+Spring MVC	Controller、请求参数、拦截器	REST API
+MyBatis-Plus	CRUD、Wrapper、分页、事务	数据访问
+MySQL	索引、事务、锁、SQL 优化	37 张表
+Spring Security	认证、授权、过滤器链	JWT 权限管理
+JWT	Token 生成、验证、过期	登录认证
+Redis	缓存、过期策略、分布式场景	后续扩展能力
+API 设计	RESTful、统一响应、异常处理	前后端通信
+
+需要特别掌握：
+- Spring IOC 和 AOP 的底层思想。
+- JWT Filter 的完整执行流程。
+- MySQL 事务隔离级别与 MVCC。
+- MyBatis-Plus 如何完成 SQL 映射。
+- 如何设计幂等数据库迁移。
+- 如何解决 N+1 查询和慢 SQL。
+2.2 前端开发
+知识点	需要掌握的内容
+Vue3	Composition API、ref、reactive、computed
+JavaScript	Promise、async/await、闭包、模块化
+TypeScript	类型声明、接口、泛型
+Axios	请求封装、拦截器、异常处理
+Vue Router	路由守卫、动态路由
+Element Plus	表单、表格、弹窗、组件封装
+SSE	ReadableStream、流式解析、断开连接
+前端安全	XSS、DOMPurify、Token 管理
+工程化	Vite、npm、构建、环境变量
+
+其中 SSE 是一个值得深入学习的点。
+
+普通 HTTP：
+前端发送请求
+      ↓
+后端生成完整结果
+      ↓
+一次性返回
+
+
+SSE：
+前端发送请求
+      ↓
+后端开始生成
+      ↓
+持续推送 token
+      ↓
+前端逐步渲染
+      ↓
+done 事件结束
+
+
+这部分可以直接对应你的 api/ai.js。
+2.3 大模型基础
+这是从传统 Java 后端转向 AI 应用开发的第一道门槛。
+知识点	具体内容
+LLM 原理	Transformer、Attention、上下文窗口
+模型调用	API、SDK、HTTP 请求、模型适配器
+Prompt Engineering	System Prompt、Few-shot、结构化输出
+Token	Token 计算、上下文长度、成本
+Temperature	采样随机性
+Embedding	文本向量化、向量维度
+Streaming	流式响应、SSE
+模型评估	幻觉、忠实度、答案相关性
+
+你不需要一开始就深入研究 Transformer 的数学推导，但必须理解模型为什么会产生幻觉、Embedding 为什么能进行语义检索，以及上下文窗口为什么会影响 RAG。
+2.4 RAG 知识库
+这是药安鉴最值得深入研究的模块之一。
+
+建议按照下面的顺序掌握：
+1. 文档处理
+   
+   PDF、Word、TXT 解析，文本清洗，元数据提取。
+2. 文本切分
+   
+   Chunk Size、Chunk Overlap、语义切分、父子分块。
+3. Embedding
+   
+   向量空间、余弦相似度、向量维度、模型选择。
+4. 检索算法
+   
+   BM25、稠密向量检索、Top-K、混合检索。
+5. 检索融合
+   
+   RRF、重排序、图谱增强、实体过滤。
+6. 生成阶段
+   
+   Context Assembly、Prompt、引用、拒答策略。
+7. RAG 评测
+   
+   Recall@K、MRR、NDCG、Faithfulness、Answer Relevance。
+重点理解三个问题：
+1. 为什么单纯使用向量检索可能找不到药品名称？
+2. 为什么 BM25 与向量检索融合后可能效果更好？
+3. 如何通过金标数据集证明 RAG 优化确实有效？
+2.5 Agent 智能体
+Agent 的知识点比简单的 Function Calling 更广。
+知识点	需要掌握的内容
+Function Calling	模型如何选择工具
+Tool Calling	工具注册、执行、返回结果
+Agent Workflow	任务拆分、执行流程
+State	多轮上下文状态管理
+Memory	短期记忆、长期记忆
+Routing	意图识别与工具路由
+Human-in-the-loop	人工确认机制
+Error Handling	超时、重试、异常恢复
+Agent Security	工具权限、提示词注入、参数校验
+MCP	模型上下文协议及工具连接方式
+
+尤其建议深入研究 LangGraph。
+
+它的价值不在于替换你目前的 Java Agent，而在于让你理解更复杂的 Agent 工作流是如何设计的。
+2.6 AI 工程化与部署
+需要掌握：
+- 单元测试、集成测试、E2E。
+- RAG 离线评测和线上效果监控。
+- LLM 调用日志、Token 统计、成本估算。
+- Prompt 版本管理。
+- Dockerfile、Docker Compose。
+- Linux 常用命令、Shell。
+- Nginx 反向代理。
+- 数据库备份恢复。
+- CI/CD 和生产回滚。
+这一模块的优势是：你不只是能在本地运行 AI Demo，还能解释一个 AI 系统如何真正上线。
+
+
+三、B站学习视频推荐
+下面按照知识模块推荐具体课程。我优先选择能够找到明确视频地址、课程章节和内容介绍的资源，而不是只给你一些搜索关键词。
+
+有一个原则：不要为了学习 AI 应用开发，把已经完成的 Java、Vue、RAG、Agent 全部从头学一遍。应该通过视频补齐原理，再回到药安鉴源码做验证。
+3.1 Java + Spring Boot 后端
+优先级 P0
+
+
+
+
+
+
+
+
+
+
+① SpringBoot3 视频教程从入门到项目实战
+
+推荐：系统学习 Spring Boot 3
+- IOC、自动配置、配置文件
+- Spring MVC、Web 开发
+- 数据库整合、测试
+- 项目开发实践
+适合补充：Spring Boot 3.2.5 对应的基础知识。
+
+B站课程：BV1Km4y1k7bn 
+哔哩哔哩
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+② 黑马程序员 Spring 零基础入门到精通
+
+推荐：理解 Spring 底层
+- IOC、DI
+- Bean 生命周期
+- AOP
+- 依赖注入
+适合补充：理解 Spring Boot 背后的运行机制。
+
+B站课程：BV1rt4y1u7q5 
+哔哩哔哩
+
+
+
+
+我的建议：先学习第一套，第二套只看 IOC、DI、AOP 和 Bean 生命周期。
+
+不要在 Spring 底层源码上花费过多时间，当前更重要的是能独立实现业务接口、权限控制、事务和数据库访问。
+3.2 MySQL 数据库
+优先级 P0
+
+
+
+
+
+
+
+
+
+
+③ 黑马程序员 MySQL 基础 + 进阶教程
+
+重点学习：
+- SQL 多表查询
+- 索引与 B+Tree
+- EXPLAIN
+- 事务 ACID
+- MVCC、锁机制
+- 慢 SQL 优化
+B站课程：MySQL 进阶 
+哔哩哔哩
+
+
+
+推荐结合药安鉴的 37 张表学习。
+
+比如：
+- 为什么 drug 和 ingredient 要拆开？
+- 为什么使用 drug_ingredient 中间表？
+- 为什么需要 knowledge_source？
+- 为什么 screening_detail 需要保存快照？
+- 为什么知识导入要保证幂等？
+这些问题比单纯背 MySQL 面试题更有学习价值。
+3.3 Vue3 前端
+优先级 P1
+
+
+
+
+
+
+
+
+
+
+④ 尚硅谷 Vue3 入门到实战（Vue3 + TypeScript）
+
+重点学习：
+- Composition API
+- ref / reactive
+- computed / watch
+- 组件通信
+- TypeScript
+- Vue Router
+B站课程：BV1Za4y1r7KE 
+哔哩哔哩
+
+
+
+你目前的项目已经有比较完整的 Vue3 前端，所以不建议重新跟完整套课程。
+
+重点补充 TypeScript、组件设计、响应式原理、异步请求和 SSE 即可。
+3.4 大模型基础 + Prompt Engineering
+优先级 P0
+
+
+
+
+
+
+
+
+
+
+⑤ 大模型应用开发实战：从提示词工程到企业级落地
+
+重点学习：
+- LLM API 调用
+- Prompt 四要素
+- Zero-shot / Few-shot
+- 结构化输出
+- 大模型常见应用场景
+B站课程：BV1PTK866EKo 
+哔哩哔哩
+
+
+
+建议重点研究：
+1. System Prompt 与 User Prompt 的区别。
+2. 如何约束模型只输出 JSON。
+3. 如何让模型遵守业务规则。
+4. 如何减少幻觉。
+5. 如何设计模型失败时的降级方案。
+结合 resources/prompts.yml，尝试自己修改一类 Prompt，然后运行忠实度评测。
+3.5 RAG 知识库
+优先级 P0
+这里推荐两套课程，第一套学习原理，第二套学习工程实现。
+
+
+
+
+
+
+
+
+
+
+⑥ 大模型 RAG 入门到实战
+
+重点学习：
+- RAG 原理与整体流程
+- BM25 关键词检索
+- Embedding
+- 向量数据库
+- LangChain RAG
+- RAG 评估与优化
+B站课程：BV1nUQjBLEq6 
+哔哩哔哩
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+⑦ 大模型 RAG 企业项目实战
+
+重点学习：
+- 文档入库
+- 文本分块
+- 向量化
+- 相似度检索
+- RAG 代码实现
+B站课程：BV1V9S9YgEPG 
+哔哩哔哩
+
+
+
+
+这里有一个很重要的学习任务：
+
+不要仅仅理解 RAG 的调用流程，而是要能够自己写出一个简化版 RAG：
+PDF 文档
+   ↓
+文本提取
+   ↓
+Chunk 切分
+   ↓
+Embedding
+   ↓
+向量存储
+   ↓
+相似度检索
+   ↓
+Prompt 组装
+   ↓
+LLM 生成
+   ↓
+引用来源
+
+
+然后将它与药安鉴的混合 RAG 进行对比，理解为什么需要 BM25、RRF、实体守卫和评测集。
+3.6 Agent + LangChain + LangGraph
+优先级 P0
+这是我认为你接下来最值得深入学习的方向。
+
+
+
+
+
+
+
+
+
+
+⑧ LangGraph 实战精讲
+
+重点学习：
+- LangChain 基础
+- Function Calling
+- Tool Calling
+- Agent 记忆
+- LangGraph State
+- 工作流设计
+- Human-in-the-loop
+- 向量检索与 RAG
+B站课程：BV1hukWzkEL2 
+哔哩哔哩
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+⑨ LangChain + LangGraph 开发实战
+
+重点学习：
+- 新版 LangChain 架构
+- RAG 应用
+- Agent 构建
+- Graph 编排
+- MCP 接入
+B站课程：BV1hXK46VEAy 
+哔哩哔哩
+
+
+
+
+我建议优先看第⑧套。
+
+因为你当前使用的是 Java 自研 Agent，学习 LangGraph 后，可以做一个非常有价值的技术对比：
+维度	药安鉴当前实现	LangGraph 学习目标
+调度	确定性路由	图节点编排
+状态	自定义多轮上下文	State
+工具	Java AgentTool	Tool
+流程	固定业务链路	条件边、循环
+人工确认	两段式写入	Human-in-the-loop
+异常	超时、重试	节点级异常恢复
+
+不要为了使用 LangGraph 而重写当前 Java Agent。 先理解两种架构的优缺点，再决定是否值得做一个独立的 Python 实验项目。
+3.7 Python + FastAPI
+优先级 P1
+
+
+
+
+
+
+
+
+
+
+⑩ 黑马程序员 Python Web 开发：FastAPI 从入门到实战
+
+这套课程比较值得推荐，涵盖：
+- FastAPI 路由
+- Pydantic
+- 依赖注入
+- 异步编程
+- ORM
+- 项目拆分
+- 接口测试
+- 服务部署
+B站课程：BV1zV2QBtE39 
+哔哩哔哩
+
+
+
+为什么推荐你学 Python？
+
+目前药安鉴采用 Java 实现整个后端和 AI 链路，这没有问题。
+
+但 AI 应用开发岗位经常会涉及 Python 生态。你至少应该能够：
+- 使用 Python 调用大模型 API。
+- 使用 FastAPI 开发 AI 接口。
+- 使用 Pydantic 校验模型输入输出。
+- 使用 LangChain / LangGraph。
+- 使用 Python 处理文档和向量数据。
+- 将 Python AI 服务接入现有 Spring Boot 项目。
+建议未来尝试：
+Vue3
+  |
+Spring Boot
+  |
+  |------ MySQL
+  |
+  |------ Python FastAPI
+               |
+               |------ LangGraph
+               |------ RAG
+               |------ Embedding
+               |------ LLM API
+
+
+这不是说你需要把药安鉴拆成微服务，而是通过一个小型实验理解 Java 业务服务与 Python AI 服务如何协作。
+3.8 Docker + Linux + 部署
+优先级 P1
+
+
+
+
+
+
+
+
+
+
+⑪ 黑马程序员 Docker 快速入门到项目部署
+
+重点学习：
+- Docker 镜像和容器
+- Dockerfile
+- 数据卷
+- 容器网络
+- Nginx 部署
+- Docker Compose
+B站课程：BV1HP4118797 
+哔哩哔哩
+
+
+
+你已经有真实云服务器部署经验，不需要完整重学。
+
+重点理解：
+- 容器之间如何通信。
+- Docker Compose 如何编排。
+- 为什么数据库不应该直接暴露公网。
+- Nginx 如何做反向代理。
+- 如何设计数据卷和备份恢复。
+- 如何进行服务健康检查和版本回滚。
+
+四、应该按照什么顺序学习？
+上面推荐了 11 套课程，但我不建议你全部完整看完。
+
+考虑到你的目标是 AI 应用工程师实习，并且药安鉴已经有完整的 Java + Vue + AI 项目，我更建议采用「以项目源码为中心，视频补充原理」的方式。尤其不必把已经实践过的功能重新从零做一遍。
+4.1 推荐学习顺序
+第一阶段：夯实工程基础
+P0 · 必须掌握
+建议 1–2 周
+- Spring Boot 3：IOC、DI、AOP、事务。
+- MySQL：索引、事务、MVCC、EXPLAIN。
+- Vue3：Composition API、TypeScript。
+- JWT、Spring Security、MyBatis-Plus。
+对应课程：①②③④
+
+第二阶段：深入大模型应用
+P0 · 核心能力
+建议 2 周
+- Prompt Engineering。
+- LLM API 调用与模型参数。
+- Embedding 原理。
+- RAG 完整链路。
+- BM25、向量检索、RRF。
+- RAG 评测指标。
+对应课程：⑤⑥⑦
+
+第三阶段：深入 Agent
+P0 · 重点突破
+建议 1–2 周
+- Function Calling。
+- Tool Calling。
+- Agent Workflow。
+- LangGraph。
+- State 与 Memory。
+- Human-in-the-loop。
+- MCP。
+对应课程：⑧⑨
+
+第四阶段：补充 Python AI 生态
+P1 · 能力拓展
+建议 1–2 周
+- Python 基础。
+- FastAPI。
+- Pydantic。
+- LangChain / LangGraph。
+- Java 与 Python 服务通信。
+对应课程：⑩
+
+第五阶段：AI 工程化与部署
+P1 · 巩固
+建议 1 周
+- Docker Compose。
+- Linux。
+- Nginx。
+- 日志监控。
+- 测试与自动化发布。
+对应课程：⑪
+
+这是学习模块的时间安排，不是要求机械地逐套看完。实际可以将已经掌握的部分压缩，把时间集中在薄弱点上。
+4.2 最值得结合药安鉴完成的 8 个实践任务
+我更希望你最后达到的状态是：看到一个知识点，能够直接找到项目对应的代码，并独立完成修改。
+#	实践任务	对应能力
+1	独立实现一个 Spring Boot 业务模块	Java 后端
+2	给现有 RAG 增加一种 Chunking 策略并比较效果	RAG
+3	实现一个简单的 Reranker 并做消融实验	检索优化
+4	使用 LangGraph 重现一个简单的 Agent 流程	Agent
+5	编写 Python FastAPI AI 服务并接入 Java	Python + AI
+6	增加模型调用链路追踪和异常分类	AI 工程化
+7	建立独立的 RAG 评测集并比较优化前后指标	AI Evaluation
+8	完成 Docker 环境下的服务升级和故障恢复演练	DevOps
+
+其中，我最推荐第 2、3、4、5、6 项。
+
+因为这些任务可以让你从「会使用 AI 框架」提升到「理解 AI 系统的内部实现」。
+
+五、从求职角度，还应该补充哪些知识？
+针对 AI 应用开发实习，我会把知识点划分为三个层次。
+第一层：必须掌握
+面试核心
+- Java / Spring Boot
+- MySQL / Redis
+- Python 基础
+- LLM API
+- Prompt Engineering
+- RAG 原理和实现
+- Embedding
+- Function Calling
+- Agent 工具调用
+- Docker / Linux
+  
+  第二层：形成竞争力
+  重点加分
+- BM25 + Dense Retrieval
+- RRF / Reranker
+- RAG Evaluation
+- LangGraph
+- MCP
+- 多轮对话与 Memory
+- Agent 安全与权限
+- LLM 可观测性
+- Prompt 版本管理
+  
+  第三层：后续拓展
+  暂时不急
+- 多 Agent 协作
+- 模型微调 LoRA
+- 模型量化
+- vLLM / 推理部署
+- 分布式推理
+- 深度学习训练
+- 多模态模型
+
+这里还有一个很重要的建议：
+
+不要为了简历好看，盲目给药安鉴增加多 Agent、MCP、微调等功能。
+
+一个可靠、可评测、能够解释每个技术决策的单 Agent 系统，比一个堆叠了大量框架却无法解释运行机制的系统更有说服力。
+六、最终建议：你应该把自己培养成什么类型的开发者？
+我建议你的技术定位是：
+AI 应用工程师
+Java 后端基础 + Python AI 开发 + RAG/Agent 工程化
+
+Java 后端
+主基础
+
+能够独立完成业务系统、数据库设计、接口、认证和权限控制。
+Python AI 开发
+重点补充
+
+能够使用 FastAPI、LangChain、LangGraph 开发 AI 服务。
+RAG / Agent
+项目优势
+
+理解检索、生成、工具调用、工作流、评测和安全。
+全栈与部署
+项目优势
+
+能够将 AI 能力集成到完整产品并部署上线。
+
+对于你目前的情况，我认为没有必要放弃 Java 转向纯 Python，也没有必要继续投入大量时间重复开发 Vue 页面。
+
+更合理的路线是：保留药安鉴作为 Java 全栈主项目，重点补充 Python AI 生态和 RAG/Agent 底层原理。 这样既保留了已有的工程积累，也能拓宽 AI 应用研发岗位的适配范围。
+
+最后，给你一个非常重要的自我检验标准：
+
+如果面试官问你下面这些问题，你能否不看代码、不依赖 AI，独立讲清楚？
+1. 为什么药安鉴选择 BM25 + 向量检索，而不是纯向量检索？
+2. RRF 的计算原理是什么？为什么可以融合不同检索通道？
+3. Embedding 模型更换后，为什么需要重新构建向量索引？
+4. RAG 的 Recall@K、MRR、NDCG 分别衡量什么？
+5. LangGraph 的 State、Node、Edge 是什么？
+6. Function Calling 和普通 API 调用有什么区别？
+7. 如何防止 Agent 越权调用工具？
+8. 如何避免 LLM 生成的错误内容直接写入数据库？
+9. 如何设计一个可追踪、可评估、可降级的 LLM 调用链路？
+10. 如何将 Spring Boot 与 Python FastAPI 结合起来？
+如果这十个问题都能结合药安鉴的真实代码、架构和测试数据讲清楚，你就不只是一个「做过 AI 项目」的学生，而是能够展示实际 AI 应用工程能力的候选人。

@@ -1,0 +1,23 @@
+import { marked } from 'marked'
+import DOMPurify from 'dompurify'
+
+/**
+ * AI 回答 Markdown 渲染：marked 解析 + DOMPurify 消毒，
+ * 防止模型输出中的脚本/事件属性注入（XSS 防护）。
+ */
+export function renderMarkdown(text) {
+  const source = String(text || '')
+  const html = marked.parse(source, { async: false, breaks: true })
+  return DOMPurify.sanitize(html, {
+    ALLOWED_TAGS: ['p', 'br', 'strong', 'em', 'b', 'i', 'ul', 'ol', 'li', 'code', 'pre', 'blockquote', 'h3', 'h4', 'a', 'span'],
+    ALLOWED_ATTR: ['href', 'title']
+  })
+}
+
+/** 纯文本段落切分（用于未启用 Markdown 的场景，保留换行结构）。 */
+export function splitParagraphs(text) {
+  return String(text || '')
+    .split(/\n+/)
+    .map((item) => item.trim())
+    .filter(Boolean)
+}

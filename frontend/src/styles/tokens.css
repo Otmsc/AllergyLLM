@@ -1,0 +1,123 @@
+/* ==========================================================================
+   药安鉴 · BLISTER Design Tokens
+   骨白纸 + 哑光铝箔 + 处方红；无玻璃拟态、无彩色渐变、最大圆角 5px。
+   旧令牌名保留为映射别名，避免未逐一改写的局部样式失效。
+   ========================================================================== */
+
+:root {
+  /* 纸与墨 */
+  --paper: #F2EFE6;
+  --paper-2: #E9E5D9;
+  --card: #FBF9F3;
+  --ink: #191E1B;
+  --ink-2: #4B554E;
+  --ink-3: #7B857D;
+  --ink-4: #9A9484;
+  --line: #D5D1C4;
+  --line-2: #BCB7A6;
+  --foil-lo: #B5BCB5;
+  --foil-hi: #EFF1EC;
+
+  /* 语义色：只表达命中状态，不做品牌色 */
+  --red: #B32E24;
+  --red-deep: #8A1F17;
+  --red-wash: #FBEDE9;
+  --amber: #A96F16;
+  --amber-wash: #FBF3E2;
+  --safe: #2F4B3F;
+  --unknown: #8A8477;
+  --unknown-wash: #EFEDE5;
+
+  /* 字体 */
+  --f-display: "Songti SC", "STSong", "SimSun", "Noto Serif SC", serif;
+  --f-sans: "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", system-ui, sans-serif;
+  --f-mono: "IBM Plex Mono", "Consolas", "Courier New", monospace;
+
+  /* 字号 */
+  --t-display: clamp(2.1rem, 3.8vw, 3.3rem);
+  --t-h1: clamp(1.7rem, 2.4vw, 2.3rem);
+  --t-h2: 1.3rem;
+  --t-body: 0.9375rem;
+  --t-sm: 0.8125rem;
+  --t-meta: 0.75rem;
+
+  /* 间距 */
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 20px;
+  --s6: 24px;
+  --s8: 32px;
+  --s10: 40px;
+  --s12: 48px;
+  --s16: 64px;
+
+  /* 动效 */
+  --ease: cubic-bezier(0.2, 0.7, 0.25, 1);
+  --dur-fast: 140ms;
+  --dur-base: 240ms;
+
+  /* 布局 */
+  --container: 1180px;
+  --container-wide: 1180px;
+  --reading: 720px;
+  --rail: 300px;
+
+  /* ---------- 旧令牌映射（仅兼容，不承载旧视觉） ---------- */
+  --surface: var(--card);
+  --surface-ink: var(--ink);
+  --paper-deep: var(--paper-2);
+  --rule: var(--line);
+  --rule-strong: var(--line-2);
+  --rule-ink: var(--line);
+  --brand: var(--red);
+  --brand-deep: var(--red-deep);
+  --brand-soft: var(--red-wash);
+  --interactive: var(--red);
+  --interactive-deep: var(--red-deep);
+  --pencil: var(--ink-3);
+  --pencil-soft: var(--paper-2);
+  --gradient-primary: var(--red);
+  --gradient-hero: var(--paper);
+  --gradient-card: var(--card);
+  --gradient-report: var(--ink);
+  --gradient-emergency: var(--red-deep);
+  --glass-bg: var(--card);
+  --glass-border: var(--line);
+  --risk-high: var(--red);
+  --risk-high-bg: var(--red-wash);
+  --risk-high-ink: var(--red-deep);
+  --risk-high-line: #E3C8C1;
+  --risk-medium: var(--amber);
+  --risk-medium-bg: var(--amber-wash);
+  --risk-medium-ink: #7C4E0C;
+  --risk-medium-line: #E2D2B1;
+  --risk-low: var(--amber);
+  --risk-low-bg: var(--amber-wash);
+  --risk-low-ink: #7C4E0C;
+  --risk-low-line: #E2D2B1;
+  --risk-unknown: var(--unknown);
+  --risk-unknown-bg: var(--unknown-wash);
+  --risk-unknown-ink: #6E6A5E;
+  --risk-unknown-line: var(--line-2);
+  --font-display: var(--f-display);
+  --font-body: var(--f-sans);
+  --font-mono: var(--f-mono);
+  --text-display: var(--t-display);
+  --text-h1: var(--t-h1);
+  --text-h2: var(--t-h2);
+  --text-body: var(--t-body);
+  --text-sm: var(--t-sm);
+  --text-meta: var(--t-meta);
+  --radius-0: 0;
+  --radius-1: 3px;
+  --radius-2: 2px;
+  --radius-3: 5px;
+  --radius-pill: 3px;
+  --shadow-sm: none;
+  --shadow-md: none;
+  --shadow-lg: none;
+  --shadow-glow: none;
+  --shadow-overlay: none;
+}

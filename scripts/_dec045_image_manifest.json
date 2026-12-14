@@ -1,0 +1,1026 @@
+{
+  "items": [
+    {
+      "id": 101,
+      "query": "阿莫西林颗粒 先声药业 再林 药品包装",
+      "ok": true,
+      "file": "cn-101.jpg",
+      "sourceUrl": "https://image.jianke.com/suo/upload/prodimage/201607/201671193034942!200x200.jpg",
+      "hostPageUrl": "https://www.jianke.com/a/20190227/5698022.html",
+      "bytes": 24480,
+      "attempts": [
+        {
+          "url": "https://image.jianke.com/suo/upload/prodimage/201607/201671193034942!200x200.jpg",
+          "hostPage": "https://www.jianke.com/a/20190227/5698022.html",
+          "ok": true,
+          "bytes": 24480,
+          "format": "jpeg"
+        }
+      ]
+    },
+    {
+      "id": 109,
+      "query": "头孢拉定胶囊 扬子江药业集团 国药准字H32020983",
+      "ok": true,
+      "file": "cn-109.jpg",
+      "sourceUrl": "https://static.sjjztw.com/uploadfiles/20210207/1612659271.jpg?x-oss-process=image/resize,m_pad,h_180,w_180",
+      "hostPageUrl": "http://www.sjjztw.com/goods-show-33984.html",
+      "bytes": 18863,
+      "attempts": [
+        {
+          "url": "https://image.jianke.com/suo/upload/prodimage/201601/20161239571618!200x200.jpg",
+          "hostPage": "https://m.jianke.com/a/20150630/1710847.html",
+          "ok": true,
+          "bytes": 19474,
+          "format": "jpeg"
+        },
+        {
+          "url": "https://www.qgyyzs.net/upload/2015-6/qgyyzs_2015625152842252.jpg",
+          "hostPage": "https://www.qgyyzs.net/business/zspic412574.htm",
+          "ok": true,
+          "bytes": 10286,
+          "format": "jpeg"
+        },
+        {
+          "url": "https://img13.360buyimg.com/n1/s450x450_jfs/t1/190990/6/38525/43307/651534d5Fce646963/83090f505616d853.png",
+          "hostPage": "https://item.jd.com/10071372125968.html",
+          "ok": true,
+          "bytes": 47278,
+          "format": "png"
+        },
+        {
+          "url": "https://static.sjjztw.com/uploadfiles/20210207/1612659271.jpg?x-oss-process=image/resize,m_pad,h_180,w_180",
+          "hostPage": "http://www.sjjztw.com/goods-show-33984.html",
+          "ok": true,
+          "bytes": 18863,
+          "format": "jpeg"
+        }
+      ]
+    },
+    {
+      "id": 111,
+      "query": "再奇 阿奇霉素颗粒 国药准字H10970130 湖北潜江制药",
+      "ok": false,
+      "sourceUrl": null,
+      "hostPageUrl": null,
+      "bytes": null,
+      "attempts": [
+        {
+          "url": "https://img.yaozs.com/yiyaozhaoshang/UploadImages/2015/08/syp_201508071051201.jpg",
+          "hostPage": "https://www.yaozs.com/zhaoshang/show-124747.html",
+          "ok": true,
+          "bytes": 9111,
+          "format": "jpeg"
+        },
+        {
+          "url": "https://img14.360buyimg.com/n1/s450x450_jfs/t1/233150/18/15193/93978/661b3ddaFc169d515/2982a33544e4fb6e.png",
+          "hostPage": "https://item.jd.com/10101080892599.html",
+          "ok": true,
+          "bytes": 70250,
+          "format": "png"
+        },
+        {
+          "url": "https://img12.360buyimg.com/n1/s450x450_jfs/t1/180057/9/41274/52860/653b75b1F6c53b3c5/adaf470761856803.png",
+          "hostPage": "https://item.jd.com/10037192556452.html",
+          "ok": true,
+          "bytes": 46688,
+          "format": "png"
+        },
+        {
+          "url": "http://img3.yun300.cn/repository/image/y6c1uWVSSiqXwXpXOqB4VQ.jpg?tenantId=209857&viewType=1",
+          "hostPage": "http://www.qjzy.com/product/25.html",
+          "ok": false,
+          "why": "HTTP 567"
+        },
+        {
+          "url": "http://img3.yun300.cn/repository/image/viQSbp7aSIyaTL8Ztn7hgw.jpg?tenantId=209857&viewType=1",
+          "hostPage": "http://www.qjzy.com/product/26.html",
+          "ok": false,
+          "why": "HTTP 567"
+        }
+      ],
+      "why": "最后一轮无新候选，未获得湖北潜江制药再奇阿奇霉素颗粒可靠商品图"
+    },
+    {
+      "id": 112,
+      "query": "罗红霉素胶囊 扬子江药业 药品包装",
+      "ok": true,
+      "file": "cn-112.jpg",
+      "sourceUrl": "https://img.tianditao.com/mall/watermark/202309/2016317172931978.jpg",
+      "hostPageUrl": "https://www.jianke.com/product/3121.html",
+      "bytes": 148629,
+      "attempts": [
+        {
+          "url": "https://img.tianditao.com/mall/watermark/202309/2016317172931978.jpg",
+          "hostPage": "https://www.jianke.com/product/3121.html",
+          "ok": true,
+          "bytes": 148629,
+          "format": "jpeg"
+        }
+      ]
+    },
+    {
+      "id": 117,
+      "query": "诺氟沙星胶囊 哈药集团 药品包装",
+      "ok": true,
+      "file": "cn-117.jpg",
+      "sourceUrl": "https://img.yaozs.com/yiyaozhaoshang/UploadImages/2012/3/20120309042500.jpg",
+      "hostPageUrl": "https://c102972.yaozs.com/product/itemid-71461.html",
+      "bytes": 24773,
+      "attempts": [
+        {
+          "url": "https://img.yaozs.com/yiyaozhaoshang/UploadImages/2012/3/20120309042500.jpg",
+          "hostPage": "https://c102972.yaozs.com/product/itemid-71461.html",
+          "ok": true,
+          "bytes": 24773,
+          "format": "jpeg"
+        }
+      ]
+    },
+    {
+      "id": 120,
+      "query": "布洛芬缓释胶囊 芬必得 中美史克 药品包装",
+      "ok": true,
+      "file": "cn-120.jpg",
+      "sourceUrl": "https://img13.360buyimg.com/n1/s450x450_jfs/t1/108752/15/25019/113560/63ef5e82F25949541/d5e08eba7ee4dce2.jpg",
+      "hostPageUrl": "https://item.jd.com/10069073644618.html",
+      "bytes": 69421,
+      "attempts": [
+        {
+          "url": "https://img13.360buyimg.com/n1/s450x450_jfs/t1/108752/15/25019/113560/63ef5e82F25949541/d5e08eba7ee4dce2.jpg",
+          "hostPage": "https://item.jd.com/10069073644618.html",
+          "ok": true,
+          "bytes": 69421,
+          "format": "jpeg"
+        }
+      ]
+    },
+    {
+      "id": 122,
+      "query": "哈药集团 布洛芬颗粒 药盒",
+      "ok": true,
+      "file": "cn-122.jpg",
+      "sourceUrl": "http://www.scjrm.com/uploads/goods/albums/2020-06-01/34f05fbaccdd5e5b3680b3b2eeefcc06_thumb.jpg",
+      "hostPageUrl": "http://www.scjrm.com/goods/details.html?ids=96807",
+      "bytes": 20514,
+      "attempts": [
+        {
+          "url": "https://img12.360buyimg.com/n1/s450x450_jfs/t1/213173/33/27455/38989/64338851Fc2431647/4a621316e4ec08fa.jpg",
+          "hostPage": "https://item.jd.com/10097277853562.html",
+          "ok": true,
+          "bytes": 35215,
+          "format": "jpeg"
+        },
+        {
+          "url": "https://img.yaopinnet.com/img500/201805/2388586629170518.jpg",
+          "hostPage": "https://www.yaopinnet.com/h/h09/H20066209.htm",
+          "ok": false,
+          "why": "HTTP 404"
+        },
+        {
+          "url": "http://www.scjrm.com/uploads/goods/albums/2020-06-01/34f05fbaccdd5e5b3680b3b2eeefcc06_thumb.jpg",
+          "hostPage": "http://www.scjrm.com/goods/details.html?ids=96807",
+          "ok": true,
+          "bytes": 20514,
+          "format": "jpeg"
+        }
+      ]
+    },
+    {
+      "id": 130,
+      "query": "消炎痛 吲哚美辛肠溶片 信谊 25mg 100片 药瓶",
+      "ok": true,
+      "file": "cn-130.jpg",
+      "sourceUrl": "http://www.54md.com/DrugStore/pic/gpic_a519edba7985fc203fb43c5d8062d266.jpg",
+      "hostPageUrl": "http://www.54md.com/drugstore/6301.html",
+      "bytes": 38148,
+      "attempts": [
+        {
+          "url": "https://image.jianke.com/suo/upload/prodimage/201807/2018761034282!320x320.jpg",
+          "hostPage": "https://m.jianke.com/product/47674.html",
+          "ok": true,
+          "bytes": 32598,
+          "format": "jpeg"
+        },
+        {
+          "url": "https://www.scjrm.com/uploads/goods/albums/2022-11-28/27104197492507782d5f8883061a4f5c_thumb.jpg",
+          "hostPage": "https://www.scjrm.com/goods/details.html?ids=903",
+          "ok": false,
+          "why": "too small 3368B"
+        },
+        {
+          "url": "https://image.360lj.com/portal/image/cdh_9.jpg",
+          "hostPage": "https://www.360lj.com/product/price/728326.html",
+          "ok": false,
+          "why": "too small 2083B"
+        },
+        {
+          "url": "https://image.360lj.com/s/upload/prodimage/202309/202391917336713!320x320.jpg",
+          "hostPage": "https://www.360lj.com/product/price/724888.html",
+          "ok": true,
+          "bytes": 19441,
+          "format": "jpeg"
+        },
+        {
+          "url": "http://www.54md.com/DrugStore/pic/gpic_a519edba7985fc203fb43c5d8062d266.jpg",
+          "hostPage": "http://www.54md.com/drugstore/6301.html",
+          "ok": true,
+          "bytes": 38148,
+          "format": "jpeg"
+        }
+      ]
+    },
+    {
+      "id": 132,
+      "query": "尼美舒利颗粒 海南康芝 瑞芝清 药品包装",
+      "ok": true,
+      "file": "cn-132.jpg",
+      "sourceUrl": "https://img12.360buyimg.com/n1/s450x450_jfs/t1/172075/2/38776/55831/65dab62aF2003e1d4/e29f20d88b34cff8.png",
+      "hostPageUrl": "https://item.jd.com/10070795655822.html",
+      "bytes": 56671,
+      "attempts": [
+        {
+          "url": "https://img12.360buyimg.com/n1/s450x450_jfs/t1/172075/2/38776/55831/65dab62aF2003e1d4/e29f20d88b34cff8.png",
+          "hostPage": "https://item.jd.com/10070795655822.html",
+          "ok": true,
+          "bytes": 56671,
+          "format": "png"
+        }
+      ]
+    },
+    {
+      "id": 134,
+      "query": "去痛片 东北制药集团沈阳第一制药有限公司 100片",
+      "ok": false,
+      "sourceUrl": "http://www.scjrm.com/uploads/goods/albums/2023-10-30/945e94b3613d57f9f131d2851bcb2047_thumb.jpg",
+      "hostPageUrl": "http://www.scjrm.com/goods/details.html?ids=94406",
+      "bytes": 13793,
+      "attempts": [
+        {
+          "url": "https://img14.360buyimg.com/n1/s450x450_jfs/t1/178098/11/43183/127373/65e43501F3060f704/ffaf3f39072eb63d.png",
+          "hostPage": "https://item.jd.com/10032402148474.html",
+          "ok": true,
+          "bytes": 80515,
+          "format": "png"
+        },
+        {
+          "url": "https://mylb2bpic.oss-cn-hangzhou.aliyuncs.com/images/upload/big/6905227006795.jpg",
+          "hostPage": "https://b2b.ktw2018.com/%3C/xt_commodity.html?code=43ef90a3-25e2-fce9-5236-26a2f3cdd968&level=42&id=6191b47a4dd1ea3718a05746",
+          "ok": false,
+          "why": "TypeError: fetch failed"
+        },
+        {
+          "url": "http://www.scjrm.com/uploads/goods/albums/2024-05-27/d801746ac8331b5f5ac6ab2c14438e38_thumb.jpg",
+          "hostPage": "http://www.scjrm.com/goods/details.html?ids=98161",
+          "ok": true,
+          "bytes": 15217,
+          "format": "jpeg"
+        },
+        {
+          "url": "http://pimg.39.net/PictureLib/A/f80/c9/20170405/org/1000713.png",
+          "hostPage": "https://wapypk.39.net/871901/tuji/",
+          "ok": true,
+          "bytes": 335300,
+          "format": "png"
+        },
+        {
+          "url": "http://www.hongyuxiede.com/html/xwzx/upload/big/6905227005187.jpg",
+          "hostPage": "http://www.hongyuxiede.com/html/xwzx/xt_commodity.html?code=&level=42&id=65372f8fcb53105c160c8e0f",
+          "ok": false,
+          "why": "HTTP 404"
+        },
+        {
+          "url": "http://img.yaopinnet.com/img500/201805/2389131970170518.jpg",
+          "hostPage": "https://www.yaopinnet.com/zhaoshang/y13/yy238913.htm",
+          "ok": false,
+          "why": "HTTP 404"
+        },
+        {
+          "url": "http://www.scjrm.com/uploads/goods/albums/2023-10-30/945e94b3613d57f9f131d2851bcb2047_thumb.jpg",
+          "hostPage": "http://www.scjrm.com/goods/details.html?ids=94406",
+          "ok": true,
+          "bytes": 13793,
+          "format": "jpeg"
+        }
+      ],
+      "why": "末轮候选为赤峰赛特莱去痛片(H15020127)，与库内东北制药集团沈阳第一制药厂商不符"
+    },
+    {
+      "id": 136,
+      "query": "洛赛克 奥美拉唑镁肠溶片 20mg 阿斯利康 药盒",
+      "ok": true,
+      "file": "cn-136.jpg",
+      "sourceUrl": "http://imgservice.suning.cn/uimg1/b2c/image/JYq-8BgjEQDlXUy5ekxPzw.jpg",
+      "hostPageUrl": "http://rec.suning.com/show/find/0071336145/12322700911.html",
+      "bytes": 442037,
+      "attempts": [
+        {
+          "url": "https://imgservice.suning.cn/uimg1/b2c/image/B6Uz-VNMPPUU7_WVlQLpnA.jpg",
+          "hostPage": "https://www.suning.com/item/0071266772/000000012198223488.html",
+          "ok": true,
+          "bytes": 562297,
+          "format": "jpeg"
+        },
+        {
+          "url": "http://imgservice.suning.cn/uimg1/b2c/image/JYq-8BgjEQDlXUy5ekxPzw.jpg",
+          "hostPage": "http://rec.suning.com/show/find/0071336145/12322700911.html",
+          "ok": true,
+          "bytes": 442037,
+          "format": "jpeg"
+        }
+      ]
+    },
+    {
+      "id": 138,
+      "query": "泮托拉唑钠肠溶胶囊 杭州中美华东 泮立苏 药品包装",
+      "ok": true,
+      "file": "cn-138.jpg",
+      "sourceUrl": "https://imgservice.suning.cn/uimg1/b2c/image/IjLKwyMBUIHSrX1Y2C__RA.jpg",
+      "hostPageUrl": "https://www.suning.com/itemcanshu/0070142933/12274476652.html",
+      "bytes": 192614,
+      "attempts": [
+        {
+          "url": "https://imgservice.suning.cn/uimg1/b2c/image/IjLKwyMBUIHSrX1Y2C__RA.jpg",
+          "hostPage": "https://www.suning.com/itemcanshu/0070142933/12274476652.html",
+          "ok": true,
+          "bytes": 192614,
+          "format": "jpeg"
+        }
+      ]
+    },
+    {
+      "id": 139,
+      "query": "兰索拉唑肠溶片 天津武田 达克普隆 药品包装",
+      "ok": true,
+      "file": "cn-139.jpg",
+      "sourceUrl": "http://pimg.39.net/yaopin/20190902/08/2019090231_701494_502964.jpg",
+      "hostPageUrl": "https://wapypk.39.net/502964/tuji/",
+      "bytes": 77300,
+      "attempts": [
+        {
+          "url": "http://pimg.39.net/yaopin/20190902/08/2019090231_701494_502964.jpg",
+          "hostPage": "https://wapypk.39.net/502964/tuji/",
+          "ok": true,
+          "bytes": 77300,
+          "format": "jpeg"
+        }
+      ]
+    },
+    {
+      "id": 141,
+      "query": "多潘立酮片 吗丁啉 西安杨森 药品包装",
+      "ok": true,
+      "file": "cn-141.jpg",
+      "sourceUrl": "https://img14.360buyimg.com/n1/s450x450_jfs/t1/204206/7/1973/194237/611cb357E267ecc74/fe128178d4cf79fb.jpg",
+      "hostPageUrl": "https://item.jd.com/64671766469.html",
+      "bytes": 72680,
+      "attempts": [
+        {
+          "url": "https://img14.360buyimg.com/n1/s450x450_jfs/t1/204206/7/1973/194237/611cb357E267ecc74/fe128178d4cf79fb.jpg",
+          "hostPage": "https://item.jd.com/64671766469.html",
+          "ok": true,
+          "bytes": 72680,
+          "format": "jpeg"
+        }
+      ]
+    },
+    {
+      "id": 142,
+      "query": "枸橼酸莫沙必利片 加斯清 住友 药品包装",
+      "ok": true,
+      "file": "cn-142.jpg",
+      "sourceUrl": "http://img.360yao.com/upload/ware/20220213/1644718392081.jpg",
+      "hostPageUrl": "https://www.360yao.com/product/486347.html",
+      "bytes": 56846,
+      "attempts": [
+        {
+          "url": "http://img.360yao.com/upload/ware/20220213/1644718392081.jpg",
+          "hostPage": "https://www.360yao.com/product/486347.html",
+          "ok": true,
+          "bytes": 56846,
+          "format": "jpeg"
+        }
+      ]
+    },
+    {
+      "id": 143,
+      "query": "铝碳酸镁咀嚼片 达喜 拜耳 药品包装",
+      "ok": true,
+      "file": "cn-143.jpg",
+      "sourceUrl": "https://c1.yaofangwang.net/18/2023/753b46477c365e257ed3c523d8d5c8e8.jpg_syp.jpg",
+      "hostPageUrl": "https://m.yaofangwang.com/medicine/656228/50745099.html",
+      "bytes": 127729,
+      "attempts": [
+        {
+          "url": "https://c1.yaofangwang.net/18/2023/753b46477c365e257ed3c523d8d5c8e8.jpg_syp.jpg",
+          "hostPage": "https://m.yaofangwang.com/medicine/656228/50745099.html",
+          "ok": true,
+          "bytes": 127729,
+          "format": "jpeg"
+        }
+      ]
+    },
+    {
+      "id": 144,
+      "query": "蒙脱石散 思密达 博福益普生 药品包装",
+      "ok": true,
+      "file": "cn-144.jpg",
+      "sourceUrl": "https://c1.yaofangwang.net/22/2259/99f1fb78fd97c8d067e983e2d57944ee.jpg_300x300.jpg",
+      "hostPageUrl": "https://m.yaofangwang.com/list/2672/42838-0-10161-6775-0-0-0-p1.html",
+      "bytes": 23686,
+      "attempts": [
+        {
+          "url": "https://c1.yaofangwang.net/22/2259/99f1fb78fd97c8d067e983e2d57944ee.jpg_300x300.jpg",
+          "hostPage": "https://m.yaofangwang.com/list/2672/42838-0-10161-6775-0-0-0-p1.html",
+          "ok": true,
+          "bytes": 23686,
+          "format": "jpeg"
+        }
+      ]
+    },
+    {
+      "id": 147,
+      "query": "双歧杆菌三联活菌胶囊 培菲康 上海信谊 药品包装",
+      "ok": true,
+      "file": "cn-147.jpg",
+      "sourceUrl": "https://img14.360buyimg.com/n1/s450x450_jfs/t1/146848/36/5414/69821/5f34f6f2E8f4181fb/4067a765d0badb7d.jpg",
+      "hostPageUrl": "https://item.jd.com/66515830564.html",
+      "bytes": 34143,
+      "attempts": [
+        {
+          "url": "https://img14.360buyimg.com/n1/s450x450_jfs/t1/146848/36/5414/69821/5f34f6f2E8f4181fb/4067a765d0badb7d.jpg",
+          "hostPage": "https://item.jd.com/66515830564.html",
+          "ok": true,
+          "bytes": 34143,
+          "format": "jpeg"
+        }
+      ]
+    },
+    {
+      "id": 148,
+      "query": "复方甘草片 广州白云山光华制药 国药准字H44020984 100片",
+      "ok": false,
+      "sourceUrl": "http://yyzs.99.com.cn/images/yiyao/3156.jpg",
+      "hostPageUrl": "https://yyzs.99.com.cn/zhaoshang/xiyao/20031.html",
+      "bytes": 33548,
+      "attempts": [
+        {
+          "url": "https://img13.360buyimg.com/n1/s450x450_jfs/t1/237753/18/26130/120643/66e3e567F816a3420/2ae86515ab1ab081.jpg",
+          "hostPage": "https://item.jd.com/10116658761908.html",
+          "ok": true,
+          "bytes": 68326,
+          "format": "jpeg"
+        },
+        {
+          "url": "https://img13.360buyimg.com/n1/s450x450_jfs/t1/268294/4/9136/125167/677c83cdFe2a27a8c/46a70bf37b33e96d.png",
+          "hostPage": "https://item.jd.com/10133931130853.html",
+          "ok": true,
+          "bytes": 273074,
+          "format": "png"
+        },
+        {
+          "url": "http://img.yaofang.cn/images0/dealer/2015/06/26/images/20150626_104120.jpg",
+          "hostPage": "http://m.yaofang.cn/goods-1043609.html",
+          "ok": false,
+          "why": "TypeError: fetch failed"
+        },
+        {
+          "url": "https://g-search1.alicdn.com/img/bao/uploaded/i4/2215771965404/O1CN01cOUvhf1pn5DJg4RQc_!!2215771965404.jpg_300x300.jpg",
+          "hostPage": "https://www.1688.com/huo/detail-736798820385.html",
+          "ok": false,
+          "why": "not jpeg/png"
+        },
+        {
+          "url": "http://iiyi3.120askimages.com/intimg/drug/thumb/th_20130410171221249.jpg",
+          "hostPage": "https://www.120.net/yp/lwltblgaszpknec8.html",
+          "ok": false,
+          "why": "too small 4576B"
+        },
+        {
+          "url": "https://image.360lj.com/portal/image/cdh_9.jpg",
+          "hostPage": "https://www.360lj.com/product/instruction/739867.html",
+          "ok": false,
+          "why": "too small 2083B"
+        },
+        {
+          "url": "https://image.360lj.com/portal/image/cdh_9.jpg",
+          "hostPage": "https://www.360lj.com/product/side-effect/739867.html",
+          "ok": false,
+          "why": "too small 2083B"
+        },
+        {
+          "url": "http://yyzs.99.com.cn/images/yiyao/3156.jpg",
+          "hostPage": "https://yyzs.99.com.cn/zhaoshang/xiyao/20031.html",
+          "ok": true,
+          "bytes": 33548,
+          "format": "jpeg"
+        }
+      ],
+      "why": "末轮候选为99医药招商网“暂无图片”占位，非真实商品图"
+    },
+    {
+      "id": 149,
+      "query": "复方甘草口服溶液 上海美优制药 国药准字H31020828",
+      "ok": false,
+      "sourceUrl": "https://img.bidcenter.com.cn/www/zhaobiao/images/rili/fff_03.jpg",
+      "hostPageUrl": "https://www.bidcenter.com.cn/newscontent-54641283-4.html",
+      "bytes": 40140,
+      "attempts": [
+        {
+          "url": "http://statics.liangyi360.com/uploads/images/2020/11/28/385382c892be0317c5502c93abb83045.jpg",
+          "hostPage": "http://shmyzyyxgs.liangyi360.com/yaopin/120005609.html",
+          "ok": false,
+          "why": "TypeError: fetch failed"
+        },
+        {
+          "url": "http://img.360yao.com/upload/ware/20170222/1487727570983.jpg",
+          "hostPage": "https://www.360yao.com/product/247223.html",
+          "ok": true,
+          "bytes": 47600,
+          "format": "jpeg"
+        },
+        {
+          "url": "https://www.yaozs.com/file/upload/201712/08/11-04-57-94-1.jpg",
+          "hostPage": "https://www.yaozs.com/zhaoshang/show-214362.html",
+          "ok": true,
+          "bytes": 31545,
+          "format": "jpeg"
+        },
+        {
+          "url": "http://img.360yao.com/upload/ware/20170222/1487727570983_380.jpg@!240w_240h.jpg",
+          "hostPage": "https://www.360yao.com/yaopin/2436.html",
+          "ok": false,
+          "why": "too small 5454B"
+        },
+        {
+          "url": "https://img.bidcenter.com.cn/www/zhaobiao/images/rili/fff_03.jpg",
+          "hostPage": "https://www.bidcenter.com.cn/newscontent-54641283-4.html",
+          "ok": true,
+          "bytes": 40140,
+          "format": "jpeg"
+        }
+      ],
+      "why": "末轮候选为招标网站广告图，非上海美优复方甘草口服溶液商品图"
+    },
+    {
+      "id": 150,
+      "query": "急支糖浆 太极集团 药品包装",
+      "ok": true,
+      "file": "cn-150.jpg",
+      "sourceUrl": "https://img10.360buyimg.com/n1/s450x450_jfs/t1/236136/1/21404/89569/6697f98eF5841c92c/fbab84b5358ae8a9.jpg",
+      "hostPageUrl": "https://item.jd.com/10079521286345.html",
+      "bytes": 60518,
+      "attempts": [
+        {
+          "url": "https://img10.360buyimg.com/n1/s450x450_jfs/t1/236136/1/21404/89569/6697f98eF5841c92c/fbab84b5358ae8a9.jpg",
+          "hostPage": "https://item.jd.com/10079521286345.html",
+          "ok": true,
+          "bytes": 60518,
+          "format": "jpeg"
+        }
+      ]
+    },
+    {
+      "id": 151,
+      "query": "藿香正气水 太极集团四川南充制药 国药准字Z51022004 10ml",
+      "ok": true,
+      "file": "cn-151.jpg",
+      "sourceUrl": "https://image.360lj.com/s/upload/prodimage/201809/201891117157122!320x320.jpg",
+      "hostPageUrl": "https://www.360lj.com/product/price/772937.html",
+      "bytes": 26580,
+      "attempts": [
+        {
+          "url": "https://img10.360buyimg.com/n1/s450x450_jfs/t1/119919/39/27039/131547/62b5da36E374eb118/4e36218551f8b3ec.jpg",
+          "hostPage": "https://item.jd.com/10111274841040.html",
+          "ok": true,
+          "bytes": 27208,
+          "format": "jpeg"
+        },
+        {
+          "url": "https://img11.360buyimg.com/n1/s450x450_jfs/t1/261067/35/10575/220747/6780d239F79b0c102/7cdb5a902f61e2e6.jpg",
+          "hostPage": "https://item.jd.com/100091823041.html",
+          "ok": true,
+          "bytes": 49465,
+          "format": "jpeg"
+        },
+        {
+          "url": "https://img14.360buyimg.com/n1/s450x450_jfs/t1/235802/11/22906/219090/66aaf829F910eb19e/a42331257b2689c5.jpg",
+          "hostPage": "https://item.jd.com/10111378915059.html",
+          "ok": true,
+          "bytes": 122477,
+          "format": "jpeg"
+        },
+        {
+          "url": "https://image.360lj.com/s/upload/prodimage/201809/201891117157122!320x320.jpg",
+          "hostPage": "https://www.360lj.com/product/price/772937.html",
+          "ok": true,
+          "bytes": 26580,
+          "format": "jpeg"
+        }
+      ]
+    },
+    {
+      "id": 152,
+      "query": "连花清瘟胶囊 以岭药业 药品包装",
+      "ok": true,
+      "file": "cn-152.jpg",
+      "sourceUrl": "https://img13.360buyimg.com/n1/s450x450_jfs/t1/164316/39/29430/123868/637dd942E06692ff7/d4101f4b85ba435d.jpg",
+      "hostPageUrl": "https://item.jd.com/10063514464318.html",
+      "bytes": 75598,
+      "attempts": [
+        {
+          "url": "https://img13.360buyimg.com/n1/s450x450_jfs/t1/164316/39/29430/123868/637dd942E06692ff7/d4101f4b85ba435d.jpg",
+          "hostPage": "https://item.jd.com/10063514464318.html",
+          "ok": true,
+          "bytes": 75598,
+          "format": "jpeg"
+        }
+      ]
+    },
+    {
+      "id": 155,
+      "query": "缬沙坦胶囊 代文 北京诺华 药品包装",
+      "ok": true,
+      "file": "cn-155.jpg",
+      "sourceUrl": "https://c1.yaofangwang.net/22/1408/9bfa8a5e826b4f8aa8d03a4978f28728.png_syp.jpg",
+      "hostPageUrl": "https://m.yaofangwang.com/medicine/312742/p39/?region=fj",
+      "bytes": 73809,
+      "attempts": [
+        {
+          "url": "https://c1.yaofangwang.net/22/1408/9bfa8a5e826b4f8aa8d03a4978f28728.png_syp.jpg",
+          "hostPage": "https://m.yaofangwang.com/medicine/312742/p39/?region=fj",
+          "ok": true,
+          "bytes": 73809,
+          "format": "jpeg"
+        }
+      ]
+    },
+    {
+      "id": 174,
+      "query": "沐舒坦 MUCOSOLVAN 盐酸氨溴索口服溶液 上海勃林格殷格翰",
+      "ok": true,
+      "file": "cn-174.jpg",
+      "sourceUrl": "http://www.xinyao.com.cn/drugpic/141/141034.jpg",
+      "hostPageUrl": "http://www.xinyao.com.cn/yaopin/cj141034.htm",
+      "bytes": 30419,
+      "attempts": [
+        {
+          "url": "https://view-cache.book118.com/view6/M04/17/09/wKh2Cl2WsBCAMD92AAEvX7fjU1E575.png",
+          "hostPage": "https://max.book118.com/html/2017/0601/110784520.shtm",
+          "ok": true,
+          "bytes": 77663,
+          "format": "png"
+        },
+        {
+          "url": "https://img13.360buyimg.com/n1/s450x450_jfs/t1/228513/33/14229/167712/65f6ae1bFeaaf8a10/64376d3c1e458f88.jpg",
+          "hostPage": "https://item.jd.com/10096773086078.html",
+          "ok": true,
+          "bytes": 109647,
+          "format": "jpeg"
+        },
+        {
+          "url": "http://www.xinyao.com.cn/drugpic/141/141034.jpg",
+          "hostPage": "http://www.xinyao.com.cn/yaopin/cj141034.htm",
+          "ok": true,
+          "bytes": 30419,
+          "format": "jpeg"
+        }
+      ]
+    },
+    {
+      "id": 176,
+      "query": "感康 复方氨酚烷胺片 12片 药盒",
+      "ok": true,
+      "file": "cn-176.jpg",
+      "sourceUrl": "https://img11.360buyimg.com/n1/s450x450_jfs/t1/37661/40/19073/735318/6392fd60Ea0870709/a373846afd78a085.png",
+      "hostPageUrl": "https://item.jd.com/60689356301.html",
+      "bytes": 68666,
+      "attempts": [
+        {
+          "url": "https://img11.360buyimg.com/n1/s450x450_jfs/t1/37661/40/19073/735318/6392fd60Ea0870709/a373846afd78a085.png",
+          "hostPage": "https://item.jd.com/60689356301.html",
+          "ok": true,
+          "bytes": 68666,
+          "format": "png"
+        }
+      ]
+    },
+    {
+      "id": 177,
+      "query": "板蓝根颗粒 广州白云山 药品包装",
+      "ok": true,
+      "file": "cn-177.jpg",
+      "sourceUrl": "https://c1.yaofangwang.net/common/upload/medicine/592/592830/a5aaaf39-6915-4a9f-baf4-ad85be12bf791271.jpg_300x300.jpg",
+      "hostPageUrl": "https://m.yaofangwang.com/list/7946/0-0-7176-502-1-1-0-p1.html",
+      "bytes": 12360,
+      "attempts": [
+        {
+          "url": "https://c1.yaofangwang.net/common/upload/medicine/592/592830/a5aaaf39-6915-4a9f-baf4-ad85be12bf791271.jpg_300x300.jpg",
+          "hostPage": "https://m.yaofangwang.com/list/7946/0-0-7176-502-1-1-0-p1.html",
+          "ok": true,
+          "bytes": 12360,
+          "format": "jpeg"
+        }
+      ]
+    },
+    {
+      "id": 178,
+      "query": "小柴胡颗粒 广州白云山 药品包装",
+      "ok": true,
+      "file": "cn-178.jpg",
+      "sourceUrl": "https://c1.yaofangwang.net/22/2468/e9c4b95946344c0aa7858d069a79f87f.png_300x300.jpg",
+      "hostPageUrl": "https://m.yaofangwang.com/list/8806/",
+      "bytes": 26730,
+      "attempts": [
+        {
+          "url": "https://c1.yaofangwang.net/22/2468/e9c4b95946344c0aa7858d069a79f87f.png_300x300.jpg",
+          "hostPage": "https://m.yaofangwang.com/list/8806/",
+          "ok": true,
+          "bytes": 26730,
+          "format": "jpeg"
+        }
+      ]
+    },
+    {
+      "id": 179,
+      "query": "复方鲜竹沥液 江西民济 药品包装",
+      "ok": false,
+      "sourceUrl": "https://c1.yaofangwang.net/21/3194/aa0dc6416624b380926c889632aa3d76.jpg_syp.jpg",
+      "hostPageUrl": "https://www.yaofangwang.com/medicine/570531/59713981.html",
+      "bytes": 210980,
+      "attempts": [
+        {
+          "url": "https://c1.yaofangwang.net/21/3194/aa0dc6416624b380926c889632aa3d76.jpg_syp.jpg",
+          "hostPage": "https://www.yaofangwang.com/medicine/570531/59713981.html",
+          "ok": true,
+          "bytes": 210980,
+          "format": "jpeg"
+        }
+      ],
+      "why": "图为江西南昌济生制药复方鲜竹沥液(Z36020364)，与库内江西民济厂商不符"
+    },
+    {
+      "id": 184,
+      "query": "优泌林R笔芯 重组人胰岛素注射液 短效 300IU",
+      "ok": false,
+      "sourceUrl": "https://image.jianke.com/suo/upload/prodimage/201501/201514112713357!320x320.jpg",
+      "hostPageUrl": "https://www.jianke.com/product/353187.html",
+      "bytes": 41512,
+      "attempts": [
+        {
+          "url": "https://img10.360buyimg.com/n1/s450x450_jfs/t1/218164/33/36185/39550/65ab7280Ff829b4a2/5d64677e20385bf7.png",
+          "hostPage": "https://item.jd.com/10072089539815.html",
+          "ok": true,
+          "bytes": 32018,
+          "format": "png"
+        },
+        {
+          "url": "https://img12.360buyimg.com/n1/s450x450_jfs/t20271015/229744/21/27500/47784/670e1d87Fae8dba84/c1d1caec448cef60.png",
+          "hostPage": "https://item.jd.com/10086375466632.html",
+          "ok": true,
+          "bytes": 34369,
+          "format": "png"
+        },
+        {
+          "url": "https://image.jianke.com/suo/upload/prodimage/201501/201514112713357!320x320.jpg",
+          "hostPage": "https://www.jianke.com/product/353187.html",
+          "ok": true,
+          "bytes": 41512,
+          "format": "jpeg"
+        }
+      ],
+      "why": "多轮均为优泌林NPH/70-30/注射笔错图，无准确优泌林R(常规)商品图"
+    },
+    {
+      "id": 190,
+      "query": "谷维素片 北京益民药业有限公司 药瓶 10mg 100片 包装",
+      "ok": false,
+      "sourceUrl": "https://c1.yaofangwang.net/22/2116/18d6de325e614b018aa5a614aa4f45ca.png_syp.jpg",
+      "hostPageUrl": "https://www.yaofangwang.com/detail-205781.html",
+      "bytes": 138028,
+      "attempts": [
+        {
+          "url": "https://img13.360buyimg.com/n1/s450x450_jfs/t1/79961/32/32467/87571/65404947F5ae8b8e3/b7d602516ad81d3d.jpg",
+          "hostPage": "https://item.jd.com/69621794053.html",
+          "ok": true,
+          "bytes": 57555,
+          "format": "jpeg"
+        },
+        {
+          "url": "https://img12.360buyimg.com/n1/s450x450_jfs/t1/261671/4/11769/63818/678521dcF0efabffa/55d9a1e3ea055c60.jpg",
+          "hostPage": "https://item.jd.com/100015329292.html",
+          "ok": true,
+          "bytes": 50344,
+          "format": "jpeg"
+        },
+        {
+          "url": "https://img11.360buyimg.com/n1/s450x450_jfs/t1/28804/21/22040/72046/66b99768F7e76aebc/6095f3e489bb07d4.jpg",
+          "hostPage": "https://item.jd.com/10112541987466.html",
+          "ok": true,
+          "bytes": 43084,
+          "format": "jpeg"
+        },
+        {
+          "url": "https://c1.yaofangwang.net/22/2116/18d6de325e614b018aa5a614aa4f45ca.png_syp.jpg",
+          "hostPage": "https://www.yaofangwang.com/detail-205781.html",
+          "ok": true,
+          "bytes": 138028,
+          "format": "jpeg"
+        }
+      ],
+      "why": "末轮候选为广东恒健谷维素片，与库内北京益民药业厂商不符"
+    },
+    {
+      "id": 191,
+      "query": "维生素B1片 华北制药 国药准字H13020415",
+      "ok": false,
+      "sourceUrl": null,
+      "hostPageUrl": null,
+      "bytes": null,
+      "attempts": [
+        {
+          "url": "https://img14.360buyimg.com/n1/s450x450_jfs/t1/234089/6/6739/43784/6574311bF1228d57e/a9cc2eb6038304dc.jpg",
+          "hostPage": "https://item.jd.com/10093303206294.html",
+          "ok": true,
+          "bytes": 32084,
+          "format": "jpeg"
+        },
+        {
+          "url": "http://m-static.111.com.cn/item/_nuxt/img/d8c22ba.png",
+          "hostPage": "https://m.111.com.cn/item/50698240.html",
+          "ok": false,
+          "why": "too small 1019B"
+        },
+        {
+          "url": "http://m-static.111.com.cn/item/_nuxt/img/005d868.png",
+          "hostPage": "https://m.111.com.cn/item/50698240.html",
+          "ok": false,
+          "why": "too small 1043B"
+        },
+        {
+          "url": "http://www.scjrm.com/uploads/goods/albums/2022-11-02/d006336aba6271bb47ae0edab0e66424_thumb.jpg",
+          "hostPage": "http://www.scjrm.com/goods/details.html?ids=14109",
+          "ok": true,
+          "bytes": 13138,
+          "format": "jpeg"
+        },
+        {
+          "url": "http://sdzjyh.yaolutong.com/wap/zhaoshang/images/b3.jpg",
+          "hostPage": "http://sdzjyh.yaolutong.com/wap/zhaoshang/single.aspx?id=106908",
+          "ok": true,
+          "bytes": 24842,
+          "format": "jpeg"
+        }
+      ],
+      "why": "多轮无华北制药维生素B1片(H13020415)可靠商品图"
+    },
+    {
+      "id": 192,
+      "query": "维生素C片 东北制药 药品包装",
+      "ok": true,
+      "file": "cn-192.jpg",
+      "sourceUrl": "https://img12.360buyimg.com/n1/s450x450_jfs/t25237/112/338177699/100079/bd10a4cc/5b6bf1fbNf96334d1.jpg",
+      "hostPageUrl": "https://item.jd.com/31460100277.html",
+      "bytes": 9696,
+      "attempts": [
+        {
+          "url": "https://img12.360buyimg.com/n1/s450x450_jfs/t25237/112/338177699/100079/bd10a4cc/5b6bf1fbNf96334d1.jpg",
+          "hostPage": "https://item.jd.com/31460100277.html",
+          "ok": true,
+          "bytes": 9696,
+          "format": "jpeg"
+        }
+      ]
+    },
+    {
+      "id": 193,
+      "query": "甲钴胺片 弥可保 卫材 药品包装",
+      "ok": true,
+      "file": "cn-193.jpg",
+      "sourceUrl": "https://img12.360buyimg.com/n1/s450x450_jfs/t1/260695/40/8762/59121/677b71b1F35d44259/6f95981c184b8a8b.png",
+      "hostPageUrl": "https://item.jd.com/64986308467.html",
+      "bytes": 38132,
+      "attempts": [
+        {
+          "url": "http://m-static.111.com.cn/item/_nuxt/img/df84f5b.png",
+          "hostPage": "https://m.111.com.cn/item/51216527.html",
+          "ok": false,
+          "why": "too small 1296B"
+        },
+        {
+          "url": "https://img12.360buyimg.com/n1/s450x450_jfs/t1/260695/40/8762/59121/677b71b1F35d44259/6f95981c184b8a8b.png",
+          "hostPage": "https://item.jd.com/64986308467.html",
+          "ok": true,
+          "bytes": 38132,
+          "format": "png"
+        }
+      ]
+    },
+    {
+      "id": 195,
+      "query": "丙戊酸钠片 0.2g 30片 药盒 国药准字",
+      "ok": false,
+      "sourceUrl": "https://c1.yaofangwang.net/19/1912/192e0ce1eb42f2d1b68afcba2409b5ab.jpg_syp.jpg",
+      "hostPageUrl": "https://www.yaofangwang.com/medicine/294078/20631864.html",
+      "bytes": 137980,
+      "attempts": [
+        {
+          "url": "https://imgservice.suning.cn/uimg1/b2c/image/lKhepHUDVrJEwJX_bi8FBg.jpg",
+          "hostPage": "https://www.suning.com/itemcanshu/0070683954/12273985990.html",
+          "ok": true,
+          "bytes": 164273,
+          "format": "jpeg"
+        },
+        {
+          "url": "https://pimg.39.net/PictureLib/A/f80/c9/20231220/org/1737409795750756370.jpg",
+          "hostPage": "https://wapypk.39.net/501599/tuji",
+          "ok": true,
+          "bytes": 108103,
+          "format": "jpeg"
+        },
+        {
+          "url": "https://c1.yaofangwang.net/19/1912/192e0ce1eb42f2d1b68afcba2409b5ab.jpg_syp.jpg",
+          "hostPage": "https://www.yaofangwang.com/medicine/294078/20631864.html",
+          "ok": true,
+          "bytes": 137980,
+          "format": "jpeg"
+        }
+      ],
+      "why": "库内“赛诺菲普通片0.2g*30片”组合市场不存在(赛诺菲在华仅缓释片I与口服溶液)，保留占位"
+    },
+    {
+      "id": 198,
+      "query": "苯妥英钠片 上海信谊黄河制药 100mg 100片",
+      "ok": false,
+      "sourceUrl": null,
+      "hostPageUrl": null,
+      "bytes": null,
+      "attempts": [
+        {
+          "url": "http://img.360yao.com/upload/ware/20170222/1487727570983.jpg",
+          "hostPage": "https://www.360yao.com/product/19693.html",
+          "ok": true,
+          "bytes": 47600,
+          "format": "jpeg"
+        },
+        {
+          "url": "https://file.fh21static.com/fhfile1/M00/6B/48/o4YBAGL5zbeAc5CAAAM7A7cdxGE899.jpg",
+          "hostPage": "https://www.fh21.com/news/edoy7345en.html",
+          "ok": true,
+          "bytes": 211715,
+          "format": "jpeg"
+        },
+        {
+          "url": "https://image.360lj.com/portal/image/cdh_9.jpg",
+          "hostPage": "https://www.360lj.com/product/picture/720355.html",
+          "ok": false,
+          "why": "too small 2083B"
+        },
+        {
+          "url": "http://www.chinadbs.com/image/daily/2022/03/21/175028_609612_proimg_3009909.jpg",
+          "hostPage": "http://www.chinadbs.com/wb/cas_630-93-3.html",
+          "ok": true,
+          "bytes": 35514,
+          "format": "jpeg"
+        }
+      ],
+      "why": "多轮无上海信谊黄河苯妥英钠片100mg可靠商品图(曾误抓化学结构式)"
+    },
+    {
+      "id": 199,
+      "query": "复合维生素B片 天津力生 药品包装",
+      "ok": true,
+      "file": "cn-199.jpg",
+      "sourceUrl": "https://c1.yaofangwang.net/22/1777/dfeed933b9fb46e1b3d40ca65d0bf051.png_syp.jpg",
+      "hostPageUrl": "https://m.yaofangwang.com/medicine/185968/p2/?region=sd&sort=score",
+      "bytes": 136353,
+      "attempts": [
+        {
+          "url": "https://c1.yaofangwang.net/22/1777/dfeed933b9fb46e1b3d40ca65d0bf051.png_syp.jpg",
+          "hostPage": "https://m.yaofangwang.com/medicine/185968/p2/?region=sd&sort=score",
+          "ok": true,
+          "bytes": 136353,
+          "format": "jpeg"
+        }
+      ]
+    },
+    {
+      "id": 211,
+      "query": "NetRemedies Allergy homeopathic remedy spray netremedies.com",
+      "ok": false,
+      "sourceUrl": "https://s3.amazonaws.com/images.powershow.com/9271536.pr.jpg",
+      "hostPageUrl": "https://www.powershow.com/view0/8d78f0-NGFiY/Homeopathy_For_Allergy_powerpoint_ppt_presentation",
+      "bytes": 11264,
+      "attempts": [
+        {
+          "url": "https://s3.amazonaws.com/images.powershow.com/9271536.pr.jpg",
+          "hostPage": "https://www.powershow.com/view0/8d78f0-NGFiY/Homeopathy_For_Allergy_powerpoint_ppt_presentation",
+          "ok": true,
+          "bytes": 11264,
+          "format": "jpeg"
+        }
+      ],
+      "why": "Net Remedies Allergy 顺势疗法产品无可靠商品图(曾误抓幻灯片)"
+    }
+  ]
+}

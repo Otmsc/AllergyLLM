@@ -1,0 +1,204 @@
+ingredient_id	standard_name	english_name	ingredient_type
+1	阿莫西林	Amoxicillin	ACTIVE
+2	头孢克肟	Cefixime	ACTIVE
+3	布洛芬	Ibuprofen	ACTIVE
+4	乳糖	Lactose	EXCIPIENT
+5	淀粉	Starch	EXCIPIENT
+6	青霉素G	Penicillin G	ACTIVE
+7	青霉素V	Penicillin V	ACTIVE
+8	氨苄西林	Ampicillin	ACTIVE
+9	克拉维酸	Clavulanic acid	ACTIVE
+10	哌拉西林	Piperacillin	ACTIVE
+11	苯唑西林	Oxacillin	ACTIVE
+12	氯唑西林	Cloxacillin	ACTIVE
+13	头孢氨苄	Cefalexin	ACTIVE
+14	头孢拉定	Cephradine	ACTIVE
+15	头孢唑林	Cefazolin	ACTIVE
+16	头孢呋辛	Cefuroxime	ACTIVE
+17	头孢克洛	Cefaclor	ACTIVE
+18	头孢丙烯	Cefprozil	ACTIVE
+19	头孢地尼	Cefdinir	ACTIVE
+20	头孢曲松	Ceftriaxone	ACTIVE
+21	头孢他啶	Ceftazidime	ACTIVE
+22	头孢吡肟	Cefepime	ACTIVE
+23	头孢泊肟酯	Cefpodoxime proxetil	ACTIVE
+24	头孢托仑匹酯	Cefditoren pivoxil	ACTIVE
+25	美罗培南	Meropenem	ACTIVE
+26	亚胺培南	Imipenem	ACTIVE
+27	厄他培南	Ertapenem	ACTIVE
+28	氨曲南	Aztreonam	ACTIVE
+29	磺胺甲噁唑	Sulfamethoxazole	ACTIVE
+30	磺胺嘧啶	Sulfadiazine	ACTIVE
+31	柳氮磺吡啶	Sulfasalazine	ACTIVE
+32	甲氧苄啶	Trimethoprim	ACTIVE
+33	诺氟沙星	Norfloxacin	ACTIVE
+34	左氧氟沙星	Levofloxacin	ACTIVE
+35	环丙沙星	Ciprofloxacin	ACTIVE
+36	莫西沙星	Moxifloxacin	ACTIVE
+37	氧氟沙星	Ofloxacin	ACTIVE
+38	阿奇霉素	Azithromycin	ACTIVE
+39	克拉霉素	Clarithromycin	ACTIVE
+40	红霉素	Erythromycin	ACTIVE
+41	罗红霉素	Roxithromycin	ACTIVE
+42	克林霉素	Clindamycin	ACTIVE
+43	林可霉素	Lincomycin	ACTIVE
+44	多西环素	Doxycycline	ACTIVE
+45	四环素	Tetracycline	ACTIVE
+46	米诺环素	Minocycline	ACTIVE
+47	万古霉素	Vancomycin	ACTIVE
+48	替考拉宁	Teicoplanin	ACTIVE
+49	利奈唑胺	Linezolid	ACTIVE
+50	甲硝唑	Metronidazole	ACTIVE
+51	替硝唑	Tinidazole	ACTIVE
+52	呋喃妥因	Nitrofurantoin	ACTIVE
+53	异烟肼	Isoniazid	ACTIVE
+54	利福平	Rifampicin	ACTIVE
+55	吡嗪酰胺	Pyrazinamide	ACTIVE
+56	乙胺丁醇	Ethambutol	ACTIVE
+57	氟康唑	Fluconazole	ACTIVE
+58	伊曲康唑	Itraconazole	ACTIVE
+59	伏立康唑	Voriconazole	ACTIVE
+60	两性霉素B	Amphotericin B	ACTIVE
+61	阿昔洛韦	Aciclovir	ACTIVE
+62	伐昔洛韦	Valaciclovir	ACTIVE
+63	奥司他韦	Oseltamivir	ACTIVE
+64	对乙酰氨基酚	Paracetamol	ACTIVE
+65	阿司匹林	Aspirin	ACTIVE
+66	双氯芬酸	Diclofenac	ACTIVE
+67	塞来昔布	Celecoxib	ACTIVE
+68	美洛昔康	Meloxicam	ACTIVE
+69	尼美舒利	Nimesulide	ACTIVE
+70	吲哚美辛	Indometacin	ACTIVE
+71	萘普生	Naproxen	ACTIVE
+72	酮洛芬	Ketoprofen	ACTIVE
+73	洛索洛芬	Loxoprofen	ACTIVE
+74	氯诺昔康	Lornoxicam	ACTIVE
+75	氨基比林	Aminophenazone	ACTIVE
+76	咖啡因	Caffeine	ACTIVE
+77	苯巴比妥	Phenobarbital	ACTIVE
+78	卡马西平	Carbamazepine	ACTIVE
+79	苯妥英钠	Phenytoin sodium	ACTIVE
+80	丙戊酸	Valproic acid	ACTIVE
+81	拉莫三嗪	Lamotrigine	ACTIVE
+82	奥卡西平	Oxcarbazepine	ACTIVE
+83	左乙拉西坦	Levetiracetam	ACTIVE
+84	阿普唑仑	Alprazolam	ACTIVE
+85	地西泮	Diazepam	ACTIVE
+86	氯硝西泮	Clonazepam	ACTIVE
+87	艾司唑仑	Estazolam	ACTIVE
+88	佐匹克隆	Zopiclone	ACTIVE
+89	曲马多	Tramadol	ACTIVE
+90	吗啡	Morphine	ACTIVE
+91	芬太尼	Fentanyl	ACTIVE
+92	利多卡因	Lidocaine	ACTIVE
+93	布比卡因	Bupivacaine	ACTIVE
+94	罗哌卡因	Ropivacaine	ACTIVE
+95	普鲁卡因	Procaine	ACTIVE
+96	肾上腺素	Adrenaline	ACTIVE
+97	去甲肾上腺素	Noradrenaline	ACTIVE
+98	多巴胺	Dopamine	ACTIVE
+99	胺碘酮	Amiodarone	ACTIVE
+100	普罗帕酮	Propafenone	ACTIVE
+101	美托洛尔	Metoprolol	ACTIVE
+102	普萘洛尔	Propranolol	ACTIVE
+103	氨氯地平	Amlodipine	ACTIVE
+104	硝苯地平	Nifedipine	ACTIVE
+105	缬沙坦	Valsartan	ACTIVE
+106	氯沙坦	Losartan	ACTIVE
+107	卡托普利	Captopril	ACTIVE
+108	依那普利	Enalapril	ACTIVE
+109	培哚普利	Perindopril	ACTIVE
+110	氢氯噻嗪	Hydrochlorothiazide	ACTIVE
+111	呋塞米	Furosemide	ACTIVE
+112	螺内酯	Spironolactone	ACTIVE
+113	阿托伐他汀	Atorvastatin	ACTIVE
+114	瑞舒伐他汀	Rosuvastatin	ACTIVE
+115	辛伐他汀	Simvastatin	ACTIVE
+116	二甲双胍	Metformin	ACTIVE
+117	格列本脲	Glibenclamide	ACTIVE
+118	格列美脲	Glimepiride	ACTIVE
+119	阿卡波糖	Acarbose	ACTIVE
+120	胰岛素	Insulin	ACTIVE
+121	左甲状腺素	Levothyroxine	ACTIVE
+122	甲巯咪唑	Thiamazole	ACTIVE
+123	丙硫氧嘧啶	Propylthiouracil	ACTIVE
+124	泼尼松	Prednisone	ACTIVE
+125	地塞米松	Dexamethasone	ACTIVE
+126	甲泼尼龙	Methylprednisolone	ACTIVE
+127	氢化可的松	Hydrocortisone	ACTIVE
+128	氯苯那敏	Chlorphenamine	ACTIVE
+129	氯雷他定	Loratadine	ACTIVE
+130	西替利嗪	Cetirizine	ACTIVE
+131	依巴斯汀	Ebastine	ACTIVE
+132	孟鲁司特	Montelukast	ACTIVE
+133	沙丁胺醇	Salbutamol	ACTIVE
+134	氨茶碱	Aminophylline	ACTIVE
+135	多潘立酮	Domperidone	ACTIVE
+136	奥美拉唑	Omeprazole	ACTIVE
+137	兰索拉唑	Lansoprazole	ACTIVE
+138	雷贝拉唑	Rabeprazole	ACTIVE
+139	铝碳酸镁	Hydrotalcite	ACTIVE
+140	蒙脱石	Diosmectite	ACTIVE
+141	莫沙必利	Mosapride	ACTIVE
+142	甲氧氯普胺	Metoclopramide	ACTIVE
+143	昂丹司琼	Ondansetron	ACTIVE
+144	碘海醇	Iohexol	ACTIVE
+145	碘克沙醇	Iodixanol	ACTIVE
+146	钆喷酸葡胺	Gadopentetate dimeglumine	ACTIVE
+147	肝素	Heparin	ACTIVE
+148	华法林	Warfarin	ACTIVE
+149	氯吡格雷	Clopidogrel	ACTIVE
+150	别嘌醇	Allopurinol	ACTIVE
+151	维生素C	Ascorbic acid	ACTIVE
+152	维生素B1	Thiamine	ACTIVE
+153	叶酸	Folic acid	ACTIVE
+154	甲钴胺	Mecobalamin	ACTIVE
+155	硫酸亚铁	Ferrous sulfate	ACTIVE
+156	碳酸钙	Calcium carbonate	ACTIVE
+157	氯化钾	Potassium chloride	ACTIVE
+158	葡萄糖	Glucose	ACTIVE
+159	氯化钠	Sodium chloride	ACTIVE
+160	泛影葡胺	Diatrizoate meglumine	ACTIVE
+161	微晶纤维素	Microcrystalline cellulose	EXCIPIENT
+162	羟丙甲纤维素	Hypromellose	EXCIPIENT
+163	羧甲淀粉钠	Sodium starch glycolate	EXCIPIENT
+164	交联聚维酮	Crospovidone	EXCIPIENT
+165	聚维酮K30	Povidone K30	EXCIPIENT
+166	硬脂酸镁	Magnesium stearate	EXCIPIENT
+167	滑石粉	Talc	EXCIPIENT
+168	二氧化硅	Silicon dioxide	EXCIPIENT
+169	蔗糖	Sucrose	EXCIPIENT
+170	甘露醇	Mannitol	EXCIPIENT
+171	山梨醇	Sorbitol	EXCIPIENT
+172	明胶	Gelatin	EXCIPIENT
+173	大豆油	Soybean oil	EXCIPIENT
+174	卵磷脂	Lecithin	EXCIPIENT
+175	花生油	Arachis oil	EXCIPIENT
+176	乙醇	Ethanol	EXCIPIENT
+177	丙二醇	Propylene glycol	EXCIPIENT
+178	甘油	Glycerol	EXCIPIENT
+179	聚乙二醇400	Polyethylene glycol 400	EXCIPIENT
+180	聚山梨酯80	Polysorbate 80	EXCIPIENT
+181	苯甲醇	Benzyl alcohol	EXCIPIENT
+182	亚硫酸钠	Sodium sulfite	EXCIPIENT
+183	焦亚硫酸钠	Sodium metabisulfite	EXCIPIENT
+184	苯甲酸钠	Sodium benzoate	EXCIPIENT
+185	柠檬酸	Citric acid	EXCIPIENT
+186	柠檬黄	Tartrazine	EXCIPIENT
+187	胭脂红	Carmine	EXCIPIENT
+188	日落黄	Sunset yellow FCF	EXCIPIENT
+189	阿斯巴甜	Aspartame	EXCIPIENT
+190	三氯蔗糖	Sucralose	EXCIPIENT
+191	糖精钠	Saccharin sodium	EXCIPIENT
+192	薄荷脑	Menthol	EXCIPIENT
+193	樟脑	Camphor	EXCIPIENT
+194	磷酸氢钙	Calcium hydrogen phosphate	EXCIPIENT
+195	碳酸氢钠	Sodium bicarbonate	EXCIPIENT
+196	十二烷基硫酸钠	Sodium lauryl sulfate	EXCIPIENT
+197	卡波姆	Carbomer	EXCIPIENT
+198	泊洛沙姆188	Poloxamer 188	EXCIPIENT
+199	二甲基硅油	Dimethicone	EXCIPIENT
+200	矿物油	Mineral oil	EXCIPIENT
+201	羊毛脂	Lanolin	EXCIPIENT
+202	蜂蜡	Beeswax	EXCIPIENT
+203	氢化植物油	Hydrogenated vegetable oil	EXCIPIENT

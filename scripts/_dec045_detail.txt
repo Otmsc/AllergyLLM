@@ -1,0 +1,66 @@
+*************************** 1. row ***************************
+      drug_id: 1
+ generic_name: 阿莫西林胶囊
+   brand_name: 阿莫仙
+    full_name: NULL
+ english_name: NULL
+ manufacturer: 示例制药有限公司
+  dosage_form: 胶囊剂
+     strength: 0.25g
+  approval_no: 国药准字H00000001
+label_version: 2023-06
+*************************** 2. row ***************************
+      drug_id: 2
+ generic_name: 头孢克肟片
+   brand_name: NULL
+    full_name: NULL
+ english_name: NULL
+ manufacturer: 示例制药有限公司
+  dosage_form: 片剂
+     strength: 0.1g
+  approval_no: 国药准字H00000002
+label_version: 2022-11
+*************************** 3. row ***************************
+      drug_id: 3
+ generic_name: 布洛芬缓释胶囊
+   brand_name: 芬必得
+    full_name: NULL
+ english_name: NULL
+ manufacturer: 示例制药有限公司
+  dosage_form: 胶囊剂
+     strength: 0.3g
+  approval_no: 国药准字H00000003
+label_version: 2023-03
+*************************** 4. row ***************************
+      drug_id: 179
+ generic_name: 复方鲜竹沥液
+   brand_name: 鲜竹沥
+    full_name: 复方鲜竹沥液（鲜竹沥） 10ml*6支
+ english_name: NULL
+ manufacturer: 江西民济
+  dosage_form: 口服液
+     strength: 10ml*6支
+  approval_no: H20000080
+label_version: 中文公开说明书
+*************************** 5. row ***************************
+      drug_id: 184
+ generic_name: 胰岛素注射液
+   brand_name: 优泌林
+    full_name: 胰岛素注射液（优泌林） 300U:3ml
+ english_name: Insulin
+ manufacturer: 礼来制药
+  dosage_form: 注射剂
+     strength: 300U:3ml
+  approval_no: H20000085
+label_version: 本地药库
+*************************** 6. row ***************************
+      drug_id: 211
+ generic_name: ALLIUM SAT, ANACARDIUM, APIS MEL, GAMBOGIA, MERC SOLUB, NAT CARB, NITRICUM AC, NUX VOM, PHOSPHORUS, PULSATILLA, SULPHUR
+   brand_name: Allergy
+    full_name: NULL
+ english_name: NULL
+ manufacturer: Net Remedies
+  dosage_form: ORAL
+     strength: NULL
+  approval_no: NULL
+label_version: openFDA:fetch

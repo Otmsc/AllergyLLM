@@ -1,0 +1,36 @@
+# 生产环境专用配置：仅通过 SPRING_PROFILES_ACTIVE=prod 激活
+# 密钥全部来自环境变量；缺失 JWT_SECRET 时 JwtUtil 直接拒绝启动
+app:
+  cors:
+    # 生产同源部署（Nginx 反代），仅放行服务器自身来源
+    allowed-origin-patterns: ${APP_CORS_ORIGINS:https://101.37.241.65,http://101.37.241.65}
+  rag:
+    upload-dir: /app/data/rag/uploads
+
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+      probes:
+        enabled: true
+
+logging:
+  file:
+    name: /app/logs/allergy-platform.log
+  logback:
+    rollingpolicy:
+      max-file-size: 20MB
+      max-history: 14
+      total-size-cap: 300MB
+  level:
+    com.hnucm.allergy: INFO

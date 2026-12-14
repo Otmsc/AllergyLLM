@@ -1,0 +1,632 @@
+[
+  {
+    "drugId": 100,
+    "name": "阿莫西林胶囊",
+    "source": "DailyMed (NLM)",
+    "setid": "039d2677-b04f-436c-e063-6294a90ac519",
+    "title": "AMOXICILLIN CAPSULE [PD-RX PHARMACEUTICALS, INC.]",
+    "score": 13,
+    "file": "/img/drugs/100.jpg",
+    "original": "https://dailymed.nlm.nih.gov/dailymed/image.cfm?setid=039d2677-b04f-436c-e063-6294a90ac519&name=72789254.jpg"
+  },
+  {
+    "drugId": 102,
+    "name": "阿莫西林克拉维酸钾片",
+    "source": "DailyMed (NLM)",
+    "setid": "d75b0a7e-cb9b-4102-bcac-097403b25129",
+    "title": "AMOXICILLIN AND CLAVULANATE POTASSIUM TABLET, FILM COATED [NORTHSTAR RX LLC]",
+    "score": 13,
+    "file": "/img/drugs/102.jpg",
+    "original": "https://dailymed.nlm.nih.gov/dailymed/image.cfm?setid=d75b0a7e-cb9b-4102-bcac-097403b25129&name=amoxiclav-fig1.jpg"
+  },
+  {
+    "drugId": 103,
+    "name": "氨苄西林胶囊",
+    "source": "DailyMed (NLM)",
+    "setid": "4134cd79-c895-4e6e-b1d5-8e01c38bf2d1",
+    "title": "AMPICILLIN CAPSULE [REMEDYREPACK INC.]",
+    "score": 13,
+    "file": "/img/drugs/103.jpg",
+    "original": "https://dailymed.nlm.nih.gov/dailymed/image.cfm?setid=4134cd79-c895-4e6e-b1d5-8e01c38bf2d1&name=Ampicillin+500mg_70518-2607-00.jpg"
+  },
+  {
+    "drugId": 104,
+    "name": "青霉素V钾片",
+    "source": "DailyMed (NLM)",
+    "setid": "8c11af69-146f-47ed-b12a-7b201fec7e50",
+    "title": "PENICILLIN V POTASSIUM TABLET, FILM COATED [QPHARMA INC]",
+    "score": 13,
+    "file": "/img/drugs/104.jpg",
+    "original": "https://dailymed.nlm.nih.gov/dailymed/image.cfm?setid=8c11af69-146f-47ed-b12a-7b201fec7e50&name=42708-098-14.jpg"
+  },
+  {
+    "drugId": 105,
+    "name": "头孢克肟胶囊",
+    "source": "DailyMed (NLM)",
+    "setid": "6f1df975-f825-4301-87da-d7eba56a6890",
+    "title": "CEFIXIME CAPSULE [ASCEND LABORATORIES, LLC]",
+    "score": 13,
+    "file": "/img/drugs/105.jpg",
+    "original": "https://dailymed.nlm.nih.gov/dailymed/image.cfm?setid=6f1df975-f825-4301-87da-d7eba56a6890&name=cefixime-capsule-carton-label.jpg"
+  },
+  {
+    "drugId": 106,
+    "name": "头孢克肟分散片",
+    "source": "DailyMed (NLM)",
+    "setid": "b5a3c547-3bc7-4856-af9c-1bead294f5d9",
+    "title": "CEFIXIME TABLET [RISING PHARMA HOLDINGS, INC.]",
+    "score": 13,
+    "file": "/img/drugs/106.jpg",
+    "original": "https://dailymed.nlm.nih.gov/dailymed/image.cfm?setid=b5a3c547-3bc7-4856-af9c-1bead294f5d9&name=245dc39b-0d41-410f-bbb9-fe1d24eeb8b2-01.jpg"
+  },
+  {
+    "drugId": 107,
+    "name": "头孢氨苄胶囊",
+    "source": "DailyMed (NLM)",
+    "setid": "c0e0533c-da78-7109-e053-2a95a90a4f5c",
+    "title": "CEPHALEXIN CAPSULE [QPHARMA INC]",
+    "score": 13,
+    "file": "/img/drugs/107.jpg",
+    "original": "https://dailymed.nlm.nih.gov/dailymed/image.cfm?setid=c0e0533c-da78-7109-e053-2a95a90a4f5c&name=42708-145-28.jpg"
+  },
+  {
+    "drugId": 108,
+    "name": "头孢呋辛酯片",
+    "source": "DailyMed (NLM)",
+    "setid": "2af8f061-c0e1-3a1c-e054-00144ff8d46c",
+    "title": "CEFUROXIME AXETIL TABLET, FILM COATED [PD-RX PHARMACEUTICALS, INC.]",
+    "score": 13,
+    "file": "/img/drugs/108.jpg",
+    "original": "https://dailymed.nlm.nih.gov/dailymed/image.cfm?setid=2af8f061-c0e1-3a1c-e054-00144ff8d46c&name=43063656.jpg"
+  },
+  {
+    "drugId": 110,
+    "name": "阿奇霉素片",
+    "source": "DailyMed (NLM)",
+    "setid": "a81212ef-76b6-4bd7-8706-3d2b05ee34f9",
+    "title": "AZITHROMYCIN TABLET, FILM COATED [BRYANT RANCH PREPACK]",
+    "score": 13,
+    "file": "/img/drugs/110.jpg",
+    "original": "https://dailymed.nlm.nih.gov/dailymed/image.cfm?setid=a81212ef-76b6-4bd7-8706-3d2b05ee34f9&name=azithromycin-str.jpg"
+  },
+  {
+    "drugId": 113,
+    "name": "克拉霉素片",
+    "source": "DailyMed (NLM)",
+    "setid": "1cb8a78a-0f07-49e8-a23e-a77628006209",
+    "title": "CLARITHROMYCIN TABLET, FILM COATED [PD-RX PHARMACEUTICALS, INC.]",
+    "score": 13,
+    "file": "/img/drugs/113.jpg",
+    "original": "https://dailymed.nlm.nih.gov/dailymed/image.cfm?setid=1cb8a78a-0f07-49e8-a23e-a77628006209&name=43063752.jpg"
+  },
+  {
+    "drugId": 114,
+    "name": "红霉素肠溶片",
+    "source": "DailyMed (NLM)",
+    "setid": "75a0bd5a-d09f-483b-bfd8-f8343b149eb2",
+    "title": "ERYTHROMYCIN TABLET, FILM COATED [TEVA PHARMACEUTICALS USA, INC.]",
+    "score": 13,
+    "file": "/img/drugs/114.jpg",
+    "original": "https://dailymed.nlm.nih.gov/dailymed/image.cfm?setid=75a0bd5a-d09f-483b-bfd8-f8343b149eb2&name=image-1.jpg"
+  },
+  {
+    "drugId": 115,
+    "name": "左氧氟沙星片",
+    "source": "DailyMed (NLM)",
+    "setid": "794d69ae-5e24-49c5-a9ba-096e9128e8ca",
+    "title": "LEVOFLOXACIN TABLET, FILM COATED [A-S MEDICATION SOLUTIONS]",
+    "score": 13,
+    "file": "/img/drugs/115.jpg",
+    "original": "https://dailymed.nlm.nih.gov/dailymed/image.cfm?setid=794d69ae-5e24-49c5-a9ba-096e9128e8ca&name=lbl500901227.jpg"
+  },
+  {
+    "drugId": 116,
+    "name": "环丙沙星片",
+    "source": "DailyMed (NLM)",
+    "setid": "4149d980-a6cd-c06d-e063-6394a90a47a1",
+    "title": "CIPROFLOXACIN TABLET, FILM COATED [QPHARMA, INC.]",
+    "score": 13,
+    "file": "/img/drugs/116.jpg",
+    "original": "https://dailymed.nlm.nih.gov/dailymed/image.cfm?setid=4149d980-a6cd-c06d-e063-6394a90a47a1&name=42708-192-14+Label.jpg"
+  },
+  {
+    "drugId": 118,
+    "name": "甲硝唑片",
+    "source": "DailyMed (NLM)",
+    "setid": "c239f6e3-6fde-47a9-801e-9d5be2b83de3",
+    "title": "METRONIDAZOLE (METRONIDAZOLE) TABLET [REMEDYREPACK INC.]",
+    "score": 13,
+    "file": "/img/drugs/118.jpg",
+    "original": "https://dailymed.nlm.nih.gov/dailymed/image.cfm?setid=c239f6e3-6fde-47a9-801e-9d5be2b83de3&name=Remedy_Label.jpg"
+  },
+  {
+    "drugId": 119,
+    "name": "克林霉素胶囊",
+    "source": "DailyMed (NLM)",
+    "setid": "3f6b2c5a-e581-414f-bc9e-eaf66a5685cd",
+    "title": "CLINDAMYCIN HYDROCHLORIDE CAPSULE [AMERICAN HEALTH PACKAGING]",
+    "score": 13,
+    "file": "/img/drugs/119.jpg",
+    "original": "https://dailymed.nlm.nih.gov/dailymed/image.cfm?setid=3f6b2c5a-e581-414f-bc9e-eaf66a5685cd&name=150+mg+Blister.jpg"
+  },
+  {
+    "drugId": 121,
+    "name": "布洛芬混悬液",
+    "source": "DailyMed (NLM)",
+    "setid": "ddbb2838-1c71-4faf-bfe9-dbcf6fd70bed",
+    "title": "IBUPROFEN SUSPENSION [A-S MEDICATION SOLUTIONS]",
+    "score": 13,
+    "file": "/img/drugs/121.jpg",
+    "original": "https://dailymed.nlm.nih.gov/dailymed/image.cfm?setid=ddbb2838-1c71-4faf-bfe9-dbcf6fd70bed&name=lbl500903408.jpg"
+  },
+  {
+    "drugId": 123,
+    "name": "对乙酰氨基酚片",
+    "source": "DailyMed (NLM)",
+    "setid": "06a0fc1f-4cac-4d0f-9349-90a0fb4cc0c8",
+    "title": "ACETAMINOPHEN TABLET, FILM COATED [REMEDYREPACK INC.]",
+    "score": 13,
+    "file": "/img/drugs/123.jpg",
+    "original": "https://dailymed.nlm.nih.gov/dailymed/image.cfm?setid=06a0fc1f-4cac-4d0f-9349-90a0fb4cc0c8&name=Acetaminophen+325mg_70518-4782-01.jpg"
+  },
+  {
+    "drugId": 124,
+    "name": "对乙酰氨基酚混悬滴剂",
+    "source": "DailyMed (NLM)",
+    "setid": "c5b3c78c-9148-bf69-e053-2995a90aba65",
+    "title": "ACETAMINOPHEN SOLUTION [KESIN PHARMA CORPORATION]",
+    "score": 13,
+    "file": "/img/drugs/124.jpg",
+    "original": "https://dailymed.nlm.nih.gov/dailymed/image.cfm?setid=c5b3c78c-9148-bf69-e053-2995a90aba65&name=APAP_10.15mL_Carton_40ct.jpg"
+  },
+  {
+    "drugId": 125,
+    "name": "阿司匹林肠溶片",
+    "source": "DailyMed (NLM)",
+    "setid": "82cc404b-fcf5-4e48-ab1a-09d8c47f9e04",
+    "title": "ASPIRIN TABLET, DELAYED RELEASE [WALGREEN COMPANY]",
+    "score": 13,
+    "file": "/img/drugs/125.jpg",
+    "original": "https://dailymed.nlm.nih.gov/dailymed/image.cfm?setid=82cc404b-fcf5-4e48-ab1a-09d8c47f9e04&name=walgreens-44-587a-delisted-1.jpg"
+  },
+  {
+    "drugId": 126,
+    "name": "阿司匹林泡腾片",
+    "source": "DailyMed (NLM)",
+    "setid": "82cc404b-fcf5-4e48-ab1a-09d8c47f9e04",
+    "title": "ASPIRIN TABLET, DELAYED RELEASE [WALGREEN COMPANY]",
+    "score": 13,
+    "file": "/img/drugs/126.jpg",
+    "original": "https://dailymed.nlm.nih.gov/dailymed/image.cfm?setid=82cc404b-fcf5-4e48-ab1a-09d8c47f9e04&name=walgreens-44-587a-delisted-1.jpg"
+  },
+  {
+    "drugId": 127,
+    "name": "双氯芬酸钠缓释片",
+    "source": "DailyMed (NLM)",
+    "setid": "0ecccd98-4a18-4d03-8c3e-20bf1759e58c",
+    "title": "DICLOFENAC SODIUM TABLET, DELAYED RELEASE [NORTHSTAR RX LLC]",
+    "score": 13,
+    "file": "/img/drugs/127.jpg",
+    "original": "https://dailymed.nlm.nih.gov/dailymed/image.cfm?setid=0ecccd98-4a18-4d03-8c3e-20bf1759e58c&name=diclofenac-sodium-dr-25mg-bottle-label.jpg"
+  },
+  {
+    "drugId": 128,
+    "name": "双氯芬酸钠肠溶片",
+    "source": "DailyMed (NLM)",
+    "setid": "0ecccd98-4a18-4d03-8c3e-20bf1759e58c",
+    "title": "DICLOFENAC SODIUM TABLET, DELAYED RELEASE [NORTHSTAR RX LLC]",
+    "score": 13,
+    "file": "/img/drugs/128.jpg",
+    "original": "https://dailymed.nlm.nih.gov/dailymed/image.cfm?setid=0ecccd98-4a18-4d03-8c3e-20bf1759e58c&name=diclofenac-sodium-dr-25mg-bottle-label.jpg"
+  },
+  {
+    "drugId": 129,
+    "name": "萘普生片",
+    "source": "DailyMed (NLM)",
+    "setid": "f246ff56-23e4-4d39-9d73-7c0dd2b99fd3",
+    "title": "NAPROXEN SODIUM TABLET, FILM COATED [CVS PHARMACY]",
+    "score": 13,
+    "file": "/img/drugs/129.jpg",
+    "original": "https://dailymed.nlm.nih.gov/dailymed/image.cfm?setid=f246ff56-23e4-4d39-9d73-7c0dd2b99fd3&name=image-01.jpg"
+  },
+  {
+    "drugId": 131,
+    "name": "塞来昔布胶囊",
+    "source": "DailyMed (NLM)",
+    "setid": "b99f7199-e407-442d-849f-6a1c4837e12f",
+    "title": "CELECOXIB CAPSULE [REMEDYREPACK INC.]",
+    "score": 13,
+    "file": "/img/drugs/131.jpg",
+    "original": "https://dailymed.nlm.nih.gov/dailymed/image.cfm?setid=b99f7199-e407-442d-849f-6a1c4837e12f&name=Celecoxib+100mg_70518-2922-00.jpg"
+  },
+  {
+    "drugId": 133,
+    "name": "美洛昔康片",
+    "source": "DailyMed (NLM)",
+    "setid": "25b742d8-5a95-9ec8-e063-6294a90a89ae",
+    "title": "MELOXICAM TABLET [PD-RX PHARMACEUTICALS, INC.]",
+    "score": 13,
+    "file": "/img/drugs/133.jpg",
+    "original": "https://dailymed.nlm.nih.gov/dailymed/image.cfm?setid=25b742d8-5a95-9ec8-e063-6294a90a89ae&name=72789446.jpg"
+  },
+  {
+    "drugId": 135,
+    "name": "奥美拉唑肠溶胶囊",
+    "source": "DailyMed (NLM)",
+    "setid": "535c2543-84f3-f5c1-e063-6394a90adb1e",
+    "title": "OMEPRAZOLE (OMEPRAZOLE MAGNESIUM) CAPSULE, DELAYED RELEASE [YYBA CORP]",
+    "score": 13,
+    "file": "/img/drugs/135.jpg",
+    "original": "https://dailymed.nlm.nih.gov/dailymed/image.cfm?setid=535c2543-84f3-f5c1-e063-6394a90adb1e&name=Screenshot+2026-06-03+114724.jpg"
+  },
+  {
+    "drugId": 137,
+    "name": "雷贝拉唑钠肠溶片",
+    "source": "DailyMed (NLM)",
+    "setid": "9ea2552c-873c-4ab2-84b0-dd54e84e4eee",
+    "title": "RABEPRAZOLE SODIUM TABLET, DELAYED RELEASE [BRYANT RANCH PREPACK]",
+    "score": 13,
+    "file": "/img/drugs/137.jpg",
+    "original": "https://dailymed.nlm.nih.gov/dailymed/image.cfm?setid=9ea2552c-873c-4ab2-84b0-dd54e84e4eee&name=Rabe-Str.jpg"
+  },
+  {
+    "drugId": 140,
+    "name": "法莫替丁片",
+    "source": "DailyMed (NLM)",
+    "setid": "9a409cce-f344-452f-8527-2dd1dbed77e4",
+    "title": "FAMOTIDINE TABLET [REMEDYREPACK INC.]",
+    "score": 13,
+    "file": "/img/drugs/140.jpg",
+    "original": "https://dailymed.nlm.nih.gov/dailymed/image.cfm?setid=9a409cce-f344-452f-8527-2dd1dbed77e4&name=Remedy_Label.jpg"
+  },
+  {
+    "drugId": 145,
+    "name": "乳果糖口服溶液",
+    "source": "DailyMed (NLM)",
+    "setid": "3fb6e908-893c-5a57-e063-6294a90a1bfc",
+    "title": "LACTULOSE SOLUTION [ATLANTIC BIOLOGICALS CORP.]",
+    "score": 13,
+    "file": "/img/drugs/145.jpg",
+    "original": "https://dailymed.nlm.nih.gov/dailymed/image.cfm?setid=3fb6e908-893c-5a57-e063-6294a90a1bfc&name=17856-0874-03+Rev.+1+Case+Label.jpg"
+  },
+  {
+    "drugId": 146,
+    "name": "开塞露",
+    "source": "DailyMed (NLM)",
+    "setid": "022dd494-cb3c-4fa7-be99-4c38fabdc612",
+    "title": "GLYCERIN (GLYCERIN) SUPPOSITORY [CHAIN DRUG CONSORTIUM LLC]",
+    "score": 13,
+    "file": "/img/drugs/146.jpg",
+    "original": "https://dailymed.nlm.nih.gov/dailymed/image.cfm?setid=022dd494-cb3c-4fa7-be99-4c38fabdc612&name=PremVal722.jpg"
+  },
+  {
+    "drugId": 153,
+    "name": "硝苯地平缓释片",
+    "source": "DailyMed (NLM)",
+    "setid": "86c1bdae-c749-4ec3-90f6-7ebe8e76c461",
+    "title": "NIFEDIPINE TABLET, FILM COATED, EXTENDED RELEASE [PD-RX PHARMACEUTICALS, INC.]",
+    "score": 13,
+    "file": "/img/drugs/153.jpg",
+    "original": "https://dailymed.nlm.nih.gov/dailymed/image.cfm?setid=86c1bdae-c749-4ec3-90f6-7ebe8e76c461&name=55289798.jpg"
+  },
+  {
+    "drugId": 154,
+    "name": "苯磺酸氨氯地平片",
+    "source": "DailyMed (NLM)",
+    "setid": "3e0fbf93-cc64-4fa5-b586-c2020614c884",
+    "title": "AMLODIPINE BESYLATE TABLET [REMEDYREPACK INC.]",
+    "score": 13,
+    "file": "/img/drugs/154.jpg",
+    "original": "https://dailymed.nlm.nih.gov/dailymed/image.cfm?setid=3e0fbf93-cc64-4fa5-b586-c2020614c884&name=14b2acb6-ce0c-4f70-9d0a-b6726c945ac2-01.jpg"
+  },
+  {
+    "drugId": 156,
+    "name": "厄贝沙坦片",
+    "source": "DailyMed (NLM)",
+    "setid": "bc07bbf5-b1c6-4854-b6af-e06520c20728",
+    "title": "IRBESARTAN TABLET [BRYANT RANCH PREPACK]",
+    "score": 13,
+    "file": "/img/drugs/156.jpg",
+    "original": "https://dailymed.nlm.nih.gov/dailymed/image.cfm?setid=bc07bbf5-b1c6-4854-b6af-e06520c20728&name=irbesartan-figure-1-2.jpg"
+  },
+  {
+    "drugId": 157,
+    "name": "氯沙坦钾片",
+    "source": "DailyMed (NLM)",
+    "setid": "df4f55f0-fb11-4f6f-a7ed-127b50f955fc",
+    "title": "LOSARTAN POTASSIUM TABLET, FILM COATED [REMEDYREPACK INC.]",
+    "score": 13,
+    "file": "/img/drugs/157.jpg",
+    "original": "https://dailymed.nlm.nih.gov/dailymed/image.cfm?setid=df4f55f0-fb11-4f6f-a7ed-127b50f955fc&name=Losartan+Potassium+50mg_70518-2316-00.jpg"
+  },
+  {
+    "drugId": 158,
+    "name": "酒石酸美托洛尔片",
+    "source": "DailyMed (NLM)",
+    "setid": "c0e147a8-36a6-1e61-e053-2a95a90afd62",
+    "title": "METOPROLOL TARTRATE TABLET, FILM COATED [QPHARMA, INC.]",
+    "score": 13,
+    "file": "/img/drugs/158.jpg",
+    "original": "https://dailymed.nlm.nih.gov/dailymed/image.cfm?setid=c0e147a8-36a6-1e61-e053-2a95a90afd62&name=42708-147-60.jpg"
+  },
+  {
+    "drugId": 159,
+    "name": "富马酸比索洛尔片",
+    "source": "DailyMed (NLM)",
+    "setid": "6517d564-ea55-4084-a8ab-34fea548c24e",
+    "title": "BISOPROLOL FUMARATE TABLET [ANI PHARMACEUTICALS, INC.]",
+    "score": 13,
+    "file": "/img/drugs/159.jpg",
+    "original": "https://dailymed.nlm.nih.gov/dailymed/image.cfm?setid=6517d564-ea55-4084-a8ab-34fea548c24e&name=biso-structure.jpg"
+  },
+  {
+    "drugId": 160,
+    "name": "阿托伐他汀钙片",
+    "source": "DailyMed (NLM)",
+    "setid": "342a97ab-fb8f-404f-9e77-b868a368f6cb",
+    "title": "ATORVASTATIN CALCIUM (ATORVASTATIN CALCIUM) TABLET, FILM COATED [REMEDYREPACK INC.]",
+    "score": 13,
+    "file": "/img/drugs/160.jpg",
+    "original": "https://dailymed.nlm.nih.gov/dailymed/image.cfm?setid=342a97ab-fb8f-404f-9e77-b868a368f6cb&name=Remedy_Label.jpg"
+  },
+  {
+    "drugId": 161,
+    "name": "瑞舒伐他汀钙片",
+    "source": "DailyMed (NLM)",
+    "setid": "3dd06868-6b71-4ddd-bc9c-57e1cf6656a5",
+    "title": "ROSUVASTATIN CALCIUM TABLET, FILM COATED [BRYANT RANCH PREPACK]",
+    "score": 13,
+    "file": "/img/drugs/161.jpg",
+    "original": "https://dailymed.nlm.nih.gov/dailymed/image.cfm?setid=3dd06868-6b71-4ddd-bc9c-57e1cf6656a5&name=lbl636297157.jpg"
+  },
+  {
+    "drugId": 162,
+    "name": "辛伐他汀片",
+    "source": "DailyMed (NLM)",
+    "setid": "f71f71db-e0dd-6609-e053-6294a90a4450",
+    "title": "SIMVASTATIN TABLET, FILM COATED [QPHARMA, INC.]",
+    "score": 13,
+    "file": "/img/drugs/162.jpg",
+    "original": "https://dailymed.nlm.nih.gov/dailymed/image.cfm?setid=f71f71db-e0dd-6609-e053-6294a90a4450&name=42708-168-30+Label.jpg"
+  },
+  {
+    "drugId": 163,
+    "name": "硝酸甘油片",
+    "source": "DailyMed (NLM)",
+    "setid": "e4642ae0-6a42-4a49-b6d9-d292a0294c77",
+    "title": "NITROGLYCERIN TABLET [A-S MEDICATION SOLUTIONS]",
+    "score": 13,
+    "file": "/img/drugs/163.jpg",
+    "original": "https://dailymed.nlm.nih.gov/dailymed/image.cfm?setid=e4642ae0-6a42-4a49-b6d9-d292a0294c77&name=lbl500908160.jpg"
+  },
+  {
+    "drugId": 164,
+    "name": "单硝酸异山梨酯缓释片",
+    "source": "DailyMed (NLM)",
+    "setid": "b38f43c8-d02d-4aee-ab23-e898cbfadfbc",
+    "title": "ISOSORBIDE MONONITRATE TABLET, EXTENDED RELEASE [CHARTWELL RX, LLC]",
+    "score": 13,
+    "file": "/img/drugs/164.jpg",
+    "original": "https://dailymed.nlm.nih.gov/dailymed/image.cfm?setid=b38f43c8-d02d-4aee-ab23-e898cbfadfbc&name=Isosorbide-mononitrate-tab-structure.jpg"
+  },
+  {
+    "drugId": 165,
+    "name": "硫酸氢氯吡格雷片",
+    "source": "DailyMed (NLM)",
+    "setid": "16aef4f6-6b90-4d5f-9e07-c9927adf3841",
+    "title": "CLOPIDOGREL BISULFATE TABLET, FILM COATED [RADHA PHARMACEUTICALS, INC.]",
+    "score": 13,
+    "file": "/img/drugs/165.jpg",
+    "original": "https://dailymed.nlm.nih.gov/dailymed/image.cfm?setid=16aef4f6-6b90-4d5f-9e07-c9927adf3841&name=75mg-1000s.jpg"
+  },
+  {
+    "drugId": 166,
+    "name": "华法林钠片",
+    "source": "DailyMed (NLM)",
+    "setid": "73b8e5ab-86f8-44f8-b290-346acb81c9ae",
+    "title": "WARFARIN SODIUM TABLET [REMEDYREPACK INC.]",
+    "score": 13,
+    "file": "/img/drugs/166.jpg",
+    "original": "https://dailymed.nlm.nih.gov/dailymed/image.cfm?setid=73b8e5ab-86f8-44f8-b290-346acb81c9ae&name=Remedy_Label.jpg"
+  },
+  {
+    "drugId": 167,
+    "name": "琥珀酸美托洛尔缓释片",
+    "source": "DailyMed (NLM)",
+    "setid": "9526ac20-68f5-49d4-8f46-8b26df0771f3",
+    "title": "METOPROLOL SUCCINATE (METOPROLOL SUCCINATE) TABLET, FILM COATED, EXTENDED RELEASE [A-S MEDICATION SOLUTIONS]",
+    "score": 13,
+    "file": "/img/drugs/167.jpg",
+    "original": "https://dailymed.nlm.nih.gov/dailymed/image.cfm?setid=9526ac20-68f5-49d4-8f46-8b26df0771f3&name=camber.jpg"
+  },
+  {
+    "drugId": 168,
+    "name": "氯雷他定片",
+    "source": "DailyMed (NLM)",
+    "setid": "5a71de5c-a844-9dd4-e063-6294a90af015",
+    "title": "LORATADINE TABLET [YYBA CORP]",
+    "score": 13,
+    "file": "/img/drugs/168.jpg",
+    "original": "https://dailymed.nlm.nih.gov/dailymed/image.cfm?setid=5a71de5c-a844-9dd4-e063-6294a90af015&name=labellorat.jpg"
+  },
+  {
+    "drugId": 169,
+    "name": "氯雷他定糖浆",
+    "source": "DailyMed (NLM)",
+    "setid": "3881afaf-8d0d-4154-85a8-79a3c7806b49",
+    "title": "LORATADINE SOLUTION [WALGREEN COMPANY]",
+    "score": 13,
+    "file": "/img/drugs/169.jpg",
+    "original": "https://dailymed.nlm.nih.gov/dailymed/image.cfm?setid=3881afaf-8d0d-4154-85a8-79a3c7806b49&name=loratadine-01.jpg"
+  },
+  {
+    "drugId": 170,
+    "name": "盐酸西替利嗪片",
+    "source": "DailyMed (NLM)",
+    "setid": "a86fbe45-08db-bddf-e053-2a95a90aa792",
+    "title": "CETIRIZINE HYDROCHLORIDE (ALLERGY) (CETIRIZINE HYDROCHLORIDE) TABLET [BLUEPOINT LABORATORIES]",
+    "score": 13,
+    "file": "/img/drugs/170.jpg",
+    "original": "https://dailymed.nlm.nih.gov/dailymed/image.cfm?setid=a86fbe45-08db-bddf-e053-2a95a90aa792&name=Cetirizine+Tablet+10+mg+_Rev+092026+_68001-436-04.jpg"
+  },
+  {
+    "drugId": 171,
+    "name": "马来酸氯苯那敏片",
+    "source": "DailyMed (NLM)",
+    "setid": "7a3452a2-930f-48b1-8c59-dbceb10b9c78",
+    "title": "CHLORPHENIRAMINE MALEATE TABLET [PD-RX PHARMACEUTICALS, INC.]",
+    "score": 13,
+    "file": "/img/drugs/171.jpg",
+    "original": "https://dailymed.nlm.nih.gov/dailymed/image.cfm?setid=7a3452a2-930f-48b1-8c59-dbceb10b9c78&name=55289560.jpg"
+  },
+  {
+    "drugId": 172,
+    "name": "孟鲁司特钠咀嚼片",
+    "source": "DailyMed (NLM)",
+    "setid": "a4dc63cf-8145-42f4-9437-93b414d2aed4",
+    "title": "MONTELUKAST SODIUM TABLET, FILM COATED [MAJOR PHARMACEUTICALS]",
+    "score": 13,
+    "file": "/img/drugs/172.jpg",
+    "original": "https://dailymed.nlm.nih.gov/dailymed/image.cfm?setid=a4dc63cf-8145-42f4-9437-93b414d2aed4&name=30387eb8-222d-146e-e063-6294a90a12a7-00.jpg"
+  },
+  {
+    "drugId": 173,
+    "name": "布地奈德气雾剂",
+    "source": "DailyMed (NLM)",
+    "setid": "1d139a25-9c17-4b3e-8ffd-b2d562cc00ee",
+    "title": "BUDESONIDE INHALATION (BUDESONIDE) SUSPENSION [PREFERRED PHARMACEUTICALS INC.]",
+    "score": 13,
+    "file": "/img/drugs/173.jpg",
+    "original": "https://dailymed.nlm.nih.gov/dailymed/image.cfm?setid=1d139a25-9c17-4b3e-8ffd-b2d562cc00ee&name=budesonide-inhalation-suspension-1.jpg"
+  },
+  {
+    "drugId": 175,
+    "name": "右美沙芬愈创甘油醚糖浆",
+    "source": "DailyMed (NLM)",
+    "setid": "826c2f47-00a6-4060-a7ad-1ef26ccfddd1",
+    "title": "DEXTROMETHORPHAN HYDROBROMIDE AND GUAIFENESIN SYRUP [OPMX LLC]",
+    "score": 13,
+    "file": "/img/drugs/175.jpg",
+    "original": "https://dailymed.nlm.nih.gov/dailymed/image.cfm?setid=826c2f47-00a6-4060-a7ad-1ef26ccfddd1&name=-Brosolvan+AD+4+fl+oz+RTE+EN-ES+%28RTE%29+Rev+11.2024+%28AKRON%29_001.jpg"
+  },
+  {
+    "drugId": 180,
+    "name": "盐酸二甲双胍片",
+    "source": "DailyMed (NLM)",
+    "setid": "ed31c155-9876-4140-afa7-5588f66b9e49",
+    "title": "METFORMIN HYDROCHLORIDE TABLET, EXTENDED RELEASE [REMEDYREPACK INC.]",
+    "score": 13,
+    "file": "/img/drugs/180.jpg",
+    "original": "https://dailymed.nlm.nih.gov/dailymed/image.cfm?setid=ed31c155-9876-4140-afa7-5588f66b9e49&name=Metformin+HCl+500mg_70518-0408-00.jpg"
+  },
+  {
+    "drugId": 181,
+    "name": "盐酸二甲双胍缓释片",
+    "source": "DailyMed (NLM)",
+    "setid": "ed31c155-9876-4140-afa7-5588f66b9e49",
+    "title": "METFORMIN HYDROCHLORIDE TABLET, EXTENDED RELEASE [REMEDYREPACK INC.]",
+    "score": 13,
+    "file": "/img/drugs/181.jpg",
+    "original": "https://dailymed.nlm.nih.gov/dailymed/image.cfm?setid=ed31c155-9876-4140-afa7-5588f66b9e49&name=Metformin+HCl+500mg_70518-0408-00.jpg"
+  },
+  {
+    "drugId": 182,
+    "name": "格列美脲片",
+    "source": "DailyMed (NLM)",
+    "setid": "2794f86b-d521-414b-8154-5dd1e2519653",
+    "title": "GLIMEPIRIDE TABLET [PD-RX PHARMACEUTICALS, INC.]",
+    "score": 13,
+    "file": "/img/drugs/182.jpg",
+    "original": "https://dailymed.nlm.nih.gov/dailymed/image.cfm?setid=2794f86b-d521-414b-8154-5dd1e2519653&name=43063946.jpg"
+  },
+  {
+    "drugId": 183,
+    "name": "阿卡波糖片",
+    "source": "DailyMed (NLM)",
+    "setid": "d1b627e1-d78d-47dd-93f5-2bf4998466ba",
+    "title": "ACARBOSE TABLET [CHARTWELL RX, LLC]",
+    "score": 13,
+    "file": "/img/drugs/183.jpg",
+    "original": "https://dailymed.nlm.nih.gov/dailymed/image.cfm?setid=d1b627e1-d78d-47dd-93f5-2bf4998466ba&name=acarbose-tablets-usp-100mg-label.jpg"
+  },
+  {
+    "drugId": 185,
+    "name": "左甲状腺素钠片",
+    "source": "DailyMed (NLM)",
+    "setid": "398a00d0-1247-4f6f-b4c1-dade399cc417",
+    "title": "LEVOTHYROXINE SODIUM TABLET [PREFERRED PHARMACEUTICALS, INC.]",
+    "score": 13,
+    "file": "/img/drugs/185.jpg",
+    "original": "https://dailymed.nlm.nih.gov/dailymed/image.cfm?setid=398a00d0-1247-4f6f-b4c1-dade399cc417&name=125mcg-label.jpg"
+  },
+  {
+    "drugId": 186,
+    "name": "甲巯咪唑片",
+    "source": "DailyMed (NLM)",
+    "setid": "f69edfa9-0efb-4fe8-aeab-50f7baeebb6a",
+    "title": "METHIMAZOLE TABLET [REMEDYREPACK INC.]",
+    "score": 13,
+    "file": "/img/drugs/186.jpg",
+    "original": "https://dailymed.nlm.nih.gov/dailymed/image.cfm?setid=f69edfa9-0efb-4fe8-aeab-50f7baeebb6a&name=Methimazole+5mg_70518-4747-00.jpg"
+  },
+  {
+    "drugId": 187,
+    "name": "格列吡嗪片",
+    "source": "DailyMed (NLM)",
+    "setid": "0df8f606-97b3-463c-a132-338cf4630a71",
+    "title": "GLIPIZIDE TABLET, EXTENDED RELEASE [REMEDYREPACK INC.]",
+    "score": 13,
+    "file": "/img/drugs/187.jpg",
+    "original": "https://dailymed.nlm.nih.gov/dailymed/image.cfm?setid=0df8f606-97b3-463c-a132-338cf4630a71&name=Remedy_Label.jpg"
+  },
+  {
+    "drugId": 188,
+    "name": "瑞格列奈片",
+    "source": "DailyMed (NLM)",
+    "setid": "6ae28683-28cc-408e-90f9-6a3dddfc668d",
+    "title": "REPAGLINIDE TABLET [BRYANT RANCH PREPACK]",
+    "score": 13,
+    "file": "/img/drugs/188.jpg",
+    "original": "https://dailymed.nlm.nih.gov/dailymed/image.cfm?setid=6ae28683-28cc-408e-90f9-6a3dddfc668d&name=lbl721622558.jpg"
+  },
+  {
+    "drugId": 189,
+    "name": "吡格列酮片",
+    "source": "DailyMed (NLM)",
+    "setid": "04577c39-a9c0-4c66-a775-4c79e2c3dea5",
+    "title": "PIOGLITAZONE HYDROCHLORIDE TABLET [REMEDYREPACK INC.]",
+    "score": 13,
+    "file": "/img/drugs/189.jpg",
+    "original": "https://dailymed.nlm.nih.gov/dailymed/image.cfm?setid=04577c39-a9c0-4c66-a775-4c79e2c3dea5&name=Pioglitazone+45mg_70518-4519-00.jpg"
+  },
+  {
+    "drugId": 194,
+    "name": "卡马西平片",
+    "source": "DailyMed (NLM)",
+    "setid": "48080efd-1781-4585-83f8-c43957ac63b3",
+    "title": "CARBAMAZEPINE TABLET, EXTENDED RELEASE [UMEDICA LABORATORIES USA INC.]",
+    "score": 13,
+    "file": "/img/drugs/194.jpg",
+    "original": "https://dailymed.nlm.nih.gov/dailymed/image.cfm?setid=48080efd-1781-4585-83f8-c43957ac63b3&name=carba-er-tabs-100mg-1000s.jpg"
+  },
+  {
+    "drugId": 196,
+    "name": "地西泮片",
+    "source": "DailyMed (NLM)",
+    "setid": "2f799120-0d08-47cd-8183-a98f0267c845",
+    "title": "DIAZEPAM TABLET [AUROBINDO PHARMA LIMITED]",
+    "score": 13,
+    "file": "/img/drugs/196.jpg",
+    "original": "https://dailymed.nlm.nih.gov/dailymed/image.cfm?setid=2f799120-0d08-47cd-8183-a98f0267c845&name=diazepam-fig1.jpg"
+  },
+  {
+    "drugId": 197,
+    "name": "艾司唑仑片",
+    "source": "DailyMed (NLM)",
+    "setid": "a1e3b4bf-22e9-430a-a768-4d86ae886c9e",
+    "title": "ESTAZOLAM TABLET [ACTAVIS PHARMA, INC.]",
+    "score": 13,
+    "file": "/img/drugs/197.jpg",
+    "original": "https://dailymed.nlm.nih.gov/dailymed/image.cfm?setid=a1e3b4bf-22e9-430a-a768-4d86ae886c9e&name=image-1.jpg"
+  }
+]

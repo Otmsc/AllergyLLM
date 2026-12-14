@@ -1,0 +1,37 @@
+drug_id	gn	brand_name	manufacturer	label_version
+4	IBUPROFEN	Ibuprofen Dye Free	CVS Pharmacy	openFDA:fetch
+6	IBUPROFEN	Ibuprofen	Aurobindo Pharma Limited	openFDA:fetch
+7	ASPIRIN	Low Dose Aspirin	P & L Development, LLC	openFDA:fetch
+8	ACETAMINOPHEN, ASPIRIN, AND CAFFEINE	GOODYS MAX	Medtech Products Inc.	openFDA:fetch
+9	ASPIRIN 81 MG	Aspirin Enteric Coated	Lodaat LLC	openFDA:fetch
+10	ACETAMINOPHEN, ASPIRIN, CAFFEINE TABLET	Extra Strength Headache, Caseys 4good	Lil' Drug Store Products, Inc.	openFDA:fetch
+11	ACETAMINOPHEN	Medique APAP	Unifirst First Aid Corporation	openFDA:fetch
+200	CHELIDONIUM MAJUS, TURMERIC, MAGNESIUM SULFATE HEP	D-92	DNA Labs, Inc.	openFDA:fetch
+201	MILK THISTLE, BOS TAURUS BILE, SULFUR, THALLOUS AC	D-84	DNA Labs, Inc.	openFDA:fetch
+202	AVOBENZONE, OCTINOXATE, HOMOSALATE, OCTOCRYLENE	Farmasi BB	TAN ALIZE KOZMETIK VE TEMIZLIK URUNLERI SANAYI VE TICARET ANONIM SIRKETI	openFDA:fetch
+203	TITANIUM DIOXIDE	Farmasi BB Cream LIGHT to MEDIUM 02	TAN ALIZE KOZMETIK VE TEMIZLIK URUNLERI SANAYI VE TICARET ANONIM SIRKETI	openFDA:fetch
+204	OCTINOXATE	Note BB 500	ALTONA COSMETICS TECHNOLOGY SANAYI VE TICARET ANONIM SIRKETI	openFDA:fetch
+205	TITANIUM DIOXIDE AND ZINC OXIDE	Amazonian Clay BB Tinted Moisturizer Broad Spectrum SPF 20 Sunscreen Ivory	Tarte, Inc	openFDA:fetch
+206	ZINC OXIDE AND TITANIUM DIOXIDE	BB Tint 30 BS SPF 30	Allure Labs	openFDA:fetch
+207	OCTINOXATE, TITANIUM DIOXIDE, ZINC OXIDE	ERBORIAN - BB CREME AU GINSENG DORE SPF 20	LABORATOIRES M&L	openFDA:fetch
+208	RUBIDIUM RB 82	RUBY-FILL	Jubilant DraxImage Inc., dba Jubilant Radiopharma	openFDA:fetch
+209	RUBIDIUM CHLORIDE RB-82	CardioGen-82	Bracco Diagnostics Inc	openFDA:fetch
+210	AUR MET, ARG NIT, CAUSTICUM, CINCHONA, CONDURANGO,	Earth	NET Remedies	openFDA:fetch
+211	ALLIUM SAT, ANACARDIUM, APIS MEL, GAMBOGIA, MERC S	Allergy	Net Remedies	openFDA:fetch
+212	FAMOTIDINE	Maximum Strength PEPCID AC Icy Cool Mint	Kenvue Brands LLC	openFDA:fetch
+214	ALCOHOL	Germs Be Gone Antiseptic Hand Sanitizer Clean and Fresh	Rejoice Industries Canada Inc.	openFDA:fetch
+215	FERMENTED VINEGAR BASE	Hongdongsam dongan-be	Hyosungwon	openFDA:fetch
+216	SALICYLIC ACID	Monat Be Clarified Acne-Clearing Moisturizer	Cosmax Usa, Corporation	openFDA:fetch
+217	ALUMINUM ZIRCONIUM TETRACHLOROHYDREX GLY	Secret Clinical Invisible Solid Couldnt Be Lovelier	The Procter & Gamble Manufacturing Company	openFDA:fetch
+218	ZINC OXIDE	Dolce and Gabbana Blueberry Nutri Tint SPF 20 9C Light Medium	Dolce & Gabbana Beauty S.R.L	openFDA:fetch
+219	NORETHINDRONE	Nora BE	Teva Pharmaceuticals, Inc.	openFDA:fetch
+220	PYRITHIONE ZINC	Equate Dry Scalp 2 in 1 Dandruff Anti-Dandruff	Wal-Mart Stores, Inc.	openFDA:fetch
+221	LIDOCAINE 4%, MENTHOL 1%	DCH Nerve Pain Relief	Derma Care Research Labs, LLC	openFDA:fetch
+222	APRACLONIDINE HYDROCHLORIDE OPHTHALMIC SOLUTION	IOPIDINE 1%	Harrow Eye, LLC	openFDA:fetch
+223	TOLNAFTATE 1%	Novonail Solution	Derma Care Research Labs, LLC	openFDA:fetch
+224	SODIUM FLUORIDE	Crest 3D White Fresh Mint	Procter & Gamble Manufactura, S. de R.L. de C.V.	openFDA:fetch
+225	ANHYDROUS CITRIC ACID, TRISODIUM CITRATE DIHYDRATE	TERUFLEX Blood Anticoagulant Citrate Phosphate Dextrose Adenine (CPDA-1) for Collection of 450mL of Blood	Terumo Corporation	openFDA:fetch
+226	ECHINACEA, BAPTISIA TINCTORIA, HYDRASTIS CANADENSI	Allergena Zone 1 Kids Grasses, Trees and Weeds	Meditrend, Inc. DBA Progena Professional Formulations	openFDA:fetch
+227	PRAMOXINE HCL 1%, ZINC ACETATE 0.1%	Equate Calaspray	Walmart Inc	openFDA:fetch
+228	HYDROCORTISONE 1%	Equate Cortisone	Walmart Inc	openFDA:fetch
+229	DICLOFENAC SODIUM TOPICAL GEL, 1%	DICLOFENAC SODIUM	NuCare Pharmaceuticals,Inc.	openFDA:fetch

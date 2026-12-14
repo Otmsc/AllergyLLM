@@ -1,0 +1,1131 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>药安 · 管理台界面原型</title>
+<style>
+  :root {
+    --paper: #F3EEE3;
+    --surface: #FBF8F0;
+    --surface-2: #F7F1E4;
+    --ink: #14211F;
+    --ink-2: #33423D;
+    --muted: #6F7C76;
+    --faint: #8C9892;
+    --line: #D5CCBA;
+    --line-soft: #E5DDCD;
+    --brand: #14332F;
+    --brand-2: #1D4841;
+    --interactive: #2C6E63;
+    --brass: #B08A3E;
+    --pencil: #2E5D73;
+    --high: #A8231C;
+    --medium: #9A4A12;
+    --low: #7A5608;
+    --unknown: #4F5B58;
+    --serif: "Songti SC", "Noto Serif SC", "SimSun", serif;
+    --sans: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", sans-serif;
+    --mono: "Consolas", "IBM Plex Mono", "Courier New", monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 13px;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; text-decoration: none; }
+  button, input, select { font-family: inherit; }
+  button { cursor: pointer; }
+  svg.ni { width: 15px; height: 15px; flex: 0 0 auto; }
+
+  /* 左侧登记栏 */
+  .rail {
+    position: fixed; inset: 0 auto 0 0; width: 238px; z-index: 20;
+    background: var(--brand); color: #F3EEE3;
+    display: flex; flex-direction: column;
+    border-right: 1px solid #0C211E;
+  }
+  .rail__brand { display: flex; align-items: center; gap: 11px; padding: 22px 20px 16px; }
+  .brand-mark {
+    width: 34px; height: 39px; flex: 0 0 auto;
+    background: #F3EEE3; color: var(--brand);
+    clip-path: polygon(50% 0, 100% 17%, 100% 61%, 50% 100%, 0 61%, 0 17%);
+    display: grid; place-items: center;
+    font-family: var(--serif); font-size: 19px; font-weight: 700;
+    padding-bottom: 2px;
+  }
+  .rail__name { font-family: var(--serif); font-size: 20px; letter-spacing: .04em; line-height: 1.1; }
+  .rail__sub { margin-top: 3px; font-family: var(--mono); font-size: 8.5px; letter-spacing: .12em; color: #AEBFB8; }
+  .rail__meta {
+    margin: 0 20px 16px; padding: 10px 0 13px;
+    border-top: 1px solid rgba(243,238,227,.14);
+    border-bottom: 1px solid rgba(243,238,227,.14);
+    font-size: 10.5px; line-height: 1.7; color: #C3D1CB;
+  }
+  .rail__meta span { color: #92A69E; font-family: var(--mono); font-size: 9px; letter-spacing: .08em; }
+  .nav { padding: 0 12px; overflow-y: auto; flex: 1; }
+  .nav__group {
+    margin: 15px 8px 5px; font-family: var(--mono); font-size: 8.5px;
+    letter-spacing: .16em; color: #7E948B;
+  }
+  .nav a {
+    position: relative; display: flex; align-items: center; gap: 9px;
+    padding: 9px 10px; margin: 1px 0; border-radius: 2px;
+    color: #C6D4CE; font-size: 12.5px; border-left: 2px solid transparent;
+  }
+  .nav a:hover { background: rgba(243,238,227,.06); color: #F3EEE3; }
+  .nav a.is-active {
+    background: rgba(243,238,227,.09); color: #F3EEE3;
+    border-left-color: var(--brass); font-weight: 700;
+  }
+  .nav a.is-active svg { color: #E4C987; }
+  .nav a svg { color: #93AAA1; }
+  .nav__badge {
+    margin-left: auto; min-width: 21px; height: 17px; padding: 0 5px;
+    display: grid; place-items: center; border-radius: 2px;
+    background: #B08A3E; color: #1A2622; font-family: var(--mono); font-size: 9.5px; font-weight: 700;
+  }
+  .rail__foot { padding: 14px 20px 18px; border-top: 1px solid rgba(243,238,227,.14); }
+  .rail__stat { display: flex; justify-content: space-between; font-size: 10px; color: #93AAA1; margin-bottom: 5px; }
+  .rail__stat strong { font-family: var(--mono); font-weight: 400; color: #D9E3DE; }
+  .rail__admin { display: flex; align-items: center; gap: 9px; margin-top: 13px; padding-top: 12px; border-top: 1px dotted rgba(243,238,227,.18); }
+  .rail__admin div:last-child { font-size: 11px; line-height: 1.45; }
+  .rail__admin span { display: block; color: #8EA39A; font-size: 9.5px; }
+  .avatar {
+    width: 28px; height: 28px; border-radius: 50%; flex: 0 0 auto;
+    background: #E7DCC7; color: var(--brand);
+    display: grid; place-items: center; font-size: 11px; font-weight: 700;
+    border: 1px solid #C7B89E;
+  }
+  .avatar--dark { background: #2A4B44; color: #F0E7D6; border-color: #3D5C55; }
+
+  /* 主区 */
+  .main { margin-left: 238px; min-height: 100vh; }
+  .topbar {
+    position: sticky; top: 0; z-index: 10; height: 62px;
+    display: flex; align-items: center; justify-content: space-between; gap: 20px;
+    padding: 0 28px;
+    background: rgba(251,248,240,.94);
+    border-bottom: 1px solid var(--line);
+    backdrop-filter: blur(8px);
+  }
+  .crumb { font-size: 11.5px; color: var(--muted); display: flex; align-items: center; gap: 7px; }
+  .crumb b { color: var(--ink); font-weight: 700; }
+  .topbar__tools { display: flex; align-items: center; gap: 10px; }
+  .search { position: relative; display: inline-flex; align-items: center; }
+  .search svg { position: absolute; left: 9px; width: 13px; height: 13px; color: var(--muted); pointer-events: none; }
+  .search input {
+    width: 250px; height: 32px; padding: 0 42px 0 29px;
+    border: 1px solid var(--line); border-radius: 4px;
+    background: var(--surface-2); color: var(--ink); font-size: 11.5px; outline: none;
+  }
+  .search input:focus { border-color: var(--interactive); background: #FFFDF7; }
+  .search kbd {
+    position: absolute; right: 7px; padding: 1px 4px; border: 1px solid var(--line);
+    border-radius: 2px; font-family: var(--mono); font-size: 8.5px; color: var(--faint);
+  }
+  .topbar__date { font-family: var(--mono); font-size: 10px; color: var(--muted); letter-spacing: .03em; }
+  .icon-btn {
+    position: relative; width: 32px; height: 32px; display: grid; place-items: center;
+    border: 1px solid var(--line); border-radius: 4px; background: transparent; color: var(--ink-2);
+  }
+  .icon-btn .dot {
+    position: absolute; right: 6px; top: 5px; width: 5px; height: 5px;
+    border-radius: 50%; background: var(--high); border: 1px solid var(--surface);
+  }
+  .topbar__admin { display: flex; align-items: center; gap: 7px; padding-left: 3px; font-size: 11.5px; }
+  .topbar__admin svg { width: 12px; height: 12px; color: var(--muted); }
+
+  .content { padding: 26px 30px 42px; max-width: 1560px; }
+  .view { display: none; }
+  .view.is-active { display: block; }
+  .page-head {
+    display: flex; align-items: flex-end; justify-content: space-between; gap: 20px;
+    padding-bottom: 16px; border-bottom: 1px solid var(--line); margin-bottom: 18px;
+  }
+  .page-head__left { min-width: 0; }
+  .eyebrow {
+    margin: 0 0 5px; font-family: var(--mono); font-size: 8.5px;
+    letter-spacing: .16em; color: var(--muted); text-transform: uppercase;
+  }
+  h1 { margin: 0; font-family: var(--serif); font-size: 30px; line-height: 1.18; letter-spacing: -.02em; font-weight: 700; }
+  .lede { margin: 7px 0 0; max-width: 760px; font-size: 11.5px; line-height: 1.7; color: var(--muted); }
+  .head-actions { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; padding-bottom: 2px; }
+
+  .btn {
+    height: 32px; padding: 0 12px; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    border: 1px solid #BFB4A0; border-radius: 4px; background: transparent;
+    color: var(--ink-2); font-size: 11.5px; white-space: nowrap;
+  }
+  .btn:hover { border-color: var(--brand); color: var(--brand); }
+  .btn--primary { background: var(--brand); border-color: var(--brand); color: #F7F0E1; }
+  .btn--primary:hover { background: var(--brand-2); color: #FFF9EC; }
+  .btn--sm { height: 26px; padding: 0 9px; font-size: 10.5px; }
+  .btn svg { width: 13px; height: 13px; }
+
+  .metrics {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+    border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+    margin-bottom: 18px;
+  }
+  .metric { padding: 14px 18px 15px; border-right: 1px solid var(--line); min-width: 0; }
+  .metric:last-child { border-right: 0; }
+  .metric__label { font-family: var(--mono); font-size: 8.5px; letter-spacing: .12em; color: var(--muted); text-transform: uppercase; }
+  .metric__row { display: flex; align-items: baseline; gap: 7px; margin-top: 5px; }
+  .metric__value { font-family: var(--serif); font-size: 32px; line-height: 1; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+  .metric__unit { font-size: 10.5px; color: var(--muted); }
+  .metric__note { margin-top: 5px; font-size: 9.5px; color: var(--faint); }
+  .metric__note b { color: var(--ink-2); font-weight: 700; }
+
+  .grid { display: grid; gap: 18px; align-items: start; }
+  .grid--dash { grid-template-columns: minmax(0, 1fr) 355px; }
+  .grid--split { grid-template-columns: minmax(0, 1fr) 352px; }
+  .stack { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+
+  .sheet { background: var(--surface); border: 1px solid var(--line); border-radius: 2px; min-width: 0; }
+  .sheet__head {
+    display: flex; align-items: flex-end; justify-content: space-between; gap: 14px;
+    padding: 12px 16px 11px; border-bottom: 1px solid var(--line);
+  }
+  .sheet__head h2 { margin: 0; font-family: var(--serif); font-size: 16.5px; line-height: 1.2; font-weight: 700; }
+  .sheet__head .eyebrow { margin-bottom: 3px; }
+  .sheet__meta { font-family: var(--mono); font-size: 9px; color: var(--muted); white-space: nowrap; }
+  .sheet__body { padding: 0 16px 13px; }
+  .sheet__body--pad { padding: 13px 16px 15px; }
+  .link { color: var(--interactive); font-size: 10.5px; border-bottom: 1px solid rgba(44,110,99,.35); white-space: nowrap; }
+
+  .ledger { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 11.5px; }
+  .ledger th {
+    padding: 9px 7px; border-bottom: 1px solid var(--line);
+    font-family: var(--mono); font-size: 8.5px; letter-spacing: .09em;
+    color: var(--muted); text-align: left; font-weight: 400; white-space: nowrap;
+  }
+  .ledger td {
+    padding: 9px 7px; border-bottom: 1px solid var(--line-soft);
+    vertical-align: middle; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .ledger tbody tr:last-child td { border-bottom: 0; }
+  .ledger tbody tr:hover { background: #F6EFDF; }
+  .ledger tr.is-selected { background: #F2E8D4; }
+  .ledger .num { font-family: var(--mono); font-size: 10.5px; font-variant-numeric: tabular-nums; color: var(--ink-2); }
+  .cell-title { font-weight: 700; color: var(--ink); }
+  .cell-sub { margin-top: 1px; font-size: 9.5px; color: var(--faint); }
+  .cell-mono { font-family: var(--mono); font-size: 10px; color: var(--ink-2); }
+
+  .chip {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 1px 6px; border: 1px solid currentColor; border-radius: 2px;
+    font-size: 9.5px; line-height: 1.6; white-space: nowrap;
+  }
+  .chip .shape { width: 6px; height: 6px; display: inline-block; background: currentColor; flex: 0 0 auto; }
+  .chip--high { color: var(--high); background: #F7E7E2; }
+  .chip--high .shape { clip-path: polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%); }
+  .chip--medium { color: var(--medium); background: #F8EEE0; }
+  .chip--medium .shape { clip-path: polygon(50% 0,100% 100%,0 100%); }
+  .chip--low { color: var(--low); background: #F7F1DC; }
+  .chip--low .shape { transform: rotate(45deg); }
+  .chip--unknown { color: var(--unknown); background: #EEF0EE; }
+  .chip--unknown .shape { background: transparent; border: 1.5px dashed currentColor; border-radius: 50%; }
+
+  .stamp {
+    display: inline-block; padding: 1px 6px; border: 2px solid currentColor;
+    font-size: 9.5px; font-weight: 700; letter-spacing: .08em;
+    transform: rotate(-1.5deg); white-space: nowrap;
+  }
+  .stamp--pass { color: var(--interactive); }
+  .stamp--pending { color: var(--medium); }
+  .stamp--reject { color: var(--high); }
+  .stamp--muted { color: var(--unknown); }
+
+  .tag {
+    display: inline-block; padding: 1px 5px; border: 1px solid var(--line);
+    border-radius: 2px; font-family: var(--mono); font-size: 8.5px; color: var(--muted);
+  }
+  .tag--blue { color: var(--pencil); border-color: #B9CBD3; background: #EDF3F6; }
+
+  .filterbar {
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    padding: 11px 16px; border-bottom: 1px solid var(--line); background: #F8F2E6;
+  }
+  .filterbar .search input { width: 210px; height: 30px; }
+  .filterbar select {
+    height: 30px; padding: 0 8px; border: 1px solid var(--line); border-radius: 4px;
+    background: var(--surface); color: var(--ink-2); font-size: 10.5px;
+  }
+  .filterbar .spacer { flex: 1; }
+  .filter-count { font-family: var(--mono); font-size: 9.5px; color: var(--muted); }
+
+  .tabbar { display: flex; align-items: center; gap: 20px; padding: 0 16px; border-bottom: 1px solid var(--line); }
+  .tab { padding: 10px 0; font-size: 11px; color: var(--muted); border-bottom: 2px solid transparent; }
+  .tab.is-active { color: var(--brand); border-bottom-color: var(--brand); font-weight: 700; }
+  .tab b { font-family: var(--mono); font-size: 9.5px; font-weight: 400; color: var(--faint); margin-left: 3px; }
+  .tab.is-active b { color: var(--interactive); }
+
+  /* 详情登记卡 */
+  .detail { position: sticky; top: 80px; padding: 15px 16px 16px; }
+  .detail__head { padding-bottom: 11px; border-bottom: 1px solid var(--line); }
+  .detail__head .eyebrow { margin-bottom: 4px; }
+  .detail h2 { margin: 0; font-family: var(--serif); font-size: 24px; line-height: 1.2; }
+  .detail__sub { margin: 4px 0 8px; font-size: 10.5px; color: var(--muted); }
+  .kv { display: grid; grid-template-columns: 84px 1fr; gap: 6px 8px; padding: 10px 0; border-bottom: 1px solid var(--line-soft); font-size: 10.5px; }
+  .kv dt { font-family: var(--mono); font-size: 8.5px; letter-spacing: .04em; color: var(--muted); }
+  .kv dd { margin: 0; color: var(--ink-2); line-height: 1.55; }
+  .detail__h {
+    display: flex; justify-content: space-between; align-items: center;
+    margin: 13px 0 3px; font-family: var(--mono); font-size: 8.5px;
+    letter-spacing: .12em; color: var(--muted); text-transform: uppercase;
+  }
+  .detail__h span { color: var(--faint); }
+  .reg-list { list-style: none; margin: 0; padding: 0; }
+  .reg-list li { display: flex; justify-content: space-between; gap: 8px; padding: 7px 0; border-bottom: 1px dotted var(--line); font-size: 10.5px; }
+  .reg-list b { font-weight: 700; }
+  .reg-list span { color: var(--muted); text-align: right; }
+  .detail__note { margin-top: 12px; padding: 9px 10px; border-left: 2px solid var(--pencil); background: #EDF3F6; font-size: 10px; line-height: 1.7; color: #36535E; }
+  .detail__actions { display: flex; gap: 7px; margin-top: 13px; }
+  .detail__actions .btn { flex: 1; }
+
+  .queue-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line-soft); }
+  .queue-row:last-child { border-bottom: 0; }
+  .queue-row__title { font-size: 11.5px; font-weight: 700; }
+  .queue-row__meta { margin-top: 2px; font-size: 9.5px; color: var(--muted); }
+  .queue-row .link { margin-top: 2px; }
+
+  .riskbar { display: flex; height: 9px; margin: 12px 0 9px; overflow: hidden; border-radius: 1px; }
+  .riskbar i { display: block; height: 100%; }
+  .riskbar .high { background: var(--high); }
+  .riskbar .medium { background: var(--medium); }
+  .riskbar .low { background: #A77C14; }
+  .riskbar .unknown { background: #8B9993; }
+  .risk-legend { display: grid; grid-template-columns: 1fr 1fr; gap: 5px 12px; }
+  .risk-legend div { display: flex; align-items: center; gap: 5px; font-size: 9.5px; color: var(--muted); }
+  .risk-legend b { margin-left: auto; font-family: var(--mono); font-weight: 400; color: var(--ink-2); }
+  .risk-legend .dot { width: 6px; height: 6px; display: inline-block; }
+  .risk-legend .dot.high { background: var(--high); }
+  .risk-legend .dot.medium { background: var(--medium); }
+  .risk-legend .dot.low { background: #A77C14; }
+  .risk-legend .dot.unknown { background: #8B9993; }
+
+  .alert-row { display: flex; gap: 8px; padding: 8px 0; border-bottom: 1px dotted var(--line); font-size: 10px; line-height: 1.55; }
+  .alert-row:last-child { border-bottom: 0; }
+  .alert-row i { width: 2px; flex: 0 0 auto; background: var(--medium); margin-top: 2px; }
+  .alert-row b { font-weight: 700; }
+
+  .footer-note { margin-top: 10px; display: flex; justify-content: space-between; gap: 16px; font-family: var(--mono); font-size: 8.5px; color: var(--faint); }
+
+  /* 登录 */
+  .login { display: none; min-height: 100vh; grid-template-columns: 1.08fr .92fr; }
+  body.login-mode .app { display: none; }
+  body.login-mode .login { display: grid; }
+  .login__brand {
+    position: relative; overflow: hidden; background: var(--brand); color: #F3EEE3;
+    padding: 76px 70px; display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .login__brand::before {
+    content: ""; position: absolute; inset: 0;
+    background-image: repeating-linear-gradient(0deg, rgba(243,238,227,.055) 0 1px, transparent 1px 42px);
+    pointer-events: none;
+  }
+  .login__brand-top { position: relative; display: flex; align-items: center; gap: 13px; }
+  .login__brand .brand-mark { width: 42px; height: 48px; font-size: 23px; }
+  .login__brand h1 { font-family: var(--serif); font-size: 44px; line-height: 1.15; margin: 0; letter-spacing: -.03em; }
+  .login__brand p { position: relative; margin: 13px 0 0; max-width: 430px; font-size: 12.5px; line-height: 1.9; color: #BFCFC8; }
+  .login__quote { position: relative; border-left: 2px solid var(--brass); padding-left: 15px; font-family: var(--serif); font-size: 17px; line-height: 1.8; color: #E5D9C0; }
+  .login__meta { position: relative; display: flex; gap: 26px; font-family: var(--mono); font-size: 8.5px; letter-spacing: .1em; color: #8FA59B; }
+  .login__side { background: var(--paper); display: grid; place-items: center; padding: 40px; }
+  .login__sheet { width: 350px; }
+  .login__sheet .eyebrow { margin-bottom: 8px; }
+  .login__sheet h2 { margin: 0; font-family: var(--serif); font-size: 29px; line-height: 1.2; }
+  .login__sheet .sub { margin: 8px 0 24px; font-size: 11px; line-height: 1.7; color: var(--muted); }
+  .field { margin-bottom: 13px; }
+  .field label { display: block; margin-bottom: 5px; font-family: var(--mono); font-size: 8.5px; letter-spacing: .08em; color: var(--muted); }
+  .field input {
+    width: 100%; height: 38px; padding: 0 11px; border: 1px solid #BFB4A0; border-radius: 4px;
+    background: var(--surface); color: var(--ink); font-size: 12px; outline: none;
+  }
+  .field input:focus { border-color: var(--interactive); background: #FFFDF7; }
+  .login__sheet .btn { width: 100%; height: 38px; margin-top: 4px; }
+  .login__note { margin-top: 15px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 9.5px; line-height: 1.75; color: var(--faint); }
+  .login__note b { color: var(--ink-2); }
+
+  @media (max-width: 1200px) {
+    .rail { width: 210px; }
+    .main { margin-left: 210px; }
+    .grid--dash, .grid--split { grid-template-columns: minmax(0, 1fr); }
+    .detail { position: static; }
+    .search input { width: 190px; }
+  }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-grid" viewBox="0 0 16 16"><rect x="2.2" y="2.2" width="4.6" height="4.6" rx=".8"/><rect x="9.2" y="2.2" width="4.6" height="4.6" rx=".8"/><rect x="2.2" y="9.2" width="4.6" height="4.6" rx=".8"/><rect x="9.2" y="9.2" width="4.6" height="4.6" rx=".8"/></symbol>
+  <symbol id="i-pill" viewBox="0 0 16 16"><rect x="4.6" y="1.6" width="6.8" height="12.8" rx="3.4" transform="rotate(45 8 8)"/><path d="M5.2 10.8 10.8 5.2"/></symbol>
+  <symbol id="i-hex" viewBox="0 0 16 16"><path d="M8 1.8 13.4 4.9v6.2L8 14.2 2.6 11.1V4.9Z"/><circle cx="8" cy="8" r="1.6"/></symbol>
+  <symbol id="i-link" viewBox="0 0 16 16"><path d="M6.2 9.8 9.8 6.2"/><path d="M5.1 11.5 3.9 12.7a2.6 2.6 0 0 1-3.7-3.7l2.1-2.1a2.6 2.6 0 0 1 3.7 0"/><path d="M10.9 4.5l1.2-1.2a2.6 2.6 0 1 1 3.7 3.7l-2.1 2.1a2.6 2.6 0 0 1-3.7 0"/></symbol>
+  <symbol id="i-file" viewBox="0 0 16 16"><path d="M3.2 1.8h6l3.6 3.6v8.8H3.2Z"/><path d="M9.2 1.8v3.8h3.6"/><path d="M5.4 8.4h5.2M5.4 10.8h5.2"/></symbol>
+  <symbol id="i-users" viewBox="0 0 16 16"><circle cx="6" cy="5.4" r="2.2"/><path d="M2.2 13.4c.3-2.6 1.7-4 3.8-4s3.5 1.4 3.8 4"/><path d="M10.2 4.1a2 2 0 0 1 0 3.9M11.3 9.6c1.5.4 2.4 1.7 2.6 3.8"/></symbol>
+  <symbol id="i-log" viewBox="0 0 16 16"><path d="M3.2 2.2h9.6v11.6H3.2Z"/><path d="M5.4 5.2h5.2M5.4 8h5.2M5.4 10.8h3.4"/></symbol>
+  <symbol id="i-search" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.4"/><path d="m10.3 10.3 3.4 3.4"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 16 16"><path d="M3.6 11.2h8.8l-1-1.7V6.9a3.4 3.4 0 0 0-6.8 0v2.6Z"/><path d="M6.4 12.9a1.7 1.7 0 0 0 3.2 0"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></symbol>
+  <symbol id="i-export" viewBox="0 0 16 16"><path d="M8 2.2v8.2M5.2 7.6 8 10.4l2.8-2.8"/><path d="M2.8 11.2v2.2h10.4v-2.2"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 16 16"><path d="m4.2 6.2 3.8 3.8 3.8-3.8"/></symbol>
+  <symbol id="i-check" viewBox="0 0 16 16"><path d="m3 8.4 3.1 3.1L13 4.8"/></symbol>
+  <symbol id="i-x" viewBox="0 0 16 16"><path d="M3.8 3.8l8.4 8.4M12.2 3.8l-8.4 8.4"/></symbol>
+</svg>
+
+<div class="app" id="app">
+  <aside class="rail">
+    <div class="rail__brand">
+      <div class="brand-mark">安</div>
+      <div>
+        <div class="rail__name">药安</div>
+        <div class="rail__sub">ADMIN · EVIDENCE LEDGER</div>
+      </div>
+    </div>
+    <div class="rail__meta">
+      药物过敏风险智能筛查平台<br>
+      <span>KNOWLEDGE &amp; AUDIT CONSOLE</span>
+    </div>
+    <nav class="nav">
+      <a href="#dashboard" data-nav="dashboard"><svg class="ni"><use href="#i-grid"/></svg>运行总览<span class="nav__badge">7</span></a>
+      <div class="nav__group">知识库</div>
+      <a href="#drugs" data-nav="drugs"><svg class="ni"><use href="#i-pill"/></svg>药品知识库</a>
+      <a href="#allergens" data-nav="allergens"><svg class="ni"><use href="#i-hex"/></svg>过敏原字典</a>
+      <a href="#rules" data-nav="rules"><svg class="ni"><use href="#i-link"/></svg>交叉反应规则<span class="nav__badge">7</span></a>
+      <div class="nav__group">业务与审计</div>
+      <a href="#screenings" data-nav="screenings"><svg class="ni"><use href="#i-file"/></svg>筛查记录</a>
+      <a href="#users" data-nav="users"><svg class="ni"><use href="#i-users"/></svg>用户与档案</a>
+      <a href="#logs" data-nav="logs"><svg class="ni"><use href="#i-log"/></svg>操作日志</a>
+    </nav>
+    <div class="rail__foot">
+      <div class="rail__stat"><span>规则库 · 已发布</span><strong>1,284</strong></div>
+      <div class="rail__stat"><span>数据版本</span><strong>v2026.11</strong></div>
+      <div class="rail__admin">
+        <div class="avatar avatar--dark">张</div>
+        <div>张敏<span>知识库管理员 · ADMIN</span></div>
+      </div>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div class="crumb">管理台　/　<b id="crumb">运行总览</b></div>
+      <div class="topbar__tools">
+        <label class="search">
+          <svg><use href="#i-search"/></svg>
+          <input type="text" placeholder="搜索药品、过敏原、规则编号" aria-label="全局搜索">
+          <kbd>⌘K</kbd>
+        </label>
+        <span class="topbar__date">2026-11-27　周五</span>
+        <button class="icon-btn" type="button" aria-label="通知">
+          <svg width="15" height="15"><use href="#i-bell"/></svg>
+          <i class="dot"></i>
+        </button>
+        <div class="topbar__admin">
+          <div class="avatar">张</div><span>张敏</span>
+          <svg><use href="#i-chev"/></svg>
+        </div>
+      </div>
+    </header>
+
+    <main class="content">
+
+      <!-- 01 运行总览 -->
+      <section class="view is-active" data-view="dashboard">
+        <div class="page-head">
+          <div class="page-head__left">
+            <p class="eyebrow">OVERVIEW / 2026-11-27</p>
+            <h1>运行总览</h1>
+            <p class="lede">知识库、规则审核与筛查记录的当日总览。所有数字均可下钻到具体登记条目，结论只来自规则引擎与已审核证据。</p>
+          </div>
+          <div class="head-actions">
+            <button class="btn"><svg><use href="#i-export"/></svg>导出日报</button>
+            <button class="btn btn--primary"><svg><use href="#i-plus"/></svg>新增药品</button>
+          </div>
+        </div>
+
+        <div class="metrics">
+          <div class="metric">
+            <div class="metric__label">7 日筛查量</div>
+            <div class="metric__row"><span class="metric__value">18</span><span class="metric__unit">次</span></div>
+            <div class="metric__note">较上周 <b>+4</b>　·　今日 0 次</div>
+          </div>
+          <div class="metric">
+            <div class="metric__label">高风险命中</div>
+            <div class="metric__row"><span class="metric__value">3</span><span class="metric__unit">次</span></div>
+            <div class="metric__note">占已匹配筛查 <b>16.7%</b></div>
+          </div>
+          <div class="metric">
+            <div class="metric__label">待审规则</div>
+            <div class="metric__row"><span class="metric__value">7</span><span class="metric__unit">条</span></div>
+            <div class="metric__note">最长待审 <b>2 天</b>　·　需处理</div>
+          </div>
+          <div class="metric">
+            <div class="metric__label">知识库覆盖</div>
+            <div class="metric__row"><span class="metric__value">92.4</span><span class="metric__unit">%</span></div>
+            <div class="metric__note">3 个药品缺少成分登记</div>
+          </div>
+        </div>
+
+        <div class="grid grid--dash">
+          <div class="stack">
+            <section class="sheet">
+              <div class="sheet__head">
+                <div><p class="eyebrow">RECENT SCREENINGS</p><h2>近 7 日筛查台账</h2></div>
+                <a class="link" href="#screenings">全部记录 →</a>
+              </div>
+              <div class="sheet__body">
+                <table class="ledger">
+                  <colgroup><col style="width:17%"><col style="width:17%"><col style="width:26%"><col style="width:14%"><col style="width:16%"></colgroup>
+                  <thead><tr><th>时间</th><th>档案</th><th>药品</th><th>结论</th><th>匹配状态</th></tr></thead>
+                  <tbody>
+                    <tr class="is-selected"><td class="num">11-26 20:05</td><td>王女士 · 本人</td><td><span class="cell-title">阿莫西林胶囊</span><div class="cell-sub">0.25g · 阿莫仙</div></td><td><span class="chip chip--high"><i class="shape"></i>高风险</span></td><td><span class="tag">已匹配</span></td></tr>
+                    <tr><td class="num">11-26 18:56</td><td>王女士 · 本人</td><td><span class="cell-title">阿莫西林胶囊</span><div class="cell-sub">0.25g · 阿莫仙</div></td><td><span class="chip chip--high"><i class="shape"></i>高风险</span></td><td><span class="tag">已匹配</span></td></tr>
+                    <tr><td class="num">11-26 18:55</td><td>王女士 · 本人</td><td><span class="cell-title">布洛芬缓释胶囊</span><div class="cell-sub">0.3g · 芬必得</div></td><td><span class="chip chip--unknown"><i class="shape"></i>未完成</span></td><td><span class="tag">已匹配</span></td></tr>
+                    <tr><td class="num">11-26 18:55</td><td>王女士 · 本人</td><td><span class="cell-title">头孢克肟片</span><div class="cell-sub">0.1g · 世福素</div></td><td><span class="chip chip--unknown"><i class="shape"></i>未完成</span></td><td><span class="tag">已匹配</span></td></tr>
+                    <tr><td class="num">11-26 18:55</td><td>王女士 · 本人</td><td><span class="cell-title">阿莫西林胶囊</span><div class="cell-sub">0.25g · 阿莫仙</div></td><td><span class="chip chip--high"><i class="shape"></i>高风险</span></td><td><span class="tag">已匹配</span></td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </section>
+
+            <section class="sheet">
+              <div class="sheet__head">
+                <div><p class="eyebrow">DATA QUALITY</p><h2>数据质量提醒</h2></div>
+                <span class="sheet__meta">每日 07:00 自动校验</span>
+              </div>
+              <div class="sheet__body sheet__body--pad">
+                <div class="alert-row"><i></i><div><b>3 个药品缺少成分登记。</b>其中 2 个已影响规则匹配，建议优先补全辅料信息。</div></div>
+                <div class="alert-row"><i style="background:var(--high)"></i><div><b>1 份说明书版本过期。</b>「布洛芬缓释胶囊」当前版本落后 2 个修订，需重新校验来源。</div></div>
+              </div>
+            </section>
+          </div>
+
+          <div class="stack">
+            <section class="sheet">
+              <div class="sheet__head">
+                <div><p class="eyebrow">TO REVIEW</p><h2>待处理</h2></div>
+                <span class="stamp stamp--pending">7 条待审</span>
+              </div>
+              <div class="sheet__body sheet__body--pad">
+                <div class="queue-row">
+                  <div><div class="queue-row__title">交叉反应规则待审</div><div class="queue-row__meta">7 条 · 最长等待 2 天 · 涉及 4 个过敏原</div></div>
+                  <a class="link" href="#rules">去审核</a>
+                </div>
+                <div class="queue-row">
+                  <div><div class="queue-row__title">药品成分数据缺失</div><div class="queue-row__meta">3 个药品 · 影响规则匹配完整性</div></div>
+                  <a class="link" href="#drugs">去补全</a>
+                </div>
+                <div class="queue-row">
+                  <div><div class="queue-row__title">说明书版本过期</div><div class="queue-row__meta">1 份 · 布洛芬缓释胶囊 · v2.1</div></div>
+                  <a class="link" href="#drugs">去校验</a>
+                </div>
+              </div>
+            </section>
+
+            <section class="sheet">
+              <div class="sheet__head">
+                <div><p class="eyebrow">RISK MIX</p><h2>结论分布</h2></div>
+                <span class="sheet__meta">近 7 日 · 18 次</span>
+              </div>
+              <div class="sheet__body sheet__body--pad">
+                <div class="riskbar" aria-label="风险分布：高风险 3，中风险 2，低风险 4，未完成 9">
+                  <i class="high" style="width:16.7%"></i><i class="medium" style="width:11.1%"></i><i class="low" style="width:22.2%"></i><i class="unknown" style="width:50%"></i>
+                </div>
+                <div class="risk-legend">
+                  <div><span class="dot high"></span>高风险 <b>3</b></div>
+                  <div><span class="dot medium"></span>中风险 <b>2</b></div>
+                  <div><span class="dot low"></span>低风险 <b>4</b></div>
+                  <div><span class="dot unknown"></span>未完成 <b>9</b></div>
+                </div>
+                <div class="detail__note">「未完成」不等于安全：多由规则缺失、成分数据不全或药品歧义导致，需在报告中明确说明缺什么。</div>
+              </div>
+            </section>
+
+          </div>
+        </div>
+      </section>
+
+      <!-- 02 药品知识库 -->
+      <section class="view" data-view="drugs">
+        <div class="page-head">
+          <div class="page-head__left">
+            <p class="eyebrow">KNOWLEDGE BASE / DRUGS</p>
+            <h1>药品知识库</h1>
+            <p class="lede">维护药品基础信息、有效成分、辅料与说明书来源。每一条成分关系都必须能回溯到具体说明书版本。</p>
+          </div>
+          <div class="head-actions">
+            <button class="btn"><svg><use href="#i-export"/></svg>导出</button>
+            <button class="btn"><svg><use href="#i-file"/></svg>批量导入</button>
+            <button class="btn btn--primary"><svg><use href="#i-plus"/></svg>新增药品</button>
+          </div>
+        </div>
+
+        <div class="grid grid--split">
+          <div class="stack">
+          <section class="sheet">
+            <div class="filterbar">
+              <label class="search"><svg><use href="#i-search"/></svg><input type="text" value="阿莫西林" aria-label="搜索药品"></label>
+              <select><option>全部剂型</option><option>胶囊剂</option><option>片剂</option></select>
+              <select><option>全部状态</option><option>已发布</option><option>待校验</option></select>
+              <select><option>全部来源</option><option>国家药监局</option><option>说明书</option></select>
+              <button class="btn btn--sm">筛选</button>
+              <span class="spacer"></span>
+              <span class="filter-count">共 3 条 · 已选 1 条</span>
+            </div>
+            <table class="ledger">
+              <colgroup><col style="width:29%"><col style="width:17%"><col style="width:18%"><col style="width:9%"><col style="width:12%"><col style="width:15%"></colgroup>
+              <thead><tr><th>药品</th><th>批准文号</th><th>剂型 · 规格</th><th>成分</th><th>说明书</th><th>状态</th></tr></thead>
+              <tbody>
+                <tr class="is-selected">
+                  <td><span class="cell-title">阿莫西林胶囊</span><div class="cell-sub">阿莫仙 · 联邦制药</div></td>
+                  <td class="cell-mono">H20051234</td>
+                  <td>胶囊剂 · 0.25g</td>
+                  <td class="num">3</td>
+                  <td class="cell-mono">v3.2</td>
+                  <td><span class="stamp stamp--pass">已发布</span></td>
+                </tr>
+                <tr>
+                  <td><span class="cell-title">头孢克肟片</span><div class="cell-sub">世福素 · 白云山</div></td>
+                  <td class="cell-mono">H20051235</td>
+                  <td>片剂 · 0.1g</td>
+                  <td class="num">2</td>
+                  <td class="cell-mono">v2.8</td>
+                  <td><span class="stamp stamp--pass">已发布</span></td>
+                </tr>
+                <tr>
+                  <td><span class="cell-title">布洛芬缓释胶囊</span><div class="cell-sub">芬必得 · 中美史克</div></td>
+                  <td class="cell-mono">H20051236</td>
+                  <td>缓释胶囊 · 0.3g</td>
+                  <td class="num">1</td>
+                  <td class="cell-mono">v2.1</td>
+                  <td><span class="stamp stamp--pending">待校验</span></td>
+                </tr>
+              </tbody>
+            </table>
+            <div class="footer-note" style="padding:0 16px 12px"><span>第 1 / 1 页 · 每页 10 条</span><span>最近同步 2026-11-27 09:12</span></div>
+          </section>
+
+          <section class="sheet">
+            <div class="sheet__head">
+              <div><p class="eyebrow">CHANGE LOG</p><h2>最近变更</h2></div>
+              <span class="sheet__meta">近 7 日 · 4 条</span>
+            </div>
+            <table class="ledger">
+              <colgroup><col style="width:14%"><col style="width:27%"><col style="width:27%"><col style="width:15%"><col style="width:17%"></colgroup>
+              <thead><tr><th>时间</th><th>药品</th><th>变更</th><th>操作人</th><th>状态</th></tr></thead>
+              <tbody>
+                <tr><td class="num">11-27 10:18</td><td>阿莫西林胶囊</td><td>说明书 v3.1 → v3.2</td><td>张敏</td><td><span class="stamp stamp--pass">已发布</span></td></tr>
+                <tr><td class="num">11-26 16:02</td><td>头孢克肟片</td><td>补全辅料 1 条</td><td>李婧</td><td><span class="stamp stamp--pass">已发布</span></td></tr>
+                <tr><td class="num">11-25 09:40</td><td>布洛芬缓释胶囊</td><td>新增药品登记</td><td>张敏</td><td><span class="stamp stamp--pending">待校验</span></td></tr>
+              </tbody>
+            </table>
+          </section>
+          </div>
+
+          <aside class="sheet detail">
+            <div class="detail__head">
+              <p class="eyebrow">DRUG FILE · D-001</p>
+              <h2>阿莫西林胶囊</h2>
+              <p class="detail__sub">阿莫仙　·　胶囊剂 0.25g　·　联邦制药</p>
+              <span class="stamp stamp--pass">已发布</span>
+            </div>
+            <dl class="kv">
+              <dt>批准文号</dt><dd class="cell-mono">国药准字 H20051234</dd>
+              <dt>成分登记</dt><dd>3 条 · 有效成分 1 / 辅料 2</dd>
+              <dt>说明书版本</dt><dd>v3.2 · 2026-10-18</dd>
+              <dt>最近校验</dt><dd>2026-11-20 · 张敏</dd>
+            </dl>
+            <div class="detail__h"><span>INGREDIENTS · 成分</span><span>3 条</span></div>
+            <ul class="reg-list">
+              <li><b>阿莫西林</b><span>有效成分 · 0.25g</span></li>
+              <li><b>预胶化淀粉</b><span>辅料 · 适量</span></li>
+              <li><b>硬脂酸镁</b><span>辅料 · 适量</span></li>
+            </ul>
+            <div class="detail__h"><span>SOURCES · 说明书来源</span><span>2 份</span></div>
+            <ul class="reg-list">
+              <li><b>阿莫西林胶囊说明书</b><span>v3.2 · 2026-10-18</span></li>
+              <li><b>国家药监局药品目录</b><span>H20051234 · 2026-09-30</span></li>
+            </ul>
+            <div class="detail__note">成分与过敏原的关联规则由「交叉反应规则」单独维护；修改说明书版本会触发关联规则复核。</div>
+            <div class="detail__actions">
+              <button class="btn btn--sm"><svg><use href="#i-file"/></svg>来源</button>
+              <button class="btn btn--sm btn--primary">编辑登记</button>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- 03 过敏原字典 -->
+      <section class="view" data-view="allergens">
+        <div class="page-head">
+          <div class="page-head__left">
+            <p class="eyebrow">KNOWLEDGE BASE / ALLERGENS</p>
+            <h1>过敏原字典</h1>
+            <p class="lede">统一过敏原名称、别名与分类，作为档案过敏史与药品成分之间的唯一对照表。</p>
+          </div>
+          <div class="head-actions">
+            <button class="btn"><svg><use href="#i-export"/></svg>导出字典</button>
+            <button class="btn btn--primary"><svg><use href="#i-plus"/></svg>新增过敏原</button>
+          </div>
+        </div>
+
+        <div class="grid grid--split">
+          <div class="stack">
+          <section class="sheet">
+            <div class="filterbar">
+              <label class="search"><svg><use href="#i-search"/></svg><input type="text" placeholder="搜索名称、别名或编码" aria-label="搜索过敏原"></label>
+              <select><option>全部类别</option><option>药物类别</option><option>具体成分</option></select>
+              <select><option>全部状态</option><option>启用</option><option>停用</option></select>
+              <button class="btn btn--sm">筛选</button>
+              <span class="spacer"></span>
+              <span class="filter-count">共 4 条</span>
+            </div>
+            <table class="ledger">
+              <colgroup><col style="width:16%"><col style="width:21%"><col style="width:15%"><col style="width:10%"><col style="width:12%"><col style="width:12%"><col style="width:14%"></colgroup>
+              <thead><tr><th>编码</th><th>名称</th><th>类别</th><th>规则</th><th>关联档案</th><th>状态</th><th>更新</th></tr></thead>
+              <tbody>
+                <tr class="is-selected">
+                  <td class="cell-mono">ALG-PEN</td>
+                  <td><span class="cell-title">青霉素类</span><div class="cell-sub">青霉素、盘尼西林</div></td>
+                  <td>药物类别</td><td class="num">12</td><td class="num">4</td>
+                  <td><span class="tag tag--blue">启用</span></td><td class="num">11-20</td>
+                </tr>
+                <tr>
+                  <td class="cell-mono">ALG-CEPH</td>
+                  <td><span class="cell-title">头孢菌素类</span><div class="cell-sub">头孢、先锋霉素</div></td>
+                  <td>药物类别</td><td class="num">8</td><td class="num">1</td>
+                  <td><span class="tag tag--blue">启用</span></td><td class="num">11-18</td>
+                </tr>
+                <tr>
+                  <td class="cell-mono">ALG-SUL</td>
+                  <td><span class="cell-title">磺胺类</span><div class="cell-sub">磺胺嘧啶、复方新诺明</div></td>
+                  <td>药物类别</td><td class="num">3</td><td class="num">0</td>
+                  <td><span class="tag tag--blue">启用</span></td><td class="num">11-12</td>
+                </tr>
+                <tr>
+                  <td class="cell-mono">ALG-NSAID</td>
+                  <td><span class="cell-title">阿司匹林 / NSAIDs</span><div class="cell-sub">乙酰水杨酸</div></td>
+                  <td>药物类别</td><td class="num">6</td><td class="num">2</td>
+                  <td><span class="stamp stamp--pending">待复核</span></td><td class="num">11-08</td>
+                </tr>
+              </tbody>
+            </table>
+            <div class="footer-note" style="padding:0 16px 12px"><span>编码规则：ALG-&lt;类别缩写&gt;</span><span>停用前需检查关联规则</span></div>
+          </section>
+
+          <section class="sheet">
+            <div class="sheet__head">
+              <div><p class="eyebrow">RELATED PROFILES</p><h2>关联档案</h2></div>
+              <span class="sheet__meta">青霉素类 · 4 份</span>
+            </div>
+            <table class="ledger">
+              <colgroup><col style="width:29%"><col style="width:29%"><col style="width:20%"><col style="width:22%"></colgroup>
+              <thead><tr><th>档案</th><th>过敏记录</th><th>确认状态</th><th>最近筛查</th></tr></thead>
+              <tbody>
+                <tr><td>王女士 · 本人</td><td>青霉素类 · 重度</td><td><span class="tag tag--blue">医生已确认</span></td><td class="num">11-26 · 高风险</td></tr>
+                <tr><td>李女士 · 母亲</td><td>头孢菌素类 · 中度</td><td><span class="stamp stamp--pending">疑似</span></td><td class="num">11-20 · 未完成</td></tr>
+                <tr><td>张先生 · 父亲</td><td>磺胺类 · 轻度</td><td><span class="tag tag--blue">医生已确认</span></td><td class="num">10-28 · 低风险</td></tr>
+              </tbody>
+            </table>
+          </section>
+          </div>
+
+          <aside class="sheet detail">
+            <div class="detail__head">
+              <p class="eyebrow">ALLERGEN FILE · A-001</p>
+              <h2>青霉素类</h2>
+              <p class="detail__sub">ALG-PEN　·　药物类别　·　启用</p>
+              <span class="stamp stamp--pass">启用</span>
+            </div>
+            <dl class="kv">
+              <dt>别名</dt><dd>青霉素、盘尼西林、Penicillin</dd>
+              <dt>关联规则</dt><dd>12 条 · 已发布 9 / 待审 3</dd>
+              <dt>关联档案</dt><dd>4 份 · 已确认 3 / 疑似 1</dd>
+              <dt>维护人</dt><dd>张敏 · 2026-11-20</dd>
+            </dl>
+            <div class="detail__h"><span>DESCRIPTION · 说明</span></div>
+            <p style="margin:0;font-size:10.5px;line-height:1.8;color:var(--muted)">青霉素类抗生素的共同 β-内酰胺环结构是主要致敏基础。交叉反应需结合具体侧链与个体过敏史判断，不能仅凭类别直接推断。</p>
+            <div class="detail__h"><span>RELATED RULES · 关联规则</span><span>12 条</span></div>
+            <ul class="reg-list">
+              <li><b>阿莫西林 → 青霉素类</b><span>直接匹配 · 已发布</span></li>
+              <li><b>氨苄西林 → 青霉素类</b><span>直接匹配 · 已发布</span></li>
+              <li><b>头孢克肟 → 青霉素类</b><span>交叉反应 · 待审</span></li>
+            </ul>
+            <div class="detail__actions">
+              <button class="btn btn--sm"><svg><use href="#i-link"/></svg>查看规则</button>
+              <button class="btn btn--sm btn--primary">编辑字典</button>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- 04 交叉反应规则 -->
+      <section class="view" data-view="rules">
+        <div class="page-head">
+          <div class="page-head__left">
+            <p class="eyebrow">KNOWLEDGE BASE / RULES</p>
+            <h1>交叉反应规则</h1>
+            <p class="lede">规则是筛查结论的唯一依据。待审规则不会参与线上筛查；每条规则必须附说明书、指南或文献证据。</p>
+          </div>
+          <div class="head-actions">
+            <span class="stamp stamp--pending">7 条待审</span>
+            <button class="btn"><svg><use href="#i-export"/></svg>导出规则库</button>
+            <button class="btn btn--primary"><svg><use href="#i-plus"/></svg>新增规则</button>
+          </div>
+        </div>
+
+        <div class="grid grid--split">
+          <div class="stack">
+          <section class="sheet">
+            <div class="tabbar">
+              <a class="tab is-active" href="#rules">全部 <b>24</b></a>
+              <a class="tab" href="#rules">待审 <b>7</b></a>
+              <a class="tab" href="#rules">已通过 <b>15</b></a>
+              <a class="tab" href="#rules">已驳回 <b>2</b></a>
+              <span class="spacer" style="flex:1"></span>
+              <span class="filter-count">按更新时间倒序</span>
+            </div>
+            <table class="ledger">
+              <colgroup><col style="width:16%"><col style="width:18%"><col style="width:17%"><col style="width:12%"><col style="width:8%"><col style="width:15%"><col style="width:14%"></colgroup>
+              <thead><tr><th>规则编号</th><th>来源成分</th><th>目标过敏原</th><th>类型</th><th>证据</th><th>状态</th><th>审核人</th></tr></thead>
+              <tbody>
+                <tr class="is-selected">
+                  <td class="cell-mono">R-2026-041</td>
+                  <td><span class="cell-title">阿莫西林</span><div class="cell-sub">有效成分</div></td>
+                  <td>青霉素类</td><td>直接匹配</td><td><span class="tag">A</span></td>
+                  <td><span class="stamp stamp--pending">待审</span></td><td style="color:var(--faint)">未审核</td>
+                </tr>
+                <tr>
+                  <td class="cell-mono">R-2026-042</td>
+                  <td><span class="cell-title">头孢克肟</span><div class="cell-sub">有效成分</div></td>
+                  <td>青霉素类</td><td>交叉反应</td><td><span class="tag">B</span></td>
+                  <td><span class="stamp stamp--pending">待审</span></td><td style="color:var(--faint)">未审核</td>
+                </tr>
+                <tr>
+                  <td class="cell-mono">R-2026-039</td>
+                  <td><span class="cell-title">布洛芬</span><div class="cell-sub">有效成分</div></td>
+                  <td>阿司匹林 / NSAIDs</td><td>交叉反应</td><td><span class="tag">C</span></td>
+                  <td><span class="stamp stamp--pass">已通过</span></td><td>李婧</td>
+                </tr>
+                <tr>
+                  <td class="cell-mono">R-2026-038</td>
+                  <td><span class="cell-title">阿莫西林</span><div class="cell-sub">有效成分</div></td>
+                  <td>头孢菌素类</td><td>交叉反应</td><td><span class="tag">B</span></td>
+                  <td><span class="stamp stamp--pass">已通过</span></td><td>李婧</td>
+                </tr>
+                <tr>
+                  <td class="cell-mono">R-2026-036</td>
+                  <td><span class="cell-title">磺胺甲噁唑</span><div class="cell-sub">有效成分</div></td>
+                  <td>磺胺类</td><td>直接匹配</td><td><span class="tag">A</span></td>
+                  <td><span class="stamp stamp--reject">已驳回</span></td><td>张敏</td>
+                </tr>
+                <tr>
+                  <td class="cell-mono">R-2026-035</td>
+                  <td><span class="cell-title">头孢氨苄</span><div class="cell-sub">有效成分</div></td>
+                  <td>头孢菌素类</td><td>直接匹配</td><td><span class="tag">A</span></td>
+                  <td><span class="stamp stamp--pass">已通过</span></td><td>李婧</td>
+                </tr>
+              </tbody>
+            </table>
+            <div class="footer-note" style="padding:0 16px 12px"><span>仅「已通过」规则进入线上筛查</span><span>证据等级：A 说明书 / B 指南 / C 文献</span></div>
+          </section>
+
+          <section class="sheet">
+            <div class="sheet__head">
+              <div><p class="eyebrow">REVIEW LOG</p><h2>审核记录</h2></div>
+              <span class="sheet__meta">近 7 日 · 6 条</span>
+            </div>
+            <table class="ledger">
+              <colgroup><col style="width:15%"><col style="width:29%"><col style="width:17%"><col style="width:15%"><col style="width:24%"></colgroup>
+              <thead><tr><th>时间</th><th>规则</th><th>动作</th><th>审核人</th><th>结果</th></tr></thead>
+              <tbody>
+                <tr><td class="num">11-27 10:22</td><td>R-2026-041 · 阿莫西林 → 青霉素类</td><td>提交审核</td><td>张敏</td><td><span class="stamp stamp--pending">待审</span></td></tr>
+                <tr><td class="num">11-27 09:42</td><td>R-2026-039 · 布洛芬 → NSAIDs</td><td>通过并发布</td><td>李婧</td><td><span class="stamp stamp--pass">已发布</span></td></tr>
+                <tr><td class="num">11-26 15:10</td><td>R-2026-036 · 磺胺甲噁唑 → 磺胺类</td><td>驳回</td><td>张敏</td><td><span class="stamp stamp--reject">已驳回</span></td></tr>
+              </tbody>
+            </table>
+          </section>
+          </div>
+
+          <aside class="sheet detail">
+            <div class="detail__head">
+              <p class="eyebrow">RULE FILE · R-2026-041</p>
+              <h2>阿莫西林 → 青霉素类</h2>
+              <p class="detail__sub">直接匹配　·　证据等级 A　·　说明书 v3.2</p>
+              <span class="stamp stamp--pending">待审核</span>
+            </div>
+            <dl class="kv">
+              <dt>来源成分</dt><dd>阿莫西林（有效成分）</dd>
+              <dt>目标过敏原</dt><dd>青霉素类（ALG-PEN）</dd>
+              <dt>命中说明</dt><dd>青霉素类过敏者禁用阿莫西林</dd>
+              <dt>证据来源</dt><dd>阿莫西林胶囊说明书 v3.2 §4</dd>
+            </dl>
+            <div class="detail__h"><span>EVIDENCE · 证据链</span><span>1 份</span></div>
+            <ul class="reg-list">
+              <li><b>说明书 §4 禁忌</b><span>v3.2 · 2026-10-18</span></li>
+              <li><b>国家药监局目录</b><span>H20051234</span></li>
+            </ul>
+            <div class="detail__h"><span>AUDIT · 审核记录</span></div>
+            <ul class="reg-list">
+              <li><b>提交</b><span>张敏 · 11-26 10:20</span></li>
+              <li><b>待审</b><span>等待第二审核人</span></li>
+            </ul>
+            <div class="detail__actions">
+              <button class="btn btn--sm"><svg><use href="#i-x"/></svg>驳回</button>
+              <button class="btn btn--sm btn--primary"><svg><use href="#i-check"/></svg>通过并发布</button>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- 05 筛查记录 -->
+      <section class="view" data-view="screenings">
+        <div class="page-head">
+          <div class="page-head__left">
+            <p class="eyebrow">RECORDS / SCREENINGS</p>
+            <h1>筛查记录</h1>
+            <p class="lede">按档案、药品、结论与时间检索历史筛查。管理端只读查看，不修改用户报告；所有查看行为写入审计日志。</p>
+          </div>
+          <div class="head-actions">
+            <button class="btn"><svg><use href="#i-export"/></svg>导出记录</button>
+          </div>
+        </div>
+
+        <div class="grid grid--split">
+          <section class="sheet">
+            <div class="filterbar">
+              <label class="search"><svg><use href="#i-search"/></svg><input type="text" placeholder="筛查编号 / 药品名" aria-label="搜索筛查"></label>
+              <select><option>全部档案</option><option>王女士 · 本人</option></select>
+              <select><option>全部结论</option><option>高风险</option><option>中风险</option><option>低风险</option><option>未完成</option></select>
+              <select><option>近 7 日</option><option>近 30 日</option></select>
+              <button class="btn btn--sm">筛选</button>
+              <span class="spacer"></span>
+              <span class="filter-count">共 18 条</span>
+            </div>
+            <table class="ledger">
+              <colgroup><col style="width:9%"><col style="width:16%"><col style="width:15%"><col style="width:25%"><col style="width:13%"><col style="width:14%"><col style="width:8%"></colgroup>
+              <thead><tr><th>编号</th><th>时间</th><th>档案</th><th>药品</th><th>结论</th><th>匹配状态</th><th>命中</th></tr></thead>
+              <tbody>
+                <tr class="is-selected"><td class="cell-mono">#10</td><td class="num">11-26 20:05</td><td>王女士 · 本人</td><td><span class="cell-title">阿莫西林胶囊</span><div class="cell-sub">0.25g · 阿莫仙</div></td><td><span class="chip chip--high"><i class="shape"></i>高风险</span></td><td><span class="tag">已匹配</span></td><td class="num">1</td></tr>
+                <tr><td class="cell-mono">#09</td><td class="num">11-26 18:56</td><td>王女士 · 本人</td><td><span class="cell-title">阿莫西林胶囊</span><div class="cell-sub">0.25g · 阿莫仙</div></td><td><span class="chip chip--high"><i class="shape"></i>高风险</span></td><td><span class="tag">已匹配</span></td><td class="num">1</td></tr>
+                <tr><td class="cell-mono">#08</td><td class="num">11-26 18:55</td><td>王女士 · 本人</td><td><span class="cell-title">布洛芬缓释胶囊</span><div class="cell-sub">0.3g · 芬必得</div></td><td><span class="chip chip--unknown"><i class="shape"></i>未完成</span></td><td><span class="tag">已匹配</span></td><td class="num">0</td></tr>
+                <tr><td class="cell-mono">#07</td><td class="num">11-26 18:55</td><td>王女士 · 本人</td><td><span class="cell-title">头孢克肟片</span><div class="cell-sub">0.1g · 世福素</div></td><td><span class="chip chip--unknown"><i class="shape"></i>未完成</span></td><td><span class="tag">已匹配</span></td><td class="num">0</td></tr>
+                <tr><td class="cell-mono">#06</td><td class="num">11-26 18:55</td><td>王女士 · 本人</td><td><span class="cell-title">阿莫西林胶囊</span><div class="cell-sub">0.25g · 阿莫仙</div></td><td><span class="chip chip--high"><i class="shape"></i>高风险</span></td><td><span class="tag">已匹配</span></td><td class="num">1</td></tr>
+                <tr><td class="cell-mono">#05</td><td class="num">11-25 21:18</td><td>王女士 · 本人</td><td><span class="cell-title">布洛芬缓释胶囊</span><div class="cell-sub">0.3g · 芬必得</div></td><td><span class="chip chip--low"><i class="shape"></i>低风险</span></td><td><span class="tag">已匹配</span></td><td class="num">1</td></tr>
+                <tr><td class="cell-mono">#04</td><td class="num">11-25 20:02</td><td>王女士 · 本人</td><td><span class="cell-title">头孢克肟片</span><div class="cell-sub">0.1g · 世福素</div></td><td><span class="chip chip--medium"><i class="shape"></i>中风险</span></td><td><span class="tag">已匹配</span></td><td class="num">1</td></tr>
+                <tr><td class="cell-mono">#03</td><td class="num">11-25 19:44</td><td>王女士 · 本人</td><td><span class="cell-title">阿莫西林胶囊</span><div class="cell-sub">0.25g · 阿莫仙</div></td><td><span class="chip chip--high"><i class="shape"></i>高风险</span></td><td><span class="tag">已匹配</span></td><td class="num">1</td></tr>
+              </tbody>
+            </table>
+            <div class="footer-note" style="padding:0 16px 12px"><span>第 1 / 3 页 · 每页 8 条</span><span>只读 · 不可修改用户结论</span></div>
+          </section>
+
+          <aside class="sheet detail">
+            <div class="detail__head">
+              <p class="eyebrow">SCREENING FILE · #10</p>
+              <h2>阿莫西林胶囊</h2>
+              <p class="detail__sub">王女士 · 本人　·　2026-11-26 20:05</p>
+              <span class="chip chip--high"><i class="shape"></i>高风险</span>
+            </div>
+            <dl class="kv">
+              <dt>筛查编号</dt><dd class="cell-mono">SCR-20261126-0010</dd>
+              <dt>匹配状态</dt><dd>MATCHED · 已匹配药品</dd>
+              <dt>命中数量</dt><dd>1 项</dd>
+              <dt>规则依据</dt><dd>R-2026-041 · 阿莫西林 → 青霉素类</dd>
+              <dt>结论来源</dt><dd>结构化规则引擎（非 AI）</dd>
+            </dl>
+            <div class="detail__h"><span>EVIDENCE · 命中证据</span></div>
+            <div class="detail__note" style="margin-top:6px">档案记录：青霉素类，重度，医生已确认；说明书 §4 禁忌：青霉素类过敏者禁用。风险等级取命中规则的最高级。</div>
+            <div class="detail__h"><span>TRACE · 追溯</span></div>
+            <ul class="reg-list">
+              <li><b>档案快照</b><span>profileId 6 · v2026-11-26</span></li>
+              <li><b>说明书版本</b><span>v3.2 · 2026-10-18</span></li>
+              <li><b>规则库版本</b><span>v2026.11</span></li>
+            </ul>
+            <div class="detail__actions">
+              <button class="btn btn--sm">导出 PDF</button>
+              <button class="btn btn--sm btn--primary">查看完整报告</button>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- 06 用户与档案 -->
+      <section class="view" data-view="users">
+        <div class="page-head">
+          <div class="page-head__left">
+            <p class="eyebrow">ADMINISTRATION / USERS</p>
+            <h1>用户与档案</h1>
+            <p class="lede">查询账号、档案与同意状态。家属授权尚未接入，当前仅支持本人账号代管档案；授权功能在 P4b 规划中。</p>
+          </div>
+          <div class="head-actions">
+            <button class="btn"><svg><use href="#i-export"/></svg>导出用户</button>
+            <button class="btn btn--primary"><svg><use href="#i-plus"/></svg>新建账号</button>
+          </div>
+        </div>
+
+        <div class="grid grid--split">
+          <section class="sheet">
+            <div class="filterbar">
+              <label class="search"><svg><use href="#i-search"/></svg><input type="text" placeholder="账号 / 用户ID" aria-label="搜索用户"></label>
+              <select><option>全部角色</option><option>普通用户</option><option>管理员</option></select>
+              <select><option>全部状态</option><option>正常</option><option>停用</option></select>
+              <button class="btn btn--sm">筛选</button>
+              <span class="spacer"></span>
+              <span class="filter-count">共 5 个账号</span>
+            </div>
+            <table class="ledger">
+              <colgroup><col style="width:25%"><col style="width:17%"><col style="width:11%"><col style="width:9%"><col style="width:18%"><col style="width:10%"><col style="width:10%"></colgroup>
+              <thead><tr><th>用户</th><th>账号</th><th>角色</th><th>档案</th><th>最近登录</th><th>状态</th><th>操作</th></tr></thead>
+              <tbody>
+                <tr class="is-selected"><td><span class="cell-title">王女士</span><div class="cell-sub">userId 9 · 138****9353</div></td><td class="cell-mono">verify_9353</td><td><span class="tag">USER</span></td><td class="num">1</td><td class="num">11-27 18:31</td><td><span class="tag tag--blue">正常</span></td><td><a class="link">详情</a></td></tr>
+                <tr><td><span class="cell-title">Alice</span><div class="cell-sub">userId 5</div></td><td class="cell-mono">alice</td><td><span class="tag">USER</span></td><td class="num">2</td><td class="num">11-26 09:12</td><td><span class="tag tag--blue">正常</span></td><td><a class="link">详情</a></td></tr>
+                <tr><td><span class="cell-title">Bob</span><div class="cell-sub">userId 6</div></td><td class="cell-mono">bob</td><td><span class="tag">USER</span></td><td class="num">1</td><td class="num">11-25 16:40</td><td><span class="tag tag--blue">正常</span></td><td><a class="link">详情</a></td></tr>
+                <tr><td><span class="cell-title">Demo</span><div class="cell-sub">userId 7</div></td><td class="cell-mono">demo</td><td><span class="tag">USER</span></td><td class="num">1</td><td class="num">11-20 10:08</td><td><span class="stamp stamp--muted">停用</span></td><td><a class="link">详情</a></td></tr>
+                <tr><td><span class="cell-title">系统管理员</span><div class="cell-sub">userId 1</div></td><td class="cell-mono">admin</td><td><span class="tag">ADMIN</span></td><td class="num">0</td><td class="num">11-27 09:02</td><td><span class="tag tag--blue">正常</span></td><td><a class="link">详情</a></td></tr>
+              </tbody>
+            </table>
+            <div class="footer-note" style="padding:0 16px 12px"><span>账号停用不影响历史筛查记录</span><span>敏感字段按最小必要原则脱敏</span></div>
+          </section>
+
+          <aside class="sheet detail">
+            <div class="detail__head">
+              <p class="eyebrow">USER FILE · U-009</p>
+              <h2>王女士</h2>
+              <p class="detail__sub">verify_9353　·　普通用户　·　2026-03-18 注册</p>
+              <span class="tag tag--blue">正常</span>
+            </div>
+            <dl class="kv">
+              <dt>用户编号</dt><dd class="cell-mono">userId 9</dd>
+              <dt>手机号</dt><dd class="cell-mono">138****9353</dd>
+              <dt>档案数量</dt><dd>1 份 · 本人</dd>
+              <dt>同意记录</dt><dd>敏感信息处理规则 v1.0 · 已签署</dd>
+              <dt>最近登录</dt><dd>2026-11-27 18:31</dd>
+            </dl>
+            <div class="detail__h"><span>PROFILES · 档案</span><span>1 份</span></div>
+            <ul class="reg-list">
+              <li><b>王女士</b><span>本人 · 默认档案 · OWNER</span></li>
+            </ul>
+            <div class="detail__h"><span>FAMILY ACCESS · 家属授权</span><span>P4b 规划</span></div>
+            <div class="detail__note" style="border-left-color:var(--medium);background:#F8EEE0;color:#6B4318">家属授权尚未接入：当前所有档案仅本人可见。规划通过 profile_access 授予只读/可编辑权限，并支持撤回。</div>
+            <div class="detail__actions">
+              <button class="btn btn--sm" disabled style="opacity:.5">停用账号</button>
+              <button class="btn btn--sm" disabled style="opacity:.5">授权管理</button>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- 07 操作日志 -->
+      <section class="view" data-view="logs">
+        <div class="page-head">
+          <div class="page-head__left">
+            <p class="eyebrow">AUDIT / LOGS</p>
+            <h1>操作日志</h1>
+            <p class="lede">记录知识库变更、规则审核、用户查询与导出行为。日志只追加，不提供删除入口。</p>
+          </div>
+          <div class="head-actions">
+            <span class="sheet__meta">今日 126 条 · 失败 2 条</span>
+            <button class="btn"><svg><use href="#i-export"/></svg>导出日志</button>
+          </div>
+        </div>
+
+        <section class="sheet">
+          <div class="filterbar">
+            <label class="search"><svg><use href="#i-search"/></svg><input type="text" placeholder="操作人 / 对象 / IP" aria-label="搜索日志"></label>
+            <select><option>全部动作</option><option>规则审核</option><option>药品变更</option><option>用户查询</option><option>登录</option></select>
+            <select><option>全部结果</option><option>成功</option><option>失败</option></select>
+            <select><option>今天</option><option>近 7 日</option><option>近 30 日</option></select>
+            <button class="btn btn--sm">筛选</button>
+            <span class="spacer"></span>
+            <span class="filter-count">共 126 条</span>
+          </div>
+          <table class="ledger">
+            <colgroup><col style="width:17%"><col style="width:12%"><col style="width:19%"><col style="width:27%"><col style="width:15%"><col style="width:10%"></colgroup>
+            <thead><tr><th>时间</th><th>操作人</th><th>动作</th><th>对象</th><th>IP</th><th>结果</th></tr></thead>
+            <tbody>
+              <tr><td class="num">11-27 18:31:20</td><td>verify_9353</td><td>用户登录</td><td>账号 verify_9353</td><td class="cell-mono">127.0.0.1</td><td><span class="tag tag--blue">成功</span></td></tr>
+              <tr><td class="num">11-27 10:22:04</td><td>张敏</td><td>提交规则审核</td><td>R-2026-041 · 阿莫西林 → 青霉素类</td><td class="cell-mono">10.12.8.31</td><td><span class="tag tag--blue">成功</span></td></tr>
+              <tr><td class="num">11-27 10:18:47</td><td>张敏</td><td>更新药品说明书</td><td>阿莫西林胶囊 · v3.1 → v3.2</td><td class="cell-mono">10.12.8.31</td><td><span class="tag tag--blue">成功</span></td></tr>
+              <tr><td class="num">11-27 09:42:11</td><td>李婧</td><td>通过规则</td><td>R-2026-039 · 布洛芬 → NSAIDs</td><td class="cell-mono">10.12.8.27</td><td><span class="tag tag--blue">成功</span></td></tr>
+              <tr><td class="num">11-27 09:15:36</td><td>李婧</td><td>查询用户档案</td><td>userId 9 · 王女士</td><td class="cell-mono">10.12.8.27</td><td><span class="tag tag--blue">成功</span></td></tr>
+              <tr><td class="num">11-27 09:12:02</td><td>admin</td><td>管理员登录</td><td>账号 admin</td><td class="cell-mono">10.12.8.10</td><td><span class="tag tag--blue">成功</span></td></tr>
+              <tr><td class="num">11-27 08:58:19</td><td>李婧</td><td>尝试删除规则</td><td>R-2026-035</td><td class="cell-mono">10.12.8.27</td><td><span class="stamp stamp--reject">拒绝</span></td></tr>
+              <tr><td class="num">11-27 08:30:00</td><td>system</td><td>数据质量校验</td><td>药品成分覆盖率 92.4%</td><td class="cell-mono">—</td><td><span class="tag tag--blue">成功</span></td></tr>
+            </tbody>
+          </table>
+          <div class="footer-note" style="padding:0 16px 12px"><span>日志保留 180 天 · 只追加</span><span>失败操作同样记录，包含拒绝原因</span></div>
+        </section>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<!-- 管理端登录 -->
+<section class="login" id="login">
+  <div class="login__brand">
+    <div class="login__brand-top">
+      <div class="brand-mark">安</div>
+      <div class="rail__sub" style="font-size:9px;color:#B8C9C1">ADMIN · EVIDENCE LEDGER</div>
+    </div>
+    <div>
+      <h1>药安<br>管理台</h1>
+      <p>知识库、交叉规则与筛查审计的统一入口。只有经过授权的管理员可以进入；每一次查看与变更都会留下记录。</p>
+    </div>
+    <div>
+      <div class="login__quote">“每一条规则都要有出处，<br>每一个结论都要能回溯。”</div>
+      <div class="login__meta" style="margin-top:22px"><span>RULESET v2026.11</span><span>1,284 RULES</span><span>AUDIT ON</span></div>
+    </div>
+  </div>
+  <div class="login__side">
+    <div class="login__sheet">
+      <p class="eyebrow">ADMINISTRATOR SIGN IN</p>
+      <h2>管理员登录</h2>
+      <p class="sub">使用管理账号登录。普通用户请前往用户端入口。</p>
+      <div class="field"><label>管理员账号</label><input type="text" value="admin" autocomplete="username"></div>
+      <div class="field"><label>密码</label><input type="password" value="········" autocomplete="current-password"></div>
+      <button class="btn btn--primary">登录并进入管理台</button>
+      <div class="login__note"><b>安全提示：</b>仅限授权管理员使用。登录、查询、导出与规则变更均写入审计日志；连续失败 5 次将锁定账号 15 分钟。</div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const titles = {
+    dashboard: '运行总览',
+    drugs: '药品知识库',
+    allergens: '过敏原字典',
+    rules: '交叉反应规则',
+    screenings: '筛查记录',
+    users: '用户与档案',
+    logs: '操作日志'
+  };
+  function route() {
+    const key = (location.hash || '#dashboard').slice(1);
+    if (key === 'login') {
+      document.body.classList.add('login-mode');
+      return;
+    }
+    document.body.classList.remove('login-mode');
+    const target = titles[key] ? key : 'dashboard';
+    document.querySelectorAll('.view').forEach((view) => {
+      view.classList.toggle('is-active', view.dataset.view === target);
+    });
+    document.querySelectorAll('[data-nav]').forEach((link) => {
+      link.classList.toggle('is-active', link.dataset.nav === target);
+    });
+    document.getElementById('crumb').textContent = titles[target];
+    window.scrollTo(0, 0);
+  }
+  window.addEventListener('hashchange', route);
+  route();
+</script>
+</body>
+</html>

@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>药安查 · Evidence Ledger Moodboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Spectral:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Serif+SC:wght@500;600;700&family=Noto+Sans+SC:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --paper: #F3EEE3;
+    --paper-deep: #EAE3D4;
+    --surface: #FBF8F0;
+    --surface-ink: #12201D;
+    --ink: #14211F;
+    --ink-2: #3F4C47;
+    --ink-3: #5D6862;
+    --rule: #D8D0BE;
+    --rule-strong: #B9AF9A;
+    --brand: #14332F;
+    --interactive: #2C6E63;
+    --pencil: #2E5D73;
+    --pencil-soft: #E7EDF1;
+    --red: #A8231C;
+    --red-bg: #F6E5E0;
+    --orange: #9A4A12;
+    --orange-bg: #F7EBDD;
+    --amber: #7A5608;
+    --amber-bg: #F6F0DA;
+    --gray: #4F5B58;
+    --gray-bg: #ECEEE9;
+    --display: "Spectral", "Noto Serif SC", "Songti SC", serif;
+    --body: "IBM Plex Sans", "Noto Sans SC", "PingFang SC", sans-serif;
+    --mono: "IBM Plex Mono", "JetBrains Mono", Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background:
+      repeating-linear-gradient(0deg, rgba(20,33,31,.018) 0 1px, transparent 1px 4px),
+      var(--paper);
+    color: var(--ink);
+    font-family: var(--body);
+    -webkit-font-smoothing: antialiased;
+    line-height: 1.6;
+  }
+  a { color: var(--interactive); }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 0 24px 96px; }
+
+  /* ---------- 顶部 ---------- */
+  .top {
+    border-bottom: 1px solid var(--ink);
+    padding: 22px 0 18px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+  }
+  .top__brand { display: flex; align-items: center; gap: 12px; }
+  .mark {
+    width: 34px; height: 38px; background: var(--brand);
+    clip-path: polygon(50% 0, 100% 18%, 100% 62%, 50% 100%, 0 62%, 0 18%);
+    display: grid; place-items: center; color: var(--paper);
+    font-family: var(--display); font-size: 15px; font-weight: 700;
+  }
+  .top__name { font-family: var(--display); font-size: 21px; font-weight: 600; letter-spacing: -.01em; }
+  .top__meta { font-family: var(--mono); font-size: 11px; letter-spacing: .12em; color: var(--ink-3); text-align: right; line-height: 1.9; }
+
+  /* ---------- 封面 ---------- */
+  .cover { padding: 72px 0 56px; display: grid; grid-template-columns: 1.35fr .65fr; gap: 56px; align-items: end; }
+  .eyebrow { font-family: var(--mono); font-size: 11px; letter-spacing: .16em; color: var(--ink-3); text-transform: uppercase; }
+  h1 {
+    font-family: var(--display); font-weight: 600; letter-spacing: -.025em;
+    font-size: clamp(38px, 4.6vw, 58px); line-height: 1.1; margin: 14px 0 18px;
+  }
+  h1 em { font-style: normal; color: var(--interactive); }
+  .lede { font-size: 16px; color: var(--ink-2); max-width: 560px; margin: 0; line-height: 1.9; }
+  .cover__card {
+    border: 1px solid var(--rule); background: var(--surface); padding: 24px;
+    display: flex; flex-direction: column; gap: 14px;
+  }
+  .cover__card h3 { margin: 0; font-family: var(--display); font-size: 19px; font-weight: 600; }
+  .cover__card p { margin: 0; font-size: 13px; color: var(--ink-2); }
+  .mini-line { height: 1px; background: var(--rule); }
+  .stamp {
+    display: inline-flex; align-items: center; gap: 8px; align-self: flex-start;
+    border: 2px solid var(--red); color: var(--red); border-radius: 2px;
+    padding: 5px 10px; font-family: var(--mono); font-size: 11px; letter-spacing: .1em;
+    transform: rotate(-1.5deg); text-transform: uppercase;
+  }
+
+  /* ---------- 章节 ---------- */
+  section { margin-top: 76px; }
+  .sec-head { display: flex; align-items: baseline; gap: 16px; border-bottom: 1px solid var(--ink); padding-bottom: 10px; margin-bottom: 28px; }
+  .sec-no { font-family: var(--mono); font-size: 11px; letter-spacing: .12em; color: var(--ink-3); }
+  .sec-head h2 { margin: 0; font-family: var(--display); font-size: 28px; font-weight: 600; letter-spacing: -.01em; }
+  .sec-head span:last-child { margin-left: auto; font-size: 12px; color: var(--ink-3); }
+
+  /* ---------- 三方向 ---------- */
+  .directions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .dir { border: 1px solid var(--rule); background: var(--surface); padding: 22px; display: flex; flex-direction: column; gap: 14px; }
+  .dir.is-picked { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+  .dir__tag { font-family: var(--mono); font-size: 10px; letter-spacing: .12em; color: var(--ink-3); display: flex; justify-content: space-between; }
+  .dir__tag b { color: var(--interactive); font-weight: 500; }
+  .dir h3 { margin: 0; font-family: var(--display); font-size: 21px; font-weight: 600; }
+  .dir p { margin: 0; font-size: 12.5px; color: var(--ink-2); line-height: 1.75; }
+  .thumb { height: 104px; border: 1px solid var(--rule); position: relative; overflow: hidden; }
+  .thumb--instrument { background: #0E1414; }
+  .thumb--instrument i { position: absolute; background: #2FD3B0; }
+  .thumb--instrument i:nth-child(1) { left: 12%; top: 26%; width: 34%; height: 2px; }
+  .thumb--instrument i:nth-child(2) { left: 12%; top: 44%; width: 60%; height: 1px; opacity: .5; }
+  .thumb--instrument i:nth-child(3) { left: 12%; top: 62%; width: 44%; height: 1px; opacity: .5; }
+  .thumb--instrument i:nth-child(4) { right: 12%; bottom: 16%; width: 22%; height: 22%; border: 1px solid #2FD3B0; background: transparent; }
+  .thumb--ledger { background: var(--paper); }
+  .thumb--ledger i { position: absolute; background: var(--ink); }
+  .thumb--ledger i:nth-child(1) { left: 10%; top: 18%; width: 52%; height: 10px; }
+  .thumb--ledger i:nth-child(2) { left: 10%; top: 38%; width: 80%; height: 1px; background: var(--rule-strong); }
+  .thumb--ledger i:nth-child(3) { left: 10%; top: 52%; width: 64%; height: 1px; background: var(--rule-strong); }
+  .thumb--ledger i:nth-child(4) { right: 12%; bottom: 14%; width: 34px; height: 34px; background: transparent; border: 2px solid var(--red); transform: rotate(-8deg); }
+  .thumb--ledger i:nth-child(5) { left: 10%; top: 68%; width: 28%; height: 2px; background: var(--red); }
+  .thumb--atlas { background: var(--surface); }
+  .thumb--atlas i { position: absolute; border-radius: 50%; width: 7px; height: 7px; background: var(--interactive); }
+  .thumb--atlas i:nth-child(1) { left: 18%; top: 48%; }
+  .thumb--atlas i:nth-child(2) { left: 48%; top: 26%; background: var(--red); }
+  .thumb--atlas i:nth-child(3) { right: 16%; top: 58%; }
+  .thumb--atlas i:nth-child(4) { left: 20%; top: 50%; width: 60%; height: 1px; background: var(--rule-strong); transform: rotate(-12deg); border-radius: 0; }
+  .thumb--atlas i:nth-child(5) { left: 48%; top: 30%; width: 38%; height: 1px; background: var(--rule-strong); transform: rotate(14deg); border-radius: 0; }
+  .dir ul { margin: 0; padding-left: 16px; font-size: 12px; color: var(--ink-3); }
+  .dir li + li { margin-top: 4px; }
+
+  /* ---------- 色板 ---------- */
+  .palette { display: grid; grid-template-columns: repeat(8, 1fr); gap: 10px; }
+  .swatch { border: 1px solid var(--rule); background: var(--surface); }
+  .swatch__chip { height: 64px; }
+  .swatch__body { padding: 9px 10px 10px; }
+  .swatch__body strong { display: block; font-family: var(--mono); font-size: 10.5px; letter-spacing: .04em; }
+  .swatch__body span { display: block; font-family: var(--mono); font-size: 9.5px; color: var(--ink-3); margin-top: 2px; }
+  .risk-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 18px; }
+  .risk { border: 1px solid var(--rule); padding: 14px 16px; display: flex; align-items: center; gap: 12px; }
+  .risk__glyph { width: 18px; height: 18px; flex: none; display: inline-block; }
+  .risk__glyph--high {
+    background: var(--red);
+    clip-path: polygon(30% 0, 70% 0, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0 70%, 0 30%);
+  }
+  .risk__glyph--medium {
+    width: 0; height: 0; border-left: 9px solid transparent; border-right: 9px solid transparent;
+    border-bottom: 16px solid var(--orange);
+  }
+  .risk__glyph--low {
+    width: 12px; height: 12px; border: 2px solid var(--amber); transform: rotate(45deg);
+  }
+  .risk__glyph--unknown {
+    width: 16px; height: 16px; border: 1.5px dashed var(--gray); border-radius: 50%;
+  }
+  .risk__text strong { display: block; font-size: 13px; }
+  .risk__text span { font-family: var(--mono); font-size: 10px; color: var(--ink-3); }
+
+  /* ---------- 字体 ---------- */
+  .type-grid { display: grid; grid-template-columns: 1.5fr 1fr; gap: 40px; }
+  .specimen { border-left: 2px solid var(--ink); padding-left: 20px; }
+  .specimen__label { font-family: var(--mono); font-size: 10px; letter-spacing: .12em; color: var(--ink-3); text-transform: uppercase; }
+  .specimen--display { font-family: var(--display); font-size: clamp(40px, 5vw, 72px); font-weight: 600; letter-spacing: -.03em; line-height: 1.06; margin: 10px 0 12px; }
+  .specimen--display small { display: block; font-size: .42em; color: var(--ink-3); letter-spacing: 0; margin-top: 8px; }
+  .scale { display: flex; flex-direction: column; gap: 12px; }
+  .scale div { display: flex; align-items: baseline; justify-content: space-between; border-bottom: 1px solid var(--rule); padding-bottom: 8px; }
+  .scale b { font-weight: 500; }
+  .scale span { font-family: var(--mono); font-size: 10px; color: var(--ink-3); }
+  .mono-demo { font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: 13px; letter-spacing: .04em; }
+  .quote { font-family: var(--display); font-size: 20px; line-height: 1.7; border-left: 2px solid var(--red); padding-left: 16px; color: var(--ink-2); }
+
+  /* ---------- 组件 ---------- */
+  .components { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .comp { background: var(--surface); border: 1px solid var(--rule); padding: 20px; min-height: 210px; display: flex; flex-direction: column; gap: 14px; }
+  .comp h4 { margin: 0; font-family: var(--mono); font-size: 10px; letter-spacing: .12em; color: var(--ink-3); text-transform: uppercase; }
+  .registry { font-family: var(--mono); font-size: 10px; letter-spacing: .08em; color: var(--ink-3); display: flex; justify-content: space-between; border-bottom: 1px solid var(--ink); padding-bottom: 8px; }
+  .verdict { display: flex; align-items: center; gap: 14px; }
+  .octagon {
+    width: 38px; height: 38px; background: var(--red);
+    clip-path: polygon(30% 0, 70% 0, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0 70%, 0 30%);
+    display: grid; place-items: center; color: #fff; font-family: var(--mono); font-size: 16px;
+  }
+  .verdict strong { font-family: var(--display); font-size: 26px; color: var(--red); font-weight: 600; }
+  .stamp--sm { font-size: 9px; padding: 3px 7px; border-width: 1.5px; }
+  .gauge { display: flex; gap: 2px; align-items: flex-end; }
+  .gauge i { height: 8px; flex: 1; background: var(--rule); }
+  .gauge i:nth-child(4) { background: var(--red); height: 12px; }
+  .gauge-labels { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 9px; color: var(--ink-3); }
+  .table-demo { width: 100%; border-collapse: collapse; font-size: 11px; }
+  .table-demo th { text-align: left; font-family: var(--mono); font-size: 9px; letter-spacing: .08em; color: var(--ink-3); border-bottom: 1px solid var(--ink); padding: 1px 6px 6px 0; font-weight: 500; }
+  .table-demo td { border-bottom: 1px solid var(--rule); padding: 7px 6px 7px 0; vertical-align: top; }
+  .table-demo tr.hit td:first-child { box-shadow: inset 3px 0 0 var(--red); padding-left: 8px; }
+  .note-ai { background: var(--pencil-soft); border-left: 2px solid var(--pencil); padding: 12px 14px; font-size: 12px; color: var(--ink-2); }
+  .note-ai b { display: block; font-family: var(--mono); font-size: 9px; letter-spacing: .1em; color: var(--pencil); margin-bottom: 6px; }
+  .btn-ink { display: inline-flex; align-items: center; justify-content: center; background: var(--ink); color: var(--paper); height: 38px; padding: 0 18px; font-size: 12px; border-radius: 4px; }
+  .btn-line { display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--ink); color: var(--ink); height: 38px; padding: 0 18px; font-size: 12px; border-radius: 4px; }
+
+  /* ---------- 页面骨架 ---------- */
+  .wireframes { display: grid; grid-template-columns: repeat(2, 1fr); gap: 22px; }
+  .wire { background: var(--surface); border: 1px solid var(--rule); padding: 18px; }
+  .wire h4 { margin: 0 0 12px; font-family: var(--display); font-size: 16px; font-weight: 600; display: flex; justify-content: space-between; }
+  .wire h4 span { font-family: var(--mono); font-size: 9px; color: var(--ink-3); letter-spacing: .1em; }
+  .wf { border: 1px solid var(--rule); background: var(--paper); height: 220px; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+  .wf__bar { height: 14px; border-bottom: 1px solid var(--ink); display: flex; align-items: center; gap: 6px; }
+  .wf__bar i { height: 2px; background: var(--ink); flex: 1; opacity: .25; }
+  .wf__bar i:first-child { flex: 0 0 34px; opacity: .9; }
+  .wf__cols { display: flex; gap: 8px; flex: 1; }
+  .wf__side { flex: 0 0 22%; border-right: 1px solid var(--rule); display: flex; flex-direction: column; gap: 6px; padding-right: 8px; }
+  .wf__main { flex: 1; display: flex; flex-direction: column; gap: 6px; }
+  .wf__rail { flex: 0 0 24%; border-left: 1px solid var(--rule); padding-left: 8px; display: flex; flex-direction: column; gap: 6px; }
+  .wf__line { height: 5px; background: var(--rule-strong); }
+  .wf__line.w60 { width: 60%; } .wf__line.w40 { width: 40%; } .wf__line.w80 { width: 80%; }
+  .wf__block { background: var(--paper-deep); border: 1px solid var(--rule); flex: 1; }
+  .wf__stamp { width: 34px; height: 16px; border: 1.5px solid var(--red); margin-left: auto; transform: rotate(-3deg); }
+  .wf__gauge { display: flex; gap: 1px; height: 5px; margin-top: 4px; }
+  .wf__gauge i { flex: 1; background: var(--rule); }
+  .wf__gauge i:last-child { background: var(--red); }
+
+  /* ---------- Do / Don't ---------- */
+  .dos { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+  .do, .dont { border: 1px solid var(--rule); background: var(--surface); padding: 20px 22px; }
+  .do { border-top: 3px solid var(--interactive); }
+  .dont { border-top: 3px solid var(--red); }
+  .do h4, .dont h4 { margin: 0 0 10px; font-family: var(--mono); font-size: 10px; letter-spacing: .12em; }
+  .do ul, .dont ul { margin: 0; padding-left: 17px; font-size: 12.5px; color: var(--ink-2); line-height: 1.9; }
+
+  footer { margin-top: 80px; border-top: 1px solid var(--ink); padding-top: 18px; display: flex; justify-content: space-between; gap: 24px; font-family: var(--mono); font-size: 10px; color: var(--ink-3); letter-spacing: .04em; }
+  footer p { margin: 0; max-width: 760px; }
+
+  @media (max-width: 1000px) {
+    .cover { grid-template-columns: 1fr; gap: 28px; }
+    .directions, .components { grid-template-columns: 1fr; }
+    .palette { grid-template-columns: repeat(4, 1fr); }
+    .type-grid, .wireframes, .dos { grid-template-columns: 1fr; }
+    .risk-row { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 600px) {
+    .palette { grid-template-columns: repeat(2, 1fr); }
+    .risk-row { grid-template-columns: 1fr; }
+    .cover { padding: 44px 0 32px; }
+    .top { flex-direction: column; align-items: flex-start; }
+    .top__meta { text-align: left; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="top__brand">
+      <span class="mark">安</span>
+      <span class="top__name">药安查 · Evidence Ledger</span>
+    </div>
+    <div class="top__meta">
+      MOODBOARD / 2026-11-26<br />
+      PHASE 2 · VISUAL DIRECTION
+    </div>
+  </header>
+
+  <section class="cover" style="border:0; margin-top:0;">
+    <div>
+      <div class="eyebrow">Art Direction / 药历卷宗</div>
+      <h1>把一次筛查，做成<br />一份可以<em>带进诊室</em>的<span style="white-space:nowrap">药历。</span></h1>
+      <p class="lede">
+        纸、墨、章、尺、线。结论先读，证据可核，情绪不吓人。
+        这是对当前「青绿渐变 + 白色圆角卡片」的替代方案：不换一个更漂亮的模板，而是换一套属于医疗证据的视觉语法。
+      </p>
+    </div>
+    <div class="cover__card">
+      <div class="registry"><span>YA · DESIGN 02</span><span>2026-11-26</span></div>
+      <h3>五个关键词</h3>
+      <p>纸 · 墨 · 章 · 尺 · 线</p>
+      <div class="mini-line"></div>
+      <p>墨色抬头 / 米纸画布 / 宋体结论 / 等宽数据 / 单色印章</p>
+      <div class="stamp">建议停用 · 高风险</div>
+    </div>
+  </section>
+
+  <!-- 01 -->
+  <section>
+    <div class="sec-head">
+      <span class="sec-no">01 /</span>
+      <h2>三个方向，一个选择</h2>
+      <span>不是换色，是换构图母题</span>
+    </div>
+    <div class="directions">
+      <article class="dir">
+        <div class="dir__tag"><span>DIRECTION A</span><span>未选用</span></div>
+        <div class="thumb thumb--instrument"><i></i><i></i><i></i><i></i></div>
+        <h3>Clinical Instrument</h3>
+        <p>监护仪式的深色仪表：荧光青、网格、刻度、等宽读数。专业、冷峻，适合结果与管理端，但会加重患者焦虑，长辈难以使用。</p>
+        <ul>
+          <li>优点：辨识度极强、数据密度高</li>
+          <li>风险：冷硬、反光、易滑向科幻</li>
+        </ul>
+      </article>
+
+      <article class="dir is-picked">
+        <div class="dir__tag"><span>DIRECTION B</span><b>SELECTED</b></div>
+        <div class="thumb thumb--ledger"><i></i><i></i><i></i><i></i><i></i></div>
+        <h3>Evidence Ledger</h3>
+        <p>药历卷宗：米纸、松墨、朱砂章、账线、边注。与「可引用、可复核」的产品定位同构，可信而不吓人，截图到诊室仍然成立。</p>
+        <ul>
+          <li>优点：信任感、可读性、打印友好</li>
+          <li>风险：排版纪律要求高，必须换构图而非只换字体</li>
+        </ul>
+      </article>
+
+      <article class="dir">
+        <div class="dir__tag"><span>DIRECTION C</span><span>保留为局部</span></div>
+        <div class="thumb thumb--atlas"><i></i><i></i><i></i><i></i><i></i></div>
+        <h3>Signal Atlas</h3>
+        <p>证据星图：节点与连线，把「你的过敏原 → 规则 → 本药成分」空间化。解释力最强，但可访问性差、实现成本高，仅保留为交叉过敏展开。</p>
+        <ul>
+          <li>优点：最能解释「为什么」</li>
+          <li>风险：复杂、空数据时显得空洞</li>
+        </ul>
+      </article>
+    </div>
+  </section>
+
+  <!-- 02 -->
+  <section id="sec-palette">
+    <div class="sec-head">
+      <span class="sec-no">02 /</span>
+      <h2>色彩是语义，不是气氛</h2>
+      <span>风险色只占页面 5%</span>
+    </div>
+    <div class="palette">
+      <div class="swatch"><div class="swatch__chip" style="background:#F3EEE3"></div><div class="swatch__body"><strong>--paper</strong><span>#F3EEE3</span></div></div>
+      <div class="swatch"><div class="swatch__chip" style="background:#FBF8F0"></div><div class="swatch__body"><strong>--surface</strong><span>#FBF8F0</span></div></div>
+      <div class="swatch"><div class="swatch__chip" style="background:#14211F"></div><div class="swatch__body"><strong>--ink</strong><span>#14211F</span></div></div>
+      <div class="swatch"><div class="swatch__chip" style="background:#14332F"></div><div class="swatch__body"><strong>--brand</strong><span>#14332F</span></div></div>
+      <div class="swatch"><div class="swatch__chip" style="background:#2C6E63"></div><div class="swatch__body"><strong>--interactive</strong><span>#2C6E63</span></div></div>
+      <div class="swatch"><div class="swatch__chip" style="background:#2E5D73"></div><div class="swatch__body"><strong>--pencil</strong><span>#2E5D73</span></div></div>
+      <div class="swatch"><div class="swatch__chip" style="background:#A8231C"></div><div class="swatch__body"><strong>--risk-high</strong><span>#A8231C</span></div></div>
+      <div class="swatch"><div class="swatch__chip" style="background:#4F5B58"></div><div class="swatch__body"><strong>--risk-unknown</strong><span>#4F5B58</span></div></div>
+    </div>
+
+    <div class="risk-row">
+      <div class="risk" style="background:var(--red-bg); border-color:#E3BFB6">
+        <span class="risk__glyph risk__glyph--high"></span>
+        <span class="risk__text"><strong style="color:var(--red)">高风险 · 建议停用</strong><span>#A8231C / #F6E5E0</span></span>
+      </div>
+      <div class="risk" style="background:var(--orange-bg); border-color:#E6CDB2">
+        <span class="risk__glyph risk__glyph--medium"></span>
+        <span class="risk__text"><strong style="color:var(--orange)">中风险 · 需确认</strong><span>#9A4A12 / #F7EBDD</span></span>
+      </div>
+      <div class="risk" style="background:var(--amber-bg); border-color:#E2D4A8">
+        <span class="risk__glyph risk__glyph--low"></span>
+        <span class="risk__text"><strong style="color:var(--amber)">低风险 · 留意观察</strong><span>#7A5608 / #F6F0DA</span></span>
+      </div>
+      <div class="risk" style="background:var(--gray-bg); border-color:#C9CFC9">
+        <span class="risk__glyph risk__glyph--unknown"></span>
+        <span class="risk__text"><strong style="color:var(--gray)">未完成 · 不可判定</strong><span>#4F5B58 / #ECEEE9</span></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 -->
+  <section>
+    <div class="sec-head">
+      <span class="sec-no">03 /</span>
+      <h2>三种字，各司其职</h2>
+      <span>Spectral · IBM Plex · Noto Serif SC</span>
+    </div>
+    <div class="type-grid">
+      <div class="specimen">
+        <div class="specimen__label">DISPLAY / 结论与标题</div>
+        <div class="specimen--display">
+          高风险<br />
+          建议停用
+          <small>宋体承担权威与阅读节奏；结论字号本身就是第四重编码。</small>
+        </div>
+        <div class="quote">“未命中已知规则，不代表确认安全。”</div>
+      </div>
+      <div>
+        <div class="specimen__label" style="margin-bottom:14px">TYPE SCALE</div>
+        <div class="scale">
+          <div><b style="font-family:var(--display); font-size:30px">报告结论 48 / 36</b><span>display / 600</span></div>
+          <div><b style="font-family:var(--display); font-size:21px">页面标题 34 / 28</b><span>display / 600</span></div>
+          <div><b style="font-size:15px">正文 15 / 1.75</b><span>Plex Sans / 400</span></div>
+          <div><b class="mono-demo">2026-11-26 20:05 · 0.25g · 命中 1 项</b><span>Plex Mono / tabular</span></div>
+          <div><b style="font-family:var(--mono); font-size:10px; letter-spacing:.14em">REGISTRY LINE / 11</b><span>mono / uppercase</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 -->
+  <section id="sec-components">
+    <div class="sec-head">
+      <span class="sec-no">04 /</span>
+      <h2>签名组件</h2>
+      <span>登记抬头 · 印章 · 标尺 · 账线 · 边注</span>
+    </div>
+    <div class="components">
+      <div class="comp">
+        <h4>Registry / 登记抬头</h4>
+        <div class="registry"><span>YA-S-0006</span><span>20:05</span><span>R-2.3</span></div>
+        <p style="font-size:12px; color:var(--ink-2); margin:0">用编号、时间、规则版本替代「标题 + 副标题」，让页面像一份可引用的记录。</p>
+        <div class="mini-line"></div>
+        <div class="btn-line" style="align-self:flex-start">查看依据 →</div>
+      </div>
+
+      <div class="comp">
+        <h4>Verdict / 判定</h4>
+        <div class="verdict">
+          <span class="octagon">!</span>
+          <strong>高风险</strong>
+          <span class="stamp stamp--sm">建议停用</span>
+        </div>
+        <div class="gauge"><i></i><i></i><i></i><i></i></div>
+        <div class="gauge-labels"><span>未知</span><span>低</span><span>中</span><span>高 · 当前</span></div>
+        <p style="font-size:11px; color:var(--ink-3); margin:0; font-family:var(--mono)">依据 1 条已审核规则 · 命中 1 项</p>
+      </div>
+
+      <div class="comp">
+        <h4>Ledger / 证据账线</h4>
+        <table class="table-demo">
+          <thead><tr><th>成分</th><th>你的过敏原</th><th>依据</th></tr></thead>
+          <tbody>
+            <tr class="hit"><td><b>阿莫西林</b><br /><span style="color:var(--ink-3)">有效成分</span></td><td>青霉素类<br /><span style="color:var(--ink-3)">曾致休克</span></td><td>青霉素类与阿莫西林同属 β-内酰胺类</td></tr>
+            <tr><td>淀粉</td><td>—</td><td>未命中</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="comp">
+        <h4>AI Margin / 边注</h4>
+        <div class="note-ai">
+          <b>AI 解释 · 不参与判定</b>
+          系统发现阿莫西林与你的青霉素类过敏史存在直接关联。风险等级由规则引擎给出，AI 只负责把它说清楚。
+        </div>
+        <p style="font-size:11px; color:var(--ink-3); margin:0">铅笔蓝只属于解释，不与风险色混用。</p>
+      </div>
+
+      <div class="comp">
+        <h4>Actions / 操作</h4>
+        <div style="display:flex; gap:8px; flex-wrap:wrap">
+          <span class="btn-ink">复制复诊摘要</span>
+          <span class="btn-line">查看依据</span>
+        </div>
+        <div class="mini-line"></div>
+        <p style="font-size:12px; color:var(--ink-2); margin:0">一屏一个主操作；行内操作使用铜青文字，不用按钮墙。</p>
+      </div>
+
+      <div class="comp">
+        <h4>Paper / 纸页</h4>
+        <div style="border:1px solid var(--rule); background:var(--surface); padding:14px; flex:1">
+          <div style="font-family:var(--mono); font-size:9px; color:var(--ink-3); letter-spacing:.1em">02 / 过敏史账页</div>
+          <div style="font-family:var(--display); font-size:18px; margin-top:6px">青霉素类</div>
+          <div style="font-size:11px; color:var(--ink-3); margin-top:4px">皮疹、呼吸困难、休克 · 2023-05-01</div>
+        </div>
+        <p style="font-size:11px; color:var(--ink-3); margin:0">2px 圆角、1px 账线、无阴影；一个页面只有一层纸。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 05 -->
+  <section id="sec-wire">
+    <div class="sec-head">
+      <span class="sec-no">05 /</span>
+      <h2>四种页面母题</h2>
+      <span>卷宗 · 柜台 · 报告 · 台账</span>
+    </div>
+    <div class="wireframes">
+      <div class="wire">
+        <h4>档案 / 卷宗 <span>PROFILE</span></h4>
+        <div class="wf">
+          <div class="wf__bar"><i></i><i></i><i></i><i></i></div>
+          <div class="wf__cols">
+            <div class="wf__side">
+              <div class="wf__line w80"></div>
+              <div class="wf__line w60"></div>
+              <div class="wf__line w60"></div>
+              <div class="wf__stamp"></div>
+            </div>
+            <div class="wf__main">
+              <div class="wf__line w40"></div>
+              <div class="wf__block"></div>
+              <div class="wf__line w80"></div>
+              <div class="wf__line w60"></div>
+              <div class="wf__line w80"></div>
+            </div>
+            <div class="wf__rail">
+              <div class="wf__line w60"></div>
+              <div class="wf__line w80"></div>
+              <div class="wf__line w40"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="wire">
+        <h4>查药 / 柜台 <span>SEARCH</span></h4>
+        <div class="wf">
+          <div class="wf__bar"><i></i><i></i><i></i></div>
+          <div style="display:flex; gap:14px; flex:1">
+            <div style="flex:1; display:flex; flex-direction:column; gap:8px; justify-content:center">
+              <div class="wf__line w80" style="height:12px"></div>
+              <div class="wf__line w60" style="height:12px"></div>
+            </div>
+            <div style="flex:1.1; display:flex; flex-direction:column; gap:8px; justify-content:center">
+              <div style="height:1px; background:var(--ink)"></div>
+              <div class="wf__line w80"></div>
+              <div class="wf__line w40"></div>
+            </div>
+          </div>
+          <div class="wf__line w80"></div>
+          <div class="wf__line w60"></div>
+        </div>
+      </div>
+
+      <div class="wire">
+        <h4>结果 / 报告 <span>RESULT</span></h4>
+        <div class="wf" style="padding:0; overflow:hidden">
+          <div style="background:var(--surface-ink); height:44px; display:flex; align-items:center; justify-content:space-between; padding:0 10px">
+            <div style="width:44%; height:8px; background:var(--paper); opacity:.9"></div>
+            <div style="width:24%; height:4px; background:var(--paper); opacity:.35"></div>
+          </div>
+          <div style="padding:10px; display:flex; flex-direction:column; gap:8px; flex:1">
+            <div style="display:flex; align-items:center; gap:8px">
+              <div style="width:20px; height:20px; background:var(--red); clip-path:polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%)"></div>
+              <div class="wf__line w40" style="height:12px; background:var(--red)"></div>
+              <div class="wf__stamp"></div>
+            </div>
+            <div class="wf__gauge"><i></i><i></i><i></i><i></i></div>
+            <div class="wf__line w80"></div>
+            <div class="wf__line w60"></div>
+            <div class="wf__block" style="max-height:52px"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="wire">
+        <h4>记录 / 台账 <span>RECORDS</span></h4>
+        <div class="wf">
+          <div class="wf__bar"><i></i><i></i><i></i></div>
+          <div class="wf__cols">
+            <div style="flex:0 0 18%; border-right:1px solid var(--rule); display:flex; flex-direction:column; gap:16px; padding-right:8px">
+              <div class="wf__line w80" style="background:var(--ink)"></div>
+              <div class="wf__line w80" style="background:var(--ink)"></div>
+            </div>
+            <div class="wf__main">
+              <div class="wf__line w80"></div>
+              <div class="wf__line w60"></div>
+              <div class="wf__line w80"></div>
+              <div class="wf__line w40"></div>
+              <div class="wf__line w80"></div>
+            </div>
+            <div class="wf__rail">
+              <div class="wf__line w80"></div>
+              <div class="wf__line w60"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 06 -->
+  <section>
+    <div class="sec-head">
+      <span class="sec-no">06 /</span>
+      <h2>做与不做</h2>
+      <span>设计纪律</span>
+    </div>
+    <div class="dos">
+      <div class="do">
+        <h4>DO / 应该</h4>
+        <ul>
+          <li>用版式、字号与账线建立层级；一个页面只有一个主锚点。</li>
+          <li>结论用印章与标尺表达；风险色只占很小面积。</li>
+          <li>所有数据使用等宽数字，日期、剂量、编号可对齐。</li>
+          <li>AI 只做铅笔蓝边注，明确「不参与判定」。</li>
+          <li>每页有自己的母题：卷宗、柜台、报告、台账。</li>
+          <li>先显示结论与证据，再决定是否播放动效。</li>
+        </ul>
+      </div>
+      <div class="dont">
+        <h4>DON'T / 不要</h4>
+        <ul>
+          <li>不要再堆 16px 圆角白卡，也不要卡片套卡片。</li>
+          <li>不要用绿色表示「安全」或「完成」。</li>
+          <li>不要用半屏渐变风险色块和装饰圆环。</li>
+          <li>不要把彩虹光谱当装饰；它不是进度条。</li>
+          <li>不要让悬浮按钮遮挡内容。</li>
+          <li>不要在默认版播放扫描仪式，也不要用动效延迟结论。</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p>药安查 · Evidence Ledger Moodboard · 2026-11-26 · 供设计评审与下一阶段实现使用</p>
+    <p>DESIGN REFERENCE<br />PHASE 2 / VISUAL</p>
+  </footer>
+
+</div>
+</body>
+</html>

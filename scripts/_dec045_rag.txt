@@ -1,0 +1,3 @@
+Tables_in_allergy_llm (ai_rag%)
+ai_rag_chunk
+ai_rag_document

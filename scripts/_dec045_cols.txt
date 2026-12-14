@@ -1,0 +1,21 @@
+Field	Type	Null	Key	Default	Extra
+drug_id	bigint unsigned	NO	PRI	NULL	auto_increment
+generic_name	varchar(150)	NO	MUL	NULL	
+brand_name	varchar(150)	YES	MUL	NULL	
+full_name	varchar(255)	YES		NULL	
+english_name	varchar(150)	YES		NULL	
+manufacturer	varchar(150)	YES	MUL	NULL	
+approval_no	varchar(80)	YES	UNI	NULL	
+dosage_form	varchar(50)	YES		NULL	
+strength	varchar(100)	YES		NULL	
+image_url	varchar(512)	YES		NULL	
+usage_dosage	text	YES		NULL	
+indications	text	YES		NULL	
+contraindications	text	YES		NULL	
+adverse_reactions	text	YES		NULL	
+storage	text	YES		NULL	
+region_code	varchar(10)	NO	MUL	CN	
+label_version	varchar(50)	YES		NULL	
+drug_status	tinyint unsigned	NO		1	
+created_at	datetime	NO		CURRENT_TIMESTAMP	DEFAULT_GENERATED
+updated_at	datetime	NO		CURRENT_TIMESTAMP	DEFAULT_GENERATED on update CURRENT_TIMESTAMP

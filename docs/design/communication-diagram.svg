@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1270" height="540" viewBox="90 165 1270 540" role="img" aria-labelledby="commTitle commDesc">
+  <title id="commTitle">用药过敏筛查通信图</title>
+  <desc id="commDesc">用户通过查药候选页提交筛查请求，经筛查接口转发至筛查服务；筛查服务调用档案服务与数据访问层读取档案、药品成分与审核规则，最终返回筛查结果并展示报告。编号表示消息顺序。</desc>
+  <defs>
+    <marker id="solidArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 Z" fill="#000000" />
+    </marker>
+    <marker id="openArrow" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 2 2 L 10 6 L 2 10" fill="none" stroke="#000000" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+    </marker>
+    <filter id="shadow" x="-12%" y="-12%" width="130%" height="135%">
+      <feDropShadow dx="3" dy="4" stdDeviation="3" flood-color="#000000" flood-opacity="0.16" />
+    </filter>
+    <style>
+      .bg { fill: #FFFFFF; }
+      .link { fill: none; stroke: #000000; stroke-width: 1.2; }
+      .msg { fill: none; stroke: #000000; stroke-width: 1.4; marker-end: url(#solidArrow); }
+      .ret { fill: none; stroke: #000000; stroke-width: 1.2; stroke-dasharray: 6 4; marker-end: url(#openArrow); }
+      .msg-label { font: 400 12.5px "Microsoft YaHei", "Noto Sans SC", sans-serif; fill: #111111; text-anchor: middle; }
+      .obj { fill: #FFFFFF; stroke: #000000; stroke-width: 1.6; }
+      .obj-text { font: 400 16px "Microsoft YaHei", "Noto Sans SC", sans-serif; fill: #111111; text-anchor: middle; }
+      .actor-line { fill: none; stroke: #000000; stroke-width: 1.8; stroke-linecap: round; }
+      .actor-name { font: 400 15px "Microsoft YaHei", "Noto Sans SC", sans-serif; fill: #111111; text-anchor: middle; }
+    </style>
+  </defs>
+
+  <rect class="bg" width="1470" height="860" />
+
+  <!-- 链接 -->
+  <path class="link" d="M195 270 H330" />
+  <path class="link" d="M560 270 H690" />
+  <path class="link" d="M920 270 H1060" />
+  <path class="link" d="M1090 310 L640 570" />
+  <path class="link" d="M640 610 H1060" />
+  <path class="link" d="M1185 310 V570" />
+
+  <!-- 参与者 -->
+  <circle cx="170" cy="232" r="15" fill="none" stroke="#000000" stroke-width="1.8" />
+  <path class="actor-line" d="M170 247 V290" />
+  <path class="actor-line" d="M145 265 H195" />
+  <path class="actor-line" d="M170 290 L152 320" />
+  <path class="actor-line" d="M170 290 L188 320" />
+  <text class="actor-name" x="170" y="348">用户</text>
+
+  <!-- 对象 -->
+  <rect class="obj" x="330" y="230" width="230" height="80" rx="8" filter="url(#shadow)" />
+  <text class="obj-text" x="445" y="278" style="text-decoration:underline">查药候选页</text>
+
+  <rect class="obj" x="690" y="230" width="230" height="80" rx="8" filter="url(#shadow)" />
+  <text class="obj-text" x="805" y="278" style="text-decoration:underline">筛查接口</text>
+
+  <rect class="obj" x="1060" y="230" width="250" height="80" rx="8" filter="url(#shadow)" />
+  <text class="obj-text" x="1185" y="278" style="text-decoration:underline">筛查服务</text>
+
+  <rect class="obj" x="390" y="570" width="250" height="80" rx="8" filter="url(#shadow)" />
+  <text class="obj-text" x="515" y="618" style="text-decoration:underline">档案服务</text>
+
+  <rect class="obj" x="1060" y="570" width="250" height="80" rx="8" filter="url(#shadow)" />
+  <text class="obj-text" x="1185" y="618" style="text-decoration:underline">数据访问层</text>
+
+  <!-- 1 / 12 用户 <-> 候选页 -->
+  <path class="msg" d="M205 256 H320" />
+  <text class="msg-label" x="262" y="244">1: 选择药品与档案</text>
+  <path class="ret" d="M320 284 H205" />
+  <text class="msg-label" x="262" y="304">12: 展示筛查报告</text>
+
+  <!-- 2 / 11 候选页 <-> 接口 -->
+  <path class="msg" d="M570 256 H680" />
+  <text class="msg-label" x="625" y="244">2: 提交筛查请求</text>
+  <path class="ret" d="M680 284 H570" />
+  <text class="msg-label" x="625" y="304">11: ApiResponse</text>
+
+  <!-- 3 / 10 接口 <-> 服务 -->
+  <path class="msg" d="M930 256 H1050" />
+  <text class="msg-label" x="990" y="244">3: 创建筛查记录</text>
+  <path class="ret" d="M1050 284 H930" />
+  <text class="msg-label" x="990" y="304">10: ScreeningView</text>
+
+  <!-- 4 / 7 服务 <-> 档案服务 -->
+  <path class="msg" d="M1072 309 L644 556" />
+  <path class="ret" d="M658 571 L1086 324" />
+  <text class="msg-label" x="900" y="450" style="text-anchor:start">4: getProfile(pid)</text>
+  <text class="msg-label" x="900" y="488" style="text-anchor:start">7: ProfileView · 校验通过</text>
+
+  <!-- 5 / 6 档案服务 <-> 数据访问层 -->
+  <path class="msg" d="M650 596 H1050" />
+  <text class="msg-label" x="850" y="584">5: selectById(pid)</text>
+  <path class="ret" d="M1050 624 H650" />
+  <text class="msg-label" x="850" y="644">6: UserProfile</text>
+
+  <!-- 8 / 9 服务 <-> 数据访问层 -->
+  <path class="msg" d="M1171 312 V568" />
+  <text class="msg-label" x="1157" y="520" style="text-anchor:end">8: 查询药品 / 成分 / 规则</text>
+  <path class="ret" d="M1199 568 V312" />
+  <text class="msg-label" x="1213" y="400" style="text-anchor:start">9: 数据集</text>
+</svg>

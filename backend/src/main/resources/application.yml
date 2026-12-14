@@ -1,0 +1,138 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: allergy-platform
+  config:
+    import: classpath:prompts.yml
+  datasource:
+    url: ${DB_URL:jdbc:mysql://127.0.0.1:3306/allergy_llm?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai}
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      # DEC-069 T3：断库时快速失败（Hikari 默认 30s 会拖挂 health 与对话请求），5s 内干净报错
+      connection-timeout: ${DB_CONNECTION_TIMEOUT_MS:5000}
+  jackson:
+    time-zone: Asia/Shanghai
+    default-property-inclusion: non_null
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 10MB
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+  global-config:
+    banner: false
+
+app:
+  jwt:
+    secret: ${JWT_SECRET:}
+    expire-hours: 2
+  ai:
+    # 未配置 api-key 时自动使用本地规则模板降级，不影响规则筛查结果
+    base-url: ${AI_BASE_URL:https://api.openai.com/v1}
+    api-key: ${AI_API_KEY:}
+    model: ${AI_MODEL:gpt-4o-mini}
+    timeout-ms: ${AI_TIMEOUT_MS:8000}
+  llm:
+    # DeepSeek 基础问答服务；Key 只能通过环境变量注入，不得写入配置文件或仓库
+    base-url: ${LLM_BASE_URL:https://api.deepseek.com/v1}
+    api-key: ${LLM_API_KEY:${AI_API_KEY:}}
+    model: ${LLM_MODEL:deepseek-chat}
+    provider: ${LLM_PROVIDER:DEEPSEEK}
+    timeout-ms: ${LLM_TIMEOUT_MS:15000}
+    connect-timeout-ms: ${LLM_CONNECT_TIMEOUT_MS:5000}
+    max-retries: ${LLM_MAX_RETRIES:2}
+    retry-backoff-ms: ${LLM_RETRY_BACKOFF_MS:500}
+    temperature: 0.3
+    max-tokens: ${LLM_MAX_TOKENS:1024}
+    stream-read-timeout-ms: ${LLM_STREAM_READ_TIMEOUT_MS:30000}
+    # DEC-069 成本估算单价（元/百万 token）：仅用于管理端估算展示，非账单实扣
+    price-prompt-per-m: ${LLM_PRICE_PROMPT_PER_M:2.0}
+    price-completion-per-m: ${LLM_PRICE_COMPLETION_PER_M:3.0}
+  agent:
+    # 单 Agent 调度安全限制：单次请求最大工具调用次数与单工具超时
+    max-tool-calls: ${AGENT_MAX_TOOL_CALLS:5}
+    # v0.10.6：3s 在生产 2vCPU/1.8G 机器上偶发误杀慢检索（BUG-054），放宽到 8s 并配合一次重试
+    tool-timeout-ms: ${AGENT_TOOL_TIMEOUT_MS:8000}
+    # 通用知识兜底（v0.9.0）：KNOWLEDGE_SEARCH 完全未命中且非药品语境时允许科普回答
+    general-knowledge-enabled: ${AGENT_GENERAL_KNOWLEDGE_ENABLED:true}
+  audit:
+    # AI 对话审计保留策略（v0.10.4）：超期会话/消息/工具日志每日自动清理，管理端可手动触发
+    retention-days: ${AI_AUDIT_RETENTION_DAYS:90}
+    cleanup-enabled: ${AI_AUDIT_CLEANUP_ENABLED:true}
+    cleanup-cron: ${AI_AUDIT_CLEANUP_CRON:0 30 3 * * ?}
+  rag:
+    default-top-k: ${RAG_TOP_K:5}
+    max-top-k: 20
+    max-candidates: 60
+    # CRAG 外部增强（v0.10）：基础源 Bing 网页抓取，失效时切换博查 API（Key 仅环境变量）
+    web-search:
+      enabled: ${WEB_SEARCH_ENABLED:true}
+      per-user-daily-limit: ${WEB_SEARCH_PER_USER_DAILY:50}
+      global-daily-limit: ${WEB_SEARCH_GLOBAL_DAILY:200}
+      min-interval-ms: ${WEB_SEARCH_MIN_INTERVAL_MS:30000}
+      timeout-ms: ${WEB_SEARCH_TIMEOUT_MS:6000}
+      max-results: ${WEB_SEARCH_MAX_RESULTS:5}
+      bocha-api-key: ${WEB_SEARCH_API_KEY:}
+      bocha-base-url: ${WEB_SEARCH_BOCHA_URL:https://api.bochaai.com/v1/web-search}
+      bing-base-url: ${WEB_SEARCH_BING_URL:https://cn.bing.com/search}
+    chunk-size: 450
+    chunk-overlap: 80
+    upload-dir: ${RAG_UPLOAD_DIR:data/rag/uploads}
+    # 启动后守护线程预热 BM25 索引，首查不再承担全量构建耗时（v0.10.5）
+    warmup-enabled: ${RAG_WARMUP_ENABLED:true}
+    # 扫描版 PDF 外部 OCR（v0.10.5）：默认关闭；command 中 {file} 替换为临时 PDF 路径，stdout 输出 UTF-8 文本
+    ocr:
+      enabled: ${RAG_OCR_ENABLED:false}
+      command: ${RAG_OCR_COMMAND:}
+      timeout-ms: ${RAG_OCR_TIMEOUT_MS:120000}
+      min-chars-per-page: ${RAG_OCR_MIN_CHARS_PER_PAGE:50}
+    bm25:
+      k1: 1.2
+      b: 0.75
+      drug-exact-boost: 6.0
+      ingredient-exact-boost: 2.5
+      allergen-exact-boost: 2.0
+    fusion:
+      bm25-weight: ${RAG_BM25_WEIGHT:1.2}
+      vector-weight: ${RAG_VECTOR_WEIGHT:1.0}
+      # DEC-069 消融评测开关（生产默认双开；仅评测时通过环境变量关闭单通道）
+      bm25-enabled: ${RAG_BM25_ENABLED:true}
+      vector-enabled: ${RAG_VECTOR_ENABLED:true}
+      rrf-k: 60
+      min-relative-score: ${RAG_MIN_RELATIVE_SCORE:0.20}
+      high-threshold: ${RAG_HIGH_THRESHOLD:0.55}
+      medium-threshold: ${RAG_MEDIUM_THRESHOLD:0.30}
+    embedding:
+      # 推荐配置 OpenAI 兼容的 BAAI/bge-m3；未配置 key 时使用本地哈希向量明确降级
+      base-url: ${AI_EMBEDDING_BASE_URL:${AI_BASE_URL:https://api.openai.com/v1}}
+      api-key: ${AI_EMBEDDING_API_KEY:${AI_API_KEY:}}
+      model: ${AI_EMBEDDING_MODEL:BAAI/bge-m3}
+      version: ${AI_EMBEDDING_VERSION:2024-01}
+      dimension: ${AI_EMBEDDING_DIM:1024}
+      timeout-ms: ${AI_EMBEDDING_TIMEOUT_MS:8000}
+      batch-size: 16
+      # 小于 0 时按提供方自动选择：本地哈希 0.10，远程语义模型 0.30
+      min-score: ${RAG_VECTOR_MIN_SCORE:-1}
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+
+# DEC-067 T3：默认仅暴露 health（生产行为不变）；压测进程注入 MANAGEMENT_ENDPOINTS=health,metrics
+management:
+  endpoints:
+    web:
+      exposure:
+        include: ${MANAGEMENT_ENDPOINTS:health}
+
+logging:
+  level:
+    com.hnucm.allergy: INFO

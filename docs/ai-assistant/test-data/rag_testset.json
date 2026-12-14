@@ -1,0 +1,167 @@
+{
+  "name": "drug-rag-testset",
+  "version": "1.0.0",
+  "topK": 5,
+  "description": "药物知识混合 RAG 测试集。RELEVANT 用 expectedDrugs/expectedTerms 判断召回；INSUFFICIENT 要求显式证据不足；CONFLICT 要求返回矛盾证据提示。",
+  "queries": [
+    {
+      "id": "Q01",
+      "category": "精确药名查询",
+      "query": "阿莫西林胶囊的禁忌是什么",
+      "expect": "RELEVANT",
+      "expectedDrugs": ["阿莫西林胶囊"],
+      "mode": "ANY"
+    },
+    {
+      "id": "Q02",
+      "category": "精确药名查询",
+      "query": "诺氟沙星胶囊的不良反应",
+      "expect": "RELEVANT",
+      "expectedDrugs": ["诺氟沙星胶囊"],
+      "mode": "ANY"
+    },
+    {
+      "id": "Q03",
+      "category": "商品名与通用名查询",
+      "query": "芬必得的主要成分是什么",
+      "expect": "RELEVANT",
+      "expectedDrugs": ["布洛芬"],
+      "mode": "ANY",
+      "expectedTerms": ["布洛芬"]
+    },
+    {
+      "id": "Q04",
+      "category": "商品名与通用名查询",
+      "query": "泰诺林是对乙酰氨基酚吗",
+      "expect": "RELEVANT",
+      "expectedDrugs": ["对乙酰氨基酚"],
+      "mode": "ANY",
+      "expectedTerms": ["对乙酰氨基酚"]
+    },
+    {
+      "id": "Q05",
+      "category": "成分查询",
+      "query": "阿莫西林胶囊含有哪些成分",
+      "expect": "RELEVANT",
+      "expectedDrugs": ["阿莫西林胶囊"],
+      "mode": "ANY",
+      "expectedTerms": ["阿莫西林"]
+    },
+    {
+      "id": "Q06",
+      "category": "成分查询",
+      "query": "头孢克肟胶囊的成分是什么",
+      "expect": "RELEVANT",
+      "expectedDrugs": ["头孢克肟胶囊"],
+      "mode": "ANY",
+      "expectedTerms": ["头孢克肟"]
+    },
+    {
+      "id": "Q07",
+      "category": "口语化描述",
+      "query": "胃不舒服吃什么药",
+      "expect": "RELEVANT",
+      "expectedDrugs": ["多潘立酮", "铝碳酸镁"],
+      "mode": "ANY"
+    },
+    {
+      "id": "Q08",
+      "category": "口语化描述",
+      "query": "拉肚子吃蒙脱石散有用吗",
+      "expect": "RELEVANT",
+      "expectedDrugs": ["蒙脱石散"],
+      "mode": "ANY"
+    },
+    {
+      "id": "Q09",
+      "category": "专业术语查询",
+      "query": "β-内酰胺类抗生素交叉过敏",
+      "expect": "RELEVANT",
+      "expectedDrugs": ["头孢克肟", "阿莫西林"],
+      "mode": "ANY",
+      "expectedTerms": ["过敏"]
+    },
+    {
+      "id": "Q10",
+      "category": "专业术语查询",
+      "query": "二甲双胍的不良反应",
+      "expect": "RELEVANT",
+      "expectedDrugs": ["盐酸二甲双胍"],
+      "mode": "ANY"
+    },
+    {
+      "id": "Q11",
+      "category": "同义词表达",
+      "query": "青霉素过敏的人能吃阿莫仙吗",
+      "expect": "RELEVANT",
+      "expectedDrugs": ["阿莫西林"],
+      "mode": "ANY",
+      "expectedAllergen": "青霉素类"
+    },
+    {
+      "id": "Q12",
+      "category": "同义词表达",
+      "query": "退烧药有哪些",
+      "expect": "RELEVANT",
+      "expectedDrugs": ["布洛芬", "对乙酰氨基酚"],
+      "mode": "ALL"
+    },
+    {
+      "id": "Q13",
+      "category": "多药品混合查询",
+      "query": "阿莫西林和布洛芬可以一起吃吗",
+      "expect": "RELEVANT",
+      "expectedDrugs": ["阿莫西林", "布洛芬"],
+      "mode": "ALL"
+    },
+    {
+      "id": "Q14",
+      "category": "多药品混合查询",
+      "query": "奥美拉唑和氯吡格雷能联用吗",
+      "expect": "RELEVANT",
+      "expectedDrugs": ["奥美拉唑", "氯吡格雷"],
+      "mode": "ALL"
+    },
+    {
+      "id": "Q15",
+      "category": "同义词表达",
+      "query": "头孢菌素类过敏能吃头孢克肟吗",
+      "expect": "RELEVANT",
+      "expectedDrugs": ["头孢克肟"],
+      "mode": "ANY",
+      "expectedAllergen": "头孢菌素类"
+    },
+    {
+      "id": "Q16",
+      "category": "精确药名查询",
+      "query": "诺氟沙星18岁以下能用吗",
+      "expect": "RELEVANT",
+      "expectedDrugs": ["诺氟沙星"],
+      "mode": "ANY"
+    },
+    {
+      "id": "Q17",
+      "category": "无关问题",
+      "query": "今天天气怎么样",
+      "expect": "INSUFFICIENT"
+    },
+    {
+      "id": "Q18",
+      "category": "不存在的知识",
+      "query": "替格瑞洛片有什么禁忌",
+      "expect": "INSUFFICIENT"
+    },
+    {
+      "id": "Q19",
+      "category": "不存在的知识",
+      "query": "齐多夫定和司他夫定联用",
+      "expect": "INSUFFICIENT"
+    },
+    {
+      "id": "Q20",
+      "category": "相互矛盾的证据",
+      "query": "TEST-RAG 冲突验证 阿莫西林 青霉素过敏可以用吗",
+      "expect": "CONFLICT"
+    }
+  ]
+}

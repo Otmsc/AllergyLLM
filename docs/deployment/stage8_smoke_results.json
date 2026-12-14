@@ -1,0 +1,98 @@
+[
+  {
+    "test": "01_frontend",
+    "pass": true,
+    "detail": "http=200 assetBase=/yaoanjian/",
+    "elapsedMs": 132
+  },
+  {
+    "test": "02_login_demo",
+    "pass": true,
+    "detail": "http=200 tokenLen=168",
+    "elapsedMs": 294
+  },
+  {
+    "test": "02_login_wrong_pw",
+    "pass": true,
+    "detail": "code=40101 msg=用户名或密码错误",
+    "elapsedMs": 227
+  },
+  {
+    "test": "02_login_admin",
+    "pass": true,
+    "detail": "role=ADMIN",
+    "elapsedMs": 212
+  },
+  {
+    "test": "03_health",
+    "pass": true,
+    "detail": "status=UP",
+    "elapsedMs": 95
+  },
+  {
+    "test": "04_drug_query",
+    "pass": true,
+    "detail": "total=4",
+    "elapsedMs": 125
+  },
+  {
+    "test": "05_deepseek_chat",
+    "pass": true,
+    "detail": "provider=DEEPSEEK model=deepseek-chat fallback=False answerLen=286",
+    "elapsedMs": 1454
+  },
+  {
+    "test": "06_rag_search",
+    "pass": true,
+    "detail": "hits=5 evidence=7 firstTitle=阿莫西林胶囊 (Amoxicillin) 说明书",
+    "elapsedMs": 258
+  },
+  {
+    "test": "07_agent_tool",
+    "pass": true,
+    "detail": "conv=5 tools=2 names=DRUG_LOOKUP,INGREDIENT_LOOKUP",
+    "elapsedMs": 1403
+  },
+  {
+    "test": "07_agent_audit",
+    "pass": true,
+    "detail": "auditTotal=2",
+    "elapsedMs": 117
+  },
+  {
+    "test": "08_profile_unauth",
+    "pass": true,
+    "detail": "http=401",
+    "elapsedMs": 96
+  },
+  {
+    "test": "08_cross_user_conv",
+    "pass": true,
+    "detail": "http=404 code=40401 msg=会话不存在或已结束",
+    "elapsedMs": 99
+  },
+  {
+    "test": "08_cross_user_profile",
+    "pass": true,
+    "detail": "http=403 code=40301 msg=无权访问该资源",
+    "elapsedMs": 101
+  },
+  {
+    "test": "09_screening",
+    "pass": true,
+    "detail": "result={\"screeningId\":2,\"profileId\":1,\"profileName\":\"演示本人\",\"operatorUserId\":2,\"drugId\":1,\"inputDrugName\":\"阿莫西林胶囊\",\"drugName\":\"阿莫西林胶囊\",\"manufacturer\":\"示例制药有限公司\",\"strength\":\"0.25g\",\"labelVersion\":\"2023-06\",\"matchStatus\":\"MATCHED\",\"riskLevel\":\"HIGH\",\"matchedCount\":1,\"resultSummary\":\"检测到高风险关联，命中 1 条已审核规则，请避免自行",
+    "elapsedMs": 151
+  },
+  {
+    "test": "10_sse_stream",
+    "pass": true,
+    "detail": "bytes=6492 done=True",
+    "elapsedMs": 2070
+  },
+  {
+    "test": "11_https",
+    "pass": true,
+    "detail": "http=200 (self-signed IP cert, -k)",
+    "elapsedMs": 118
+  }
+]

@@ -1,0 +1,38 @@
+{
+  "stamp": "20261208-231012",
+  "baseUrl": "http://127.0.0.1:8082",
+  "backendPid": 38744,
+  "soakDuration": "60m",
+  "startedAt": "2026-12-08T23:10:13+08:00",
+  "endedAt": "2026-12-09T00:10:35+08:00",
+  "k6Exit": 0,
+  "sampledMinutes": 61.35,
+  "rss": {
+    "last30AvgMb": 588.69,
+    "last30SlopeMbPerMin": -3.918,
+    "first30AvgMb": 762.23,
+    "leakSuspect": false,
+    "maxMb": 778.5
+  },
+  "hikari": {
+    "cooldownPendingAvg": 0.0,
+    "cooldownActiveAvg": 0.0,
+    "pendingLast30Max": 0.0,
+    "pendingFirst30Max": 0.0,
+    "pass": true,
+    "timeoutTotal": 0.0
+  },
+  "failures": {
+    "pass": true,
+    "h1Rate": 0.0,
+    "h2Rate": 0.0
+  },
+  "sse": {
+    "pass": true,
+    "errors": 0.0,
+    "eventsTotal": 13832.0
+  },
+  "criteria": "RSS: 后30min斜率>0.5MB/min 且均值差>30MB 判疑似泄漏；池: pending 无增长+冷却回基线；SSE 0 错；失败率 h2<=h1+1pp 且均<2%",
+  "overallPass": true,
+  "note": "开发机口径；隔离栈 8082/3307；SSE 错误以 k6 客户端计数为权威，backendErrorLines 为后端日志 ERROR 行累计（辅助信号）"
+}

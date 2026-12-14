@@ -1,0 +1,1327 @@
+openapi: 3.0.3
+info:
+  title: 药物过敏风险智能筛查与安全用药平台 API
+  version: 0.1.0
+  description: |
+    阶段 1 接口契约（设计收口）。约定：
+    1. 统一响应结构为 { code, message, data }，HTTP 状态码仅表达传输层语义。
+    2. 风险等级由规则引擎给出，AI 接口只返回辅助解释文本。
+    3. 所有受保护接口需携带 Bearer Token，数据访问按档案所有权或授权关系校验。
+servers:
+  - url: http://localhost:8080
+    description: 本地开发环境
+tags:
+  - name: 认证
+  - name: 健康档案
+  - name: 药品知识库
+  - name: 筛查
+  - name: 用药记录
+  - name: 管理端
+paths:
+  /api/auth/register:
+    post:
+      tags: [认证]
+      summary: 用户注册
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+      responses:
+        '200':
+          description: 注册成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponseUser'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+  /api/auth/login:
+    post:
+      tags: [认证]
+      summary: 用户登录
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: 登录成功，返回令牌
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponseLogin'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /api/users/me:
+    get:
+      tags: [认证]
+      summary: 获取当前登录用户信息
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponseUser'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /api/profiles:
+    get:
+      tags: [健康档案]
+      summary: 查询可访问的档案列表（本人 + 被授权）
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponseProfileList'
+    post:
+      tags: [健康档案]
+      summary: 创建档案
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProfileRequest'
+      responses:
+        '200':
+          description: 创建成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponseProfile'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+  /api/profiles/{profileId}:
+    parameters:
+      - $ref: '#/components/parameters/ProfileId'
+    get:
+      tags: [健康档案]
+      summary: 获取档案详情
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponseProfile'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      tags: [健康档案]
+      summary: 更新档案
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProfileRequest'
+      responses:
+        '200':
+          description: 更新成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponseProfile'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+    delete:
+      tags: [健康档案]
+      summary: 停用档案（逻辑删除）
+      responses:
+        '200':
+          description: 停用成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponseVoid'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /api/profiles/{profileId}/allergies:
+    parameters:
+      - $ref: '#/components/parameters/ProfileId'
+    get:
+      tags: [健康档案]
+      summary: 查询档案的过敏记录
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponseAllergyList'
+    post:
+      tags: [健康档案]
+      summary: 新增过敏记录
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AllergyRequest'
+      responses:
+        '200':
+          description: 创建成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponseAllergy'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /api/profiles/{profileId}/allergies/{allergyId}:
+    parameters:
+      - $ref: '#/components/parameters/ProfileId'
+      - name: allergyId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+    put:
+      tags: [健康档案]
+      summary: 更新过敏记录
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AllergyRequest'
+      responses:
+        '200':
+          description: 更新成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponseAllergy'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+    delete:
+      tags: [健康档案]
+      summary: 删除过敏记录
+      responses:
+        '200':
+          description: 删除成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponseVoid'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /api/drugs:
+    get:
+      tags: [药品知识库]
+      summary: 按名称或别名搜索药品
+      parameters:
+        - name: keyword
+          in: query
+          required: true
+          schema:
+            type: string
+            minLength: 1
+        - name: page
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: size
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 10
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponseDrugPage'
+  /api/drugs/{drugId}:
+    get:
+      tags: [药品知识库]
+      summary: 获取药品详情（含成分与来源）
+      parameters:
+        - name: drugId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponseDrugDetail'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/screenings:
+    post:
+      tags: [筛查]
+      summary: 发起药物过敏风险筛查
+      description: 规则引擎完成匹配后返回结果；AI 解释为独立接口，不参与风险判定。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ScreeningRequest'
+      responses:
+        '200':
+          description: 筛查完成
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponseScreening'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+    get:
+      tags: [筛查]
+      summary: 查询档案的筛查历史
+      parameters:
+        - name: profileId
+          in: query
+          required: true
+          schema:
+            type: integer
+            format: int64
+        - name: page
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: size
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 10
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponseScreeningPage'
+  /api/screenings/{screeningId}:
+    get:
+      tags: [筛查]
+      summary: 获取筛查结果与明细
+      parameters:
+        - $ref: '#/components/parameters/ScreeningId'
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponseScreening'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/screenings/{screeningId}/advice:
+    parameters:
+      - $ref: '#/components/parameters/ScreeningId'
+    get:
+      tags: [筛查]
+      summary: 获取已生成的 AI 辅助建议
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponseAdvice'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      tags: [筛查]
+      summary: 生成 AI 辅助建议（失败不影响规则结果）
+      responses:
+        '200':
+          description: 生成成功或返回降级提示
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponseAdvice'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /api/assistant/status:
+    get:
+      tags: [AI 助手]
+      summary: 获取 AI 助手配置状态与建议问题
+      description: 未配置 app.ai.api-key 时 provider 为 TEMPLATE，前端据此如实标注本地知识库模板。
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponseAssistantStatus'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /api/assistant/chat:
+    post:
+      tags: [AI 助手]
+      summary: 与 AI 助手对话（本地知识库检索 + 规则引擎，模型失败自动降级）
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssistantChatRequest'
+      responses:
+        '200':
+          description: 成功；风险结论仅在 references 中由规则引擎提供
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponseAssistantReply'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /api/medications:
+    post:
+      tags: [用药记录]
+      summary: 新增用药记录
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MedicationRequest'
+      responses:
+        '200':
+          description: 创建成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponseMedication'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /api/admin/drugs:
+    post:
+      tags: [管理端]
+      summary: 新增药品（管理员）
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DrugRequest'
+      responses:
+        '200':
+          description: 创建成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponseDrugDetail'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /api/admin/drugs/{drugId}/ingredients:
+    post:
+      tags: [管理端]
+      summary: 维护药品成分关联
+      parameters:
+        - name: drugId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DrugIngredientRequest'
+      responses:
+        '200':
+          description: 保存成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponseVoid'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /api/admin/rules:
+    get:
+      tags: [管理端]
+      summary: 查询成分-过敏原规则（可按状态过滤）
+      parameters:
+        - name: reviewStatus
+          in: query
+          schema:
+            type: string
+            enum: [PENDING, APPROVED, REJECTED]
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponseRuleList'
+    post:
+      tags: [管理端]
+      summary: 新增规则（默认待审核）
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RuleRequest'
+      responses:
+        '200':
+          description: 创建成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponseRule'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /api/admin/rules/{relationId}/review:
+    post:
+      tags: [管理端]
+      summary: 审核规则（APPROVED 后才参与正式筛查）
+      parameters:
+        - name: relationId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RuleReviewRequest'
+      responses:
+        '200':
+          description: 审核完成
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponseRule'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /api/admin/users:
+    get:
+      tags: [管理端]
+      summary: 用户列表（管理员）
+      parameters:
+        - name: keyword
+          in: query
+          schema:
+            type: string
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: size
+          in: query
+          schema:
+            type: integer
+            default: 10
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponseUserPage'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    ProfileId:
+      name: profileId
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+    ScreeningId:
+      name: screeningId
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+  responses:
+    BadRequest:
+      description: 参数错误
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiResponseVoid'
+    Unauthorized:
+      description: 未登录或令牌失效
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiResponseVoid'
+    Forbidden:
+      description: 无权访问该资源
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiResponseVoid'
+    NotFound:
+      description: 资源不存在
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiResponseVoid'
+  schemas:
+    ApiResponseVoid:
+      type: object
+      required: [code, message]
+      properties:
+        code:
+          type: integer
+          example: 0
+        message:
+          type: string
+          example: ok
+        data:
+          nullable: true
+    ApiResponseUser:
+      allOf:
+        - $ref: '#/components/schemas/ApiResponseVoid'
+        - type: object
+          properties:
+            data:
+              $ref: '#/components/schemas/User'
+    ApiResponseLogin:
+      allOf:
+        - $ref: '#/components/schemas/ApiResponseVoid'
+        - type: object
+          properties:
+            data:
+              $ref: '#/components/schemas/LoginResponse'
+    ApiResponseProfile:
+      allOf:
+        - $ref: '#/components/schemas/ApiResponseVoid'
+        - type: object
+          properties:
+            data:
+              $ref: '#/components/schemas/Profile'
+    ApiResponseProfileList:
+      allOf:
+        - $ref: '#/components/schemas/ApiResponseVoid'
+        - type: object
+          properties:
+            data:
+              type: array
+              items:
+                $ref: '#/components/schemas/Profile'
+    ApiResponseAllergy:
+      allOf:
+        - $ref: '#/components/schemas/ApiResponseVoid'
+        - type: object
+          properties:
+            data:
+              $ref: '#/components/schemas/Allergy'
+    ApiResponseAllergyList:
+      allOf:
+        - $ref: '#/components/schemas/ApiResponseVoid'
+        - type: object
+          properties:
+            data:
+              type: array
+              items:
+                $ref: '#/components/schemas/Allergy'
+    ApiResponseDrugDetail:
+      allOf:
+        - $ref: '#/components/schemas/ApiResponseVoid'
+        - type: object
+          properties:
+            data:
+              $ref: '#/components/schemas/DrugDetail'
+    ApiResponseDrugPage:
+      allOf:
+        - $ref: '#/components/schemas/ApiResponseVoid'
+        - type: object
+          properties:
+            data:
+              $ref: '#/components/schemas/PageDrugBrief'
+    ApiResponseScreening:
+      allOf:
+        - $ref: '#/components/schemas/ApiResponseVoid'
+        - type: object
+          properties:
+            data:
+              $ref: '#/components/schemas/ScreeningResult'
+    ApiResponseScreeningPage:
+      allOf:
+        - $ref: '#/components/schemas/ApiResponseVoid'
+        - type: object
+          properties:
+            data:
+              $ref: '#/components/schemas/PageScreening'
+    ApiResponseAdvice:
+      allOf:
+        - $ref: '#/components/schemas/ApiResponseVoid'
+        - type: object
+          properties:
+            data:
+              $ref: '#/components/schemas/Advice'
+    ApiResponseMedication:
+      allOf:
+        - $ref: '#/components/schemas/ApiResponseVoid'
+        - type: object
+          properties:
+            data:
+              $ref: '#/components/schemas/Medication'
+    ApiResponseRule:
+      allOf:
+        - $ref: '#/components/schemas/ApiResponseVoid'
+        - type: object
+          properties:
+            data:
+              $ref: '#/components/schemas/Rule'
+    ApiResponseRuleList:
+      allOf:
+        - $ref: '#/components/schemas/ApiResponseVoid'
+        - type: object
+          properties:
+            data:
+              type: array
+              items:
+                $ref: '#/components/schemas/Rule'
+    ApiResponseUserPage:
+      allOf:
+        - $ref: '#/components/schemas/ApiResponseVoid'
+        - type: object
+          properties:
+            data:
+              $ref: '#/components/schemas/PageUser'
+    RegisterRequest:
+      type: object
+      required: [username, password]
+      properties:
+        username:
+          type: string
+          minLength: 3
+          maxLength: 50
+        password:
+          type: string
+          minLength: 8
+          maxLength: 64
+          description: 强度要求由后端校验，禁止明文存储
+        phone:
+          type: string
+          maxLength: 20
+        email:
+          type: string
+          maxLength: 100
+    LoginRequest:
+      type: object
+      required: [username, password]
+      properties:
+        username:
+          type: string
+        password:
+          type: string
+    LoginResponse:
+      type: object
+      required: [token, user]
+      properties:
+        token:
+          type: string
+        expiresIn:
+          type: integer
+          description: 有效期（秒）
+        user:
+          $ref: '#/components/schemas/User'
+    User:
+      type: object
+      properties:
+        userId:
+          type: integer
+          format: int64
+        username:
+          type: string
+        phone:
+          type: string
+        email:
+          type: string
+        roleCode:
+          type: string
+          enum: [USER, ADMIN]
+        accountStatus:
+          type: integer
+          enum: [0, 1]
+        lastLoginAt:
+          type: string
+          format: date-time
+          nullable: true
+    Profile:
+      type: object
+      properties:
+        profileId:
+          type: integer
+          format: int64
+        ownerUserId:
+          type: integer
+          format: int64
+        profileName:
+          type: string
+        relationToOwner:
+          type: string
+          enum: [SELF, PARENT, CHILD, SPOUSE, OTHER]
+        remark:
+          type: string
+        isDefault:
+          type: integer
+          enum: [0, 1]
+        profileStatus:
+          type: integer
+          enum: [0, 1]
+    ProfileRequest:
+      type: object
+      required: [profileName, relationToOwner]
+      properties:
+        profileName:
+          type: string
+          maxLength: 50
+        relationToOwner:
+          type: string
+          enum: [SELF, PARENT, CHILD, SPOUSE, OTHER]
+        remark:
+          type: string
+          maxLength: 255
+        isDefault:
+          type: integer
+          enum: [0, 1]
+    Allergy:
+      type: object
+      properties:
+        profileAllergyId:
+          type: integer
+          format: int64
+        allergenId:
+          type: integer
+          format: int64
+        allergenName:
+          type: string
+        reactionDesc:
+          type: string
+        severityCode:
+          type: string
+          enum: [LOW, MEDIUM, HIGH, UNKNOWN]
+        recordStatus:
+          type: string
+          enum: [CONFIRMED, SUSPECTED, RULED_OUT]
+        sourceType:
+          type: string
+          enum: [SELF_REPORTED, CLINICAL_RECORD, OTHER]
+        confirmedDate:
+          type: string
+          format: date
+          nullable: true
+        note:
+          type: string
+    AllergyRequest:
+      type: object
+      required: [allergenId, severityCode, recordStatus, sourceType]
+      properties:
+        allergenId:
+          type: integer
+          format: int64
+        reactionDesc:
+          type: string
+          maxLength: 500
+        severityCode:
+          type: string
+          enum: [LOW, MEDIUM, HIGH, UNKNOWN]
+        recordStatus:
+          type: string
+          enum: [CONFIRMED, SUSPECTED, RULED_OUT]
+        sourceType:
+          type: string
+          enum: [SELF_REPORTED, CLINICAL_RECORD, OTHER]
+        confirmedDate:
+          type: string
+          format: date
+        note:
+          type: string
+          maxLength: 500
+    DrugBrief:
+      type: object
+      properties:
+        drugId:
+          type: integer
+          format: int64
+        genericName:
+          type: string
+        brandName:
+          type: string
+        manufacturer:
+          type: string
+        dosageForm:
+          type: string
+        strength:
+          type: string
+    DrugDetail:
+      allOf:
+        - $ref: '#/components/schemas/DrugBrief'
+        - type: object
+          properties:
+            approvalNo:
+              type: string
+            regionCode:
+              type: string
+            labelVersion:
+              type: string
+            drugStatus:
+              type: integer
+            ingredients:
+              type: array
+              items:
+                $ref: '#/components/schemas/IngredientItem'
+            sources:
+              type: array
+              items:
+                $ref: '#/components/schemas/SourceItem'
+    IngredientItem:
+      type: object
+      properties:
+        ingredientId:
+          type: integer
+          format: int64
+        standardName:
+          type: string
+        ingredientRole:
+          type: string
+          enum: [ACTIVE, EXCIPIENT]
+        contentDesc:
+          type: string
+    SourceItem:
+      type: object
+      properties:
+        sourceId:
+          type: integer
+          format: int64
+        sourceName:
+          type: string
+        documentTitle:
+          type: string
+        verifiedStatus:
+          type: string
+          enum: [PENDING, VERIFIED, REJECTED]
+    DrugRequest:
+      type: object
+      required: [genericName, regionCode]
+      properties:
+        genericName:
+          type: string
+          maxLength: 150
+        brandName:
+          type: string
+          maxLength: 150
+        manufacturer:
+          type: string
+          maxLength: 150
+        approvalNo:
+          type: string
+          maxLength: 80
+        dosageForm:
+          type: string
+          maxLength: 50
+        strength:
+          type: string
+          maxLength: 100
+        regionCode:
+          type: string
+          maxLength: 10
+        labelVersion:
+          type: string
+          maxLength: 50
+    DrugIngredientRequest:
+      type: object
+      required: [ingredientId, ingredientRole]
+      properties:
+        ingredientId:
+          type: integer
+          format: int64
+        ingredientRole:
+          type: string
+          enum: [ACTIVE, EXCIPIENT]
+        contentDesc:
+          type: string
+          maxLength: 100
+        sortNo:
+          type: integer
+    ScreeningRequest:
+      type: object
+      required: [profileId, drugName]
+      properties:
+        profileId:
+          type: integer
+          format: int64
+        drugName:
+          type: string
+          maxLength: 150
+          description: 用户输入的药品名称或别名
+        drugId:
+          type: integer
+          format: int64
+          nullable: true
+          description: 用户从候选列表确认的药品；未确认时为空
+    ScreeningResult:
+      type: object
+      properties:
+        screeningId:
+          type: integer
+          format: int64
+        profileId:
+          type: integer
+          format: int64
+        drugId:
+          type: integer
+          format: int64
+          nullable: true
+        inputDrugName:
+          type: string
+        matchStatus:
+          type: string
+          enum: [MATCHED, AMBIGUOUS, NOT_FOUND, INCOMPLETE]
+        riskLevel:
+          type: string
+          enum: [HIGH, MEDIUM, LOW, UNKNOWN]
+          description: 规则提示级别，LOW 不表示确认安全
+        matchedCount:
+          type: integer
+        resultSummary:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        details:
+          type: array
+          items:
+            $ref: '#/components/schemas/ScreeningDetail'
+    ScreeningDetail:
+      type: object
+      properties:
+        detailId:
+          type: integer
+          format: int64
+        ingredientName:
+          type: string
+        ingredientRole:
+          type: string
+          enum: [ACTIVE, EXCIPIENT]
+        allergenName:
+          type: string
+        matchStatus:
+          type: string
+          enum: [HIT, NO_HIT, UNCERTAIN, DATA_MISSING]
+        matchType:
+          type: string
+        matchBasis:
+          type: string
+        sourceTitle:
+          type: string
+        reason:
+          type: string
+    Advice:
+      type: object
+      properties:
+        adviceId:
+          type: integer
+          format: int64
+        screeningId:
+          type: integer
+          format: int64
+        requestStatus:
+          type: string
+          enum: [SUCCESS, FAILED]
+        responseText:
+          type: string
+          nullable: true
+        errorMessage:
+          type: string
+          nullable: true
+        disclaimer:
+          type: string
+          example: 本内容为辅助解释，不构成诊断或处方，请遵医嘱
+    MedicationRequest:
+      type: object
+      required: [profileId, drugNameSnapshot]
+      properties:
+        profileId:
+          type: integer
+          format: int64
+        drugId:
+          type: integer
+          format: int64
+          nullable: true
+        drugNameSnapshot:
+          type: string
+          maxLength: 150
+        doseDesc:
+          type: string
+          maxLength: 100
+        frequencyDesc:
+          type: string
+          maxLength: 100
+        startDate:
+          type: string
+          format: date
+        endDate:
+          type: string
+          format: date
+        medicationStatus:
+          type: string
+          enum: [CURRENT, COMPLETED, STOPPED]
+        note:
+          type: string
+          maxLength: 500
+    Medication:
+      type: object
+      properties:
+        medicationId:
+          type: integer
+          format: int64
+        profileId:
+          type: integer
+          format: int64
+        drugNameSnapshot:
+          type: string
+        medicationStatus:
+          type: string
+          enum: [CURRENT, COMPLETED, STOPPED]
+    Rule:
+      type: object
+      properties:
+        relationId:
+          type: integer
+          format: int64
+        ingredientId:
+          type: integer
+          format: int64
+        ingredientName:
+          type: string
+        allergenId:
+          type: integer
+          format: int64
+        allergenName:
+          type: string
+        matchType:
+          type: string
+          enum: [DIRECT, CROSS_REACTIVITY, RELATED, UNCERTAIN]
+        riskLevel:
+          type: string
+          enum: [HIGH, MEDIUM, LOW, UNKNOWN]
+        matchBasis:
+          type: string
+        reviewStatus:
+          type: string
+          enum: [PENDING, APPROVED, REJECTED]
+        reviewedAt:
+          type: string
+          format: date-time
+          nullable: true
+    RuleRequest:
+      type: object
+      required: [ingredientId, allergenId, matchType, riskLevel, matchBasis]
+      properties:
+        ingredientId:
+          type: integer
+          format: int64
+        allergenId:
+          type: integer
+          format: int64
+        matchType:
+          type: string
+          enum: [DIRECT, CROSS_REACTIVITY, RELATED, UNCERTAIN]
+        riskLevel:
+          type: string
+          enum: [HIGH, MEDIUM, LOW, UNKNOWN]
+        matchBasis:
+          type: string
+          maxLength: 500
+        sourceId:
+          type: integer
+          format: int64
+          nullable: true
+    RuleReviewRequest:
+      type: object
+      required: [reviewStatus]
+      properties:
+        reviewStatus:
+          type: string
+          enum: [APPROVED, REJECTED]
+        reviewNote:
+          type: string
+          maxLength: 500
+    PageMeta:
+      type: object
+      properties:
+        page:
+          type: integer
+        size:
+          type: integer
+        total:
+          type: integer
+          format: int64
+    PageDrugBrief:
+      allOf:
+        - $ref: '#/components/schemas/PageMeta'
+        - type: object
+          properties:
+            items:
+              type: array
+              items:
+                $ref: '#/components/schemas/DrugBrief'
+    PageScreening:
+      allOf:
+        - $ref: '#/components/schemas/PageMeta'
+        - type: object
+          properties:
+            items:
+              type: array
+              items:
+                $ref: '#/components/schemas/ScreeningResult'
+    PageUser:
+      allOf:
+        - $ref: '#/components/schemas/PageMeta'
+        - type: object
+          properties:
+            items:
+              type: array
+              items:
+                $ref: '#/components/schemas/User'
+    AssistantChatRequest:
+      type: object
+      required: [message]
+      properties:
+        message:
+          type: string
+          maxLength: 500
+        profileId:
+          type: integer
+          format: int64
+          nullable: true
+          description: 可选；提供时按该档案做只读规则比对，不写入筛查记录
+        history:
+          type: array
+          maxItems: 8
+          items:
+            type: object
+            required: [role, content]
+            properties:
+              role:
+                type: string
+                enum: [user, assistant]
+              content:
+                type: string
+                maxLength: 500
+    AssistantReference:
+      type: object
+      properties:
+        type:
+          type: string
+          enum: [DRUG, ALLERGEN, RULE, PROFILE_RESULT]
+        title:
+          type: string
+        detail:
+          type: string
+        link:
+          type: string
+          nullable: true
+        tag:
+          type: string
+    AssistantReply:
+      type: object
+      properties:
+        answer:
+          type: string
+        provider:
+          type: string
+          enum: [OPENAI_COMPATIBLE, TEMPLATE]
+        modelName:
+          type: string
+        fallbackUsed:
+          type: boolean
+        latencyMs:
+          type: integer
+        grounded:
+          type: boolean
+        references:
+          type: array
+          items:
+            $ref: '#/components/schemas/AssistantReference'
+        suggestions:
+          type: array
+          items:
+            type: string
+        disclaimer:
+          type: string
+        modelConfigured:
+          type: boolean
+    AssistantStatus:
+      type: object
+      properties:
+        modelConfigured:
+          type: boolean
+        provider:
+          type: string
+        modelName:
+          type: string
+        disclaimer:
+          type: string
+        suggestions:
+          type: array
+          items:
+            type: string
+    ApiResponseAssistantStatus:
+      allOf:
+        - $ref: '#/components/schemas/ApiResponseVoid'
+        - type: object
+          properties:
+            data:
+              $ref: '#/components/schemas/AssistantStatus'
+    ApiResponseAssistantReply:
+      allOf:
+        - $ref: '#/components/schemas/ApiResponseVoid'
+        - type: object
+          properties:
+            data:
+              $ref: '#/components/schemas/AssistantReply'
+security:
+  - bearerAuth: []

@@ -1,0 +1,172 @@
+{
+  "pass": 9,
+  "fail": 0,
+  "results": [
+    {
+      "message": "常见过敏原有哪些",
+      "answerSource": "KNOWLEDGE_BASE",
+      "answer": "常见过敏原大致分为三类。食物方面，我国《预包装食品标签通则》推荐标示的八类致敏物质包括乳及乳制品、蛋类、花生、坚果与种子、大豆及豆类、小麦、鱼类和甲壳类等，其中鸡蛋、牛奶、大豆过敏在婴幼儿中较常见。药物方面，除活性成分外，部分药品辅料也可能引起过敏，成分不明时可请医生协助分析。\n\n吸入性过敏原也是常见类别，如花粉、尘螨等。过敏有明显个体差异，同一种物质对多数人无害，对过敏人群却可能从轻微皮疹到严重反应不等。\n\n需要提醒的是，以上为科普性归类，具体对哪些物质过敏需由医生评估确认；未查询到相关信息不等于安全。",
+      "toolCalls": [
+        {
+          "toolName": "KNOWLEDGE_SEARCH",
+          "status": "SUCCESS",
+          "durationMs": 572,
+          "data": {}
+        }
+      ],
+      "evidence": [
+        {
+          "type": "DOCUMENT",
+          "title": "常见过敏原总览：食物、药物与吸入性过敏原",
+          "sourceName": "药安鉴科普知识汇编（权威来源整理）",
+          "sourceType": "MANUAL_REVIEW",
+          "reviewStatus": "APPROVED",
+          "formal": true,
+          "snippet": "常见过敏原总览:食物、药物与吸入性过敏原 过敏原是能够诱发免疫系统异常反应(过敏反应)的物质。过敏具有明显的个体差异:同一种物质对多数人无害,对过敏人群却可能引起从轻微皮疹到严重过敏反应的不同表现。了解常见过敏原类别,有助于过敏人群主动规避风险。 一、常见食物过敏原 我国《预包装食品标签通则》(GB 7718)推荐标示的八类致敏物质,也是全球最常见的食物过敏原: 1. 乳及乳制品(牛奶蛋白过敏,需…"
+        },
+        {
+          "type": "DOCUMENT",
+          "title": "大豆及豆类过敏：常见过敏原与注意事项",
+          "sourceName": "药安鉴科普知识汇编（权威来源整理）",
+          "sourceType": "MANUAL_REVIEW",
+          "reviewStatus": "APPROVED",
+          "formal": true,
+          "snippet": "大豆及豆类过敏:常见过敏原与注意事项 大豆属于豆科植物,与花生、豌豆、扁豆、鹰嘴豆等同科。大豆过敏在婴幼儿中较常见,成人相对少见,但豆浆相关反应值得特别注意。 一、主要过敏原 大豆的致敏蛋白包括:Gly m 4(与桦树花粉 Bet v 1 交叉相关的蛋白,加热易破坏,但未充分加热的豆浆中仍保留活性,已有引起严重反应的报道);Gly m 5、Gly m 6(种子储存蛋白,耐热,与持续性大豆过敏和较重…"
+        },
+        {
+          "type": "DOCUMENT",
+          "title": "药品辅料中常见的过敏原",
+          "sourceName": "药安鉴科普知识汇编（权威来源整理）",
+          "sourceType": "MANUAL_REVIEW",
+          "reviewStatus": "APPROVED",
+          "formal": true,
+          "snippet": "2. 既往对某药过敏而成分不明时,可请医生协助分析是活性成分还是辅料所致,避免误标或漏标; 3. 疫苗和生物制剂的辅料问题应由接种医生或专科医生评估,不要因噎废食拒绝所有疫苗; 4. 用药后出现皮疹、喘息、面部肿胀等症状,立即停药就医;出现呼吸困难、晕厥立即拨打120。 参考来源:中国药典2020年版四部(药用辅料);FDA 非活性成分数据库(IID);药物辅料超敏反应公开文献综述;中华医学会变态…"
+        },
+        {
+          "type": "DOCUMENT",
+          "title": "坚果与种子类过敏：常见种类与交叉反应",
+          "sourceName": "药安鉴科普知识汇编（权威来源整理）",
+          "sourceType": "MANUAL_REVIEW",
+          "reviewStatus": "APPROVED",
+          "formal": true,
+          "snippet": "六、就医建议 怀疑坚果过敏应到变态反应科就诊,明确致敏种类与组分模式,制定精确回避清单;不要因为害怕而把所有坚果种子一律忌口,也不要凭“只吃了一点点没事”自行放宽。儿童患者定期随访,激发试验只能在医疗监护下进行。 参考来源:WHO/IUIS 过敏原命名数据库;EAACI 坚果过敏与食物过敏指南;AAAAI/ACAAI 实践参数;中华医学会变态反应学分会共识。本文为科普整理,不构成诊断建议。"
+        },
+        {
+          "type": "DOCUMENT",
+          "title": "鸡蛋过敏：主要过敏原与儿童注意事项",
+          "sourceName": "药安鉴科普知识汇编（权威来源整理）",
+          "sourceType": "MANUAL_REVIEW",
+          "reviewStatus": "APPROVED",
+          "formal": true,
+          "snippet": "鸡蛋过敏:主要过敏原与儿童注意事项 鸡蛋过敏是婴幼儿期最常见的食物过敏之一,多数患儿在学龄期前后逐渐耐受,但个体差异大,需要规范评估与随访。 一、主要过敏原 鸡蛋清中的蛋白是主要致敏来源:类卵粘蛋白(Gal d 1)耐热耐消化,与持续性鸡蛋过敏和加热后仍有反应相关;卵白蛋白(Gal d 2)含量最高,加热后致敏性下降;此外还有卵转铁蛋白(Gal d 3)和溶菌酶(Gal d 4)。蛋黄也可致敏但相…"
+        }
+      ]
+    },
+    {
+      "message": "芒果有哪些过敏原",
+      "answerSource": "KNOWLEDGE_BASE",
+      "answer": "芒果的致敏成分主要来自果肉中的几类蛋白质，包括抑制蛋白、几丁质酶和脂质转移蛋白等。其中与花粉交叉相关的蛋白通常引起较轻的口腔症状，而脂质转移蛋白等耐热蛋白可能引起全身反应。具体致敏组分需通过过敏原检测确定。\n\n芒果属于漆树科水果，临床上较常见致敏。对蒿属花粉过敏的人，吃芒果后可能出现口腔发痒等交叉反应表现，这类组合在花粉-食物交叉反应中较典型。\n\n以上为科普信息，不能替代个人过敏原检测。若吃芒果后出现口唇瘙痒、皮疹或全身不适，建议及时就医评估。",
+      "toolCalls": [
+        {
+          "toolName": "KNOWLEDGE_SEARCH",
+          "status": "SUCCESS",
+          "durationMs": 660,
+          "data": {}
+        }
+      ],
+      "evidence": [
+        {
+          "type": "DOCUMENT",
+          "title": "芒果过敏的可能过敏原与漆树科交叉反应",
+          "sourceName": "药安鉴科普知识汇编（权威来源整理）",
+          "sourceType": "MANUAL_REVIEW",
+          "reviewStatus": "APPROVED",
+          "formal": true,
+          "snippet": "芒果过敏的可能过敏原与漆树科交叉反应 芒果是临床上较常见的致敏水果之一。吃芒果后出现口唇瘙痒、皮疹甚至全身反应,可能与以下几类机制有关。 一、芒果中的致敏蛋白 芒果果肉含有多种可致敏的蛋白质,包括抑制蛋白(profilin)、几丁质酶、脂质转移蛋白等类别。不同致敏蛋白对应的风险不同:与花粉交叉相关的蛋白通常引起较轻的口腔症状,而脂质转移蛋白等耐热蛋白可能引起全身反应。具体致敏组分需通过过敏原检测由…"
+        },
+        {
+          "type": "DOCUMENT",
+          "title": "常见过敏原总览：食物、药物与吸入性过敏原",
+          "sourceName": "药安鉴科普知识汇编（权威来源整理）",
+          "sourceType": "MANUAL_REVIEW",
+          "reviewStatus": "APPROVED",
+          "formal": true,
+          "snippet": "…蟹等); 5. 花生及其制品; 6. 大豆及其制品; 7. 坚果及其籽类(核桃、腰果、榛子、开心果、芝麻等); 8. 含有麸质的谷物及其制品(小麦、黑麦、大麦等)。 此外,芒果等漆树科水果、猕猴桃、桃子、芹菜、贝类等也是临床上较常见的致敏食物。 二、常见药物过敏原"
+        },
+        {
+          "type": "DOCUMENT",
+          "title": "口腔过敏综合征与花粉-食物交叉反应",
+          "sourceName": "药安鉴科普知识汇编（权威来源整理）",
+          "sourceType": "MANUAL_REVIEW",
+          "reviewStatus": "APPROVED",
+          "formal": true,
+          "snippet": "…往可以耐受。 二、常见花粉-食物组合 1. 桦树等树木花粉:苹果、桃、樱桃、梨、猕猴桃、榛子、杏仁、胡萝卜、芹菜、大豆; 2. 蒿属花粉(我国北方秋季主要花粉):芹菜、桃、芒果、荔枝、香辛料等; 3. 豚草花粉:西瓜、甜瓜(哈密瓜、香瓜)、香蕉、黄瓜、西葫芦; 4. 牧草花粉:番茄、甜瓜、西瓜、橙子等。 对花粉过敏的人吃西瓜、甜瓜、香蕉后口腔发痒,是典型的豚草/牧草花粉-食物交叉表现;吃苹果、桃…"
+        }
+      ]
+    }
+  ],
+  "amox": {
+    "screeningId": 25,
+    "profileId": 7,
+    "profileName": "我的过敏档案",
+    "operatorUserId": 10,
+    "drugId": 1,
+    "inputDrugName": "阿莫西林胶囊",
+    "drugName": "阿莫西林胶囊",
+    "manufacturer": "示例制药有限公司",
+    "strength": "0.25g",
+    "labelVersion": "2023-06",
+    "matchStatus": "MATCHED",
+    "riskLevel": "HIGH",
+    "matchedCount": 1,
+    "resultSummary": "检测到高风险关联，命中 1 条已审核规则，请避免自行用药并及时咨询医生或药师。",
+    "createdAt": "2026-12-05T21:31:24.401441",
+    "details": [
+      {
+        "detailId": 23,
+        "ingredientName": "阿莫西林",
+        "ingredientRole": "ACTIVE",
+        "allergenName": "青霉素类",
+        "allergyRecord": "青霉素皮试阳性、曾出现全身皮疹（HIGH，CONFIRMED）",
+        "matchBasis": "阿莫西林属青霉素类，与档案中青霉素类过敏直接对应",
+        "sourceTitle": "阿莫西林胶囊说明书",
+        "matchStatus": "HIT",
+        "matchType": "DIRECT",
+        "reason": "成分与过敏原在已审核规则中匹配"
+      }
+    ],
+    "candidates": []
+  },
+  "penv": {
+    "screeningId": 26,
+    "profileId": 7,
+    "profileName": "我的过敏档案",
+    "operatorUserId": 10,
+    "drugId": 104,
+    "inputDrugName": "青霉素V钾片",
+    "drugName": "青霉素V钾片",
+    "manufacturer": "华北制药",
+    "strength": "0.25g*24片",
+    "labelVersion": "openFDA",
+    "matchStatus": "MATCHED",
+    "riskLevel": "HIGH",
+    "matchedCount": 1,
+    "resultSummary": "检测到高风险关联，命中 1 条已审核规则，请避免自行用药并及时咨询医生或药师。",
+    "createdAt": "2026-12-05T21:31:24.4518937",
+    "details": [
+      {
+        "detailId": 24,
+        "ingredientName": "阿莫西林",
+        "ingredientRole": "ACTIVE",
+        "allergenName": "青霉素类",
+        "allergyRecord": "青霉素皮试阳性、曾出现全身皮疹（HIGH，CONFIRMED）",
+        "matchBasis": "阿莫西林属青霉素类，与档案中青霉素类过敏直接对应",
+        "sourceTitle": "阿莫西林胶囊说明书",
+        "matchStatus": "HIT",
+        "matchType": "DIRECT",
+        "reason": "成分与过敏原在已审核规则中匹配"
+      }
+    ],
+    "candidates": []
+  }
+}

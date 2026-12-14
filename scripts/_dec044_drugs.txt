@@ -1,0 +1,140 @@
+drug_id	generic_name	dosage_form	region_code	img	ings
+1	阿莫西林胶囊	胶囊剂	CN	NOIMG	2
+2	头孢克肟片	片剂	CN	NOIMG	2
+3	布洛芬缓释胶囊	胶囊剂	CN	NOIMG	2
+4	IBUPROFEN	ORAL	US	NOIMG	0
+6	IBUPROFEN	ORAL	US	NOIMG	0
+7	ASPIRIN	ORAL	US	NOIMG	0
+8	ACETAMINOPHEN, ASPIRIN, AND CAFFEINE	ORAL	US	NOIMG	0
+9	ASPIRIN 81 MG	ORAL	US	NOIMG	0
+10	ACETAMINOPHEN, ASPIRIN, CAFFEINE TABLET	ORAL	US	NOIMG	0
+11	ACETAMINOPHEN	ORAL	US	NOIMG	0
+100	阿莫西林胶囊	胶囊剂	CN	jpg	1
+101	阿莫西林颗粒	颗粒剂	CN	svg	1
+102	阿莫西林克拉维酸钾片	片剂	CN	jpg	1
+103	氨苄西林胶囊	胶囊剂	CN	jpg	1
+104	青霉素V钾片	片剂	CN	jpg	1
+105	头孢克肟胶囊	胶囊剂	CN	jpg	1
+106	头孢克肟分散片	分散片	CN	jpg	1
+107	头孢氨苄胶囊	胶囊剂	CN	jpg	1
+108	头孢呋辛酯片	片剂	CN	jpg	1
+109	头孢拉定胶囊	胶囊剂	CN	svg	1
+110	阿奇霉素片	片剂	CN	jpg	0
+111	阿奇霉素颗粒	颗粒剂	CN	svg	0
+112	罗红霉素胶囊	胶囊剂	CN	svg	0
+113	克拉霉素片	片剂	CN	jpg	0
+114	红霉素肠溶片	肠溶片	CN	jpg	0
+115	左氧氟沙星片	片剂	CN	jpg	0
+116	环丙沙星片	片剂	CN	jpg	0
+117	诺氟沙星胶囊	胶囊剂	CN	svg	0
+118	甲硝唑片	片剂	CN	jpg	0
+119	克林霉素胶囊	胶囊剂	CN	jpg	0
+120	布洛芬缓释胶囊	胶囊剂	CN	svg	1
+121	布洛芬混悬液	混悬剂	CN	jpg	1
+122	布洛芬颗粒	颗粒剂	CN	svg	1
+123	对乙酰氨基酚片	片剂	CN	jpg	0
+124	对乙酰氨基酚混悬滴剂	滴剂	CN	jpg	0
+125	阿司匹林肠溶片	肠溶片	CN	jpg	0
+126	阿司匹林泡腾片	泡腾片	CN	jpg	0
+127	双氯芬酸钠缓释片	缓释片	CN	jpg	0
+128	双氯芬酸钠肠溶片	肠溶片	CN	jpg	0
+129	萘普生片	片剂	CN	jpg	0
+130	吲哚美辛肠溶片	肠溶片	CN	svg	0
+131	塞来昔布胶囊	胶囊剂	CN	jpg	0
+132	尼美舒利颗粒	颗粒剂	CN	svg	0
+133	美洛昔康片	片剂	CN	jpg	0
+134	去痛片	片剂	CN	svg	0
+135	奥美拉唑肠溶胶囊	胶囊剂	CN	jpg	0
+136	奥美拉唑镁肠溶片	肠溶片	CN	svg	0
+137	雷贝拉唑钠肠溶片	肠溶片	CN	jpg	0
+138	泮托拉唑钠肠溶胶囊	胶囊剂	CN	svg	0
+139	兰索拉唑肠溶片	肠溶片	CN	svg	0
+140	法莫替丁片	片剂	CN	jpg	0
+141	多潘立酮片	片剂	CN	svg	0
+142	枸橼酸莫沙必利片	片剂	CN	svg	0
+143	铝碳酸镁咀嚼片	咀嚼片	CN	svg	0
+144	蒙脱石散	散剂	CN	svg	0
+145	乳果糖口服溶液	口服液	CN	jpg	0
+146	开塞露	灌肠剂	CN	jpg	0
+147	双歧杆菌三联活菌胶囊	胶囊剂	CN	svg	0
+148	复方甘草片	片剂	CN	svg	0
+149	复方甘草口服溶液	口服液	CN	svg	0
+150	急支糖浆	糖浆剂	CN	svg	0
+151	藿香正气水	酊剂	CN	svg	0
+152	连花清瘟胶囊	胶囊剂	CN	svg	0
+153	硝苯地平缓释片	缓释片	CN	jpg	0
+154	苯磺酸氨氯地平片	片剂	CN	jpg	0
+155	缬沙坦胶囊	胶囊剂	CN	svg	0
+156	厄贝沙坦片	片剂	CN	jpg	0
+157	氯沙坦钾片	片剂	CN	jpg	0
+158	酒石酸美托洛尔片	片剂	CN	jpg	0
+159	富马酸比索洛尔片	片剂	CN	jpg	0
+160	阿托伐他汀钙片	片剂	CN	jpg	0
+161	瑞舒伐他汀钙片	片剂	CN	jpg	0
+162	辛伐他汀片	片剂	CN	jpg	0
+163	硝酸甘油片	片剂	CN	jpg	0
+164	单硝酸异山梨酯缓释片	缓释片	CN	jpg	0
+165	硫酸氢氯吡格雷片	片剂	CN	jpg	0
+166	华法林钠片	片剂	CN	jpg	0
+167	琥珀酸美托洛尔缓释片	缓释片	CN	jpg	0
+168	氯雷他定片	片剂	CN	jpg	0
+169	氯雷他定糖浆	糖浆剂	CN	jpg	0
+170	盐酸西替利嗪片	片剂	CN	jpg	0
+171	马来酸氯苯那敏片	片剂	CN	jpg	0
+172	孟鲁司特钠咀嚼片	咀嚼片	CN	jpg	0
+173	布地奈德气雾剂	气雾剂	CN	jpg	0
+174	盐酸氨溴索口服液	口服液	CN	svg	0
+175	右美沙芬愈创甘油醚糖浆	糖浆剂	CN	jpg	0
+176	复方氨酚烷胺片	片剂	CN	svg	0
+177	板蓝根颗粒	颗粒剂	CN	svg	0
+178	小柴胡颗粒	颗粒剂	CN	svg	0
+179	复方鲜竹沥液	口服液	CN	svg	0
+180	盐酸二甲双胍片	片剂	CN	jpg	0
+181	盐酸二甲双胍缓释片	缓释片	CN	jpg	0
+182	格列美脲片	片剂	CN	jpg	0
+183	阿卡波糖片	片剂	CN	jpg	0
+184	胰岛素注射液	注射剂	CN	svg	0
+185	左甲状腺素钠片	片剂	CN	jpg	0
+186	甲巯咪唑片	片剂	CN	jpg	0
+187	格列吡嗪片	片剂	CN	jpg	0
+188	瑞格列奈片	片剂	CN	jpg	0
+189	吡格列酮片	片剂	CN	jpg	0
+190	谷维素片	片剂	CN	svg	0
+191	维生素B1片	片剂	CN	svg	0
+192	维生素C片	片剂	CN	svg	0
+193	甲钴胺片	片剂	CN	svg	0
+194	卡马西平片	片剂	CN	jpg	0
+195	丙戊酸钠片	片剂	CN	svg	0
+196	地西泮片	片剂	CN	jpg	0
+197	艾司唑仑片	片剂	CN	jpg	0
+198	苯妥英钠片	片剂	CN	svg	0
+199	复合维生素B片	片剂	CN	svg	0
+200	CHELIDONIUM MAJUS, TURMERIC, MAGNESIUM SULFATE HEPTAHYDRATE, MERCURY, AND TARAXACUM OFFICINALE	SUBLINGUAL	US	NOIMG	0
+201	MILK THISTLE, BOS TAURUS BILE, SULFUR, THALLOUS ACETATE, AND ACTIVATED CHARCOAL	SUBLINGUAL	US	NOIMG	0
+202	AVOBENZONE, OCTINOXATE, HOMOSALATE, OCTOCRYLENE	TOPICAL	US	NOIMG	0
+203	TITANIUM DIOXIDE	TOPICAL	US	NOIMG	0
+204	OCTINOXATE	TOPICAL	US	NOIMG	0
+205	TITANIUM DIOXIDE AND ZINC OXIDE	TOPICAL	US	NOIMG	0
+206	ZINC OXIDE AND TITANIUM DIOXIDE	TOPICAL	US	NOIMG	0
+207	OCTINOXATE, TITANIUM DIOXIDE, ZINC OXIDE	TOPICAL	US	NOIMG	0
+208	RUBIDIUM RB 82	INTRAVENOUS	US	NOIMG	0
+209	RUBIDIUM CHLORIDE RB-82	INTRAVENOUS	US	NOIMG	0
+210	AUR MET, ARG NIT, CAUSTICUM, CINCHONA, CONDURANGO, CEANOTHUS, EUPHRASIA, FUCUS, GALLICUM AC, IRIS VERS, NET CARB, NITRICUM AC, PHOSPHORUS.	ORAL	US	NOIMG	0
+211	ALLIUM SAT, ANACARDIUM, APIS MEL, GAMBOGIA, MERC SOLUB, NAT CARB, NITRICUM AC, NUX VOM, PHOSPHORUS, PULSATILLA, SULPHUR	ORAL	US	NOIMG	0
+212	FAMOTIDINE	ORAL	US	NOIMG	0
+214	ALCOHOL	TOPICAL	US	NOIMG	0
+215	FERMENTED VINEGAR BASE	TOPICAL	US	NOIMG	0
+216	SALICYLIC ACID	TOPICAL	US	NOIMG	0
+217	ALUMINUM ZIRCONIUM TETRACHLOROHYDREX GLY	TOPICAL	US	NOIMG	0
+218	ZINC OXIDE	TOPICAL	US	NOIMG	0
+219	NORETHINDRONE	ORAL	US	NOIMG	0
+220	PYRITHIONE ZINC	TOPICAL	US	NOIMG	0
+221	LIDOCAINE 4%, MENTHOL 1%	TOPICAL	US	NOIMG	0
+222	APRACLONIDINE HYDROCHLORIDE OPHTHALMIC SOLUTION	OPHTHALMIC	US	NOIMG	0
+223	TOLNAFTATE 1%	TOPICAL	US	NOIMG	0
+224	SODIUM FLUORIDE	DENTAL	US	NOIMG	0
+225	ANHYDROUS CITRIC ACID, TRISODIUM CITRATE DIHYDRATE, SODIUM PHOSPHATE, MONOBASIC, MONOHYDRATE, DEXTROSE MONOHYDRATE, AND ADENINE	INTRAVENOUS	US	NOIMG	0
+226	ECHINACEA, BAPTISIA TINCTORIA, HYDRASTIS CANADENSIS, MYRRHA, PHYTOLACCA DECANDRA, TRIGONELLA FOENUM-GRAECUM, ZONE 1 TREE, ZONE 1 WEED, ZONE 1 GRASS	ORAL	US	NOIMG	0
+227	PRAMOXINE HCL 1%, ZINC ACETATE 0.1%	TOPICAL	US	NOIMG	0
+228	HYDROCORTISONE 1%	TOPICAL	US	NOIMG	0
+229	DICLOFENAC SODIUM TOPICAL GEL, 1%	TOPICAL	US	NOIMG	0

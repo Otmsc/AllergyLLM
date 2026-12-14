@@ -1,0 +1,144 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 1000" width="1400" height="1000" role="img" aria-labelledby="title desc">
+  <title id="title">药安鉴 AI 助手总体架构</title>
+  <desc id="desc">知识图谱、混合 RAG、LLM、单 Agent 与独立规则引擎的分层架构</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#4B554E"/>
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#B32E24"/>
+    </marker>
+    <style>
+      .bg { fill: #F2EFE6; }
+      .layer { fill: #FBF9F3; stroke: #D5D1C4; stroke-width: 1.2; }
+      .box { fill: #F2EFE6; stroke: #BCB7A6; stroke-width: 1.2; }
+      .box-strong { fill: #191E1B; stroke: #191E1B; stroke-width: 1.2; }
+      .box-accent { fill: #FBEDE9; stroke: #B32E24; stroke-width: 1.2; }
+      .box-safe { fill: #EFF1EC; stroke: #2F4B3F; stroke-width: 1.2; }
+      .layer-label { font-family: "Microsoft YaHei","PingFang SC",sans-serif; font-size: 15px; font-weight: 700; fill: #191E1B; letter-spacing: 0.04em; }
+      .title { font-family: "Songti SC","SimSun",serif; font-size: 26px; font-weight: 700; fill: #191E1B; }
+      .subtitle { font-family: "Microsoft YaHei","PingFang SC",sans-serif; font-size: 13px; fill: #7B857D; }
+      .t { font-family: "Microsoft YaHei","PingFang SC",sans-serif; font-size: 13px; fill: #191E1B; }
+      .t-strong { font-family: "Microsoft YaHei","PingFang SC",sans-serif; font-size: 13.5px; font-weight: 700; fill: #191E1B; }
+      .t-light { font-family: "Microsoft YaHei","PingFang SC",sans-serif; font-size: 13px; fill: #F2EFE6; }
+      .t-mono { font-family: "Consolas","IBM Plex Mono",monospace; font-size: 10.5px; fill: #7B857D; letter-spacing: 0.04em; }
+      .t-red { font-family: "Microsoft YaHei","PingFang SC",sans-serif; font-size: 12px; fill: #B32E24; }
+      .line { stroke: #4B554E; stroke-width: 1.3; fill: none; marker-end: url(#arrow); }
+      .line-red { stroke: #B32E24; stroke-width: 1.4; fill: none; marker-end: url(#arrow-red); }
+      .line-dash { stroke: #8A8477; stroke-width: 1.2; fill: none; stroke-dasharray: 5 4; marker-end: url(#arrow); }
+    </style>
+  </defs>
+
+  <rect class="bg" width="1400" height="1000"/>
+  <text class="title" x="40" y="46">药安鉴 · AI 助手总体架构</text>
+  <text class="subtitle" x="40" y="68">知识图谱 + 混合 RAG + LLM + 单 Agent + 独立风险规则引擎 ｜ 阶段一设计稿，待审核</text>
+
+  <!-- Layer 1 -->
+  <rect class="layer" x="40" y="86" width="1320" height="106" rx="4"/>
+  <text class="layer-label" x="56" y="110">01 交互层</text>
+  <rect class="box" x="60" y="124" width="300" height="52" rx="3"/>
+  <text class="t-strong" x="76" y="147">浏览器 / 手机浏览器</text>
+  <text class="t-mono" x="76" y="165">Vue 3 + Vite + Vue Router</text>
+  <rect class="box-strong" x="382" y="124" width="470" height="52" rx="3"/>
+  <text class="t-light" x="398" y="147">AssistantView · 对话 / 引用卡 / 规则结果卡</text>
+  <text class="t-light" x="398" y="165" opacity="0.75">流式渲染 / 建议问题 / 清空会话 / 反馈</text>
+  <rect class="box" x="874" y="124" width="468" height="52" rx="3"/>
+  <text class="t-strong" x="890" y="147">管理端（现有）</text>
+  <text class="t-mono" x="890" y="165">知识库维护 / 规则审核 / 审计日志</text>
+  <line class="line" x1="360" y1="150" x2="380" y2="150"/>
+  <line class="line" x1="852" y1="150" x2="872" y2="150"/>
+
+  <!-- Layer 2 -->
+  <rect class="layer" x="40" y="208" width="1320" height="108" rx="4"/>
+  <text class="layer-label" x="56" y="232">02 接入与安全层</text>
+  <rect class="box" x="60" y="246" width="286" height="52" rx="3"/>
+  <text class="t-strong" x="76" y="269">Nginx</text>
+  <text class="t-mono" x="76" y="287">HTTPS / 静态资源 / SSE 反代</text>
+  <rect class="box-safe" x="368" y="246" width="350" height="52" rx="3"/>
+  <text class="t-strong" x="384" y="269">AssistantController</text>
+  <text class="t-mono" x="384" y="287">JWT / 参数校验 / 限流 / 会话</text>
+  <rect class="box" x="740" y="246" width="270" height="52" rx="3"/>
+  <text class="t-strong" x="756" y="269">SecurityConfig · JwtAuthFilter</text>
+  <text class="t-mono" x="756" y="287">账号状态 / 角色 / 档案权限</text>
+  <rect class="box-accent" x="1032" y="246" width="310" height="52" rx="3"/>
+  <text class="t-strong" x="1048" y="269">InputGuard</text>
+  <text class="t-mono" x="1048" y="287">长度 / PII / 提示注入 / 频率</text>
+  <line class="line" x1="346" y1="272" x2="366" y2="272"/>
+  <line class="line" x1="718" y1="272" x2="738" y2="272"/>
+  <line class="line" x1="1010" y1="272" x2="1030" y2="272"/>
+
+  <!-- Layer 3 -->
+  <rect class="layer" x="40" y="332" width="1320" height="194" rx="4"/>
+  <text class="layer-label" x="56" y="356">03 Agent 编排层（单 Agent，最多 3 次工具调用）</text>
+  <rect class="box-strong" x="60" y="374" width="380" height="66" rx="3"/>
+  <text class="t-light" x="76" y="399">AgentOrchestrator</text>
+  <text class="t-light" x="76" y="419" opacity="0.8">意图识别 / 工具计划 / 证据汇总 / 降级</text>
+  <rect class="box" x="462" y="374" width="266" height="66" rx="3"/>
+  <text class="t-strong" x="478" y="399">ToolRegistry</text>
+  <text class="t-mono" x="478" y="419">白名单 / 参数校验 / 权限 / 超时</text>
+  <rect class="box" x="750" y="374" width="248" height="66" rx="3"/>
+  <text class="t-strong" x="766" y="399">PromptBuilder</text>
+  <text class="t-mono" x="766" y="419">最小提示词 / 证据编号</text>
+  <rect class="box-accent" x="1020" y="374" width="322" height="66" rx="3"/>
+  <text class="t-strong" x="1036" y="399">OutputGuard</text>
+  <text class="t-mono" x="1036" y="419">风险一致性 / 引用 / 禁答 / PII</text>
+  <rect class="box" x="60" y="458" width="380" height="56" rx="3"/>
+  <text class="t-mono" x="76" y="474">RECEIVED → GUARDED → ROUTED → PLANNED</text>
+  <text class="t-mono" x="76" y="488">→ TOOL_RUNNING → EVIDENCE_READY</text>
+  <text class="t-mono" x="76" y="502">→ GENERATING → VALIDATING → DONE</text>
+  <rect class="box" x="1020" y="458" width="322" height="44" rx="3"/>
+  <text class="t-strong" x="1036" y="485">SSE Emitter / JSON 降级</text>
+  <line class="line" x1="440" y1="407" x2="460" y2="407"/>
+  <line class="line" x1="728" y1="407" x2="748" y2="407"/>
+  <line class="line" x1="998" y1="407" x2="1018" y2="407"/>
+  <line class="line-red" x1="1180" y1="440" x2="1180" y2="456"/>
+
+  <!-- Layer 4 -->
+  <rect class="layer" x="40" y="550" width="1320" height="204" rx="4"/>
+  <text class="layer-label" x="56" y="574">04 能力层</text>
+  <rect class="box" x="60" y="592" width="286" height="64" rx="3"/>
+  <text class="t-strong" x="76" y="616">GraphRetriever</text>
+  <text class="t-mono" x="76" y="636">药品 → 成分 → 规则 → 来源</text>
+  <rect class="box" x="360" y="592" width="300" height="64" rx="3"/>
+  <text class="t-strong" x="376" y="616">HybridRetriever</text>
+  <text class="t-mono" x="376" y="636">结构化召回 + 词法检索（BM25）</text>
+  <rect class="box-safe" x="674" y="592" width="322" height="64" rx="3"/>
+  <text class="t-strong" x="690" y="616">RuleEngineAdapter</text>
+  <text class="t-mono" x="690" y="636">ScreeningService.evaluate（只读）</text>
+  <rect class="box" x="1010" y="592" width="332" height="64" rx="3"/>
+  <text class="t-strong" x="1026" y="616">LlmClient</text>
+  <text class="t-mono" x="1026" y="636">OpenAI 兼容 / DeepSeek / 流式</text>
+  <text class="t-red" x="60" y="700">规则引擎独立：只返回结构化判定，不读模型输出；LLM 不得新增、升级或降级风险结论。</text>
+  <text class="t-mono" x="1010" y="690">引用校验与模板降级由 OutputGuard 统一执行</text>
+  <line class="line" x1="700" y1="486" x2="700" y2="590"/>
+  <line class="line" x1="700" y1="486" x2="203" y2="590"/>
+  <line class="line" x1="700" y1="486" x2="510" y2="590"/>
+  <line class="line" x1="700" y1="486" x2="835" y2="590"/>
+  <line class="line" x1="760" y1="440" x2="760" y2="590"/>
+  <line class="line" x1="1176" y1="440" x2="1176" y2="590"/>
+  <line class="line-red" x1="1176" y1="656" x2="1176" y2="670"/>
+
+  <!-- Layer 5 -->
+  <rect class="layer" x="40" y="770" width="1320" height="150" rx="4"/>
+  <text class="layer-label" x="56" y="794">05 数据与外部服务层</text>
+  <rect class="box" x="60" y="810" width="420" height="72" rx="3"/>
+  <text class="t-strong" x="76" y="836">MySQL 8.0</text>
+  <text class="t-mono" x="76" y="856">20 张现有表 + ai_chat_session / ai_chat_message</text>
+  <text class="t-mono" x="76" y="872">+ ai_knowledge_chunk / ai_tool_call_log</text>
+  <rect class="box" x="520" y="810" width="360" height="72" rx="3"/>
+  <text class="t-strong" x="536" y="836">大模型 API</text>
+  <text class="t-mono" x="536" y="856">DeepSeek / 其他 OpenAI 兼容服务</text>
+  <text class="t-mono" x="536" y="872">仅服务端调用，Key 不入前端</text>
+  <rect class="box" x="920" y="810" width="422" height="72" rx="3"/>
+  <text class="t-strong" x="936" y="836">可观测与审计</text>
+  <text class="t-mono" x="936" y="856">会话 / 工具调用 / 耗时 / 引用 / 错误码</text>
+  <text class="t-mono" x="936" y="872">日志脱敏，不记录完整健康信息</text>
+
+  <line class="line" x1="203" y1="656" x2="203" y2="808"/>
+  <line class="line" x1="510" y1="656" x2="510" y2="808"/>
+  <line class="line" x1="835" y1="656" x2="835" y2="808"/>
+  <path class="line" d="M 1176 656 L 1176 748 L 700 748 L 700 808"/>
+
+  <text class="t-mono" x="40" y="958">图例：实线 = 同步调用；红色实线 = 流式输出；规则引擎与 LLM 双向隔离；审计事件写入可观测层。</text>
+  <text class="t-red" x="40" y="980">第一版不引入 Neo4j / 向量数据库 / Redis / 消息队列；所有新增能力以 MySQL 与现有 Spring Boot 工程为边界。</text>
+</svg>

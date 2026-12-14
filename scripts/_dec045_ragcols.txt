@@ -1,0 +1,26 @@
+Field	Type	Null	Key	Default	Extra
+document_id	bigint unsigned	NO	PRI	NULL	auto_increment
+document_title	varchar(200)	NO		NULL	
+source_id	bigint unsigned	NO	MUL	NULL	
+doc_type	varchar(30)	NO	MUL	OTHER	
+applicable_drug_id	bigint unsigned	YES	MUL	NULL	
+applicable_drug_names	varchar(500)	YES		NULL	
+publish_date	date	YES		NULL	
+revision_date	date	YES		NULL	
+version	varchar(50)	NO		v1	
+review_status	varchar(20)	NO	MUL	PENDING	
+review_comment	varchar(500)	YES		NULL	
+reviewed_by	bigint unsigned	YES		NULL	
+reviewed_at	datetime	YES		NULL	
+original_file_name	varchar(255)	YES		NULL	
+file_hash	char(64)	YES	MUL	NULL	
+stored_path	varchar(500)	YES		NULL	
+file_size	bigint unsigned	YES		NULL	
+raw_text	longtext	YES		NULL	
+clean_text	longtext	YES		NULL	
+metadata_json	json	YES		NULL	
+previous_document_id	bigint unsigned	YES		NULL	
+record_status	tinyint unsigned	NO		1	
+created_by	bigint unsigned	YES		NULL	
+created_at	datetime	NO		CURRENT_TIMESTAMP	DEFAULT_GENERATED
+updated_at	datetime	NO		CURRENT_TIMESTAMP	DEFAULT_GENERATED on update CURRENT_TIMESTAMP

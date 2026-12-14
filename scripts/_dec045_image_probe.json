@@ -1,0 +1,149 @@
+{
+  "code": 200,
+  "log_id": "8211372f612ba6f7",
+  "msg": null,
+  "data": {
+    "_type": "SearchResponse",
+    "queryContext": {
+      "originalQuery": "连花清瘟胶囊 以岭 药品 包装 图片"
+    },
+    "webPages": {
+      "webSearchUrl": "https://bochaai.com/search?q=连花清瘟胶囊 以岭 药品 包装 图片",
+      "totalEstimatedMatches": 10000000,
+      "value": [
+        {
+          "id": "https://api.bochaai.com/v1/#WebPages.0",
+          "name": "【以岭】连花清瘟胶囊—0.35g*24粒/盒—石家庄以岭药业_价格_多少钱_说明书_功效与作用_海珠区仁济大药房-正字号_八百方网上药店",
+          "url": "http://www.800pharm.com/shop/product-100696-1260544.html",
+          "displayUrl": "http://www.800pharm.com/shop/product-100696-1260544.html",
+          "snippet": "搜索 客户服务 在线客服 每天9:00~21:00 服务热线 每天 9:00~22:00 正品保障 所有药品100%正品 快速发货 最快当日内发货 先行赔付 质量问题先赔付 隐私保护 客户信息保密 健",
+          "summary": "搜索 客户服务 在线客服 每天9:00~21:00 服务热线 每天 9:00~22:00 正品保障 所有药品100%正品 快速发货 最快当日内发货 先行赔付 质量问题先赔付 隐私保护 客户信息保密 健康咨询 1对1在线解答健康问题",
+          "siteName": "八百方网上药店",
+          "siteIcon": "https://th.bochaai.com/favicon?domain_url=http://www.800pharm.com/shop/product-100696-1260544.html",
+          "datePublished": "2023-12-28T20:12:04+08:00",
+          "dateLastCrawled": "2023-12-28T20:12:04Z",
+          "cachedPageUrl": null,
+          "language": null,
+          "isFamilyFriendly": null,
+          "isNavigational": null
+        },
+        {
+          "id": "https://api.bochaai.com/v1/#WebPages.1",
+          "name": "以岭 连花清瘟胶囊 0.35g*24粒 连花清瘟 清瘟解毒 宣肺泄热 流行性感冒 【24粒装】5盒【图片 价格 品牌 报价】-京东",
+          "url": "https://item.jd.com/10063514464318.html",
+          "displayUrl": "https://item.jd.com/10063514464318.html",
+          "snippet": "客户服务 网站导航 搜全站 搜本店 以岭 连花清瘟胶囊 0.35g*24粒 连花清瘟 清瘟解毒 ... 京东价 促销 展开促销 配送至 --请选择-- 支持",
+          "summary": "客户服务 网站导航 搜全站 搜本店 以岭 连花清瘟胶囊 0.35g*24粒 连花清瘟 清瘟解毒 ... 京东价 促销 展开促销 配送至 --请选择-- 支持",
+          "siteName": "京东",
+          "siteIcon": "https://th.bochaai.com/favicon?domain_url=https://item.jd.com/10063514464318.html",
+          "datePublished": "2025-01-19T05:37:00+08:00",
+          "dateLastCrawled": "2025-01-19T05:37:00Z",
+          "cachedPageUrl": null,
+          "language": null,
+          "isFamilyFriendly": null,
+          "isNavigational": null
+        },
+        {
+          "id": "https://api.bochaai.com/v1/#WebPages.2",
+          "name": "以岭 连花清瘟胶囊 24粒 1盒装【图片 价格 品牌 报价】-京东",
+          "url": "https://item.jd.com/10067887110478.html",
+          "displayUrl": "https://item.jd.com/10067887110478.html",
+          "snippet": "客户服务 网站导航 以岭 连花清瘟胶囊 24粒 1盒装 京东价 促销 展开促销 配送至 --请选择-- 支持",
+          "summary": "客户服务 网站导航 以岭 连花清瘟胶囊 24粒 1盒装 京东价 促销 展开促销 配送至 --请选择-- 支持",
+          "siteName": "京东",
+          "siteIcon": "https://th.bochaai.com/favicon?domain_url=https://item.jd.com/10067887110478.html",
+          "datePublished": "2025-01-28T23:16:25+08:00",
+          "dateLastCrawled": "2025-01-28T23:16:25Z",
+          "cachedPageUrl": null,
+          "language": null,
+          "isFamilyFriendly": null,
+          "isNavigational": null
+        },
+        {
+          "id": "https://api.bochaai.com/v1/#WebPages.3",
+          "name": "【以岭】连花清瘟胶囊—0.35g*24粒/盒—石家庄以岭药业_价格_多少钱_说明书_功效与作用_佰川堂大药房旗舰店_八百方网上药店",
+          "url": "http://www.800pharm.com/shop/product-100781-1449780.html",
+          "displayUrl": "http://www.800pharm.com/shop/product-100781-1449780.html",
+          "snippet": "搜索 客户服务 在线客服 每天9:00~21:00 服务热线 每天 9:00~22:00 正品保障 所有药品100%正品 快速发货 最快当日内发货 先行赔付 质量问题先赔付 隐私保护 客户信息保密 健",
+          "summary": "搜索 客户服务 在线客服 每天9:00~21:00 服务热线 每天 9:00~22:00 正品保障 所有药品100%正品 快速发货 最快当日内发货 先行赔付 质量问题先赔付 隐私保护 客户信息保密 健康咨询 1对1在线解答健康问题",
+          "siteName": "八百方网上药店",
+          "siteIcon": "https://th.bochaai.com/favicon?domain_url=http://www.800pharm.com/shop/product-100781-1449780.html",
+          "datePublished": "2024-03-14T22:33:13+08:00",
+          "dateLastCrawled": "2024-03-14T22:33:13Z",
+          "cachedPageUrl": null,
+          "language": null,
+          "isFamilyFriendly": null,
+          "isNavigational": null
+        },
+        {
+          "id": "https://api.bochaai.com/v1/#WebPages.4",
+          "name": "以岭 连花清瘟胶囊36粒 莲花清瘟解毒 宣肺泻热 发热高热鼻塞流涕参数配置_规格_性能_功能-苏宁易购",
+          "url": "https://www.suning.com/itemcanshu/0070220305/167927125.html",
+          "displayUrl": "https://www.suning.com/itemcanshu/0070220305/167927125.html",
+          "snippet": "详细参数 药品通用名:连花清瘟胶囊 剂型:胶囊剂 用法:口服 使用剂量:口服。一次4粒,一日3次。 包装规格:36粒 适用症状:详见说明书 适用疾病:详见说明书 批准文号:国药准字Z20040063 ",
+          "summary": "详细参数 药品通用名:连花清瘟胶囊 剂型:胶囊剂 用法:口服 使用剂量:口服。一次4粒,一日3次。 包装规格:36粒 适用症状:详见说明书 适用疾病:详见说明书 批准文号:国药准字Z20040063 生产企业:石家庄以岭药业股份有限公司",
+          "siteName": "苏宁易购",
+          "siteIcon": "https://th.bochaai.com/favicon?domain_url=https://www.suning.com/itemcanshu/0070220305/167927125.html",
+          "datePublished": "2024-10-15T20:30:00+08:00",
+          "dateLastCrawled": "2024-10-15T20:30:00Z",
+          "cachedPageUrl": null,
+          "language": null,
+          "isFamilyFriendly": null,
+          "isNavigational": null
+        }
+      ],
+      "someResultsRemoved": true
+    },
+    "images": {
+      "id": null,
+      "readLink": null,
+      "webSearchUrl": null,
+      "value": [
+        {
+          "webSearchUrl": null,
+          "name": null,
+          "thumbnailUrl": "https://img13.360buyimg.com/n1/s450x450_jfs/t1/164316/39/29430/123868/637dd942E06692ff7/d4101f4b85ba435d.jpg",
+          "datePublished": null,
+          "contentUrl": "https://img13.360buyimg.com/n1/s450x450_jfs/t1/164316/39/29430/123868/637dd942E06692ff7/d4101f4b85ba435d.jpg",
+          "hostPageUrl": "https://item.jd.com/10063514464318.html",
+          "contentSize": null,
+          "encodingFormat": null,
+          "hostPageDisplayUrl": "https://item.jd.com/10063514464318.html",
+          "width": 0,
+          "height": 0,
+          "thumbnail": null
+        },
+        {
+          "webSearchUrl": null,
+          "name": null,
+          "thumbnailUrl": "https://img13.360buyimg.com/n1/s450x450_jfs/t1/215590/1/24817/104470/63bd04dbFd3ce1e77/3b2258bf746acfa2.jpg",
+          "datePublished": null,
+          "contentUrl": "https://img13.360buyimg.com/n1/s450x450_jfs/t1/215590/1/24817/104470/63bd04dbFd3ce1e77/3b2258bf746acfa2.jpg",
+          "hostPageUrl": "https://item.jd.com/10067887110478.html",
+          "contentSize": null,
+          "encodingFormat": null,
+          "hostPageDisplayUrl": "https://item.jd.com/10067887110478.html",
+          "width": 0,
+          "height": 0,
+          "thumbnail": null
+        },
+        {
+          "webSearchUrl": null,
+          "name": null,
+          "thumbnailUrl": "https://imgservice.suning.cn/uimg1/b2c/image/HFyPz4gVC91x7BhxolsajQ.jpg",
+          "datePublished": null,
+          "contentUrl": "https://imgservice.suning.cn/uimg1/b2c/image/HFyPz4gVC91x7BhxolsajQ.jpg",
+          "hostPageUrl": "https://www.suning.com/itemcanshu/0070220305/167927125.html",
+          "contentSize": null,
+          "encodingFormat": null,
+          "hostPageDisplayUrl": "https://www.suning.com/itemcanshu/0070220305/167927125.html",
+          "width": 0,
+          "height": 0,
+          "thumbnail": null
+        }
+      ],
+      "isFamilyFriendly": null
+    },
+    "videos": null
+  }
+}

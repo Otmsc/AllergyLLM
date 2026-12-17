@@ -10,6 +10,7 @@ STAMP=$(date +%Y%m%d_%H%M%S)
 FILE="$BACKUP_DIR/allergy_llm_${STAMP}.sql.gz"
 
 mkdir -p "$BACKUP_DIR"
+chmod 700 "$BACKUP_DIR"
 cd "$APP_DIR"
 set -a; . "$APP_DIR/.env"; set +a
 
@@ -17,6 +18,7 @@ echo "[$(date '+%F %T')] backup start -> $FILE" >> "$LOG"
 if docker compose -f docker-compose.prod.yml exec -T mysql \
     sh -c 'exec mysqldump -uroot -p"$MYSQL_ROOT_PASSWORD" --single-transaction --routines --triggers allergy_llm' \
     | gzip > "$FILE"; then
+    chmod 600 "$FILE"
     SIZE=$(stat -c %s "$FILE")
     echo "[$(date '+%F %T')] backup ok size=${SIZE}B" >> "$LOG"
 else
@@ -28,6 +30,7 @@ fi
 # 周日额外保留一份 weekly
 if [ "$(date +%u)" = "7" ]; then
     cp "$FILE" "$BACKUP_DIR/weekly_allergy_llm_${STAMP}.sql.gz"
+    chmod 600 "$BACKUP_DIR/weekly_allergy_llm_${STAMP}.sql.gz"
 fi
 
 # 保留最近 7 份 daily、4 份 weekly

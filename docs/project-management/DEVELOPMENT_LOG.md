@@ -1210,3 +1210,4 @@
 - **回归（全部真实执行）**：mvn **337/337**（MVN_EXIT=0）、vitest **82/82**、`npm run build` 通过（32.16s）。零业务逻辑改动；生产=本地=0.11.1 不变（本轮未部署）。
 - **Git（用户明确授权）**：单提交涵盖 DEC-073/074 UML 成果落档 + 本轮整改（共享文档无法拆分），快进推送 origin/main；tag **v0.11.1** 并发布正式 Release；GitHub description/topics 经本机 git 凭证调 API 写入（凭证不回显不落盘）。
 - **状态**：整改完成；无新 BUG 编号；剩余人工项：课程报告/答辩 PPT/演示脚本（BUG-010）、忠实度 10 条抽检、演示视频录屏。
+- **远程执行核实（2026-12-17 实测）**：origin/main=**c06f1a0**（首推遭网络重置未生效，经有界重试第 2 次送达并 ls-remote 核实）；tag v0.11.1 对象 **9e7c145** 已推送；Release `v0.11.1` 已发布（draft=false，https://github.com/Otmsc/AllergyLLM/releases/tag/v0.11.1）；description PATCH 200、topics PUT 200（20 个）经 GET 回读核实。回归日志存档 `backend/.run/dec075-mvn-test.log`（git 忽略）。网络教训：本机到 GitHub 大体积上传间歇被重置，推送后必须 ls-remote 核实真实 ref，不以 push 退出码/「Everything up-to-date」为准。

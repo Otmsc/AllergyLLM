@@ -6,6 +6,7 @@
 > 原始结果：`test-data/rag_eval_v{1,2,3}_{bm25,vector,both}.json`（9 份）+ `faithfulness_eval_results.json` + `quality_regression_summary{,_run1,_run2}.json`
 > 复现脚本：`scripts/evaluate_rag.ps1`、`scripts/evaluate_faithfulness.ps1`、`scripts/run_quality_regression.ps1`
 > 前置报告：`AI_RAG_EVALUATION.md`（v1 哈希向量口径）、DEC-061 语义接入记录（`docs/testing/regression-2026-12-07-semantic-b2-deploy.md`）
+> 可视化：`rag-ablation-chart.svg`（三测试集 × 三通道通过率柱状图，2026-12-17 补，README 引用）
 
 ## 1. 评测目的
 

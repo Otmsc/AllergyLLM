@@ -1,6 +1,6 @@
 # 项目文档总索引（DOCUMENT_INDEX）
 
-> 更新时间：2026-12-12（DEC-071）
+> 更新时间：2026-12-17（DEC-075 仓库整改：README/管理文档/设计文档/career 材料统一 0.11.1 与 38 表口径，ER 图补 V010，新增消融可视化与技术难点文档、CI）
 > 事实口径：后端本地=生产 **0.11.1**（DEC-070 已部署，公网 21/21+10/10）；AI 助手阶段一~八全部完成，阶段七验收 **169/169（P0=0）**。
 > 用途：一页找到全仓库所有文档——每份回答什么问题、放在哪里、冲突时以谁为准。本文件只做地图，不重复文档内容；细节一律打开原文。
 > 配套学习文档：`docs/LEARNING_GUIDE.md`（按阶段的学习路线）；`docs/AI_ENGINEER_STUDY_PLAN.md`（AI 应用工程师 61 知识点 × B 站课程章节 × 源码 × 实战任务对照学习计划，DEC-071）。
@@ -39,7 +39,7 @@
 | `AI_DEPLOYMENT_DESIGN.md` | AI 服务部署设计（阶段八输入） |
 | `AI_ASSISTANT_HANDOVER.md` | AI 助手专项交接文档（V1.2） |
 
-附图：`ai-assistant-architecture.svg`。
+附图：`ai-assistant-architecture.svg`、`rag-ablation-chart.svg`（消融实验可视化，2026-12-17）。
 
 ### 2.2 知识图谱与数据（4 份）
 
@@ -145,7 +145,7 @@
 | `regression-2026-12-10-dec069-quality.md` | DEC-069 | 四阶段实施质量回归（run2 6/6：mvn 337/337、multiturn 20/20、faults 18/18、忠实度 36/36） |
 | `regression-2026-12-10-dec070-prod-deploy.md` | DEC-070 | 生产升级 0.11.1 部署验收（21/21+10/10，V010 手动执行，备份 6,043,803B，users 基线 2→3） |
 
-纯文档/设计类决策无回归文件：DEC-046/049/051/059/060/062/063/064/065/066/068/071（交付物即文档本身）。
+纯文档/设计类决策无回归文件：DEC-046/049/051/059/060/062/063/064/065/066/068/071/073（交付物即文档本身）。
 
 ### 3.3 结果 JSON
 
@@ -173,7 +173,7 @@
 | `frontend/Dockerfile` + `frontend/nginx.conf` | dist 镜像；`chmod -R a+rX`（BUG-049）；index no-cache（BUG-052） |
 | `nginx/host-yaoanjian.conf` | 宿主 nginx `/yaoanjian/` 增量接入（SSE 代理、与既有项目共存） |
 | `init/01-schema.sql` + `02-migrations.sh` + `03-seed.sh` | 首次启动建表 + 迁移 + 种子 |
-| `migrations/V002__*.sql` ~ `V009__*.sql` | 幂等增量迁移（V006/007/009 仅加列） |
+| `migrations/V002__*.sql` ~ `V010__*.sql` | 幂等增量迁移（V006/007/009 仅加列；V010 新增 `ai_llm_usage`） |
 | `scripts/server-setup.sh` / `deploy.sh` / `backup.sh` / `restore.sh` / `healthcheck.sh` / `init-accounts.sh` | 环境安装 / 发布（自动预备份+回滚）/ 备份 / 恢复 / 健康 / 账号初始化 |
 | `local/upload.ps1` / `smoke-test.ps1` / `stage8-verify.sh` | 本地上传（清理旧产物）/ 冒烟 / 阶段八验证 |
 | `seed/knowledge_data.sql.gz` | 知识种子快照 |
@@ -186,8 +186,11 @@
 | --- | --- |
 | `schema.sql` / `sample_data.sql` | 全库建表基线（与 `deploy/init/01-schema.sql` 同步）/ 样例数据 |
 | `OPENAPI.yaml` | **初版 20 路径，未同步现有 27 Controller（DEC-065 实数更正）；接口契约以运行时 Swagger（`/swagger-ui.html`）为准** |
-| `ER_DIAGRAM.drawio` + `er-page1~7.png` | 7 页手绘风格 Chen 记法 ER 图（37 实体/381 属性，DEC-051，draw.io CLI 导出） |
+| `ER_DIAGRAM.drawio` + `er-page1~7.png` | 7 页手绘风格 Chen 记法 ER 图（**38 实体/393 属性**，DEC-051 初绘 37 实体，2026-12-17 补 V010 `ai_llm_usage`；draw.io CLI 导出） |
 | `ARCHITECTURE.drawio` + `architecture-page1-overview.png` / `architecture-page2-modules.png` | 2 页系统级架构图（页1 总览 40 单元/17 连线、页2 模块依赖 67 单元/41 边，DEC-067 T7，draw.io CLI 导出） |
+| `CLASS_DIAGRAM.drawio` + `CLASS_DIAGRAM_PAGE1_AGENT.png` / `CLASS_DIAGRAM_PAGE2_RAG.png` / `CLASS_DIAGRAM_PAGE3_LLM.png` | 3 页 AI 子系统 UML 类图（页1 Agent 调度与工具 20 节点 / 页2 混合 RAG 23 节点 / 页3 LLM+会话 15 节点；全部属性/方法取自真实源码签名，节选带省略行；DEC-073，draw.io CLI 导出；生成脚本 `scripts/generate_class_drawio.mjs`） |
+| `UML_CLASS_AUTH.drawio` + `UML_CLASS_AUTH.png` | 单页登录认证链路标准 UML 类图（13 真实类/接口/record，15 条关系边带 UML 语义与多重性标注：构造注入关联/依赖/接口泛化/泛型绑定；DEC-074，draw.io CLI 导出目检通过；生成脚本 `scripts/generate_uml_auth_class.mjs`） |
+| `UML_CLASS_BASIC3.drawio` + `UML_CLASS_BASIC3_PAGE1_AUTH.png` / `PAGE2_DRUG.png` / `PAGE3_FRONTEND.png` | 3 页基础链路 UML 类图（认证/药品/前端；DEC-074 配套，生成脚本 `scripts/generate_uml_basic3_drawio.mjs`） |
 | `use-case / class / sequence / activity / communication / state / family-class` 各 `.svg`+`.png` | UML 图（答辩用） |
 | `design-system.md` / `design-direction.md` / `page-design-spec.md` / `ui-audit-report.md` / `AI_PROMPT.md` | BLISTER 设计体系与页面规范 |
 | `archive/`（6 份）+ `reference/v1.2/` | 历史视觉方案归档（Evidence Ledger/Calm Care 等）与 v1.2 原型参考 |
@@ -204,12 +207,13 @@
 | `SRS.md` | 正式软件需求规格说明书（9 章：功能需求/非功能 NFR/权限矩阵/约束与验收，DEC-067 T6，BUG-005 收口） |
 | `USE_CASES.md` | 文字用例描述（22 个 UC：主/备/异常流与前后置条件，与用例图节点一一对应，DEC-067 T7） |
 
-## 6. 求职与答辩材料（docs/career/，2 份）
+## 6. 求职与答辩材料（docs/career/，3 份）
 
 | 文档 | 内容 |
 | --- | --- |
 | `AI_PROJECT_INTERVIEW.md` | 简历版项目描述 + 六大技术亮点 + 24 道 AI 应用面试问答 + 诚实话术与数字出处（DEC-062） |
-| `SE_FULLSTACK_DEFENSE_100.md` | 软件工程与全栈答辩 100 问（10 组×10 题）+ 答辩策略 + 3 条高频追问链（DEC-063） |
+| `SE_FULLSTACK_DEFENSE_100.md` | 软件工程与全栈答辩 100 问（10 组×10 题）+ 答辩策略 + 3 条高频追问链（DEC-063；2026-12-17 数字刷新到 0.11.1） |
+| `TECHNICAL_CHALLENGES.md` | 10 大技术难点与解决路径（规则/LLM 边界、混合 RAG、SSE 稳定性、Agent 安全、小内存生产化、部署产物一致性、静默失败取证、降级可观测、测试证据链、文档治理）+ 已知限制（2026-12-17） |
 
 ## 7. 脚本与数据资产（scripts/）
 
@@ -223,14 +227,14 @@
 | 环境自检 | `check_dev_ready.ps1` / `enable_semantic_embedding.ps1` | 开发就绪三段自检 / 语义 Embedding 一键启用（-Jar 需传当前版本） |
 | 数据丰富 | `enrich_drugs*.mjs` / `enrich_knowledge_2026.mjs` / `fetch_images_*.mjs` / `fix_images_dec044.mjs` / `supplement_cn_labels.mjs` / `dec044_bocha_probe.mjs` / `dec045_*.mjs` | DEC-044/045 知识与图片补全（字段级证据留存） |
 | SQL 补充 | `supplement_reference_and_rules.sql` / `_cn_label_supplement.sql` / `_enrich_safety.sql` | 数据补充脚本 |
-| 设计生成 | `generate_er_drawio.mjs` / `draw_er_diagram.mjs` / `generate_architecture_drawio.mjs` | ER 图生成（DEC-046/051）/ 系统架构图生成（DEC-067 T7） |
+| 设计生成 | `generate_er_drawio.mjs` / `draw_er_diagram.mjs` / `generate_architecture_drawio.mjs` / `generate_class_drawio.mjs` / `generate_uml_auth_class.mjs` / `generate_uml_basic3_drawio.mjs` | ER 图生成（DEC-046/051，2026-12-17 补 V010）/ 系统架构图生成（DEC-067 T7）/ AI 子系统 UML 类图生成（DEC-073）/ 认证链路与基础链路 UML 类图生成（DEC-074，脚本即数据源） |
 | 其他 | `gen_seed.js` / `HashPwd.java` / `ocr_pdf.py` | 种子生成 / BCrypt 哈希工具 / OCR 外部引擎（D1 储备，默认关闭） |
 | 语料目录 | `knowledge-2026/`（15 txt）/ `dec045-labels/`（4 md） | 知识丰富语料 |
 | 过程中间证据 | `_dec044_*` / `_dec045_*` | 取证与丰富过程存档（审计追溯用） |
 
 ## 8. 根目录与本地辅助
 
-- 根目录：`README.md`（项目入口）、`选题.txt`、`个人竞品分析与功能需求报告.pdf`、`可行性分析报告.pdf`、`数据库设计说明书.pdf`（课程原始资料；截图页需图像核读，见 ISSUE-001）、`中医智能问诊平台-课程设计汇报.pptx`、`ai助手人物形象.png`。
+- 根目录：`README.md`（项目入口，2026-12-17 更新到 0.11.1）、`LICENSE`、`选题.txt`、`个人竞品分析与功能需求报告.pdf`、`可行性分析报告.pdf`、`数据库设计说明书.pdf`（课程原始资料；截图页需图像核读，见 ISSUE-001）、`gpt.txt`（学习笔记）。原根目录 `ai助手小医仙人物形象.png` 已删除（现用 `frontend/public/ai-assistant.png`）。
 - `backend/.run/`（**git 忽略，不入仓库**）：`start-8081.ps1` 临时启动脚本（`-Jar` 需显式传当前版本）、各轮回归日志、探针脚本、浏览器截图、本地凭据缓存。换机器接手时此目录不存在属正常，按 `CURRENT_CONTEXT.md` 的启动说明重建。
 - 本地工具：draw.io CLI（`D:\draw`，ER 图导出用，不入仓库）。
 

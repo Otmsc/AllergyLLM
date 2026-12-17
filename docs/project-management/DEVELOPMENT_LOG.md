@@ -1176,3 +1176,37 @@
 - **执行**：按索引原样提交用户已 stage 的 DEC-071 成果（含用户自行 stage 的 `ai助手人物形象.png` 删除，未还原未改动）→ commit **b4a2f54**「docs: DEC-071 AI 应用工程师知识点与项目源码对照学习计划（61 知识点+B站章节+实战任务）」（5 文件 +487/−7）→ `git push -u origin feature/stage-4-frontend` **成功**（首推约 70MiB 松散对象；期间 GCM 卡 `credential-manager get` 约 6 分钟无窗口，后授权完成推送成功，未 force）→ `git ls-remote origin` 验证 `refs/heads/feature/stage-4-frontend`=**b4a2f54**，本地跟踪分支已建立，工作区干净。
 - **边界**：GitHub `main` 仍为无关初始提交 238983a；**合并 main / 改默认分支 / 打 tag 均未做**，须用户另行确认（SKILL §〇.7）。本轮落档文档改动**不再自动提交**（授权只覆盖已 stage 的 DEC-071 推送）。
 - **状态**：推送完成并验证。零代码改动无需回归（沿用 mvn 337 / vitest 82 / E2E 20 基线）；生产=本地=**0.11.1** 不变；无新 BUG 编号。
+
+### DEC-073：AI 子系统三页 UML 类图（真实类签名，纯设计交付，无代码改动，2026-12-15）
+
+- **需求**：用户指示「画3张这个项目的类图 要求使用实际存在的类 包括方法和属性」。构思（§1b 已向用户说明）：三页按 AI 助手三大子系统划分——页1 **Agent 调度与工具子系统**（`agent` 包，20 节点）、页2 **混合 RAG 检索子系统**（`rag` 包，23 节点）、页3 **LLM 服务与会话子系统**（`llm`+`conversation` 包，15 节点）；标准 UML 三栏类图（类名/属性/方法），关系用实现/依赖/关联/组合/嵌套记法，节选节点以灰色省略行标注。
+- **签名核实（全部真实执行）**：临时提取器 `backend/.run/extract_class_signatures.mjs`（git 忽略区）批量提取类/字段/方法签名，再用 Select-String 逐一核对入图成员、私有签名、枚举值与跨行参数。**剔除匿名内部类噪声**：LlmService/AgentOrchestrator 提取结果中的 onDelta/onFinish/onError 与 EmbeddingService.removeEldestEntry 来自匿名内部类，不属于类本身成员，未入图。
+- **实现**：新增永久生成脚本 `scripts/generate_class_drawio.mjs`（约 330 行，节点数据=真实签名、布局坐标、边与走廊 waypoints 全部在脚本内，**脚本即数据源**，重跑无需重读源码）：labelW 按 ASCII 6.6/CJK 12 估宽、泛型深度感知折行（只在深度 0 逗号处断行）、`§` 前缀渲染 static 下划线、`…` 开头渲染灰色省略行、内置碰撞检测（最终零碰撞）。运行 `node scripts/generate_class_drawio.mjs` 生成 `docs/design/CLASS_DIAGRAM.drawio`（3 页，86,194B）。
+- **导出与目检**：draw.io CLI（`D:\draw`）`-x -f png -s 2 -p <1|2|3> --no-sandbox` 逐页导出 `CLASS_DIAGRAM_PAGE1_AGENT.png`（2,388,877B）/ `CLASS_DIAGRAM_PAGE2_RAG.png`（2,273,326B）/ `CLASS_DIAGRAM_PAGE3_LLM.png`（1,440,645B），三张逐一 view_image 目检**通过**：无框重叠、无穿框、标签无遮挡；页1 七工具实现边/草稿边/风险唯一权威边/右缘持久化边走线合理；页2 两处、页3 一处正常边-边交叉（扇入与走廊汇聚，属可接受交叉，不强求零交叉）。
+- **踩坑（真实发生）**：①三条导出命令连写在一次 exec 里曾**静默失败无产物**，单条执行正常——导出须逐条执行并确认产物存在；②`-p` 页码从 **1** 起（DEC-067 T7 同坑再次确认）；③GPUCache/拒绝访问报错为 draw.io CLI 无害噪声，以产物存在与目检为准。
+- **文件改动清单**：`scripts/` **新** generate_class_drawio.mjs；`docs/design/` **新** CLASS_DIAGRAM.drawio + 三张 PAGE PNG（早期阶段旧 `class-diagram.png/svg` 保留不删，命名区分）；`docs/project-management/` DEVELOPMENT_LOG（本条）/ CURRENT_CONTEXT（二十五更新）/ PROJECT_PROGRESS（头部+里程碑行）+ `docs/DOCUMENT_INDEX.md`（设计节+脚本行+纯文档决策行）同步。提取器留 `backend/.run/`（git 忽略，不入仓库）。
+- **验证方式与结果**：脚本可重跑再生 drawio；三张 PNG 目检通过；节点数经脚本实测 p1=20 / p2=23 / p3=15。**零业务代码改动**，无需回归测试（沿用 mvn 337 / vitest 82 / E2E 20 基线）。
+- **状态**：交付完成。**未提交未推送**（用户未要求，SKILL §〇.7）；生产=本地=**0.11.1** 不变；无新 BUG 编号。
+
+### DEC-074：登录认证链路单页标准 UML 类图（真实签名 + 关系语义标注，纯设计交付，无代码改动，2026-12-15）
+
+- **需求**：用户指示「需要的是 UML 类图，重新提供一张类图，要求和项目真实代码对应，不能虚构，标注出类之间的关系」。构思（§1b 已向用户说明）：单页聚焦**登录认证链路**，13 个真实类/接口/record（AuthController、AuthService、SysUserMapper、BaseMapper<T>、SysUser、JwtUtil、AuthUser、PasswordEncoder、ApiResponse<T>、RegisterRequest、LoginRequest、UserView、LoginResponse），15 条关系边按 UML 语义标注：实线开箭头=关联（构造注入/record 组件，多重性 1）、虚线开箭头=依赖（«use»/«create»/«bind»）、实线空心三角=泛化（接口继承）；灰底=外部框架类型（MyBatis-Plus / Spring Security）。
+- **签名核实（全部真实执行）**：逐一 Get-Content 核对 AuthController/AuthService/SysUser/JwtUtil/AuthUser/ApiResponse/SysUserMapper 与四个 DTO 源码；关系取证到构造器注入、`LoginResponse.of(String,long,SysUser)`、`UserView.from(SysUser)`、`JwtUtil.parse→AuthUser`、SecurityConfig `@Bean BCryptPasswordEncoder`。**纠正一处易虚构点**：SysUserMapper 源码无 @Mapper 注解（靠启动类 @MapperScan 扫描），构造型如实写「@MapperScan 扫描」；SFunction 参数为简化写法（完整类型 com.baomidou…SFunction<SysUser,?>）。
+- **实现**：新增永久生成脚本 `scripts/generate_uml_auth_class.mjs`（复用 DEC-073 渲染/折行/碰撞检测逻辑，新增 gen 泛化边型与节点灰底 fill），生成 `docs/design/UML_CLASS_AUTH.drawio`（单页，19,694B，零碰撞零缺节点）。
+- **导出与目检**：draw.io CLI `-x -f png -s 2 -p 1 --no-sandbox` 导出 `UML_CLASS_AUTH.png`（1,177,016B），view_image 目检**通过**：13 类框完整、15 条边走廊折线不穿框、标签无遮挡、泛化空心三角/依赖虚线/关联多重性记法正确。
+- **踩坑（真实发生）**：`-p 0` 导出 ExitCode=1 无产物——新版 draw.io 页码从 1 起（DEC-046/073 同坑第三次确认，已写入脚本注释）；GUI 程序直接 `&` 调用立即返回，须确认产物落盘。
+- **文件改动清单**：`scripts/` **新** generate_uml_auth_class.mjs；`docs/design/` **新** UML_CLASS_AUTH.drawio + UML_CLASS_AUTH.png；`docs/project-management/` DEVELOPMENT_LOG（本条）/ CURRENT_CONTEXT（二十六更新）/ PROJECT_PROGRESS（头部+里程碑行）+ `docs/DOCUMENT_INDEX.md`（头部+设计节+脚本行）同步。
+- **验证方式与结果**：脚本可重跑再生；PNG 目检通过。**零业务代码改动**，无需回归测试（沿用 mvn 337 / vitest 82 / E2E 20 基线）。与 DEC-073 三页 AI 子系统详图互补：本图覆盖 user/security/mapper/common 认证链路。
+- **状态**：交付完成。**未提交未推送**（用户未要求，SKILL §〇.7）；生产=本地=**0.11.1** 不变；无新 BUG 编号。
+
+### DEC-075：GitHub 公开仓整改清单全量执行（P0–P3 + 全面复查，文档为主 + 少量配置/脚本改动，2026-12-17）
+
+- **需求**：用户给出仓库整改清单（P0 README/启动命令/部署说明/阶段状态/功能架构；P1 管理文档同步/37→38 表/ER 补 V010/OPENAPI 范围/远程地址统一；P2 求职展示；P3 工程复核），要求修正后再全面复查其他不一致处。
+- **P0**：README 全面重写至 0.11.1（功能总览 10 视图+7 页面、AI 要点、架构图与 v3 截图引用、38 表初始化三步命令、`allergy-platform-0.11.1.jar` 启动、前端 npm run dev/5173 代理、生产部署链与质量证据表）；删除已不存在的根目录 png 引用与"阶段 4 完成后补充"占位。
+- **P1**：PROJECT_OVERVIEW 现状修订块刷新到 2026-12-17 并逐处勘误（快照标注/缺口已补齐/证据边界）；CURRENT_CONTEXT 结构化重组（头部现状提炼、32 条历史更新与 §A 编年移入新增 §M 归档原文保留、§I 改名历史验证归档、§D 补 /admin/conversations、§L 加勘误）；DEVELOPMENT_PLAN 阶段 0–8 已完成/9 部分完成 + 仓库地址改 GitHub（DEC-072）；LEARNING_GUIDE/DOCUMENT_INDEX/SRS/答辩 100 问/AI 面试篇 37→38 表、V009→V010、测试数字刷新到 337/82/20/150 金标/忠实度 36；ER 图生成脚本补 `ai_llm_usage`（无外键按独立实体，第 3/4/7 页）重生成 drawio 并 draw.io CLI 逐页导出目检（38 实体/393 属性）；OPENAPI.yaml 加范围声明（阶段 1 基线 20 路径，现行以运行时 SpringDoc 为准）；AI_CAPABILITY_ROADMAP/AI_ASSISTANT_HANDOVER/AI_RAG_OPTIMIZATION_PLAN 陈旧前提加勘误。
+- **P2（本地）**：README 引架构图与 4 张 v3 截图；新增 `docs/ai-assistant/rag-ablation-chart.svg`（150 金标三通道消融柱状图，Playwright+Chrome 截图目检、脚注裁切修复）；新增 `docs/career/TECHNICAL_CHALLENGES.md`（10 大难点+已知限制，全部对应 BUG/DEC/回归证据）。GitHub Description/Topics/Release 经用户确认后由 API 执行（见下）。演示视频仍缺（需真实录屏，不虚构）。
+- **P3**：全历史+工作区密钥模式扫描 0 命中（承 DEC-072）；compose MySQL internal/nginx 回环/prod springdoc 关闭复核通过；日志无敏感字段；**backup.sh 补 chmod 700 备份目录 + 600 备份文件（含 weekly）**；90 份 md 相对链接全检，修复 interface-design/README 4 条旧目录绝对链接；**新增 `.github/workflows/ci.yml`**（backend mvn test + frontend npm ci/test/build；单测 mock 隔离无需 DB；E2E 需隔离栈不进 CI）。
+- **配置/代码小改**：OpenApiConfig Swagger version 0.2.0→0.11.1；frontend package.json/lock 0.3.0→0.11.1 与后端统一；deploy/.env.example 与 compose APP_VERSION 默认 0.8.0→0.11.1（服务器 .env 覆盖不受影响）。
+- **回归（全部真实执行）**：mvn **337/337**（MVN_EXIT=0）、vitest **82/82**、`npm run build` 通过（32.16s）。零业务逻辑改动；生产=本地=0.11.1 不变（本轮未部署）。
+- **Git（用户明确授权）**：单提交涵盖 DEC-073/074 UML 成果落档 + 本轮整改（共享文档无法拆分），快进推送 origin/main；tag **v0.11.1** 并发布正式 Release；GitHub description/topics 经本机 git 凭证调 API 写入（凭证不回显不落盘）。
+- **状态**：整改完成；无新 BUG 编号；剩余人工项：课程报告/答辩 PPT/演示脚本（BUG-010）、忠实度 10 条抽检、演示视频录屏。

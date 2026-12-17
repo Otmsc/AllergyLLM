@@ -141,7 +141,7 @@ mapper/          全部 MyBatis-Plus Mapper（含 Ai*、Rag*）
 6. **测试（12 类）**：单工具、多工具顺序、多轮追问、参数错误、工具失败、无权限读档案、要求改他人档案、模型伪造工具返回、提示词注入、风险引擎与模型解释不一致（以引擎为准）、未确认就写记录（必须被拒绝）、紧急过敏场景。
 7. **交付**：`AI_AGENT_ARCHITECTURE.md`、`AI_AGENT_TOOLS.md`、`AI_AGENT_SECURITY.md`、Agent 调度、工具注册、7 个工具、权限校验、审计模块、测试报告；更新项目管理文档；**完成后停止等待人工验收**。
 
-> **实现状态（2026-12-03）**：以上要点已全部落地并验证——`mvn test` 173/173、`scripts/verify_agent.ps1` 48/48；接口 `/api/ai/agent/chat`、`/chat/stream`、`/tools`、`/audit`、`/api/admin/agent/audit`；后端 0.6.0；数据库 36 表。
+> **实现状态（2026-12-03）**：以上要点已全部落地并验证——`mvn test` 173/173、`scripts/verify_agent.ps1` 48/48；接口 `/api/ai/agent/chat`、`/chat/stream`、`/tools`、`/audit`、`/api/admin/agent/audit`；后端 0.6.0；数据库 36 表（**历史时点口径；现行 38 表、后端 0.11.1**）。
 
 ## 10. 环境与运行命令（本机）
 
@@ -209,7 +209,7 @@ npm run dev -- --host 127.0.0.1 --port 5173
 
 - [x] 阅读本文档 + `CURRENT_CONTEXT.md` + `AI_DEVELOPMENT_PLAN.md` 第 8 节（阶段六已完成）
 - [x] 确认后端 8080（0.7.0）/ 前端 5199 在线，`GET /api/ai/status` 返回 modelConfigured=true
-- [x] 确认 36 表 + `ai_conversation_message` 四类 JSON 快照列（risk_result/risk_details/evidence/tool_calls）
+- [x] 确认 36 表 + `ai_conversation_message` 四类 JSON 快照列（risk_result/risk_details/evidence/tool_calls）（**36 表为阶段六时点口径；现行 38 表**）
 - [x] `mvn -q test` 173/173、前端 `npx vitest run` 25/25 基线通过
 - [x] 阶段六范围完成：对话首页/流式/Markdown/复制/重新生成/停止/重试/历史切换/风险卡片/证据/确认写入
 - [x] 风险卡片与证据数据只来自后端结构化结果（riskDetails/evidence），前端不拼接规则结论

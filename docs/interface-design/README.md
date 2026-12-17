@@ -1,5 +1,7 @@
 # 界面设计阶段 · 交付说明
 
+> 快照说明：本文件为界面设计阶段交付说明（原型期口径，§四"规划"项后续均已实现）；项目现行状态以 `docs/project-management/CURRENT_CONTEXT.md` 为准。最新真实运行截图见 `screenshots/v3/`。
+
 本目录是“药物过敏风险智能筛查平台（药安）”界面设计阶段的完整交付物，对应任务要求：
 
 1. 管理系统的界面原型截图
@@ -8,10 +10,10 @@
 
 ## 一、先看什么
 
-- **提交主文件**：[界面设计与功能说明书.pdf](computer:///c:/Users/tom/Desktop/软件工程课程设计/docs/interface-design/界面设计与功能说明书.pdf)
-- **截图目录**：[screenshots](file:///c:/Users/tom/Desktop/软件工程课程设计/docs/interface-design/screenshots)
-- **管理端可交互原型**：[admin-prototype.html](file:///c:/Users/tom/Desktop/软件工程课程设计/docs/interface-design/admin-prototype.html)
-- **功能文档源文件（可编辑）**：[functional-document.html](file:///c:/Users/tom/Desktop/软件工程课程设计/docs/interface-design/functional-document.html)
+- **提交主文件**：[界面设计与功能说明书.pdf](界面设计与功能说明书.pdf)
+- **截图目录**：[screenshots](screenshots/)
+- **管理端可交互原型**：[admin-prototype.html](admin-prototype.html)
+- **功能文档源文件（可编辑）**：[functional-document.html](functional-document.html)
 
 PDF 共 40 页，包含文档信息、章节导航、三端功能详述、权限矩阵、状态机、数据表、接口清单、截图索引与验收清单。
 

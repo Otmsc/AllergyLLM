@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="446" viewBox="0 0 900 446" font-family="PingFang SC, Microsoft YaHei, sans-serif">
+  <rect width="900" height="446" fill="#F2EFE6"/>
+  <text x="450" y="26" text-anchor="middle" font-size="17" font-weight="bold" fill="#222">RAG 检索通道消融实验 · 金标通过率（Recall 命中）</text>
+  <!-- grid -->
+  <g stroke="#c9c4b4" stroke-width="1">
+    <line x1="70" y1="340" x2="860" y2="340"/>
+    <line x1="70" y1="265" x2="860" y2="265" stroke-dasharray="4 4"/>
+    <line x1="70" y1="190" x2="860" y2="190" stroke-dasharray="4 4"/>
+    <line x1="70" y1="115" x2="860" y2="115" stroke-dasharray="4 4"/>
+    <line x1="70" y1="40" x2="860" y2="40" stroke-dasharray="4 4"/>
+  </g>
+  <g font-size="11" fill="#666" text-anchor="end">
+    <text x="62" y="344">0%</text>
+    <text x="62" y="269">25%</text>
+    <text x="62" y="194">50%</text>
+    <text x="62" y="119">75%</text>
+    <text x="62" y="44">100%</text>
+  </g>
+  <!-- v1 -->
+  <g>
+    <rect x="102" y="55" width="56" height="285" fill="#8a8a8a"/>
+    <rect x="172" y="40" width="56" height="300" fill="#4a7ebb"/>
+    <rect x="242" y="40" width="56" height="300" fill="#B32E24"/>
+    <g font-size="11" fill="#333" text-anchor="middle">
+      <text x="130" y="49">19/20</text>
+      <text x="200" y="34">20/20</text>
+      <text x="270" y="34">20/20</text>
+    </g>
+    <text x="200" y="358" text-anchor="middle" font-size="12" fill="#333">v1 · 20 条种子回归集</text>
+  </g>
+  <!-- v2 -->
+  <g>
+    <rect x="367" y="50" width="56" height="290" fill="#8a8a8a"/>
+    <rect x="437" y="65" width="56" height="275" fill="#4a7ebb"/>
+    <rect x="507" y="45" width="56" height="295" fill="#B32E24"/>
+    <g font-size="11" fill="#333" text-anchor="middle">
+      <text x="395" y="44">58/60</text>
+      <text x="465" y="59">55/60</text>
+      <text x="535" y="39">59/60</text>
+    </g>
+    <text x="465" y="358" text-anchor="middle" font-size="12" fill="#333">v2 · 60 条独立金标（9 类别）</text>
+  </g>
+  <!-- v3 -->
+  <g>
+    <rect x="632" y="82.9" width="56" height="257.1" fill="#8a8a8a"/>
+    <rect x="702" y="87.1" width="56" height="252.9" fill="#4a7ebb"/>
+    <rect x="772" y="78.6" width="56" height="261.4" fill="#B32E24"/>
+    <g font-size="11" fill="#333" text-anchor="middle">
+      <text x="660" y="77">60/70</text>
+      <text x="730" y="81">59/70</text>
+      <text x="800" y="72">61/70</text>
+    </g>
+    <text x="730" y="358" text-anchor="middle" font-size="12" fill="#333">v3 · 70 条含 30 对抗</text>
+  </g>
+  <!-- legend -->
+  <g font-size="12" fill="#333">
+    <rect x="250" y="376" width="14" height="14" fill="#8a8a8a"/>
+    <text x="270" y="388">BM25 单通道</text>
+    <rect x="380" y="376" width="14" height="14" fill="#4a7ebb"/>
+    <text x="400" y="388">向量单通道（bge-m3）</text>
+    <rect x="560" y="376" width="14" height="14" fill="#B32E24"/>
+    <text x="580" y="388">混合 RRF 融合</text>
+  </g>
+  <text x="450" y="412" text-anchor="middle" font-size="11" fill="#666">数据：docs/ai-assistant/AI_RAG_EVALUATION_V3.md §5（DEC-069，2026-12-10）；v3 混合 MRR 0.9328 / NDCG@5 0.9392，三通道最优</text>
+  <text x="450" y="430" text-anchor="middle" font-size="11" fill="#666">注：库外拒答/子串陷阱类 BM25 单通道反而更强（报告 §6）；失败项冻结登记 BUG-045/046/061，不改金标</text>
+</svg>

@@ -53,7 +53,7 @@
 
 ### 2.2 产品视角
 
-前后端分离单页应用：Vue 3.5 + Vite 5.4 + Element Plus 2.8 + ECharts 6 前端（10 用户视图 + 7 管理页面）；Spring Boot 3.2.5 / Java 17 / MyBatis-Plus 3.5.7 后端（27 Controller / 32 Service / 20 包）；MySQL 8.0（37 表）；外部依赖 DeepSeek（deepseek-chat）、SiliconFlow（BAAI/bge-m3，1024 维）、Bing 网页抓取、博查搜索 API。系统级架构见 `docs/design/ARCHITECTURE.drawio`。
+前后端分离单页应用：Vue 3.5 + Vite 5.4 + Element Plus 2.8 + ECharts 6 前端（10 用户视图 + 7 管理页面）；Spring Boot 3.2.5 / Java 17 / MyBatis-Plus 3.5.7 后端（27 Controller / 32 Service / 20 包）；MySQL 8.0（38 表）；外部依赖 DeepSeek（deepseek-chat）、SiliconFlow（BAAI/bge-m3，1024 维）、Bing 网页抓取、博查搜索 API。系统级架构见 `docs/design/ARCHITECTURE.drawio`。
 
 ### 2.3 运行环境
 
@@ -231,7 +231,7 @@ DeepSeek / SiliconFlow / Bing / 博查为外部服务，可用性不受本系统
 
 ## 6. 数据需求
 
-- MySQL 8.0，37 表，7 页 ER 图（`docs/design/ER_DIAGRAM.drawio`：核心业务 / 知识图谱 / AI 助手与 RAG / 全库总览 / 三页实体-属性）。
+- MySQL 8.0，38 表，7 页 ER 图（`docs/design/ER_DIAGRAM.drawio`：核心业务 / 知识图谱 / AI 助手与 RAG / 全库总览 / 三页实体-属性；38 实体/393 属性）。
 - 知识规模（隔离栈与生产同基线）：139 药品、290 成分、220 成分-过敏原关联、APPROVED 规则 78 + PENDING 10；RAG 120 文档 / 1245 分段 / 160 来源。
 - 审计数据（会话/消息/工具日志）保留 90 天，每日自动清理（FR-KG-04）。
 - 迁移脚本：`deploy/init/01-schema.sql` + `deploy/migrations/V002–V009`；种子 `deploy/seed/knowledge_data.sql.gz`。

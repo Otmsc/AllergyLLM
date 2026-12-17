@@ -67,7 +67,7 @@
 
 - **D6 后端覆盖缺口（BUG-021）**：本机 Docker 起独立 MySQL 做 E03 断连注入（docker stop/toxiproxy，不碰共享开发库与生产）；actuator 已引入，补 Hikari 指标采集脚本；k6 浸泡 30–60 分钟低并发（复用 `scripts/loadtest/`）+ 并发梯度 10→50 VU 找 p95 拐点；全部开发机口径如实标注，不对生产做破坏性压测。
 - **A3 金标扩充**：v2 60 条保持冻结；新增 `docs/ai-assistant/test-data/rag_testset_v3.json`（40 常规 + 30 对抗：品牌名子串陷阱、多药联合、剂量单位混淆、跨语言别名、提示词注入式提问）。`evaluate_rag.ps1` 已有 `-TestSet` 参数，只需补多集合并报表脚本。
-- **E2 前端自动化 E2E（新增）**：现状 vitest 72/72 只覆盖组件/逻辑，页面链路靠人工与临时脚本（`verify_prod_0105.mjs` 等）。方案：frontend 加 `@playwright/test` devDependency + `frontend/e2e/` 8–12 条 spec（登录错密码提示、档案 CRUD+邀请+备注、筛查 HIGH 全链路、助手 SSE 回答+证据、记录筛选、管理端规则审核+对话审计），`playwright.config.js` 本地起 vite preview + 后端 jar；失败留 trace/截图；`npm run test:e2e` 一键。**仓库为自建 Git（106.53.194.250:90），不假设 GitHub Actions**；CI 形态为本地一键 + 可选服务器 cron 只读 smoke（测试账号+用后清理）。
+- **E2 前端自动化 E2E（新增）**：现状 vitest 72/72 只覆盖组件/逻辑，页面链路靠人工与临时脚本（`verify_prod_0105.mjs` 等）。方案：frontend 加 `@playwright/test` devDependency + `frontend/e2e/` 8–12 条 spec（登录错密码提示、档案 CRUD+邀请+备注、筛查 HIGH 全链路、助手 SSE 回答+证据、记录筛选、管理端规则审核+对话审计），`playwright.config.js` 本地起 vite preview + 后端 jar；失败留 trace/截图；`npm run test:e2e` 一键。**仓库已于 2026-12-14 切换为 GitHub 公开仓（`https://github.com/Otmsc/AllergyLLM.git`，DEC-072；原自建 Git 106.53.194.250:90 已弃用），GitHub Actions 可用但本项目尚未配置 CI**；CI 形态为本地一键 + 可选服务器 cron 只读 smoke（测试账号+用后清理）。
 - **用户提供**：无必需；生产 smoke 沿用 demo 测试账号。工时 D6 1 天 + E2 2 天 + A3 1–2 天。
 
 ## 五、方向 5：论文与学术性（A4 + E3）

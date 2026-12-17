@@ -1,6 +1,6 @@
 # 项目学习指南（LEARNING_GUIDE）
 
-> 更新时间：2026-12-10（DEC-070）
+> 更新时间：2026-12-17（DEC-075 仓库整改：38 表口径与 ER 图 V010 同步）
 > 事实口径：后端 **0.11.1**，生产=本地；文中全部路径、配置与数字均来自仓库真实文件与实测记录（出处见各节「相关记录」）。
 > 适用对象：课程组成员、新接手的 Agent、想以本项目为样本学习「全栈 + AI 应用开发」的读者。
 > 配套文档：`docs/DOCUMENT_INDEX.md`（全仓库文档地图）。文档与代码冲突时，以代码为准。
@@ -10,7 +10,7 @@
 - **定位**：药安鉴——药物过敏智能筛查平台。从课程设计做到真实云服务器部署的 Vue 3 + Spring Boot 全栈项目，叠加完整 AI 助手链路（知识图谱 → 混合 RAG → LLM → 单 Agent）。
 - **核心闭环**：用户过敏档案 × 药品成分图谱 → **确定性规则引擎筛查（风险唯一权威）** → LLM 只负责解释与整理，不做风险判定。
 - **技术栈**：Vue 3.5 + Vite 5.4 + Element Plus 2.8 / Java 17 + Spring Boot 3.2.5 + MyBatis-Plus 3.5.7 / MySQL 8.0.34 / DeepSeek（对话）+ SiliconFlow BAAI/bge-m3（语义向量）/ Docker Compose + Nginx。
-- **规模**：37 张表、27 Controller / 32 Service（DEC-065 rg 实数更正）；139 药品、290 成分、220 药-成分关联、78 条 APPROVED 规则（另 10 条 PENDING）；RAG 120 文档 / 1245 分段 / 160 来源。
+- **规模**：38 张表（V010 `ai_llm_usage` 后，DEC-069/070）、27 Controller / 32 Service（DEC-065 rg 实数更正）；139 药品、290 成分、220 药-成分关联、78 条 APPROVED 规则（另 10 条 PENDING）；RAG 120 文档 / 1245 分段 / 160 来源。
 - **生产形态**：阿里云 ECS（2 vCPU / 1.8GB + 2GB swap），`/opt/yaoanjian` 三容器，经宿主 nginx 接入 `http(s)://101.37.241.65/yaoanjian/`（HTTPS 为自签名 IP 证书，无域名）。
 - **五条铁律**（先背下来再读代码）：
   1. 规则引擎输出是风险结果的唯一权威，AI 文本必须与之一致。
@@ -64,9 +64,9 @@
 
 ## 3. 阶段 1：数据库与知识建模
 
-**目标**：看懂 37 张表为什么这样拆，理解「别名召回、来源溯源、审核状态机、幂等迁移」四个模式。
+**目标**：看懂 38 张表为什么这样拆，理解「别名召回、来源溯源、审核状态机、幂等迁移」四个模式。
 
-37 表 = 基线 20（`docs/design/schema.sql`）+ 迁移新增 17（V002 9 张、V003 3 张、V004 2 张、V005 2 张、V008 1 张；V006/007/009 仅加列）。按域分组：
+38 表 = 基线 20（`docs/design/schema.sql`）+ 迁移新增 18（V002 9 张、V003 3 张、V004 2 张、V005 2 张、V008 1 张、V010 1 张；V006/007/009 仅加列）。按域分组：
 
 | 域 | 表 |
 | --- | --- |
@@ -76,16 +76,16 @@
 | 筛查与建议 | screening_record、screening_detail、ai_advice_record |
 | 用药与反应 | medication_record、adverse_reaction |
 | 知识治理 | knowledge_audit_log、knowledge_import_batch、knowledge_import_error、knowledge_schema_version |
-| AI 会话与 RAG | ai_rag_document、ai_rag_chunk、rag_schema_version、ai_conversation、ai_conversation_message、ai_tool_call_log、agent_pending_write、ai_web_search_usage |
+| AI 会话与 RAG | ai_rag_document、ai_rag_chunk、rag_schema_version、ai_conversation、ai_conversation_message、ai_tool_call_log、agent_pending_write、ai_web_search_usage、ai_llm_usage（V010，token/延迟/成本用量，不记录正文） |
 
 **学习要点**：
 1. **别名表**（drug_alias/ingredient_alias/allergen_alias）：商品名/通用名/英文名多路召回，是检索准确率的地基。
 2. **来源表**（drug_source/ingredient_source/knowledge_source）：字段级溯源，每个事实能回答「从哪来」（DEC-009/044/045）。
 3. **审核状态机**：规则 APPROVED/PENDING，只有 APPROVED 参与正式筛查与正式证据（DEC-044 批量审核留痕）。
-4. **幂等迁移**：`deploy/migrations/V002~V009` 每个都可重复执行；加列用存在性检查 + 版本表登记（V009 是范本，DEC-058）。
+4. **幂等迁移**：`deploy/migrations/V002~V010` 每个都可重复执行；加列用存在性检查 + 版本表登记（V009 是范本，DEC-058）。
 5. **快照同步**：开发库 → 生产库用 18 张知识表快照导入，用户表不动（DEC-052）。
 
-核心文件：`docs/design/schema.sql`、`deploy/init/01-schema.sql`、`deploy/migrations/`、`docs/design/ER_DIAGRAM.drawio`（7 页：3 模块联系图 + 总览 + 3 属性页，37 实体/381 属性）。
+核心文件：`docs/design/schema.sql`、`deploy/init/01-schema.sql`、`deploy/migrations/`、`docs/design/ER_DIAGRAM.drawio`（7 页：3 模块联系图 + 总览 + 3 属性页，38 实体/393 属性；2026-12-17 补 V010 `ai_llm_usage`，无外键按独立实体绘制）。
 
 相关记录：DEC-004（DDL 用隔离临时 MySQL 验证）、DEC-027（V002 知识图谱）、DEC-051（ER 重绘）、DEC-058（V009）。
 
@@ -235,7 +235,7 @@
 - `AI_GAP_CLOSURE_PLAN.md`（DEC-059）：15 项短板四组 A/B/C/D；**A1 生产升级、A2 向量快照、B1 语义 Embedding、B2 实体守卫、C3 独立生产 Key 已实施**（DEC-061）；A3 金标 v3 已实施（DEC-069）；生产版本漂移已由 DEC-070 消除（生产=本地 0.11.1）。
 - `AI_CAPABILITY_ROADMAP.md`（DEC-060）：**E2 Playwright 自动化 E2E 已实施（DEC-067，20/20）、E7 生成忠实度评测已实施（DEC-069，双轨 36 条）**；E1 知识扩充与数据溯源（NMPA 定向采集）/ E3 学术实验矩阵（检索消融部分已由 DEC-069 覆盖）/ E4 药物相互作用检查 / E5 多 Agent 对比 / E6 长辈模式+语音仍未实施，启动前按 SKILL §1b 确认。
 - `AI_FOUR_STAGE_OPTIMIZATION_PLAN.md`（DEC-068）：阶段一/二/四统计已实施（DEC-069）、阶段四部署收口已完成（DEC-070）；阶段三 Python sidecar 可选未实施。
-- 当前已知限制（诚实清单）：V2-23 桃子专题缺失、口语变体排序不稳、BUG-061 剂型/盐型子串陷阱（v3 九条失败冻结）、自签名 IP 证书无域名、备份同盘无异地、10 条 PENDING 规则待审核、远程嵌入 P95 高于哈希、ER 图 37 实体未含 V010 新表、忠实度 10 条人工抽检待执行。
+- 当前已知限制（诚实清单）：V2-23 桃子专题缺失、口语变体排序不稳、BUG-061 剂型/盐型子串陷阱（v3 九条失败冻结）、自签名 IP 证书无域名、备份同盘无异地、10 条 PENDING 规则待审核、远程嵌入 P95 高于哈希、忠实度 10 条人工抽检待执行。
 
 ## 11. 值得学习的十大设计决策
 

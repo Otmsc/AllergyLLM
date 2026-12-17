@@ -1,6 +1,6 @@
 // 生成手绘风格 Chen 记法 ER 图（docs/design/ER_DIAGRAM.drawio，7 页）。
 // 输入：backend/.run/er-old-pages.json（DEC-046 旧图几何）、backend/.run/er-columns.txt（information_schema 字段导出）。
-// 页面：1-3 模块联系图（去标题/图例/注释）；4 全库总览（37 实体合并去重）；5-7 实体-属性图（381 字段椭圆，主键下划线）。
+// 页面：1-3 模块联系图（去标题/图例/注释）；4 全库总览（38 实体合并去重）；5-7 实体-属性图（393 字段椭圆，主键下划线）。
 // 用法：node scripts/generate_er_drawio.mjs
 import fs from 'node:fs';
 import path from 'node:path';
@@ -10,11 +10,16 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const readText = (p) => fs.readFileSync(path.join(root, p), 'utf8').replace(/^\uFEFF/, '');
 const oldPages = JSON.parse(readText('backend/.run/er-old-pages.json'));
 
+// V010 ai_llm_usage（DEC-069）：无外键约束（conversation_id/user_id 为逻辑关联），按无外键实体独立绘制
+if (!oldPages[2].cells.some((c) => c.id === 'n65')) {
+  oldPages[2].cells.push({ id: 'n65', value: 'LLM用量表', style: 'rounded=0;whiteSpace=wrap;html=1;', vertex: '1', edge: null, source: null, target: null, parent: '1', gx: '1180', gy: '100', gw: '120', gh: '60', grel: null });
+}
+
 // ---------- 表 <-> 旧图节点映射（与 DEC-046 表名对照一致） ----------
 const pageTables = [
   { n2: 'sys_user', n3: 'user_profile', n4: 'profile_allergy', n5: 'allergen', n6: 'profile_access', n7: 'screening_record', n8: 'adverse_reaction', n9: 'medication_record', n10: 'ai_advice_record', n11: 'screening_detail', n12: 'drug', n13: 'drug_ingredient' },
   { n2: 'drug_alias', n3: 'ingredient_alias', n4: 'allergen_alias', n5: 'drug', n6: 'drug_ingredient', n7: 'ingredient', n8: 'ingredient_allergen', n9: 'allergen', n10: 'drug_instruction', n11: 'ingredient_source', n12: 'ingredient_category', n13: 'drug_category', n14: 'allergen_reaction', n15: 'drug_source', n16: 'knowledge_source', n17: 'knowledge_reaction' },
-  { n2: 'sys_user', n3: 'ai_conversation', n4: 'ai_conversation_message', n5: 'agent_pending_write', n6: 'ai_web_search_usage', n7: 'ai_tool_call_log', n8: 'drug', n9: 'ai_rag_document', n10: 'ai_rag_chunk', n11: 'knowledge_import_batch', n12: 'knowledge_import_error', n13: 'knowledge_schema_version', n14: 'knowledge_source', n15: 'rag_schema_version', n16: 'knowledge_audit_log' },
+  { n2: 'sys_user', n3: 'ai_conversation', n4: 'ai_conversation_message', n5: 'agent_pending_write', n6: 'ai_web_search_usage', n7: 'ai_tool_call_log', n8: 'drug', n9: 'ai_rag_document', n10: 'ai_rag_chunk', n11: 'knowledge_import_batch', n12: 'knowledge_import_error', n13: 'knowledge_schema_version', n14: 'knowledge_source', n15: 'rag_schema_version', n16: 'knowledge_audit_log', n65: 'ai_llm_usage' },
 ];
 const dropCells = [
   new Set(['n1', 'n84', 'n85', 'n86']),
@@ -79,6 +84,23 @@ for (const line of readText('backend/.run/er-columns.txt').split(/\r?\n/)) {
   if (!line.trim()) continue;
   const [t, c, cm, k] = line.split('\t');
   (columns[t] ||= []).push({ name: c, label: shortLabel(t, c, cm), pk: k === 'PRI' });
+}
+// V010 字段导出缺失时按 DDL 兜底（deploy/migrations/V010__ai_llm_usage.sql）
+if (!columns['ai_llm_usage']) {
+  columns['ai_llm_usage'] = [
+    { name: 'usage_id', label: '用量主键', pk: true },
+    { name: 'conversation_id', label: '关联会话', pk: false },
+    { name: 'user_id', label: '调用用户', pk: false },
+    { name: 'purpose', label: '调用用途', pk: false },
+    { name: 'provider', label: '提供方', pk: false },
+    { name: 'model', label: '模型名称', pk: false },
+    { name: 'prompt_tokens', label: '输入token数', pk: false },
+    { name: 'completion_tokens', label: '输出token数', pk: false },
+    { name: 'total_tokens', label: '总token数', pk: false },
+    { name: 'first_token_ms', label: '首字延迟', pk: false },
+    { name: 'elapsed_ms', label: '调用耗时', pk: false },
+    { name: 'created_at', label: '记录时间', pk: false },
+  ];
 }
 const bad = [];
 for (const [t, cols] of Object.entries(columns)) {
@@ -280,7 +302,7 @@ const overviewPage = diagramXml('第4页-全库总览', overviewCells);
 const attrGroups = [
   ['第5页-核心业务属性', ['sys_user', 'user_profile', 'profile_allergy', 'allergen', 'profile_access', 'screening_record', 'adverse_reaction', 'medication_record', 'ai_advice_record', 'screening_detail', 'drug', 'drug_ingredient']],
   ['第6页-知识图谱属性', ['drug_alias', 'ingredient_alias', 'allergen_alias', 'ingredient', 'ingredient_allergen', 'drug_instruction', 'ingredient_source', 'ingredient_category', 'drug_category', 'allergen_reaction', 'drug_source', 'knowledge_source', 'knowledge_reaction']],
-  ['第7页-AI助手与RAG属性', ['ai_conversation', 'ai_conversation_message', 'agent_pending_write', 'ai_web_search_usage', 'ai_tool_call_log', 'ai_rag_document', 'ai_rag_chunk', 'knowledge_import_batch', 'knowledge_import_error', 'knowledge_schema_version', 'rag_schema_version', 'knowledge_audit_log']],
+  ['第7页-AI助手与RAG属性', ['ai_conversation', 'ai_conversation_message', 'agent_pending_write', 'ai_web_search_usage', 'ai_tool_call_log', 'ai_llm_usage', 'ai_rag_document', 'ai_rag_chunk', 'knowledge_import_batch', 'knowledge_import_error', 'knowledge_schema_version', 'rag_schema_version', 'knowledge_audit_log']],
 ];
 let seed = 20261207;
 const jitter = (n) => { seed = (seed * 1103515245 + 12345) % 2147483648; return ((seed / 2147483648) - 0.5) * 2 * n; };

@@ -16,8 +16,8 @@ public class OpenApiConfig {
         String scheme = "bearerAuth";
         return new OpenAPI()
                 .info(new Info().title("药物过敏风险智能筛查与安全用药平台 API")
-                        .version("0.2.0")
-                        .description("阶段 2：认证与健康档案。风险判定由规则引擎完成，AI 仅辅助解释。"))
+                        .version("0.11.1")
+                        .description("风险判定由规则引擎完成，AI 仅辅助解释与信息整理。"))
                 .addSecurityItem(new SecurityRequirement().addList(scheme))
                 .components(new Components().addSecuritySchemes(scheme,
                         new SecurityScheme().type(SecurityScheme.Type.HTTP)

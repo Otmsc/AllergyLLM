@@ -66,3 +66,9 @@ schema+V002-V011+种子初始化 + 真实后端启动 + 账号种入 + Playwrigh
 - 验收：verify_prod_0105 **21/21**、verify_prod_0111 **12/12**；http 301、四安全头、无 HSTS、/legal 200、旧 assistant 认证 404（DEC-078 修复后）、MiShop/TCM 共存 200；加密备份恢复演练 PASSED（40 表）。
 - 后端单测最终 **356/356**（含 NoResourceFoundException→404 单测）；过程四缺陷取证与修复见 ACCEPTANCE §13.4。
 - 重部署窗口约 40s 公网 502（容器重建），healthy 后恢复；用户反馈已闭环。
+
+## 9. 白屏根因修复复验（DEC-079，2026-12-18）
+
+- 根因：MSYS 改写 VITE_BASE 环境变量 → 部署 index base 污染 → assets 404 白屏（BUG-073）。
+- 修复：MSYS_NO_PATHCONV=1 重建 + upload/verify 断言引号锚定升级 + 重部署。
+- 复验：无头浏览器 /profile 正常渲染 0 错误；verify_prod_0105 **22/22**、verify_prod_0111 **12/12**（新增 base 锚定与污染检查 2 断言）。

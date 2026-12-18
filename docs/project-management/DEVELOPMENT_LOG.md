@@ -1301,3 +1301,11 @@
 - **定位包装（DEC-077，所有者指示）**：28 份文档去课程化→个人独立开发项目叙事；历史条目原文保留；诚实披露（AI 辅助/演示环境仅测试数据/自签名/已知限制/真实数字）全部保留；修改要点清单见 DEC-077 条目。
 - **Git**：本地提交 b9bfeac/aab85c8 + 本轮提交后**推送 origin/main（用户授权）**。
 - **状态**：生产 = 本地 = 0.11.1（DEC-076+DEC-078）；BUG 总数 66、未关闭 7 项；剩余：演示视频与项目介绍材料（BUG-010 重述）、HSTS/异地备份/多实例限流待条件具备。
+
+### DEC-079：生产白屏根因修复（MSYS 环境变量改写，2026-12-18）
+
+- **现象**：DEC-078 重部署后用户反馈"无 502 但页面空白"。取证：无头浏览器请求 `https://101.37.241.65/Android/1/Git/yaoanjian/assets/index-*.js` 404；部署 index.html 的 base 被污染。
+- **根因**：Git Bash(MSYS2) 对形如 POSIX 路径的**环境变量赋值**做路径转换，`VITE_BASE=/yaoanjian/` 被改写为 Git 安装目录前缀；vite base 随之污染。upload.ps1 与 verify_prod_0105 用子串匹配（includes/无锚定正则）未能发现（BUG-049 同类验证盲区）。
+- **修复**：`MSYS_NO_PATHCONV=1 MSYS2_ARG_CONV_EXCL='*' VITE_BASE=/yaoanjian/ VITE_API_BASE=/yaoanjian/api npm run build` 重建；upload.ps1 守卫改引号锚定 `src="/yaoanjian/assets/`；verify_prod_0105 增引号锚定 base 断言 + MSYS/盘符污染断言（首版盘符正则误报 favicon data-URI 的 http://，收窄为引号/等号/空白后盘符）；资源实拉改引号锚定解析。
+- **验证**：重部署后无头浏览器 /profile 正常（未登录跳 login?redirect=/profile，BODYLEN 2704，0 pageerror/0 reqfail）；verify_prod_0105 **22/22**、0111 **12/12**；BUG-073 登记已修复。
+- **教训落档**：Windows Git Bash 下向 Windows 程序传路径形环境变量必须加 MSYS_NO_PATHCONV=1；验收断言禁止无锚定子串匹配（写入 DEC-079 与回归报告）。

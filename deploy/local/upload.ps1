@@ -13,8 +13,8 @@ Set-Location $repo
 $jar = "backend/target/allergy-platform-$Version.jar"
 if (-not (Test-Path $jar)) { throw "missing $jar; run mvn package first" }
 if (-not (Test-Path "frontend/dist/index.html")) { throw "missing frontend/dist; run npm run build first" }
-if (-not (Select-String -Path "frontend/dist/index.html" -Pattern "/yaoanjian/assets/" -Quiet)) {
-    throw "dist was not built with VITE_BASE=/yaoanjian/"
+if (-not (Select-String -Path "frontend/dist/index.html" -Pattern 'src="/yaoanjian/assets/' -Quiet)) {
+    throw "dist was not built with VITE_BASE=/yaoanjian/ (quote-anchored check; DEC-079 MSYS env mangling guard)"
 }
 
 $remote = "${Server}:/opt/yaoanjian"

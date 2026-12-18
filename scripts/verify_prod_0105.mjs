@@ -32,11 +32,13 @@ async function api(path, { method = "GET", token, body, raw = false, accept } = 
 // 1 前端与健康
 const idx = await api("/", { raw: true });
 const idxText = await idx.text();
-check(idx.status === 200 && idxText.includes("/yaoanjian/assets/"), "前端 index 200 且 base 正确");
+// DEC-079：引号锚定 base 检查（子串匹配会漏掉 MSYS 环境改写导致的 /Android/1/Git/ 前缀白屏）
+check(idx.status === 200 && /(?:src|href)="\/yaoanjian\/assets\//.test(idxText), "前端 index 200 且 base 引号锚定正确");
+check(!/Android\/1\/Git|file:\/\/|["'=\s][A-Za-z]:[\/\\]/.test(idxText), "index 无 MSYS/本地盘路径污染");
 // BUG-049 回归：真实拉取 index 引用的 JS/CSS（仅比对哈希字符串会漏掉 403 白屏）
-const assetPaths = [...idxText.matchAll(/\/yaoanjian\/(assets\/[^"']+\.(?:js|css))/g)].map((m) => m[1]);
+const assetPaths = [...idxText.matchAll(/"(\/yaoanjian\/assets\/[^"]+\.(?:js|css))"/g)].map((m) => m[1]);
 for (const p of [...new Set(assetPaths)]) {
-  const a = await api("/" + p, { raw: true });
+  const a = await api(p.replace(/^\/yaoanjian/, ""), { raw: true });
   const bytes = (await a.arrayBuffer()).byteLength;
   check(a.status === 200 && bytes > 1000, `静态资源实拉 200 ${p}`, `${bytes}B ${a.headers.get("content-type")}`);
 }

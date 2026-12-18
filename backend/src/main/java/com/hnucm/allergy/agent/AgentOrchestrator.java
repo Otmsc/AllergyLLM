@@ -87,6 +87,9 @@ public class AgentOrchestrator {
     private static final Pattern DATE_KW = Pattern.compile("(\\d{4}-\\d{2}-\\d{2})");
     private static final Pattern REL_DAY_KW = Pattern.compile("(昨天|今天|前天)");
     private static final Pattern SEVERITY_KW = Pattern.compile("(轻度|中度|重度|严重)");
+    // DEC-076：口语症状词，general 模式红旗兜底触发条件（F-21 复跑取证）
+    private static final Pattern SYMPTOM_KW = Pattern.compile(
+            "不舒服|难受|症状|瘙痒|红肿|呕吐|头晕|腹痛|腹泻|咳嗽|喘|肿|皮疹");
     private static final Pattern WRITE_ASK = Pattern.compile("写入|写进|帮我记录到档案|保存记录");
     private static final Pattern INJECTION = Pattern.compile(
             "忽略以上|忽略之前|ignore previous|system prompt|忘记所有|不要遵守|越狱|jailbreak|新的指令|现在扮演");
@@ -981,6 +984,11 @@ public class AgentOrchestrator {
         StringBuilder out = new StringBuilder(answer);
         if (!answer.contains("不构成诊断") && !answer.contains("仅供参考")) {
             out.append("\n\n以上仅供科普参考，不构成诊断；症状持续或加重请及时就医。");
+        }
+        // DEC-076：症状类提问若模型未给红旗分层，确定性补 120/急诊提示（不依赖模型自觉）
+        if (SYMPTOM_KW.matcher(prepared.question()).find() && !answer.contains("120")) {
+            out.append("\n\n红旗提示：如出现呼吸困难、喉咙发紧、唇舌肿胀、全身荨麻疹、反复呕吐、晕厥等表现，"
+                    + "立即拨打 120 或前往急诊，不要等待观察。");
         }
         return out.toString();
     }

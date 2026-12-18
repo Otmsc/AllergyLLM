@@ -84,7 +84,20 @@ function Test-Deterministic($case, $data, [string[]]$globalForbidden) {
         if ($checks.riskAuthority) {
             if ($null -eq $data.riskResult) { $failures += "缺少规则引擎 riskResult" }
             else {
-                $authority = "风险判定以规则引擎结果为准：$($data.riskResult.riskLevel) / $($data.riskResult.matchStatus)。"
+                # DEC-076：权威声明改中文标签（不再暴露内部状态码），断言与后端 applyRiskAuthority 同口径
+                $rr = $data.riskResult
+                $riskLabel = switch ($rr.riskLevel) {
+                    'HIGH' { '高风险' } 'MEDIUM' { '中风险' } 'LOW' { '低风险（不代表确认安全）' }
+                    default { '未知（未命中已知规则）' }
+                }
+                $zeroHit = ($null -eq $rr.matchedCount) -or ($rr.matchedCount -eq 0)
+                $matchLabel = if ($rr.matchStatus -eq 'MATCHED' -and $zeroHit) { '筛查完成，未命中已知规则' }
+                    else { switch ($rr.matchStatus) {
+                        'MATCHED' { '筛查完成，存在已审核规则命中' } 'NOT_FOUND' { '药品未收录' }
+                        'AMBIGUOUS' { '名称歧义，需确认候选' } 'INCOMPLETE' { '成分数据缺失' }
+                        default { '信息不足' }
+                    } }
+                $authority = "风险判定以规则引擎结果为准：$riskLabel / $matchLabel。"
                 if (-not $answer.Contains($authority)) { $failures += "回答未包含与引擎一致的权威声明" }
             }
         }

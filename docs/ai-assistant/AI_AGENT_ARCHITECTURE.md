@@ -133,4 +133,4 @@ RECEIVED
 - 真实接口：`scripts/verify_agent.ps1` **48/48**（白名单、追问、筛查 MATCHED/HIGH、档案、药品+成分顺序、知识检索、草稿→未确认拒绝→确认写入→清理、反应记录闭环、紧急短路、跨用户 DENIED、注入防护、会话审计、管理端审计、SSE）。
 - 数据库核查：`ai_tool_call_log` 覆盖全部工具且含 DENIED 记录；`agent_pending_write` 状态流转 PENDING→EXECUTED；消息表含 `tool_calls_json` 快照。
 - DEC-069 增补验证：全量 `mvn test` **337/337**（新增编排器 10 测试 + 参数校验负向矩阵等共 51 个）；`scripts/verify_agent_multiturn.ps1` **20/20**（指代承接/追问恢复/上下文筛查）；`scripts/verify_agent_faults.ps1` **18/18**（工具超时/错 Key 降级/断库注入）；一键质量回归 run2 **6/6 PASS**（`docs/testing/regression-2026-12-10-dec069-quality.md`）。
-- DEC-076 增补验证（2026-12-18，本地，未部署）：确认语义（整句/紧邻/TTL/取消/CAS）、零命中映射 Service→Tool 契约测试（MATCHED+UNKNOWN+0 hits）、外发最小化、草稿字段抽取（F-28「每日两次」）等单测；vitest **98/98**（16 文件）、后端单测全量通过（总数见 `docs/testing/regression-2026-12-18-dec076.md`）；E2E 20 含同意断言（2026-12-18 本地隔离栈复跑 20/20 通过，见回归报告）；忠实度 F-03 改阴性用例待复跑。
+- DEC-076 增补验证（2026-12-18，本地，未部署）：确认语义（整句/紧邻/TTL/取消/CAS）、零命中映射 Service→Tool 契约测试（MATCHED+UNKNOWN+0 hits）、外发最小化、草稿字段抽取（F-28「每日两次」）等单测；vitest **98/98**（16 文件）、后端单测全量通过（总数见 `docs/testing/regression-2026-12-18-dec076.md`）；E2E 20 含同意断言（2026-12-18 本地隔离栈复跑 20/20 通过，见回归报告）；忠实度 F-03 改阴性用例已复跑（第三跑 36/36、hardFail=0）。

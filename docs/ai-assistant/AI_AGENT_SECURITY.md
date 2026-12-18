@@ -88,4 +88,4 @@ Agent 可以调用平台已有业务服务，但必须满足：
 5. **同意与权限**：健康写操作强校验数据主体有效服务端同意（user_consent v2.0，40302，可撤回；删除不受限）；发起筛查要求 EDIT（VIEW 只读，BUG-071）。
 6. **限流**：AI 接口 60 次/分/IP + 100 次/日/用户 + 2000 次/日全局费用熔断（RateLimitFilter/RateLimitService，进程内单实例口径，42901）；登录/注册限流与失败锁定见 SRS NFR-SEC-07。
 7. **旧栈下线**：backend `assistant` 包（/api/assistant/status|chat）已删除，UI 统一 `/api/ai/*`，消除双栈维护面。
-8. **验证**：vitest 98/98（16 文件）、后端单测全量通过（总数见 `docs/testing/regression-2026-12-18-dec076.md`）；E2E 20 含同意断言（2026-12-18 本地隔离栈复跑 20/20 通过，见回归报告）；F-03 阴性用例待复跑。
+8. **验证**：vitest 98/98（16 文件）、后端单测全量通过（总数见 `docs/testing/regression-2026-12-18-dec076.md`）；E2E 20 含同意断言（2026-12-18 本地隔离栈复跑 20/20 通过，见回归报告）；F-03 阴性用例已复跑（第三跑 36/36、hardFail=0）。

@@ -154,7 +154,7 @@ cd frontend && npm run test:e2e  # Playwright E2E 20 个（含同意断言；202
 
 | 项目 | 结果 | 报告 |
 | --- | --- | --- |
-| 后端单测 | DEC-069 基线 337/337；DEC-076 **354/354** | [DEC-069 质量回归](docs/testing/regression-2026-12-10-dec069-quality.md)、[DEC-076 回归](docs/testing/regression-2026-12-18-dec076.md) |
+| 后端单测 | DEC-069 基线 337/337；DEC-076 **355/355** | [DEC-069 质量回归](docs/testing/regression-2026-12-10-dec069-quality.md)、[DEC-076 回归](docs/testing/regression-2026-12-18-dec076.md) |
 | 前端单测 / E2E | vitest 98/98（16 文件）；Playwright 20 个（含同意断言，2026-12-18 本地隔离栈复跑 20/20 通过，见回归报告） | [E2E 回归](docs/testing/E2E_REGRESSION_20261208.md) |
 | k6 高并发压测 | 100 VU 阶梯，23539 请求 0 失败，断言 100% | [压测报告](docs/testing/LOADTEST_STRESS_20261208.md) |
 | 60 分钟浸泡 | 1551 请求 0 失败，RSS 无泄漏趋势 | [浸泡报告](docs/testing/LOADTEST_SOAK_20261208.md) |

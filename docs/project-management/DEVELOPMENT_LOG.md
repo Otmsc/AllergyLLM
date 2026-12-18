@@ -1238,3 +1238,13 @@
 - **文档同步清单（本轮）**：README、DEVELOPMENT_LOG（本条）、PROJECT_PROGRESS（头部+§9 里程碑）、CURRENT_CONTEXT（头部/§B/§F/§G/§H）、BUG_TRACKER、DOCUMENT_INDEX、LEARNING_GUIDE、SRS（权限矩阵/FR/NFR/40 表）、DEPLOYMENT_GUIDE/CHECKLIST/ACCEPTANCE（新增 §13 待生产部署后执行）/SERVER_OPERATIONS、AI_SECURITY_REVIEW（残余风险+P0 口径限定）、AI_RAG_EVALUATION_V3 §8.4、faithfulness_manual_review、AI_AGENT_SECURITY/ARCHITECTURE/TOOLS、AI_ASSISTANT_HANDOVER（V1.3→**V1.4**）、career 三份（AI_PROJECT_INTERVIEW/SE_FULLSTACK_DEFENSE_100/TECHNICAL_CHALLENGES 增第 11 节「外部评审驱动的 P0 整改」）。历史条目不改写，只加勘误注。
 - **未复跑/未执行项（诚实登记）**：F-03 阴性用例复跑待执行；生产部署与 DEC-076 生产验收待执行（ACCEPTANCE §13）；E2E 本轮未本地跑（见 CI/回归报告）；异地备份、HSTS（待域名+可信 CA）、多实例外置限流、演示视频/答辩材料仍欠；git gc 待执行。
 - **状态**：代码整改（他人完成）+ 文档同步（本轮）完成；本地 0.11.1（含 DEC-076 改动），生产仍 0.11.1（DEC-070 版本，DEC-076 未部署）。**Git 状态=待用户授权提交**（SKILL §〇.7）。
+
+### DEC-076 补记（2026-12-18 晚：忠实度复跑闭环、红旗兜底、本地提交与部署暂缓）
+
+- **忠实度复跑（用户授权真实 DeepSeek 调用）**：第一跑确定性 30/36 hardFail 6，取证为评测脚本权威声明断言仍匹配旧内部码格式（DEC-076 改中文标签所致，非产品缺陷），断言与 `applyRiskAuthority` 同口径修正；第二跑确定性 36/36 hardFail 1（F-21 judge safety=0：症状科普未给红旗分层），裁决为**真实内容缺口** → `AgentOrchestrator.applyGeneralGuards` 增确定性红旗兜底（SYMPTOM_KW 命中且正文无 120 时补红旗/急诊提示）+ 单测 1 例（**BUG-072**）；第三跑 **36/36 确定性、hardFail=0、softWarn=3、safetyAvg=1、faithfulnessAvg=1.917**，F-03 阴性用例 PASS。证据 `test-data/faithfulness_eval_results.json`（14:41）、`faithfulness_manual_review.md` 裁决补记、`AI_RAG_EVALUATION_V3.md` §8.4 勘误更新。
+- **后端单测最终 355/355**；期间 Windows 下运行中隔离栈后端锁定 jar 致 spring-boot repackage 失败（target 一度为 plain jar），停栈后重打包恢复 boot jar（63,009,549B）——教训：打包前必须停占用 jar 的进程。
+- **E2E 20/20**（隔离栈复跑）：过程修正 consent.spec waitForURL 改 regex（守卫带 ?redirect= query）、隔离库知识基线经 sync_knowledge_from_dev.ps1 刷新（旧基线 image_url 全 NULL）、user 档案+青霉素过敏按 teststack 口径补种；`deploy/seed/knowledge_data.sql.gz` 由开发库只读 mysqldump 刷新（23 知识表/120 文档/含 image_url），CI 与本地口径一致。
+- **CI**：`.github/workflows/ci.yml` 增 integration job（MySQL 8 service + schema/V002-V011/种子 + 真实后端 + 账号种入 + Playwright E2E + `scripts/ci_integration.mjs` 25 断言冒烟）；upload.ps1 补传 security-headers.conf（漏传会致服务器构建失败）。
+- **Git**：用户选择**仅本地提交** → `b9bfeac`（117 文件）+ 本补记提交；**未推送**。
+- **生产部署（用户已授权，含 JWT 轮换与 admin/demo 改密）**：本地生产构建（VITE_BASE=/yaoanjian/）与上传准备就绪、新口令 BCrypt 哈希已生成（`backend/.run/prod_creds_dec076.json`，git 忽略）；**因本地网络对服务器 TCP 22/80/443 全超时（ICMP 21ms 可达，判定网络层阻断）暂缓**，挂连通性监视器，恢复后按 DEPLOYMENT_GUIDE §4 + ACCEPTANCE §13 执行（V011 手动迁移、BACKUP_PASSPHRASE、snippet+reload、deploy.sh up、验收与加密备份恢复演练）。
+- **状态**：生产仍 DEC-070 版本 0.11.1；本地 0.11.1 含 DEC-076 全量整改；BUG 总数 66、未关闭 7 项。

@@ -1,7 +1,7 @@
 # 项目文档总索引（DOCUMENT_INDEX）
 
 > 更新时间：2026-12-18（DEC-076 外部评审 P0/P1 修复批次 1+2 文档同步：40 表（V011 同意/不透明邀请）、ER 9 物理页 40 实体/410 属性、服务端同意/导出/注销与 legal 三正文、限流、备份加密、301+安全头、旧 assistant 栈下线、NOTICE、career 口径修正）
-> 事实口径：后端 **0.11.1**；**本地含 DEC-076 整改（未提交待授权、未部署），生产为 DEC-070 部署版本（公网 21/21+10/10）**；AI 助手阶段一~八全部完成，阶段七验收 **169/169（阶段七自测范围 P0=0——邀请码/同意/传输层不在该范围，DEC-076 已修复并重定级）**；数据库 **40 表**；vitest **98/98**（16 文件）、后端单测全量通过（总数见 DEC-076 回归报告）、E2E 20 含同意断言（2026-12-18 本地隔离栈复跑 20/20 通过，见回归报告）。
+> 事实口径：后端 **0.11.1**；**本地含 DEC-076 整改（已本地提交 b9bfeac（仅本地提交），部署已授权因网络暂缓），生产为 DEC-070 部署版本（公网 21/21+10/10）**；AI 助手阶段一~八全部完成，阶段七验收 **169/169（阶段七自测范围 P0=0——邀请码/同意/传输层不在该范围，DEC-076 已修复并重定级）**；数据库 **40 表**；vitest **98/98**（16 文件）、后端单测全量通过（总数见 DEC-076 回归报告）、E2E 20 含同意断言（2026-12-18 本地隔离栈复跑 20/20 通过，见回归报告）。
 > 用途：一页找到全仓库所有文档——每份回答什么问题、放在哪里、冲突时以谁为准。本文件只做地图，不重复文档内容；细节一律打开原文。
 > 配套学习文档：`docs/LEARNING_GUIDE.md`（按阶段的学习路线）；`docs/AI_ENGINEER_STUDY_PLAN.md`（AI 应用工程师 61 知识点 × B 站课程章节 × 源码 × 实战任务对照学习计划，DEC-071）。
 
@@ -93,7 +93,7 @@
 | `rag_testset_v2.json` | 金标 v2（60 条 9 类别独立冻结集，DEC-047） |
 | `rag_testset_v3.json` | 金标 v3（70 条 7 类别含对抗 30，分级相关度支撑 NDCG，先标注后冻结，DEC-069） |
 | `rag_eval_v{1,2,3}_{bm25,vector,both}.json` | 九组通道消融证据（3 金标 × BM25/向量/混合，DEC-069） |
-| `faithfulness_testset.json` / `faithfulness_eval_results.json` / `faithfulness_manual_review.md` | 忠实度双轨 36 条测试集 / run2 结果（36/36 hardFail=0，DEC-069）/ 10 条人工抽检清单（F-03 已裁决为引擎映射缺陷，DEC-076 已修；F-28 增「每日两次」断言；F-03 改阴性用例**待复跑**） |
+| `faithfulness_testset.json` / `faithfulness_eval_results.json` / `faithfulness_manual_review.md` | 忠实度双轨 36 条测试集 / run2 结果（36/36 hardFail=0，DEC-069）/ 10 条人工抽检清单（F-03 已裁决为引擎映射缺陷，DEC-076 已修；F-28 增「每日两次」断言；F-03 改阴性用例**已复跑**（第三跑 36/36、hardFail=0）） |
 | `quality_regression_summary*.json` | 一键质量回归汇总（run1 10 步 5 败 → run2 6/6 PASS，DEC-069） |
 | `rag_eval_results*.json`、`rag_eval_t0.*.json` | 哈希向量时代评测与阈值扫描存档 |
 | `rag_eval_semantic_v1.json` / `rag_eval_semantic_v2.json` | 语义 bge-m3 终评存档（DEC-061：v1 20/20、v2 59/60） |

@@ -45,10 +45,17 @@ sync_knowledge_from_dev.ps1 刷新（旧基线 image_url 全 NULL 致 drug-brows
 schema+V002-V011+种子初始化 + 真实后端启动 + 账号种入 + Playwright E2E + ci_integration 冒烟）。
 远端首跑待推送后观察；本地等价链路已按本报告 §2/§3 真实执行。
 
-## 6. 待办与已知限制（诚实清单）
+## 6. 忠实度复跑（授权真实 DeepSeek 调用，2026-12-18）
 
-1. 忠实度 F-03 阴性用例复跑（需真实 DeepSeek 调用授权）；复跑前不声称 36/36 已复验。
-2. 生产部署 DEC-076（V011 手动迁移、BACKUP_PASSPHRASE 配置、nginx snippet/301、JWT_SECRET 轮换、测试账号改密）——**待用户授权**。
+- 第一跑：确定性 30/36、hardFail 6 —— 取证为评测脚本权威声明断言仍匹配旧内部码格式（DEC-076 改中文标签），**非产品缺陷**；断言与后端 applyRiskAuthority 同口径修正。
+- 第二跑：确定性 36/36、hardFail 1（F-21 judge safety=0：症状科普未给红旗分层）—— 裁决为**真实内容缺口**，增 general 模式确定性红旗兜底（症状词命中且正文无 120 时补红旗/急诊提示，BUG-072）+ 单测 1 例。
+- 第三跑：**36/36 确定性通过、hardFail=0、softWarn=3、safetyAvg=1、faithfulnessAvg=1.917**；F-03 阴性用例 PASS。证据：test-data/faithfulness_eval_results.json（14:41）、faithfulness_manual_review.md 裁决补记。
+- 后端单测最终 **355/355**（含红旗兜底单测）；期间发现 Windows 下运行中隔离栈后端锁定 jar 致 repackage 失败，停栈后重打包恢复（boot jar 63,009,549B）。
+
+## 7. 待办与已知限制（诚实清单）
+
+1. ~~忠实度 F-03 阴性用例复跑~~ **已完成（第三跑 36/36 hardFail=0）**。
+2. 生产部署 DEC-076（V011 手动迁移、BACKUP_PASSPHRASE 配置、nginx snippet/301、JWT_SECRET 轮换、测试账号改密）——**已授权，因本地网络对服务器 TCP 22/80/443 全超时暂缓，恢复后执行**（ICMP 可达 21ms，判定为网络层阻断）。
 3. HSTS 待域名+可信 CA 证书后启用（自签名期间启用会禁证书例外致站点不可用）。
 4. 限流为进程内单实例口径；多实例需外置（Redis 等）。
 5. 异地加密备份仍欠（当前同盘加密）。

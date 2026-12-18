@@ -126,7 +126,7 @@ export function agentChatStream(payload, callbacks) {
         clearTimeout(timer)
         return
       }
-      fail('无法连接服务器：请确认后端服务已启动（http://127.0.0.1:8080）')
+      fail('无法连接服务器，请稍后重试')
     })
 
   return {

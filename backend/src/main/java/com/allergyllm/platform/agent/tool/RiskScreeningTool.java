@@ -81,7 +81,9 @@ public class RiskScreeningTool implements AgentTool {
 
         String state;
         String stateText;
-        if ("MATCHED".equals(result.matchStatus())) {
+        if ("MATCHED".equals(result.matchStatus()) && !hits.isEmpty()) {
+            // DEC-076：CONFIRMED_MATCH 必须有真实 HIT 明细；MATCHED+0 命中（无已审核规则）
+            // 不得输出「已发现明确匹配」（F-03 根因修复）
             if (allCrossReactivity) {
                 state = NEEDS_VERIFICATION;
                 stateText = "存在需要进一步核实的关联（交叉反应），建议咨询医生或药师确认";
@@ -89,7 +91,8 @@ public class RiskScreeningTool implements AgentTool {
                 state = CONFIRMED_MATCH;
                 stateText = "已发现明确匹配，存在过敏风险";
             }
-        } else if ("NOT_FOUND".equals(result.matchStatus())) {
+        } else if ("NOT_FOUND".equals(result.matchStatus())
+                || ("MATCHED".equals(result.matchStatus()) && hits.isEmpty())) {
             state = NO_KNOWN_MATCH;
             stateText = "当前资料未发现已知匹配（未命中不等于安全，不代表该药品绝对安全）";
         } else {
@@ -112,7 +115,9 @@ public class RiskScreeningTool implements AgentTool {
             Map<String, Object> item = new LinkedHashMap<>();
             item.put("ingredientName", detail.ingredientName());
             item.put("allergenName", detail.allergenName());
-            item.put("allergyRecord", detail.allergyRecord());
+            // DEC-076 LLM 外发最小化：不发送过敏反应描述/备注原文，仅结构化严重度与确认状态
+            item.put("allergySeverity", detail.severityCode());
+            item.put("allergyRecordStatus", detail.recordStatus());
             item.put("matchType", detail.matchType());
             item.put("matchBasis", detail.matchBasis());
             item.put("sourceTitle", detail.sourceTitle());

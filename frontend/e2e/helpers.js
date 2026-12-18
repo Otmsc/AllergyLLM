@@ -1,6 +1,6 @@
 import { expect } from '@playwright/test'
 
-export const API_BASE = 'http://127.0.0.1:8082/api'
+export const API_BASE = (process.env.E2E_API_TARGET || 'http://127.0.0.1:8082') + '/api'
 export const APP_ORIGIN = 'http://127.0.0.1:5174'
 
 // 隔离库测试账号（口径同仓库既有脚本，仅种入 3307 隔离库）
@@ -37,7 +37,14 @@ export async function apiData(request, method, path, opts = {}) {
 }
 
 // 直接注入登录态（localStorage 键与 stores/auth.js、stores/session.js 一致）
+// 评审 P0-4：同意以服务端为准，注入时同步服务端同意状态，避免镜像与服务端不一致。
 export async function injectAuth(page, session, { profileId, consent = true } = {}) {
+  const headers = { Authorization: `Bearer ${session.token}` }
+  if (consent) {
+    await page.request.post(`${API_BASE}/users/me/consent`, { headers, data: { version: 'v2.0' } })
+  } else {
+    await page.request.post(`${API_BASE}/users/me/consent/withdraw`, { headers })
+  }
   const payload = { token: session.token, user: session.user, profileId, consent }
   await page.addInitScript((p) => {
     localStorage.setItem('allergy_token', p.token)
@@ -49,6 +56,18 @@ export async function injectAuth(page, session, { profileId, consent = true } = 
 }
 
 export async function loginViaUi(page, role = 'user', { consent = true } = {}) {
+  // 先以 API 登录设置服务端同意状态，保证 UI 登录后跳转分流确定（P0-4）
+  const res = await page.request.post(`${API_BASE}/auth/login`, { data: ACCOUNTS[role] })
+  const body = await res.json()
+  const token = body?.data?.token
+  if (token) {
+    const headers = { Authorization: `Bearer ${token}` }
+    if (consent) {
+      await page.request.post(`${API_BASE}/users/me/consent`, { headers, data: { version: 'v2.0' } })
+    } else {
+      await page.request.post(`${API_BASE}/users/me/consent/withdraw`, { headers })
+    }
+  }
   if (consent) {
     await page.addInitScript(() => localStorage.setItem('allergy.consent.v1', '1'))
   }

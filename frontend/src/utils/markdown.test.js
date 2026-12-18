@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { renderMarkdown, splitParagraphs } from './markdown'
+import { renderMarkdown, renderLegalMarkdown, splitParagraphs } from './markdown'
 
 describe('markdown 渲染', () => {
   it('渲染加粗与列表', () => {
@@ -23,6 +23,23 @@ describe('markdown 渲染', () => {
   it('空输入返回空字符串', () => {
     expect(renderMarkdown(null)).toBe('')
     expect(renderMarkdown('')).toBe('')
+  })
+})
+
+describe('renderLegalMarkdown（法律文档）', () => {
+  it('放行标题与表格', () => {
+    const html = renderLegalMarkdown('# 标题\n\n## 小节\n\n| A | B |\n| --- | --- |\n| 1 | 2 |')
+    expect(html).toContain('<h1>标题</h1>')
+    expect(html).toContain('<h2>小节</h2>')
+    expect(html).toContain('<table>')
+    expect(html).toContain('<td>1</td>')
+  })
+
+  it('仍消毒脚本与事件属性', () => {
+    const html = renderLegalMarkdown('<script>alert(1)</script><img src=x onerror=alert(2)>正文')
+    expect(html).not.toContain('<script')
+    expect(html).not.toContain('onerror')
+    expect(html).toContain('正文')
   })
 })
 

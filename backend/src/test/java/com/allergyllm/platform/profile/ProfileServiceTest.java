@@ -39,6 +39,8 @@ class ProfileServiceTest {
     private AllergenMapper allergenMapper;
     @Mock
     private ScreeningDetailMapper screeningDetailMapper;
+    @Mock
+    private com.hnucm.allergy.consent.ConsentService consentService;
 
     private ProfileService profileService;
 
@@ -53,7 +55,7 @@ class ProfileServiceTest {
     @BeforeEach
     void setUp() {
         profileService = new ProfileService(profileMapper, accessMapper, allergyMapper, allergenMapper,
-                screeningDetailMapper);
+                screeningDetailMapper, consentService);
     }
 
     @Test

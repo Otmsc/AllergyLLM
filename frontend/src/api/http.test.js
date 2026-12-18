@@ -148,3 +148,51 @@ describe('401 分流：登录失败提示 vs 会话过期跳转（BUG-053）', (
     expect(navigation.redirect).not.toHaveBeenCalled()
   })
 })
+
+describe('40302 需先完成敏感个人信息同意分流（评审 P0-4）', () => {
+  it('业务接口 403 + code 40302：提示并跳转同意页，不清登录态', async () => {
+    http.defaults.adapter = (config) =>
+      Promise.reject(httpError(config, 403, { code: 40302, message: '需先完成敏感个人信息处理同意后方可记录健康数据' }))
+    navigation.pathname = vi.fn(() => '/yaoanjian/profile')
+    navigation.redirect = vi.fn()
+    await expect(http.post('/profiles/1/allergies', {})).rejects.toThrow()
+    expect(ElMessage.error).toHaveBeenCalledWith('需先完成敏感个人信息处理同意后方可记录健康数据')
+    expect(navigation.redirect).toHaveBeenCalledWith(`${import.meta.env.BASE_URL}consent`)
+    expect(clearAuth).not.toHaveBeenCalled()
+  })
+
+  it('已在同意页时 40302 不重复跳转', async () => {
+    http.defaults.adapter = (config) =>
+      Promise.reject(httpError(config, 403, { code: 40302, message: '需先完成同意' }))
+    navigation.pathname = vi.fn(() => `${import.meta.env.BASE_URL}consent`)
+    navigation.redirect = vi.fn()
+    await expect(http.post('/x', {})).rejects.toThrow()
+    expect(ElMessage.error).toHaveBeenCalledWith('需先完成同意')
+    expect(navigation.redirect).not.toHaveBeenCalled()
+  })
+
+  it('200 响应体内 code 40302 同样分流到同意页', async () => {
+    http.defaults.adapter = (config) =>
+      Promise.resolve(ok(config, { code: 40302, message: '需先完成同意' }))
+    navigation.pathname = vi.fn(() => '/yaoanjian/records')
+    navigation.redirect = vi.fn()
+    await expect(http.post('/x', {})).rejects.toThrow()
+    expect(navigation.redirect).toHaveBeenCalledWith(`${import.meta.env.BASE_URL}consent`)
+  })
+})
+
+describe('环境无关错误文案（评审 P0-4）', () => {
+  it('后端不可达：无法连接服务器，请稍后重试', async () => {
+    http.defaults.adapter = (config) => Promise.reject(networkError(config))
+    backendWait.probe = vi.fn(async () => false)
+    await expect(http.get('/x')).rejects.toThrow()
+    expect(ElMessage.error).toHaveBeenCalledWith('无法连接服务器，请稍后重试')
+  })
+
+  it('500 且无文案：服务器响应异常，请稍后重试', async () => {
+    http.defaults.adapter = (config) => Promise.reject(httpError(config, 500, null))
+    backendWait.probe = vi.fn(async () => true)
+    await expect(http.get('/x')).rejects.toThrow()
+    expect(ElMessage.error).toHaveBeenCalledWith('服务器响应异常，请稍后重试')
+  })
+})

@@ -14,6 +14,23 @@ export function renderMarkdown(text) {
   })
 }
 
+/**
+ * 法律文档 Markdown 渲染：在 AI 渲染基础上额外放行标题（h1/h2）、表格与分隔线，
+ * 仍经 DOMPurify 消毒。用于 LegalView 渲染 ?raw 导入的本地 md 正文。
+ */
+export function renderLegalMarkdown(text) {
+  const source = String(text || '')
+  const html = marked.parse(source, { async: false, breaks: false })
+  return DOMPurify.sanitize(html, {
+    ALLOWED_TAGS: [
+      'p', 'br', 'strong', 'em', 'b', 'i', 'ul', 'ol', 'li', 'code', 'pre',
+      'blockquote', 'h1', 'h2', 'h3', 'h4', 'a', 'span', 'hr',
+      'table', 'thead', 'tbody', 'tr', 'th', 'td'
+    ],
+    ALLOWED_ATTR: ['href', 'title']
+  })
+}
+
 /** 纯文本段落切分（用于未启用 Markdown 的场景，保留换行结构）。 */
 export function splitParagraphs(text) {
   return String(text || '')

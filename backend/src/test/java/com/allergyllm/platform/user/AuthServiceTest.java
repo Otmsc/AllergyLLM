@@ -32,7 +32,8 @@ class AuthServiceTest {
     @BeforeEach
     void setUp() {
         authService = new AuthService(userMapper, passwordEncoder,
-                new JwtUtil("0123456789abcdef0123456789abcdef", 2));
+                new JwtUtil("0123456789abcdef0123456789abcdef", 2),
+                new com.hnucm.allergy.security.RateLimitService());
     }
 
     @Test
@@ -74,5 +75,19 @@ class AuthServiceTest {
         var response = authService.login(new LoginRequest("bob", "correct-password"));
         assertThat(response.token()).isNotBlank();
         assertThat(response.user().userId()).isEqualTo(3L);
+    }
+
+    @Test
+    void fiveFailuresShouldLockLoginForWindow() {
+        // DEC-076 回归：15 分钟内失败 5 次后锁定（42901）
+        when(userMapper.selectOne(any())).thenReturn(null);
+        for (int i = 0; i < 5; i++) {
+            assertThatThrownBy(() -> authService.login(new LoginRequest("bob", "wrong")))
+                    .isInstanceOf(BizException.class);
+        }
+        assertThatThrownBy(() -> authService.login(new LoginRequest("bob", "wrong")))
+                .isInstanceOf(BizException.class)
+                .extracting(ex -> ((BizException) ex).getErrorCode())
+                .isEqualTo(ErrorCode.TOO_MANY_REQUESTS);
     }
 }

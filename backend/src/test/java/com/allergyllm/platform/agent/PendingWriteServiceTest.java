@@ -45,11 +45,22 @@ class PendingWriteServiceTest {
 
     private PendingWriteService service;
 
+    @org.junit.jupiter.api.BeforeAll
+    static void initTableInfo() {
+        com.baomidou.mybatisplus.core.MybatisConfiguration configuration =
+                new com.baomidou.mybatisplus.core.MybatisConfiguration();
+        org.apache.ibatis.builder.MapperBuilderAssistant assistant =
+                new org.apache.ibatis.builder.MapperBuilderAssistant(configuration, "pending-write-test");
+        com.baomidou.mybatisplus.core.metadata.TableInfoHelper.initTableInfo(assistant, AgentPendingWrite.class);
+    }
+
     @BeforeEach
     void setUp() {
         service = new PendingWriteService(pendingMapper, medicationService, profileService,
                 new ObjectMapper());
         when(pendingMapper.selectList(any())).thenReturn(List.of());
+        // DEC-076：CAS 认领条件更新默认成功
+        when(pendingMapper.update(any(), any())).thenReturn(1);
     }
 
     @Test
@@ -99,9 +110,8 @@ class PendingWriteServiceTest {
         assertThat(captor.getValue().drugName()).isEqualTo("阿莫西林胶囊");
         assertThat(captor.getValue().frequencyDesc()).isEqualTo("每日两次");
         assertThat(captor.getValue().startDate().toString()).isEqualTo("2026-12-01");
-        verify(pendingMapper).updateById(pending);
-        assertThat(pending.getStatus()).isEqualTo(PendingWriteService.EXECUTED);
-        assertThat(pending.getExecutedAt()).isNotNull();
+        // DEC-076：状态经 CAS 条件更新落库（不再 updateById 整行）
+        verify(pendingMapper).update(any(), any());
     }
 
     @Test
@@ -119,7 +129,28 @@ class PendingWriteServiceTest {
         verify(medicationService).createReaction(eq(2L), eq(7L), captor.capture());
         assertThat(captor.getValue().symptomDesc()).isEqualTo("全身起皮疹");
         assertThat(captor.getValue().severityCode()).isEqualTo("MEDIUM");
-        assertThat(pending.getStatus()).isEqualTo(PendingWriteService.EXECUTED);
+    }
+
+    @Test
+    void casConflictMustNotDoubleWrite() {
+        // DEC-076 并发回归：认领失败（已被其他请求执行）时绝不写业务表
+        AgentPendingWrite pending = draft(PendingWriteService.MEDICATION,
+                "{\"profileId\":7,\"drugId\":1,\"drugName\":\"阿莫西林胶囊\",\"doseDesc\":null,"
+                        + "\"frequencyDesc\":null,\"startDate\":null,\"endDate\":null,"
+                        + "\"medicationStatus\":\"CURRENT\",\"note\":null}");
+        when(pendingMapper.selectList(any())).thenReturn(List.of(pending));
+        when(pendingMapper.update(any(), any())).thenReturn(0);
+
+        assertThatThrownBy(() -> service.executePending(2L, 1L))
+                .isInstanceOf(BizException.class)
+                .hasMessageContaining("已被处理");
+        verify(medicationService, never()).createMedication(anyLong(), anyLong(), any());
+    }
+
+    @Test
+    void cancelPendingMarksCancelled() {
+        service.cancelPending(2L, 1L);
+        verify(pendingMapper).update(any(), any());
     }
 
     @Test

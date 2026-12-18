@@ -34,6 +34,8 @@ public class JwtUtil {
                 .setSubject(String.valueOf(userId))
                 .claim("username", username)
                 .claim("role", roleCode)
+                // DEC-076：令牌类型分离，邀请等其他凭证不得混用为登录 Bearer
+                .claim("typ", "access")
                 .setIssuedAt(Date.from(now))
                 .setExpiration(Date.from(now.plusSeconds(expireSeconds)))
                 .signWith(key, SignatureAlgorithm.HS256)
@@ -46,6 +48,9 @@ public class JwtUtil {
                 .build()
                 .parseClaimsJws(token)
                 .getBody();
+        if (!"access".equals(claims.get("typ", String.class))) {
+            throw new IllegalArgumentException("令牌类型无效（仅接受登录 access 令牌）");
+        }
         return new AuthUser(
                 Long.valueOf(claims.getSubject()),
                 claims.get("username", String.class),
@@ -54,9 +59,5 @@ public class JwtUtil {
 
     public long expireSeconds() {
         return expireSeconds;
-    }
-
-    public SecretKey key() {
-        return key;
     }
 }

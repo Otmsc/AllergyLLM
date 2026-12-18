@@ -1,0 +1,27 @@
+AllergyLLM / 药安鉴 — 第三方数据与素材来源声明（NOTICE）
+
+本项目的药品知识、说明书字段与图片来自以下公开来源，仅用于课程演示与学习研究：
+
+1. DailyMed（美国国家医学图书馆，dailymed.nlm.nih.gov）
+   - 药品标签图片与部分说明书字段。DailyMed 数据为美国政府公开数据（public domain）。
+2. openFDA（美国 FDA，api.fda.gov）
+   - 药品标签安全字段（禁忌/不良反应/贮藏等）。openFDA 数据为公开政府数据；
+     本项目仅补空字段、不覆盖既有内容，来源逐条登记于 knowledge_source / drug_source 表。
+3. 博查（bochaai.com）付费图搜与联网检索
+   - 中文药商品图与外部网页证据。图片经人工看图复核后入库；外部检索证据永远标记
+     EXTERNAL/UNVERIFIED，不进入规则引擎。检索结果版权归原网页作者所有，仅摘要引用。
+4. 中国药典 2020 / WHO IUIS / WAO / EAACI-NIAID / 中华医学会共识
+   - 过敏科普内容为平台依据上述权威资料整理撰写（不复制正文），来源登记于 knowledge_source。
+5. NMPA 公开说明书信息
+   - 中文药说明书字段参考监管公开信息整理，逐条登记来源。
+
+模型与检索服务：
+- DeepSeek（deepseek.com）：对话与解释模型 API。
+- SiliconFlow（siliconflow.cn）：BAAI/bge-m3 文本向量化 API（模型权重版权归 BAAI）。
+- Bing 网页抓取：免费基础检索源，尽力而为，不承诺稳定性。
+
+字体与前端素材：Element Plus（MIT）、Vue（MIT）、ECharts（Apache-2.0）、
+marked（MIT）、DOMPurify（Apache-2.0/MPL-2.0）。AI 助手形象为项目原创委托素材。
+
+本项目代码以 MIT 许可证发布（见 LICENSE）。药品数据与图片的原始权利归各来源所有；
+如需商用或再分发，请自行核对各来源许可并履行署名义务。

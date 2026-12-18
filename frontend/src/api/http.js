@@ -7,9 +7,9 @@ const http = axios.create({
   timeout: 15000
 })
 
-// IDE 后端冷启动需数十秒，期间前端已可访问；连接级失败先探测后端就绪再重试一次，
+// 后端冷启动可能需要数十秒，期间前端已可访问；连接级失败先探测后端就绪再重试一次，
 // 避免「前端先起、后端未就绪」窗口内登录直接报错（BUG-047）。
-// 等待预算 20 次×1.5s≈30s：实测 12s 不足以覆盖 IDE 冷启动，用户仍在窗口内报错。
+// 等待预算 20 次×1.5s≈30s：实测 12s 不足以覆盖冷启动，用户仍在窗口内报错。
 // probe 可替换，供单测注入。
 export const backendWait = {
   attempts: 20,
@@ -56,6 +56,17 @@ function isBackendUnreachable(error) {
 
 let startupNoticeShown = false
 
+// 40302 = 需先完成敏感个人信息处理同意（评审 P0-4）：提示并跳转同意页。
+function consentRequired(message) {
+  const text = message || '需先完成敏感个人信息处理同意'
+  ElMessage.error(text)
+  const consentPath = `${import.meta.env.BASE_URL}consent`
+  if (navigation.pathname() !== consentPath) {
+    navigation.redirect(consentPath)
+  }
+  return Promise.reject(new Error(text))
+}
+
 http.interceptors.request.use((config) => {
   const token = localStorage.getItem('allergy_token')
   if (token) {
@@ -70,6 +81,9 @@ http.interceptors.response.use(
     if (body && typeof body.code === 'number') {
       if (body.code === 0) {
         return body.data
+      }
+      if (body.code === 40302) {
+        return consentRequired(body.message)
       }
       ElMessage.error(body.message || '请求失败')
       return Promise.reject(new Error(body.message || '请求失败'))
@@ -91,15 +105,19 @@ http.interceptors.response.use(
       }
     }
     const status = error.response?.status
+    const bizCode = error.response?.data?.code
+    if (bizCode === 40302) {
+      return consentRequired(error.response?.data?.message)
+    }
     let message = error.response?.data?.message || ''
     if (!message) {
-      // 区分后端不可达/超时，避免一律显示模糊的“网络异常”
+      // 区分后端不可达/超时，避免一律显示模糊的“网络异常”（环境无关表述）
       if (error.code === 'ECONNABORTED') {
         message = '请求超时，请稍后重试'
       } else if (status && status >= 500) {
-        message = '服务器响应异常：请确认后端服务已启动（http://127.0.0.1:8080）'
+        message = '服务器响应异常，请稍后重试'
       } else {
-        message = '无法连接服务器：请确认 IDE 后端已启动完成（http://127.0.0.1:8080）'
+        message = '无法连接服务器，请稍后重试'
       }
     }
     if (status === 401) {

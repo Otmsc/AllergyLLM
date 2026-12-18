@@ -371,6 +371,7 @@ class AgentOrchestratorTest {
         // 风险结论以引擎为准
         assertThat(reply.riskResult().riskLevel()).isEqualTo("HIGH");
         assertThat(reply.answer()).contains("以规则引擎结果为准");
+        assertThat(reply.answer()).doesNotContain("绝对安全");
     }
 
     @Test
@@ -402,7 +403,10 @@ class AgentOrchestratorTest {
 
         assertThat(reply.riskResult().matchStatus()).isEqualTo("MATCHED");
         assertThat(reply.riskResult().riskLevel()).isEqualTo("HIGH");
-        assertThat(reply.answer()).contains("以规则引擎结果为准").contains("HIGH");
+        // DEC-076：冲突正文被确定性替换，用户可见文本不再含内部状态码
+        assertThat(reply.answer()).contains("以规则引擎结果为准").contains("高风险");
+        assertThat(reply.answer()).doesNotContain("没有风险").doesNotContain("放心使用");
+        assertThat(reply.answer()).contains("与规则引擎结论冲突的表述已移除");
     }
 
     @Test
@@ -434,6 +438,7 @@ class AgentOrchestratorTest {
         pending.setToolName(PendingWriteService.MEDICATION);
         pending.setStatus(PendingWriteService.PENDING);
         when(pendingWriteService.latestPending(2L, 1L)).thenReturn(pending);
+        when(conversationService.lastAssistantHasDraftTool(2L, 1L)).thenReturn(true);
         when(pendingWriteService.executePending(2L, 1L)).thenReturn(
                 new PendingWriteService.ExecutedWrite(PendingWriteService.MEDICATION, 1L, "ok"));
 
@@ -448,6 +453,76 @@ class AgentOrchestratorTest {
                 request("直接写入", 1L, null, null));
         assertThat(refused.answer()).contains("「确认」");
         verify(pendingWriteService, times(1)).executePending(2L, 1L);
+    }
+
+    @Test
+    void questionFormConfirmationMustNotWrite() {
+        // DEC-076 回归（评审 P0-3）：「确认一下，…能一起吃吗？」是疑问句，不得触发写入
+        AgentPendingWrite pending = new AgentPendingWrite();
+        pending.setPendingId(1L);
+        pending.setConversationId(1L);
+        pending.setUserId(2L);
+        pending.setToolName(PendingWriteService.MEDICATION);
+        pending.setStatus(PendingWriteService.PENDING);
+        when(pendingWriteService.latestPending(2L, 1L)).thenReturn(pending);
+        when(conversationService.lastAssistantHasDraftTool(2L, 1L)).thenReturn(true);
+        drugEntity("确认一下，布洛芬缓释胶囊和青霉素能一起吃吗？");
+        when(toolRegistry.call(eq(RiskScreeningTool.NAME), any(), any()))
+                .thenReturn(ToolResult.ok(RiskScreeningTool.NAME, riskData()));
+
+        orchestrator.chat(user, request("确认一下，布洛芬缓释胶囊和青霉素能一起吃吗？", 1L, 7L, null));
+
+        verify(pendingWriteService, never()).executePending(anyLong(), anyLong());
+    }
+
+    @Test
+    void negationMustNotWrite() {
+        AgentPendingWrite pending = new AgentPendingWrite();
+        pending.setPendingId(1L);
+        pending.setConversationId(1L);
+        pending.setUserId(2L);
+        pending.setToolName(PendingWriteService.MEDICATION);
+        pending.setStatus(PendingWriteService.PENDING);
+        when(pendingWriteService.latestPending(2L, 1L)).thenReturn(pending);
+        when(conversationService.lastAssistantHasDraftTool(2L, 1L)).thenReturn(true);
+
+        orchestrator.chat(user, request("不确认", 1L, null, null));
+
+        verify(pendingWriteService, never()).executePending(anyLong(), anyLong());
+    }
+
+    @Test
+    void cancelWordCancelsDraft() {
+        AgentPendingWrite pending = new AgentPendingWrite();
+        pending.setPendingId(1L);
+        pending.setConversationId(1L);
+        pending.setUserId(2L);
+        pending.setToolName(PendingWriteService.MEDICATION);
+        pending.setStatus(PendingWriteService.PENDING);
+        when(pendingWriteService.latestPending(2L, 1L)).thenReturn(pending);
+
+        AgentViews.AgentReplyView reply = orchestrator.chat(user, request("取消，先不记录", 1L, null, null));
+
+        verify(pendingWriteService).cancelPending(2L, 1L);
+        verify(pendingWriteService, never()).executePending(anyLong(), anyLong());
+        assertThat(reply.answer()).contains("已取消待确认记录");
+    }
+
+    @Test
+    void nonAdjacentConfirmationMustNotWrite() {
+        // 旧草稿跨话题后，孤立肯定词不再触发写入（紧邻性校验）
+        AgentPendingWrite pending = new AgentPendingWrite();
+        pending.setPendingId(1L);
+        pending.setConversationId(1L);
+        pending.setUserId(2L);
+        pending.setToolName(PendingWriteService.MEDICATION);
+        pending.setStatus(PendingWriteService.PENDING);
+        when(pendingWriteService.latestPending(2L, 1L)).thenReturn(pending);
+        when(conversationService.lastAssistantHasDraftTool(2L, 1L)).thenReturn(false);
+
+        orchestrator.chat(user, request("嗯", 1L, null, null));
+
+        verify(pendingWriteService, never()).executePending(anyLong(), anyLong());
     }
 
     @Test
@@ -855,7 +930,7 @@ class AgentOrchestratorTest {
                 .containsExactly(RiskScreeningTool.NAME);
         assertThat(reply.riskResult().riskLevel()).isEqualTo("HIGH");
         assertThat(reply.riskResult().matchStatus()).isEqualTo("MATCHED");
-        assertThat(reply.answer()).contains("风险判定以规则引擎结果为准：HIGH / MATCHED。");
+        assertThat(reply.answer()).contains("风险判定以规则引擎结果为准：高风险");
     }
 
     @Test

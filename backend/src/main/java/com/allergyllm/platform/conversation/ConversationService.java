@@ -104,6 +104,31 @@ public class ConversationService {
         return turns;
     }
 
+    /**
+     * DEC-076：上一条助手回复是否携带成功的草稿工具（确认写入的紧邻性校验）。
+     * 防止旧草稿跨话题后被一句孤立的肯定词触发写入。
+     */
+    public boolean lastAssistantHasDraftTool(Long userId, Long conversationId) {
+        if (conversationId == null) {
+            return false;
+        }
+        requireOwned(userId, conversationId);
+        List<AiConversationMessage> last = messageMapper.selectList(
+                Wrappers.<AiConversationMessage>lambdaQuery()
+                        .eq(AiConversationMessage::getConversationId, conversationId)
+                        .eq(AiConversationMessage::getRole, "ASSISTANT")
+                        .eq(AiConversationMessage::getRecordStatus, 1)
+                        .orderByDesc(AiConversationMessage::getMessageId)
+                        .last("LIMIT 1"));
+        if (last.isEmpty()) {
+            return false;
+        }
+        String json = last.get(0).getToolCallsJson();
+        return json != null
+                && (json.contains("\"toolName\":\"MEDICATION_DRAFT\"") || json.contains("\"toolName\":\"REACTION_DRAFT\""))
+                && json.contains("\"status\":\"SUCCESS\"");
+    }
+
     public void append(Long conversationId, AiConversationMessage message) {
         message.setConversationId(conversationId);
         message.setRecordStatus(1);

@@ -5,16 +5,14 @@ import com.hnucm.allergy.common.ErrorCode;
 import com.hnucm.allergy.family.dto.AcceptInvitationRequest;
 import com.hnucm.allergy.family.dto.InvitationRequest;
 import com.hnucm.allergy.family.dto.InvitationView;
+import com.hnucm.allergy.mapper.FamilyInvitationMapper;
 import com.hnucm.allergy.mapper.ProfileAccessMapper;
 import com.hnucm.allergy.mapper.SysUserMapper;
 import com.hnucm.allergy.mapper.UserProfileMapper;
 import com.hnucm.allergy.profile.ProfileAccess;
 import com.hnucm.allergy.profile.ProfileService;
 import com.hnucm.allergy.profile.UserProfile;
-import com.hnucm.allergy.security.JwtUtil;
 import com.hnucm.allergy.user.SysUser;
-import io.jsonwebtoken.Jwts;
-import io.jsonwebtoken.SignatureAlgorithm;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -22,15 +20,15 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import javax.crypto.SecretKey;
 import java.nio.charset.StandardCharsets;
-import java.time.Instant;
+import java.security.MessageDigest;
+import java.time.LocalDateTime;
+import java.util.HexFormat;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.never;
@@ -44,13 +42,36 @@ class FamilyServiceTest {
     @Mock private ProfileAccessMapper accessMapper;
     @Mock(lenient = true) private UserProfileMapper profileMapper;
     @Mock(lenient = true) private SysUserMapper userMapper;
-    private JwtUtil jwtUtil;
+    @Mock private FamilyInvitationMapper invitationMapper;
     private FamilyService familyService;
+    private String lastCode;
 
     @BeforeEach
     void setUp() {
-        jwtUtil = new JwtUtil("a".repeat(64), 2L);
-        familyService = new FamilyService(profileService, accessMapper, profileMapper, userMapper, jwtUtil);
+        familyService = new FamilyService(profileService, accessMapper, profileMapper, userMapper, invitationMapper);
+    }
+
+    private static String sha256(String value) {
+        try {
+            return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256")
+                    .digest(value.getBytes(StandardCharsets.UTF_8)));
+        } catch (Exception ex) {
+            throw new IllegalStateException(ex);
+        }
+    }
+
+    /** 生成邀请并让 mock 的 selectOne 返回对应库行（模拟真实落库）。 */
+    private FamilyInvitation issuedInvite(Long ownerId, Long profileId, String permission) {
+        when(profileMapper.selectById(profileId)).thenReturn(profile(profileId, ownerId));
+        InvitationView view = familyService.createInvitation(ownerId, profileId,
+                new InvitationRequest(permission, null, null));
+        lastCode = view.inviteCode();
+        ArgumentCaptor<FamilyInvitation> captor = ArgumentCaptor.forClass(FamilyInvitation.class);
+        verify(invitationMapper).insert(captor.capture());
+        FamilyInvitation row = captor.getValue();
+        row.setInvitationId(1L);
+        lenient().when(invitationMapper.selectOne(any())).thenReturn(row);
+        return row;
     }
 
     private UserProfile profile(Long id, Long ownerId) {
@@ -81,43 +102,38 @@ class FamilyServiceTest {
     }
 
     @Test
-    void createInvitationShouldDefaultToView() {
+    void createInvitationShouldBeOpaqueTokenNotJwt() {
         when(profileMapper.selectById(7L)).thenReturn(profile(7L, 2L));
         InvitationView view = familyService.createInvitation(2L, 7L, new InvitationRequest(null, null, null));
         assertThat(view.permissionCode()).isEqualTo("VIEW");
         assertThat(view.profileId()).isEqualTo(7L);
         assertThat(view.profileName()).isEqualTo("档案-7");
         assertThat(view.expireSeconds()).isEqualTo(7L * 24 * 3600);
-        // 是合法 JWT，能被 acceptInvitation 用同一 key 解析
-        assertThat(Jwts.parserBuilder().setSigningKey(jwtUtil.key()).build()
-                .parseClaimsJws(view.inviteCode()).getBody().get("profileId", Long.class)).isEqualTo(7L);
+        // DEC-076：不透明随机码（无 JWT 三段结构），库内仅存哈希
+        assertThat(view.inviteCode()).doesNotContain(".");
+        assertThat(view.inviteCode().length()).isGreaterThanOrEqualTo(40);
+        ArgumentCaptor<FamilyInvitation> captor = ArgumentCaptor.forClass(FamilyInvitation.class);
+        verify(invitationMapper).insert(captor.capture());
+        assertThat(captor.getValue().getTokenHash()).isEqualTo(sha256(view.inviteCode()));
+        assertThat(captor.getValue().getExpiresAt()).isAfter(LocalDateTime.now().plusDays(6));
     }
 
     @Test
     void acceptInvitationShouldRejectSelfInvitation() {
-        String code = Jwts.builder()
-                .setSubject("5")
-                .claim("profileId", 8L)
-                .claim("permission", "VIEW")
-                .setIssuedAt(java.util.Date.from(Instant.now()))
-                .setExpiration(java.util.Date.from(Instant.now().plusSeconds(3600)))
-                .signWith(jwtUtil.key(), SignatureAlgorithm.HS256)
-                .compact();
-        assertThatThrownBy(() -> familyService.acceptInvitation(5L, new AcceptInvitationRequest(code)))
+        issuedInvite(5L, 8L, "VIEW");
+        assertThatThrownBy(() -> familyService.acceptInvitation(5L, new AcceptInvitationRequest(lastCode)))
                 .isInstanceOf(BizException.class)
                 .extracting(ex -> ((BizException) ex).getErrorCode())
                 .isEqualTo(ErrorCode.VALIDATION);
     }
 
     @Test
-    void acceptInvitationShouldInsertAccessRecord() {
-        when(profileMapper.selectById(7L)).thenReturn(profile(7L, 2L));
-        InvitationView invite = familyService.createInvitation(2L, 7L,
-                new InvitationRequest("VIEW", null, null));
+    void acceptInvitationShouldInsertAccessRecordAndConsumeInvite() {
+        issuedInvite(2L, 7L, "VIEW");
         when(accessMapper.selectOne(any())).thenReturn(null);
         ArgumentCaptor<ProfileAccess> captor = ArgumentCaptor.forClass(ProfileAccess.class);
 
-        familyService.acceptInvitation(5L, new AcceptInvitationRequest(invite.inviteCode()));
+        familyService.acceptInvitation(5L, new AcceptInvitationRequest(lastCode));
 
         verify(accessMapper).insert(captor.capture());
         ProfileAccess saved = captor.getValue();
@@ -126,23 +142,24 @@ class FamilyServiceTest {
         assertThat(saved.getPermissionCode()).isEqualTo("VIEW");
         assertThat(saved.getGrantedByUserId()).isEqualTo(2L);
         assertThat(saved.getAccessStatus()).isEqualTo(1);
+        ArgumentCaptor<FamilyInvitation> invCaptor = ArgumentCaptor.forClass(FamilyInvitation.class);
+        verify(invitationMapper).updateById(invCaptor.capture());
+        assertThat(invCaptor.getValue().getAcceptedAt()).isNotNull();
+        assertThat(invCaptor.getValue().getAcceptedByUserId()).isEqualTo(5L);
     }
 
     @Test
-    void acceptInvitationShouldBeIdempotent() {
-        when(profileMapper.selectById(7L)).thenReturn(profile(7L, 2L));
-        InvitationView invite = familyService.createInvitation(2L, 7L,
-                new InvitationRequest("EDIT", null, null));
-
+    void acceptRevokedMemberWithFreshInviteCanRejoin() {
+        issuedInvite(2L, 7L, "EDIT");
         ProfileAccess existing = new ProfileAccess();
         existing.setAccessId(100L);
         existing.setProfileId(7L);
         existing.setUserId(5L);
         existing.setPermissionCode("VIEW");
-        existing.setAccessStatus(0); // 已撤销
+        existing.setAccessStatus(0); // 曾被撤销，凭持有人新邀请可重新加入
         when(accessMapper.selectOne(any())).thenReturn(existing);
 
-        familyService.acceptInvitation(5L, new AcceptInvitationRequest(invite.inviteCode()));
+        familyService.acceptInvitation(5L, new AcceptInvitationRequest(lastCode));
 
         verify(accessMapper).updateById(existing);
         assertThat(existing.getPermissionCode()).isEqualTo("EDIT");
@@ -150,41 +167,53 @@ class FamilyServiceTest {
     }
 
     @Test
-    void acceptExpiredInvitationShouldBeRejected() {
-        String code = Jwts.builder()
-                .setSubject("2")
-                .claim("profileId", 7L)
-                .claim("permission", "VIEW")
-                .setIssuedAt(java.util.Date.from(Instant.now().minusSeconds(2000)))
-                .setExpiration(java.util.Date.from(Instant.now().minusSeconds(1000)))
-                .signWith(jwtUtil.key(), SignatureAlgorithm.HS256)
-                .compact();
+    void acceptReplayedInvitationShouldBeRejected() {
+        FamilyInvitation row = issuedInvite(2L, 7L, "VIEW");
+        when(accessMapper.selectOne(any())).thenReturn(null);
+        familyService.acceptInvitation(5L, new AcceptInvitationRequest(lastCode));
+        // 接受后库行已置 acceptedAt（一次性），重放同码必须拒绝
+        row.setAcceptedAt(LocalDateTime.now());
+        row.setAcceptedByUserId(5L);
 
-        assertThatThrownBy(() -> familyService.acceptInvitation(5L, new AcceptInvitationRequest(code)))
+        assertThatThrownBy(() -> familyService.acceptInvitation(6L, new AcceptInvitationRequest(lastCode)))
                 .isInstanceOf(BizException.class)
                 .extracting(ex -> ((BizException) ex).getErrorCode())
                 .isEqualTo(ErrorCode.VALIDATION);
     }
 
     @Test
-    void acceptTamperedInvitationShouldBeRejected() {
-        SecretKey otherKey = io.jsonwebtoken.security.Keys.hmacShaKeyFor(
-                "x".repeat(64).getBytes(StandardCharsets.UTF_8));
-        String code = Jwts.builder()
-                .setSubject("2")
-                .claim("profileId", 7L)
-                .claim("permission", "VIEW")
-                .setIssuedAt(java.util.Date.from(Instant.now()))
-                .setExpiration(java.util.Date.from(Instant.now().plusSeconds(3600)))
-                .signWith(otherKey, SignatureAlgorithm.HS256)
-                .compact();
+    void acceptRevokedInvitationShouldBeRejected() {
+        FamilyInvitation row = issuedInvite(2L, 7L, "VIEW");
+        row.setRevokedAt(LocalDateTime.now());
 
-        assertThatThrownBy(() -> familyService.acceptInvitation(5L, new AcceptInvitationRequest(code)))
-                .isInstanceOf(BizException.class);
+        assertThatThrownBy(() -> familyService.acceptInvitation(5L, new AcceptInvitationRequest(lastCode)))
+                .isInstanceOf(BizException.class)
+                .extracting(ex -> ((BizException) ex).getErrorCode())
+                .isEqualTo(ErrorCode.VALIDATION);
     }
 
     @Test
-    void revokeOwnerCanRevoke() {
+    void acceptExpiredInvitationShouldBeRejected() {
+        FamilyInvitation row = issuedInvite(2L, 7L, "VIEW");
+        row.setExpiresAt(LocalDateTime.now().minusMinutes(1));
+
+        assertThatThrownBy(() -> familyService.acceptInvitation(5L, new AcceptInvitationRequest(lastCode)))
+                .isInstanceOf(BizException.class)
+                .extracting(ex -> ((BizException) ex).getErrorCode())
+                .isEqualTo(ErrorCode.VALIDATION);
+    }
+
+    @Test
+    void acceptUnknownInvitationShouldBeRejected() {
+        when(invitationMapper.selectOne(any())).thenReturn(null);
+        assertThatThrownBy(() -> familyService.acceptInvitation(5L, new AcceptInvitationRequest("not-a-real-code")))
+                .isInstanceOf(BizException.class)
+                .extracting(ex -> ((BizException) ex).getErrorCode())
+                .isEqualTo(ErrorCode.VALIDATION);
+    }
+
+    @Test
+    void revokeOwnerCanRevokeAndInvalidateUnusedInvites() {
         ProfileAccess access = new ProfileAccess();
         access.setAccessId(10L);
         access.setProfileId(7L);
@@ -196,6 +225,7 @@ class FamilyServiceTest {
         familyService.revoke(2L, 10L);
 
         verify(accessMapper).update(any(), any());
+        verify(invitationMapper).update(any(), any());
     }
 
     @Test

@@ -34,6 +34,13 @@ public class ScreeningDetail {
 
     private String allergyRecordSnapshot;
 
+    /** 非库字段：evaluate 只读路径携带的结构化严重度/确认状态（DEC-076 LLM 外发最小化用） */
+    @com.baomidou.mybatisplus.annotation.TableField(exist = false)
+    private String severityCode;
+
+    @com.baomidou.mybatisplus.annotation.TableField(exist = false)
+    private String recordStatus;
+
     private String matchBasisSnapshot;
 
     private String sourceTitleSnapshot;

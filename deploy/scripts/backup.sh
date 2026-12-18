@@ -42,7 +42,7 @@ if [ "$(date +%u)" = "7" ]; then
     chmod 600 "$BACKUP_DIR/weekly_allergy_llm_${STAMP}.sql.gz.enc"
 fi
 
-# 保留最近 7 份 daily、4 份 weekly
-ls -1t "$BACKUP_DIR"/allergy_llm_*.sql.gz.enc 2>/dev/null | tail -n +8 | xargs -r rm -f
-ls -1t "$BACKUP_DIR"/weekly_allergy_llm_*.sql.gz.enc 2>/dev/null | tail -n +5 | xargs -r rm -f
+# 保留最近 7 份 daily、4 份 weekly（pipefail 下 ls 无匹配返回 2 会误判失败，|| true 兜底）
+ls -1t "$BACKUP_DIR"/allergy_llm_*.sql.gz.enc 2>/dev/null | tail -n +8 | xargs -r rm -f || true
+ls -1t "$BACKUP_DIR"/weekly_allergy_llm_*.sql.gz.enc 2>/dev/null | tail -n +5 | xargs -r rm -f || true
 echo "[$(date '+%F %T')] retention applied" >> "$LOG"

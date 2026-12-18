@@ -41,4 +41,17 @@ class GlobalExceptionHandlerTest {
         assertEquals(ErrorCode.VALIDATION.code(), response.getBody().code());
         assertEquals("conversationId 参数不能为空", response.getBody().message());
     }
+
+    @Test
+    void noResourceShouldReturnNotFound() {
+        // DEC-078：已下线/未知路径（NoResourceFoundException）应 404 而非 catch-all 500
+        org.springframework.web.servlet.resource.NoResourceFoundException ex =
+                new org.springframework.web.servlet.resource.NoResourceFoundException(
+                        org.springframework.http.HttpMethod.GET, "api/assistant/status");
+
+        ResponseEntity<ApiResponse<Void>> response = handler.handleNoResource(ex);
+
+        assertEquals(404, response.getStatusCode().value());
+        assertEquals(ErrorCode.NOT_FOUND.code(), response.getBody().code());
+    }
 }

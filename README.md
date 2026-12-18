@@ -2,9 +2,9 @@
 
 基于大模型与过敏原知识库的药物过敏风险智能筛查与安全用药平台（线上名「药安鉴」）。面向具有明确药物过敏史的个人及其家属，提供个人过敏档案管理、家属共享、药品信息查询、成分级过敏风险筛查、AI 辅助解释与智能用药问答。
 
-> **定位声明：本项目为课程演示环境，仅使用测试数据，不构成医疗服务。** 线上 HTTPS 为自签名 IP 证书（无域名，非可信 CA）；HTTP 入口对 `/yaoanjian/` 路径 301 强跳 HTTPS（DEC-076）。
+> **定位声明：本项目为演示环境，仅使用测试数据，不构成医疗服务。** 线上 HTTPS 为自签名 IP 证书（无域名，非可信 CA）；HTTP 入口对 `/yaoanjian/` 路径 301 强跳 HTTPS（DEC-076）。
 
-**当前状态：后端 0.11.1；2026-12-18 完成外部评审 P0/P1 整改（DEC-076，本地验证通过，尚未部署生产）；生产仍为 2026-12-10 DEC-070 部署验收版本（21/21+10/10）。** 起源于大学软件工程课程设计，现已演进为覆盖「设计 → 开发 → 测试 → 部署 → 运维」全流程的完整全栈 + AI 应用项目。
+**当前状态：后端 0.11.1；2026-12-18 完成外部评审 P0/P1 整改（DEC-076，本地验证通过，尚未部署生产）；生产仍为 2026-12-10 DEC-070 部署验收版本（21/21+10/10）。** 个人独立开发的全栈 + AI 应用项目（Vue 3 + Spring Boot 3 + MySQL + 混合 RAG/Agent），已云服务器部署，覆盖「设计 → 开发 → 测试 → 部署 → 运维」全流程（AI 编程助手辅助实现，已披露）。
 
 ## 核心原则
 
@@ -83,13 +83,13 @@
 │   ├── deployment/           # 部署指南 / 清单 / 验收 / 服务器运维
 │   ├── testing/              # 测试报告（单测 / E2E / k6 压测 / 浸泡 / 回归）
 │   ├── ai-assistant/         # AI 子系统设计与评测（RAG / Agent / CRAG）
-│   ├── career/               # 简历描述、面试问答、答辩 100 问
+│   ├── career/               # 简历描述、面试问答、技术面试 100 问
 │   └── project-management/   # 概览 / 进度 / 日志 / 上下文 / 计划 / BUG 跟踪
 ├── scripts/                  # 数据富化、评测、压测、验收脚本
-├── 选题.txt
-├── 个人竞品分析与功能需求报告.pdf
-├── 可行性分析报告.pdf
-└── 数据库设计说明书.pdf
+├── 选题.txt                        # 项目前期调研资料（需求与范围说明）
+├── 个人竞品分析与功能需求报告.pdf    # 项目前期调研资料（竞品分析）
+├── 可行性分析报告.pdf               # 项目前期调研资料（可行性分析）
+└── 数据库设计说明书.pdf             # 项目前期调研资料（数据库设计）
 ```
 
 ## 快速开始（本地开发）
@@ -154,7 +154,7 @@ cd frontend && npm run test:e2e  # Playwright E2E 20 个（含同意断言；202
 
 | 项目 | 结果 | 报告 |
 | --- | --- | --- |
-| 后端单测 | DEC-069 基线 337/337；DEC-076 **355/355** | [DEC-069 质量回归](docs/testing/regression-2026-12-10-dec069-quality.md)、[DEC-076 回归](docs/testing/regression-2026-12-18-dec076.md) |
+| 后端单测 | DEC-069 基线 337/337；DEC-076 **356/356** | [DEC-069 质量回归](docs/testing/regression-2026-12-10-dec069-quality.md)、[DEC-076 回归](docs/testing/regression-2026-12-18-dec076.md) |
 | 前端单测 / E2E | vitest 98/98（16 文件）；Playwright 20 个（含同意断言，2026-12-18 本地隔离栈复跑 20/20 通过，见回归报告） | [E2E 回归](docs/testing/E2E_REGRESSION_20261208.md) |
 | k6 高并发压测 | 100 VU 阶梯，23539 请求 0 失败，断言 100% | [压测报告](docs/testing/LOADTEST_STRESS_20261208.md) |
 | 60 分钟浸泡 | 1551 请求 0 失败，RSS 无泄漏趋势 | [浸泡报告](docs/testing/LOADTEST_SOAK_20261208.md) |
@@ -173,7 +173,7 @@ cd frontend && npm run test:e2e  # Playwright E2E 20 个（含同意断言；202
 - 部署指南：[DEPLOYMENT_GUIDE.md](docs/deployment/DEPLOYMENT_GUIDE.md)
 - 法务正文（用户协议 / 隐私政策 / 敏感信息处理规则）：[frontend/src/legal/](frontend/src/legal/)（线上 `/legal/*` 免登录可读）
 - DEC-076 外部评审整改回归报告：[regression-2026-12-18-dec076.md](docs/testing/regression-2026-12-18-dec076.md)
-- 面试问答 / 答辩：[docs/career/](docs/career/)（含 [技术难点与解决路径](docs/career/TECHNICAL_CHALLENGES.md)）
+- 面试问答 / 项目深挖：[docs/career/](docs/career/)（含 [技术难点与解决路径](docs/career/TECHNICAL_CHALLENGES.md)）
 
 ## 安全约定
 

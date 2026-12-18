@@ -1,8 +1,10 @@
 // DEC-052 生产上线检查（0.10.5）：真实公网接口，非模拟
 // 凭证：backend/.run/prod_creds_0105.json（git 忽略）；生产账号 demo(USER)/admin(ADMIN)
 import { readFileSync, writeFileSync } from "node:fs";
+// DEC-076：公网入口 HTTP 301 强跳 HTTPS；自签名 IP 证书演示环境需跳过 TLS 校验（仅探针脚本）
+process.env.NODE_TLS_REJECT_UNAUTHORIZED = "0";
 const creds = JSON.parse(readFileSync("backend/.run/prod_creds_0105.json", "utf8"));
-const BASE = "http://101.37.241.65/yaoanjian";
+const BASE = "https://101.37.241.65/yaoanjian";
 let pass = 0, fail = 0, lastMs = 0;
 const records = [];
 const check = (cond, name, extra = "") => {

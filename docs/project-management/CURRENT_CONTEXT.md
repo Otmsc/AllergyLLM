@@ -1,16 +1,17 @@
 # 当前交接上下文（CURRENT_CONTEXT）
 
-> 更新时间：2026-12-17（DEC-075 仓库整改：当前状态与历史更新分离，历史编年移入文末 §M 归档；README/管理文档/设计文档统一 0.11.1 与 38 表口径）
-> 当前状态：**生产 = 本地 = 0.11.1**（DEC-070，2026-12-10 部署验收 21/21 + 10/10）；AI 助手阶段一~八全部完成；用户端 10 视图 + 管理端 7 页面；数据库 **38 表**（V010 `ai_llm_usage`）；质量基线 mvn 337/337、vitest 82/82、E2E 20/20、k6 压测与 60min 浸泡通过；远程仓库 `https://github.com/Otmsc/AllergyLLM.git`（GitHub 公开仓，DEC-072）。
-> 剩余工作：课程报告整合、答辩 PPT、演示脚本（BUG-010）；57 个 BUG 中 7 项未关闭（见 `BUG_TRACKER.md`）；tag v1.0.0 待用户确认；忠实度 10 条人工抽检待用户执行。
-> 开发提示：IDE 8080 需 Rebuild 重启加载 0.11.1，并注入 `AI_EMBEDDING_*` 环境变量（否则向量检索走本地哈希降级）；`start-8081.ps1` 默认 -Jar 仍指 0.10.6，需显式传 0.11.1。
+> 更新时间：2026-12-18（DEC-076 外部评审 P0/P1 修复批次 1+2：代码整改由他人完成，本轮文档同步；上一轮 2026-12-17 DEC-075 仓库整改，历史口径见 §M 归档）
+> 当前状态：**本地 0.11.1（含 DEC-076 整改，未提交待用户授权、未部署）；生产 0.11.1（DEC-070，2026-12-10 部署验收 21/21 + 10/10，不含 DEC-076）**；AI 助手阶段一~八全部完成；用户端 10 业务视图 + 法务页 /legal/* + 管理端 7 页面；数据库 **40 表**（V011 `user_consent`/`family_invitation`，存量库须手动执行）；质量基线 vitest **98/98**（16 文件）、后端单测 **354/354**（明细见 `docs/testing/regression-2026-12-18-dec076.md`）、E2E 20（含同意断言，2026-12-18 本地隔离栈复跑 20/20 通过，见回归报告）、k6 压测与 60min 浸泡通过（DEC-067 基线）；远程仓库 `https://github.com/Otmsc/AllergyLLM.git`（GitHub 公开仓，DEC-072）。
+> DEC-076 摘要：JWT typ=access + 家属邀请改不透明一次性 token（可撤销/7–28 天过期）；确认写入整句白名单+紧邻+TTL 30 分钟+CAS；零命中映射 NO_KNOWN_MATCH + 医疗安全确定性护栏；服务端同意 v2.0（40302）+ 撤回/导出/注销 + legal 三正文；LLM 外发最小化（不发 reactionDesc/note 原文）；限流（42901，进程内单实例口径）+ 登录失败锁定；发起筛查要求 EDIT；草稿确定性抽取频次/剂量/日期/严重度；nginx 301 强跳 + 安全头 snippet（不做 HSTS）；备份 AES-256 加密（BACKUP_PASSPHRASE）；旧 assistant 包删除；ER 9 物理页 40 实体/410 属性；BUG-064~071 全部已修复（总数 65）。
+> 剩余工作：课程报告整合、答辩 PPT、演示脚本、演示视频（BUG-010）；65 个 BUG 中 7 项未关闭（见 `BUG_TRACKER.md`）；tag v1.0.0 待用户确认；忠实度人工抽检 F-03 已裁决（引擎映射缺陷，DEC-076 已修），改阴性用例**待复跑**；DEC-076 生产部署与验收待执行（ACCEPTANCE §13）；异地备份 / HSTS（待域名+可信 CA）/ 多实例外置限流仍欠。
+> 开发提示：IDE 8080 需 Rebuild 重启加载最新代码，并注入 `AI_EMBEDDING_*` 环境变量（否则向量检索走本地哈希降级）；`start-8081.ps1` 默认 -Jar 仍指 0.10.6，需显式传 0.11.1；本地库需已执行 V011。
 > 历史更新记录（2026-12-05 ~ 12-15，DEC-043 ~ DEC-074 共 32 条）已移至文末 **§M 归档**，原文未改写；逐轮明细以 `DEVELOPMENT_LOG.md` 为准。
 > 权威依据：`PROJECT_OVERVIEW.md`、`PROJECT_PROGRESS.md`、本文件、`DEVELOPMENT_LOG.md`、`BUG_TRACKER.md`
 > 系统名称：**药安鉴**（2026-11-29 由「药安查」更名）
 
 ## A. 一句话现状
 
-Vue 3 前端（用户端 **10 视图** + 管理端 **7 页面**）+ Spring Boot 3 后端 **0.11.1** + MySQL 8（**38 表**）+ 独立规则引擎 + AI 助手全链路（知识图谱 / 混合 RAG 语义检索 bge-m3 / DeepSeek 问答 / 单 Agent 工具调度 / SSE 流式 / 多轮会话 / CRAG 联网检索 / token 与成本统计）均已实现，并部署阿里云生产 `http(s)://101.37.241.65/yaoanjian/`（自签名 IP 证书），**生产 = 本地 = 0.11.1**（DEC-070）。质量基线：mvn 337/337、vitest 82/82、E2E 20/20、k6 压测 23539 请求 0 失败、60min 浸泡无泄漏、RAG 150 条金标九组消融、忠实度 36/36。剩余工作：课程报告 / 答辩 PPT / 演示脚本（BUG-010）与 7 项未关闭 BUG。
+Vue 3 前端（用户端 **10 业务视图** + 法务页 `/legal/*` + 管理端 **7 页面**）+ Spring Boot 3 后端 **0.11.1** + MySQL 8（**40 表**，V011 后）+ 独立规则引擎 + AI 助手全链路（知识图谱 / 混合 RAG 语义检索 bge-m3 / DeepSeek 问答 / 单 Agent 工具调度 / SSE 流式 / 多轮会话 / CRAG 联网检索 / token 与成本统计）均已实现，并部署阿里云生产 `http(s)://101.37.241.65/yaoanjian/`（自签名 IP 证书；DEC-076 起 HTTP 入口 301 强跳 HTTPS，待部署生效）。**本地 0.11.1 含 DEC-076 外部评审整改（服务端同意/不透明邀请/确认语义加固/限流/备份加密等，未提交未部署）；生产 0.11.1 为 DEC-070 版本**。质量基线：vitest 98/98（16 文件）、后端单测 **354/354**（明细见 DEC-076 回归报告）、E2E 20（含同意断言，2026-12-18 本地隔离栈复跑 20/20 通过）、k6 压测 23539 请求 0 失败、60min 浸泡无泄漏、RAG 150 条金标九组消融、忠实度 36/36（DEC-069 run2，F-03 改阴性待复跑）。剩余工作：课程报告 / 答辩 PPT / 演示脚本 / 演示视频（BUG-010）与 7 项未关闭 BUG。
 
 > 本节原 2026-12-01 ~ 12-06 的阶段编年史已移入 §M 归档（原文保留）。
 
@@ -18,8 +19,9 @@ Vue 3 前端（用户端 **10 视图** + 管理端 **7 页面**）+ Spring Boot 
 
 - 前端：`frontend/`，Vite 开发服务，当前实例 `http://localhost:5173/`（2026-12-05 实测 node PID 40072，`vite.config.js` 默认端口 5173；旧文档中的 5199 实例已不存在）。
 - 后端：最新构建 `backend/target/allergy-platform-0.11.1.jar`（DEC-069：编排器 4 修复 + ToolParamSpec 统一参数校验 + V010 ai_llm_usage + /api/admin/ai/stats + hikari 超时 5s，mvn 337/337；承接 DEC-067 T3 EmbeddingService 查询向量 LRU 缓存 + management 端点环境变量化与 DEC-061 语义 Embedding bge-m3 + 阈值 0.46 + DrugEntityGuard 库外药名守卫 + 向量快照常驻查询零 DB + reindex strict/重试；**生产镜像已同步 0.11.1（DEC-070，2026-12-10 部署验收 21/21+10/10）**）。日常开发由 IDE `AllergyApplication` 运行配置启动 8080（DEC-032：命令行 jar 与 IDE 二选一，不占用 8080）；前端 5173 代理指向 8080。IDE 8080 需 **Rebuild 后重启 IDE 运行配置**加载 0.11.1，前端 `npm run dev` 重新启动；IDE 运行配置 `.run/AllergyApplication.run.xml`（git 忽略）目前仅含 DB_PASSWORD/JWT_SECRET/LLM_API_KEY/WEB_SEARCH_API_KEY 四项，**未注入 AI_EMBEDDING_BASE_URL/API_KEY/MODEL/DIM 与 RAG_VECTOR_MIN_SCORE=0.46 前，IDE 后端向量检索走本地哈希降级（非语义）**。本地验证可用 `backend/.run/start-8081.ps1`（git 忽略，读运行配置环境变量在 8081 起 jar；**默认 -Jar 仍指 0.10.6，需显式传 -Jar backend\target\allergy-platform-0.11.1.jar**；teststack.ps1 默认 -Jar 已同步 0.11.1）。命令行 Maven 构建：mvn 不在 PATH，用 `$env:JAVA_HOME="C:\Users\tom\.jdks\ms-17.0.19"` 后调用 `D:\java\ide\IntelliJ IDEA 2026.2.1\plugins\maven-plugin\lib\maven3\bin\mvn.cmd`（DEC-043 踩坑；本轮亦可用 `C:\Users\tom\.m2\wrapper\dists\apache-maven-3.9.16\56ba1f9f\bin` 加入 Path）。
-- **生产环境（2026-12-03 上线）**：`ssh xiaomi-server` → `/opt/yaoanjian`；访问 `http(s)://101.37.241.65/yaoanjian/`（HTTPS 自签名 IP 证书）；API 前缀 `/yaoanjian/api`，健康检查 `/yaoanjian/actuator/health`。生产密钥仅在服务器 `/opt/yaoanjian/.env`（600，不入仓库/文档）；生产账号 admin/demo 口令由用户另行保管（部署会话已单独告知）。运维命令见 `docs/deployment/SERVER_OPERATIONS.md`；**严禁破坏共存服务 MiShop/TCM**。
-- 数据库：本机 MySQL 8.0.34，库 `allergy_llm`（**38 表**（2026-12-10 DEC-070 V010 后；2026-12-06 DEC-046 核实 37 表；历史口径 36 表）：20 原有 + 8 知识图谱 + 1 知识版本 + 2 RAG + 1 RAG 版本 + 2 AI 会话 + 2 Agent 审计/草稿 + 1 外部搜索限额 `ai_web_search_usage`（V008）+ 1 LLM 用量 `ai_llm_usage`（V010，不记录问答正文）；`ai_conversation_message` 含 risk_result/risk_details/evidence/tool_calls 四类 JSON 快照列）。ER 图见 `docs/design/ER_DIAGRAM.drawio`（7 页 Chen 记法 + 7 张 PNG；2026-12-17 已补 V010 `ai_llm_usage`，38 实体/393 属性，无外键按独立实体绘制）。
+- **生产环境（2026-12-03 上线）**：`ssh xiaomi-server` → `/opt/yaoanjian`；访问 `http(s)://101.37.241.65/yaoanjian/`（HTTPS 自签名 IP 证书，非可信 CA；DEC-076 起 HTTP 入口对 /yaoanjian/ 301 强跳 HTTPS，**不做 HSTS**——自签名证书下 HSTS 会禁证书例外致站点不可用，待域名+可信 CA 后启用；该配置待部署生效）；API 前缀 `/yaoanjian/api`，健康检查 `/yaoanjian/actuator/health`。生产密钥仅在服务器 `/opt/yaoanjian/.env`（600，不入仓库/文档）；**DEC-076 起须配置 `BACKUP_PASSPHRASE`（备份 AES-256-CBC 加密口令，未配置 backup.sh 拒绝备份）**；生产账号 admin/demo 口令由用户另行保管（部署会话已单独告知）。运维命令见 `docs/deployment/SERVER_OPERATIONS.md`；**严禁破坏共存服务 MiShop/TCM**。
+- **限流口径（DEC-076）**：RateLimitFilter+RateLimitService 为**进程内实现，单实例口径**——登录 20 次/分/IP、注册 5 次/时/IP、AI 60 次/分/IP + 100 次/日/用户 + 2000 次/日全局（LLM 费用熔断）；登录 15 分钟内失败 5 次锁定；超限错误码 42901。多实例部署需外置限流（Redis 等），已登记为已知限制。
+- 数据库：本机 MySQL 8.0.34，库 `allergy_llm`（**40 表**（2026-12-18 DEC-076 V011 后；2026-12-10 DEC-070 V010 后 38 表；2026-12-06 DEC-046 核实 37 表；历史口径 36 表）：20 原有 + 8 知识图谱 + 1 知识版本 + 2 RAG + 1 RAG 版本 + 2 AI 会话 + 2 Agent 审计/草稿 + 1 外部搜索限额 `ai_web_search_usage`（V008）+ 1 LLM 用量 `ai_llm_usage`（V010，不记录问答正文）+ 2 同意/邀请 `user_consent`/`family_invitation`（V011）；`ai_conversation_message` 含 risk_result/risk_details/evidence/tool_calls 四类 JSON 快照列）。**存量库升级须手动执行 V011**（`02-migrations.sh` 仅空库首次自动；生产库在 DEC-076 部署时执行）。ER 图见 `docs/design/ER_DIAGRAM.drawio`（**9 个物理页** Chen 记法 + 9 张 PNG；DEC-076 重生成，逻辑第 1–8 页、总览第 4 页、第 8 页=同意与邀请（物理导出索引 5）、第 8 页属性物理索引 9，**40 实体/410 属性**，避障路由 11 条零穿框）。
 - 后端启动必须注入环境变量，**密码不写入仓库、不写入本文档**；本机默认 JDK 命令异常，需使用 `C:\Users\tom\.jdks\ms-17.0.19\bin\java.exe`：
 
 ```powershell
@@ -70,7 +72,7 @@ npm run dev -- --host 127.0.0.1 --port 5173
   - `frontend/src/styles/ledger.css`：全局重置、顶栏、按钮/输入/标签/印章、抽屉、Element Plus 映射、响应式与打印。
   - `frontend/src/components/BlisterBoard.vue`：药板组件（有效成分/辅料分组、动态列宽、stagger 入场、命中冲压、gapcell）。
   - `frontend/src/components/`：`AppLayout.vue`、`ToolDrawer.vue`、`SpectrumBar.vue`、`ScanRitual.vue`、`AllergenModal.vue`、`DoseIcon.vue`、`AppIcon.vue`、`RiskGauge.vue`（已不被结果页使用）。
-  - `frontend/src/views/`：用户端 10 视图（登录、同意、档案、查药、候选、常见药品、药品详情、结果、记录、AI 助手）+ `admin/` 管理端 7 页面。
+  - `frontend/src/views/`：用户端 10 业务视图（登录、同意、档案、查药、候选、常见药品、药品详情、结果、记录、AI 助手）+ `LegalView.vue`（法务页，DEC-076）+ `admin/` 管理端 7 页面；法务正文 `frontend/src/legal/{terms,privacy,sensitive}.md`。
   - `docs/design/design-system.md`：当前 BLISTER 设计系统；`docs/design/archive/` 与 `reference/v1.2/`：历史资料（仅追溯）。
 
 ## D. 路由与页面职责
@@ -78,7 +80,8 @@ npm run dev -- --host 127.0.0.1 --port 5173
 | 路由 | 页面 | 说明 |
 | --- | --- | --- |
 | `/login` | 登录 / 注册 | 账号密码 + JWT；协议勾选；左侧问题句 + 右侧纸面表单 |
-| `/consent` | 敏感信息单独同意 | 同意书编号、处理规则、签署位；状态存 `localStorage['allergy.consent.v1']` |
+| `/consent` | 敏感信息单独同意 | 同意书编号、处理规则、签署位；DEC-076 起**先 POST /api/users/me/consent 服务端落库（v2.0）再镜像 localStorage**；「先看看」跳 /common-drugs 只读；文案披露外发字段（DeepSeek/SiliconFlow/博查·Bing）与 90 天 AI 审计保留、注销即删 |
+| `/legal/terms` `/legal/privacy` `/legal/sensitive` | 法务正文（免登录） | LegalView 渲染 `frontend/src/legal/*.md`（用户协议/隐私政策/敏感信息处理规则）；LoginView 协议改 router-link（DEC-076） |
 | `/profile` | 我的过敏档案 | 档案抬头 + 已核验大数字 + 四列过敏清单 + 诚实提示 + 档案变更 + 最近筛查 / 家庭档案成员管理（生成邀请码、粘贴接受、VIEW/EDIT 权限切换、移除与退出共享） |
 | `/search` | 查药 | 左大标题 + Rx 搜索条 + 最近关键词；右过敏档案卡与本月统计；下最近筛查三行台账 |
 | `/candidates` | 候选药品 | 剂型/厂商索引筛选、平铺台账、同名多规格提示、上次筛查结论 |
@@ -109,18 +112,19 @@ npm run dev -- --host 127.0.0.1 --port 5173
 
 已实现（真实接口）：
 
-- 登录 / 注册、JWT 会话、路由守卫。
-- 敏感信息单独同意记录。
+- 登录 / 注册、JWT 会话（登录令牌带 `typ=access`，JwtUtil.parse 拒绝其他 typ，DEC-076）、路由守卫（健康页同意守卫）。
+- 敏感信息单独同意：服务端 `user_consent`（版本 v2.0、purpose SENSITIVE_HEALTH、可撤回，DEC-076）；健康写操作（建档/过敏增改/用药与反应增改）强校验**数据主体（档案所有者）**有效同意，错误码 40302；删除操作不受同意限制；本人数据导出与账号注销（注销立即删健康数据+AI 会话/审计/用量/草稿/邀请/授权/同意，账号匿名化 deleted_<id>+停用）；法务正文 /legal/* 免登录。
+- 接口限流与登录锁定（DEC-076，进程内单实例口径）：登录 20 次/分/IP、注册 5 次/时/IP、AI 60 次/分/IP + 100 次/日/用户 + 2000 次/日全局费用熔断；登录 15 分钟内失败 5 次锁定；错误码 42901。
 - 档案列表 / 创建 / 重命名 / 切换；过敏记录增删改、完整度、档案变更记录（由真实过敏记录生成，不伪造版本号）。
 - 药品关键词搜索、候选筛选、发起筛查、结果四态（高/中/低/未完成）、药板成分编码、命中依据、交叉链路、来源弹窗。
 - 筛查记录分页、近 90 天统计、复诊摘要复制（含过敏史、筛查、用药与反应）、最近查看风险标尺。
 - 用药记录：新增 / 编辑 / 删除、剂量频次、起止日期、CURRENT/COMPLETED/STOPPED 状态、分页加载。
 - 过敏反应日志：关联用药记录自动带出药名、发生时间、症状描述、严重程度、后续情况、来源、增删改与分页。
 - 记录页写操作按档案权限控制：OWNER / EDIT 可写，只读共享档案隐藏操作并提示。
-- 家属绑定：档案所有者生成无状态 JWT 邀请码并设置 VIEW/EDIT；家属粘贴邀请码加入；所有者查看成员、切换权限、移除成员；被授权家属可退出共享；成员列表按视角过滤。
+- 家属绑定：档案所有者生成**不透明一次性随机邀请 token**（DEC-076，`family_invitation` 表仅存 SHA-256 哈希；一次性 accepted_at、可撤销 revoked_at、过期 expires_at 7–28 天；撤销成员同步作废未使用邀请；接受拒绝重放/已撤销/过期；曾被撤销成员凭新邀请可重新加入；旧邀请 JWT 形态彻底失效）并设置 VIEW/EDIT；家属粘贴邀请码加入；所有者查看成员、切换权限、移除成员；被授权家属可退出共享；成员列表按视角过滤。发起筛查要求 EDIT 权限（VIEW 只读，DEC-076）。
 - AI 辅助建议：`GET/POST /api/screenings/{id}/advice`；未配置外部模型时由本地规则模板生成「解释 / 替代药物方向 / 就医提醒 / 应急处理」四段内容，配置 `AI_API_KEY` 后调用 OpenAI 兼容接口，超时或失败自动降级；调用记录写入 `ai_advice_record`，仅含药品与规则结果。
 - 管理端：`/api/admin/**` 提供用户分页与启停、药品分页/新增/编辑、药品-成分关联、成分与过敏原查询、规则列表/新建/审核、概览统计、跨档案用药记录查询；知识库写操作写入 `knowledge_audit_log`（前后快照 + 操作人 + 原因）；`/admin` 路由由 `meta.requiresAdmin` 与 `roleCode==='ADMIN'` 双重守卫。
-- AI 助手：`GET /api/assistant/status`、`POST /api/assistant/chat`；先检索本地药品/过敏原/已审核规则，提供 `profileId` 时复用 `ScreeningService.evaluate` 做只读比对（不落库）；配置 `AI_API_KEY` 时调用 OpenAI 兼容模型改写，未配置或失败自动降级为知识库模板；回答附规则引擎依据与「不构成诊断」声明。
+- ~~AI 助手（旧栈）：`GET /api/assistant/status`、`POST /api/assistant/chat`~~（**DEC-076 已删除**：backend assistant 包与前端死定义均已移除，当前 UI 统一 `/api/ai/*`）。
 - 混合 RAG：`POST /api/rag/search` 返回 documents/entities/relations/evidence/confidence/insufficientEvidence；BM25（中文二元组 + 实体精确加权）+ 向量余弦 + RRF 融合 + 图谱增强；普通用户仅检索 APPROVED 文档与关系，管理员可 `includeUnreviewed=true` 查看待审核数据；无证据明确返回 `insufficientEvidence=true`。文档管理端点：上传/列表/详情/审核/停用/种子/重建向量（仅 ADMIN）。当前实际 Embedding 为 `local-hash-ngram-v1` 兜底，生产推荐 `BAAI/bge-m3`。
 - AI 基础问答：`POST /api/ai/chat`（非流式）与 `POST /api/ai/chat/stream`（SSE：meta→delta*→done/error）；复用 RAG 证据组织上下文，六类场景 Prompt（`prompts.yml`），DeepSeek 调用失败自动降级本地知识模板（`fallback=true`）；返回 answer/citations/relatedDrugs/riskResult/warning/conversationId；`riskResult` 仅在显式传 `profileId`+`drugId` 时由规则引擎只读筛查产生，模型不得自填。会话接口：`/api/ai/conversations` 新建/列表/消息/删除，归属校验越权 404。
 - 导航收起/恢复、移动底部标签栏；用户端与管理端顶栏统一 56px、选中墨底 + 字号放大（点击震动 DEC-040 已移除；界面模式默认/完整开关 DEC-050 已移除，比对过程演示保留为唯一界面行为）；移动底部标签栏 5 项（档案/查药/药库/记录/助手），工具入口保留在顶栏。
@@ -133,19 +137,21 @@ npm run dev -- --host 127.0.0.1 --port 5173
 
 ## G. 后端接口现状
 
-- `/api/auth/login`、`/api/auth/register`
+- `/api/auth/login`、`/api/auth/register`（DEC-076 起受限流与登录失败锁定约束，42901）
+- `/api/users/me`（本人信息）、`GET /api/users/me/export`（导出本人数据）、`DELETE /api/users/me`（注销：立即删健康数据+AI 会话/审计/用量/草稿/邀请/授权/同意，账号匿名化停用）（DEC-076）
+- `GET/POST /api/users/me/consent`、`POST /api/users/me/consent/withdraw`（服务端同意 v2.0 与撤回；健康写操作无有效同意返回 40302）（DEC-076）
 - `/api/profiles`（列表/创建/更新/删除）、`/api/profiles/{id}/allergies`（增删改查）
 - `/api/allergens`（搜索/列表）
 - `/api/drugs`（分页搜索、详情、说明书来源）
 - `/api/screenings`（发起筛查、分页列表、详情与明细快照）
 - `/api/screenings/{id}/advice`（GET 读取最近一次 AI 建议、POST 生成；需档案读权限）
-- `/api/assistant/status`（模型配置状态与建议问题）、`/api/assistant/chat`（知识库检索 + 规则只读比对 + 可选模型改写；`profileId` 可选，越权档案返回 403）
+- ~~`/api/assistant/status`、`/api/assistant/chat`~~（**DEC-076 已下线删除**，UI 统一 `/api/ai/*`）
 - `/api/rag/search`（混合 RAG 检索）、`/api/rag/status`（模型/文档/阈值状态）
 - `/api/admin/rag/sources`（可用知识来源）、`/api/admin/rag/documents`（上传/列表）、`/api/admin/rag/documents/{id}`（详情/停用）、`/api/admin/rag/documents/{id}/review`（审核）、`/api/admin/rag/seed`（种子文档）、`/api/admin/rag/reindex`（重建向量）
 - `/api/ai/status`（模型配置）、`/api/ai/chat`（非流式问答）、`/api/ai/chat/stream`（SSE 流式）、`/api/ai/conversations`（新建/列表）、`/api/ai/conversations/{id}/messages`（历史）、`DELETE /api/ai/conversations/{id}`（结束）
 - `/api/profiles/{profileId}/medications`（用药记录分页、新增、更新、删除）
 - `/api/profiles/{profileId}/reactions`（反应日志分页、新增、更新、删除，可按 medicationId 过滤）
-- `/api/family/invite`（生成邀请码）、`/api/family/accept`（接受邀请）、`/api/family/members`（成员列表）、`/api/family/members/{accessId}`（撤销/退出）、`/api/family/members/{accessId}/permission`（变更权限）
+- `/api/family/invite`（生成不透明一次性邀请 token，DEC-076）、`/api/family/accept`（接受邀请，拒绝重放/已撤销/过期）、`/api/family/members`（成员列表）、`/api/family/members/{accessId}`（撤销/退出，撤销同步作废未使用邀请）、`/api/family/members/{accessId}/permission`（变更权限）
 - `/api/admin/users`（分页）、`/api/admin/users/{id}/status`（启停）
 - `/api/admin/drugs`（分页/新增）、`/api/admin/drugs/{id}`（编辑）、`/api/admin/drugs/{id}/ingredients`（查询/关联）、`/api/admin/drugs/{id}/ingredients/{linkId}`（取消关联）
 - `/api/admin/ingredients`、`/api/admin/allergens`（基础数据分页）
@@ -180,6 +186,15 @@ npm run dev -- --host 127.0.0.1 --port 5173
     2026-12-07 DEC-061 语义已接入并重测 v2 **59/60**：BUG-045 已修复、BUG-046 部分解决（V2-23 留 E1），见 `docs/testing/regression-2026-12-07-semantic-b2-deploy.md`。
 14. ~~**芒果问答退化修复（检索超时误报未查询到）**~~（2026-12-07 **DEC-056 实施并部署**，**0.10.6**）：BUG-054（P1）/BUG-055（P3）修复，8s 超时 + KNOWLEDGE_SEARCH 重试 + 失败诚实文案 + ASYNC 放行；mvn 249/249、公网芒果回归全绿。**遗留性能优化项**：VectorRetriever 每查询全量拉取 1245 分段 embedding_json（DB 读取无缓存），建议与语义 Embedding 接入一并重构（向量常驻缓存或独立索引服务），本轮未做。回归 `docs/testing/regression-2026-12-07-mango-tool-timeout.md`。
     2026-12-07 DEC-061 已完成 A2 向量快照（不可变快照常驻+启动预热，查询零 DB 读取），与语义 Embedding 一并上线 0.10.10。
+
+15. **DEC-076 外部评审整改后的剩余缺口（2026-12-18）**：
+    - **F-03 忠实度阴性用例待复跑**：人工抽检已裁决 F-03 为引擎映射缺陷（零命中误报「明确匹配」，DEC-076 已修，非 judge 参考错）；测试集改阴性用例后**本轮未复跑**，不声称 36/36 已复验（见 `AI_RAG_EVALUATION_V3.md` §8.4 勘误）。
+    - **DEC-076 生产部署与验收待执行**：本地整改未部署，`DEPLOYMENT_ACCEPTANCE.md` §13 验收清单待生产部署后逐项执行；生产库届时须手动执行 V011。
+    - **异地备份仍欠**：备份已 AES-256 加密（BACKUP_PASSPHRASE 仅服务器 .env），但与数据同盘，无异地容灾（BUG-026 承接）。
+    - **HSTS 未启用**：自签名 IP 证书下 HSTS 会禁证书例外致站点不可用，待域名+可信 CA 后启用；当前为 HTTP 入口 301 强跳 HTTPS。
+    - **限流为进程内单实例口径**：多实例部署需外置限流登记（Redis 等），已知限制。
+    - **演示视频与答辩材料**：课程报告整合、答辩 PPT、演示脚本、演示视频录屏（BUG-010）；E2E 本轮未本地复跑（见 CI/回归报告）；git gc 待执行。
+    - 勘误：上文第 3 项「BUG-002 邀请码作废」——DEC-076 已将邀请改为不透明一次性 token 且可撤销（D3 能力落地），BUG-002 原条目按惯例保留原文另加勘误注。
 
 ## I. 历史验证记录（归档）
 
@@ -295,7 +310,7 @@ npm run dev -- --host 127.0.0.1 --port 5173
 | D-05 | `application.yml` 提供 JWT 默认密钥 | 生产若漏注入会使用默认值 | **已解决（0.8.0）**：默认值已删除，密钥缺失/过短启动即失败 |
 | D-06 | 约束称过敏史不得发送第三方 | 现有 AI 建议/助手在配置模型后会发送命中过敏原名称 | 阶段一已列为高优先级风险；上线前整改或单独同意 |
 | D-07 | 界面设计 README 指向旧 PDF/原型 | 当前交付为 `药安鉴_界面设计文档.docx` V1.1 | 以新版 DOCX 为准，旧文件仅追溯 |
-| D-08 | 历史文档多处写数据库 **36 表**（2026-12-03 阶段五口径） | V008（DEC-036）新增 `ai_web_search_usage` 后实际 **37 表**（2026-12-06 DEC-046 核实）；**V010（DEC-069/070）再增 `ai_llm_usage` 后现行 38 表** | §B 已更正为 38；历史条目保留原文不改写 |
+| D-08 | 历史文档多处写数据库 **36 表**（2026-12-03 阶段五口径） | V008（DEC-036）新增 `ai_web_search_usage` 后实际 **37 表**（2026-12-06 DEC-046 核实）；**V010（DEC-069/070）再增 `ai_llm_usage` 后 38 表**；**V011（DEC-076）再增 `user_consent`/`family_invitation` 后现行 40 表** | §B 已更正为 40；历史条目保留原文不改写 |
 
 ## M. 历史更新与编年归档（原文保留，仅供追溯）
 

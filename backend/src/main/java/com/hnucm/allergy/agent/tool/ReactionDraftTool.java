@@ -75,10 +75,14 @@ public class ReactionDraftTool implements AgentTool {
         data.put("pendingId", pendingId);
         data.put("profileId", profile.profileId());
         data.put("symptomDesc", symptomDesc);
+        data.put("severityCode", request.string("severityCode"));
+        data.put("occurredAt", request.string("occurredAt"));
         data.put("status", PendingWriteService.PENDING);
         data.put("confirmRequired", true);
         data.put("message", "已整理为待确认过敏反应记录：症状「" + symptomDesc + "」。"
-                + "回复「确认」才会写入档案；回复其他内容将放弃本记录。");
+                + (request.string("severityCode") == null ? "" : "严重度：" + request.string("severityCode") + "；")
+                + (request.string("occurredAt") == null ? "" : "发生时间：" + request.string("occurredAt") + "；")
+                + "请核对以上内容；整句回复「确认」才会写入档案；回复「取消/不记录」放弃；草稿保留 30 分钟。");
         return ToolResult.ok(name(), data);
     }
 }

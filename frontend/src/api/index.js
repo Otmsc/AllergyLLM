@@ -4,6 +4,15 @@ export const login = (data) => http.post('/auth/login', data)
 export const register = (data) => http.post('/auth/register', data)
 export const fetchMe = () => http.get('/users/me')
 
+// ------------------------------ 同意与数据权利（评审 P0-4 / DEC-076） ------------------------------
+// 服务端为同意唯一事实来源；localStorage 键 allergy.consent.v1 仅作离线兜底镜像。
+export const CONSENT_VERSION = 'v2.0'
+export const getConsent = () => http.get('/users/me/consent')
+export const agreeConsent = (version = CONSENT_VERSION) => http.post('/users/me/consent', { version })
+export const withdrawConsent = () => http.post('/users/me/consent/withdraw')
+export const exportMyData = () => http.get('/users/me/export')
+export const deleteMyAccount = () => http.delete('/users/me')
+
 export const listProfiles = () => http.get('/profiles')
 export const getProfile = (profileId) => http.get(`/profiles/${profileId}`)
 export const createProfile = (data) => http.post('/profiles', data)
@@ -70,8 +79,7 @@ export const updateFamilyRemark = (profileId, accessId, remark) =>
   http.put(`/family/members/${accessId}/remark`, { remark }, { params: { profileId } })
 
 // ------------------------------ AI 助手 ------------------------------
-export const getAssistantStatus = () => http.get('/assistant/status')
-export const chatAssistant = (data) => http.post('/assistant/chat', data)
+// DEC-076：旧 /api/assistant/* 模板栈已下线（后端同步删除），统一走 /api/ai/* Agent 链路
 
 // ------------------------------ 管理端 ------------------------------
 export const adminGetStats = () => http.get('/admin/stats')

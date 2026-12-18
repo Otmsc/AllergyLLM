@@ -32,6 +32,19 @@ describe('ConfirmCard', () => {
     expect(wrapper.emitted('confirm')).toBeTruthy()
   })
 
+  it('提示整句确认、草稿保留 30 分钟与放弃方式', () => {
+    const wrapper = mount(ConfirmCard, {
+      props: {
+        toolCalls: [{ toolName: 'MEDICATION_DRAFT', status: 'SUCCESS', data: { drugName: '阿莫西林胶囊' } }]
+      },
+      global: { stubs: { 'el-button': true } }
+    })
+    expect(wrapper.text()).toContain('整句回复「确认」')
+    expect(wrapper.text()).toContain('30 分钟')
+    expect(wrapper.text()).toContain('不记录')
+    expect(wrapper.text()).toContain('回复其他内容不会写入')
+  })
+
   it('展示待确认过敏反应记录', () => {
     const wrapper = mount(ConfirmCard, {
       props: {

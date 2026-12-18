@@ -21,11 +21,14 @@ public class AuthService {
     private final SysUserMapper userMapper;
     private final PasswordEncoder passwordEncoder;
     private final JwtUtil jwtUtil;
+    private final com.hnucm.allergy.security.RateLimitService rateLimitService;
 
-    public AuthService(SysUserMapper userMapper, PasswordEncoder passwordEncoder, JwtUtil jwtUtil) {
+    public AuthService(SysUserMapper userMapper, PasswordEncoder passwordEncoder, JwtUtil jwtUtil,
+                       com.hnucm.allergy.security.RateLimitService rateLimitService) {
         this.userMapper = userMapper;
         this.passwordEncoder = passwordEncoder;
         this.jwtUtil = jwtUtil;
+        this.rateLimitService = rateLimitService;
     }
 
     @Transactional
@@ -49,14 +52,20 @@ public class AuthService {
     }
 
     public LoginResponse login(LoginRequest request) {
+        // DEC-076：15 分钟内失败 5 次锁定，防口令爆破
+        if (rateLimitService.isLocked(request.username())) {
+            throw new BizException(ErrorCode.TOO_MANY_REQUESTS, "登录失败次数过多，请 15 分钟后再试");
+        }
         SysUser user = userMapper.selectOne(Wrappers.<SysUser>lambdaQuery()
                 .eq(SysUser::getUsername, request.username()));
         if (user == null || !passwordEncoder.matches(request.password(), user.getPasswordHash())) {
+            rateLimitService.recordLoginFailure(request.username());
             throw new BizException(ErrorCode.UNAUTHORIZED, "用户名或密码错误");
         }
         if (user.getAccountStatus() == null || user.getAccountStatus() != 1) {
             throw new BizException(ErrorCode.FORBIDDEN, "账号已被停用");
         }
+        rateLimitService.clearLoginFailures(request.username());
         SysUser update = new SysUser();
         update.setUserId(user.getUserId());
         update.setLastLoginAt(LocalDateTime.now());

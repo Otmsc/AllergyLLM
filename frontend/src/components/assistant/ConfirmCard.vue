@@ -18,7 +18,7 @@
         </template>
       </div>
       <p class="confirm-card__hint">
-        请先检查以上内容；回复「确认」才会写入档案。写入前不会修改任何数据。
+        请先检查以上内容：整句回复「确认」才会写入档案；草稿保留 30 分钟；回复「取消」或「不记录」放弃；回复其他内容不会写入。
       </p>
       <div class="confirm-card__actions">
         <el-button type="primary" size="small" :loading="busy" @click="$emit('confirm')">

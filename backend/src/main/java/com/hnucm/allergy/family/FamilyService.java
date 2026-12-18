@@ -9,26 +9,25 @@ import com.hnucm.allergy.family.dto.AcceptInvitationRequest;
 import com.hnucm.allergy.family.dto.FamilyMemberView;
 import com.hnucm.allergy.family.dto.InvitationRequest;
 import com.hnucm.allergy.family.dto.InvitationView;
+import com.hnucm.allergy.mapper.FamilyInvitationMapper;
 import com.hnucm.allergy.mapper.ProfileAccessMapper;
 import com.hnucm.allergy.mapper.SysUserMapper;
 import com.hnucm.allergy.mapper.UserProfileMapper;
 import com.hnucm.allergy.profile.ProfileAccess;
 import com.hnucm.allergy.profile.ProfileService;
 import com.hnucm.allergy.profile.UserProfile;
-import com.hnucm.allergy.security.JwtUtil;
 import com.hnucm.allergy.user.SysUser;
-import io.jsonwebtoken.Claims;
-import io.jsonwebtoken.ExpiredJwtException;
-import io.jsonwebtoken.Jwts;
-import io.jsonwebtoken.MalformedJwtException;
-import io.jsonwebtoken.UnsupportedJwtException;
-import io.jsonwebtoken.security.SignatureException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.SecureRandom;
 import java.time.Duration;
-import java.time.Instant;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Base64;
+import java.util.HexFormat;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -40,24 +39,27 @@ public class FamilyService {
 
     private static final Set<String> PERMISSIONS = Set.of("VIEW", "EDIT");
     private static final long DEFAULT_EXPIRE_HOURS = 24L * 7; // 7 天
+    private static final SecureRandom RANDOM = new SecureRandom();
 
     private final ProfileService profileService;
     private final ProfileAccessMapper accessMapper;
     private final UserProfileMapper profileMapper;
     private final SysUserMapper userMapper;
-    private final JwtUtil jwtUtil;
+    private final FamilyInvitationMapper invitationMapper;
 
     public FamilyService(ProfileService profileService, ProfileAccessMapper accessMapper,
-                         UserProfileMapper profileMapper, SysUserMapper userMapper, JwtUtil jwtUtil) {
+                         UserProfileMapper profileMapper, SysUserMapper userMapper,
+                         FamilyInvitationMapper invitationMapper) {
         this.profileService = profileService;
         this.accessMapper = accessMapper;
         this.profileMapper = profileMapper;
         this.userMapper = userMapper;
-        this.jwtUtil = jwtUtil;
+        this.invitationMapper = invitationMapper;
     }
 
     /**
-     * 档案持有人生成邀请码。邀请码本身无状态，过期依赖 JWT exp claim。
+     * 档案持有人生成邀请码（DEC-076）：不透明随机 token，库内仅存 SHA-256 哈希；
+     * 一次性接受、可撤销、可过期。邀请码不再是 JWT，不能用作登录 Bearer。
      */
     public InvitationView createInvitation(Long userId, Long profileId, InvitationRequest request) {
         profileService.requireOwner(userId, profileId);
@@ -67,29 +69,44 @@ public class FamilyService {
                 : Math.min(request.expireHours(), DEFAULT_EXPIRE_HOURS * 4); // 最长 28 天
         UserProfile profile = profileMapper.selectById(profileId);
 
-        Instant now = Instant.now();
-        String code = Jwts.builder()
-                .setSubject(String.valueOf(userId))
-                .claim("profileId", profileId)
-                .claim("permission", permission)
-                .setIssuedAt(java.util.Date.from(now))
-                .setExpiration(java.util.Date.from(now.plusSeconds(Duration.ofHours(expireHours).toSeconds())))
-                .signWith(jwtUtil.key(), io.jsonwebtoken.SignatureAlgorithm.HS256)
-                .compact();
+        byte[] raw = new byte[32];
+        RANDOM.nextBytes(raw);
+        String code = Base64.getUrlEncoder().withoutPadding().encodeToString(raw);
+        FamilyInvitation invitation = new FamilyInvitation();
+        invitation.setOwnerUserId(userId);
+        invitation.setProfileId(profileId);
+        invitation.setPermissionCode(permission);
+        invitation.setTokenHash(sha256(code));
+        invitation.setExpiresAt(LocalDateTime.now().plusSeconds(Duration.ofHours(expireHours).toSeconds()));
+        invitationMapper.insert(invitation);
 
         return new InvitationView(code, profileId, profile.getProfileName(), permission,
                 Duration.ofHours(expireHours).toSeconds());
     }
 
     /**
-     * 被邀请人输入邀请码，接受后写入 profile_access。重复接受幂等（已存在则重新激活）。
+     * 被邀请人输入邀请码接受共享（DEC-076）：一次性；已接受/已撤销/过期一律拒绝；
+     * 持有人撤销成员后未使用的邀请同步作废，撤销后重放旧码无效。
      */
     @Transactional
     public FamilyMemberView acceptInvitation(Long userId, AcceptInvitationRequest request) {
-        InvitationPayload payload = parseInvitation(request.inviteCode());
-        Long issuerUserId = payload.issuerUserId();
-        Long profileId = payload.profileId();
-        String permission = payload.permissionCode();
+        FamilyInvitation invitation = invitationMapper.selectOne(Wrappers.<FamilyInvitation>lambdaQuery()
+                .eq(FamilyInvitation::getTokenHash, sha256(request.inviteCode().trim())));
+        if (invitation == null) {
+            throw new BizException(ErrorCode.VALIDATION, "邀请码无效");
+        }
+        if (invitation.getRevokedAt() != null) {
+            throw new BizException(ErrorCode.VALIDATION, "邀请码已失效（共享已被撤销），请联系持有人重新邀请");
+        }
+        if (invitation.getAcceptedAt() != null) {
+            throw new BizException(ErrorCode.VALIDATION, "邀请码已被使用（一次性），请联系持有人重新生成");
+        }
+        if (invitation.getExpiresAt().isBefore(LocalDateTime.now())) {
+            throw new BizException(ErrorCode.VALIDATION, "邀请码已过期，请联系持有人重新生成");
+        }
+        Long issuerUserId = invitation.getOwnerUserId();
+        Long profileId = invitation.getProfileId();
+        String permission = invitation.getPermissionCode();
 
         // 不能接受自己发出的邀请 / 不能加入自己就是 owner 的档案
         if (issuerUserId.equals(userId)) {
@@ -103,13 +120,13 @@ public class FamilyService {
             throw new BizException(ErrorCode.VALIDATION, "邀请码已失效（持有人已不再是档案所有者）");
         }
 
-        // 幂等：已存在就重新激活并更新权限
         ProfileAccess existing = accessMapper.selectOne(Wrappers.<ProfileAccess>lambdaQuery()
                 .eq(ProfileAccess::getProfileId, profileId)
                 .eq(ProfileAccess::getUserId, userId));
 
         ProfileAccess access;
         if (existing != null) {
+            // 曾被撤销的成员凭持有人新发出的一次性邀请可重新加入（新授权意图）
             access = existing;
             access.setPermissionCode(permission);
             access.setAccessStatus(1);
@@ -124,6 +141,9 @@ public class FamilyService {
             access.setAccessStatus(1);
             accessMapper.insert(access);
         }
+        invitation.setAcceptedAt(LocalDateTime.now());
+        invitation.setAcceptedByUserId(userId);
+        invitationMapper.updateById(invitation);
         return buildMemberView(access, profile);
     }
 
@@ -200,6 +220,12 @@ public class FamilyService {
         accessMapper.update(null, new com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper<ProfileAccess>()
                 .eq("access_id", accessId)
                 .set("access_status", 0));
+        // DEC-076：撤销共享同步作废该档案未使用的邀请，防旧码重放重新授权
+        invitationMapper.update(null, new com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper<FamilyInvitation>()
+                .eq("profile_id", access.getProfileId())
+                .isNull("accepted_at")
+                .isNull("revoked_at")
+                .set("revoked_at", LocalDateTime.now()));
     }
 
     /**
@@ -247,21 +273,12 @@ public class FamilyService {
 
     // ------------------------------ helpers ----------------------------------
 
-    private InvitationPayload parseInvitation(String code) {
+    private static String sha256(String value) {
         try {
-            Claims claims = Jwts.parserBuilder()
-                    .setSigningKey(jwtUtil.key())
-                    .build()
-                    .parseClaimsJws(code)
-                    .getBody();
-            return new InvitationPayload(
-                    Long.valueOf(claims.getSubject()),
-                    claims.get("profileId", Long.class),
-                    claims.get("permission", String.class));
-        } catch (ExpiredJwtException e) {
-            throw new BizException(ErrorCode.VALIDATION, "邀请码已过期，请联系持有人重新生成");
-        } catch (MalformedJwtException | UnsupportedJwtException | SignatureException e) {
-            throw new BizException(ErrorCode.VALIDATION, "邀请码无效");
+            MessageDigest digest = MessageDigest.getInstance("SHA-256");
+            return HexFormat.of().formatHex(digest.digest(value.getBytes(StandardCharsets.UTF_8)));
+        } catch (Exception ex) {
+            throw new IllegalStateException("SHA-256 不可用", ex);
         }
     }
 
@@ -304,6 +321,4 @@ public class FamilyService {
         }
         return normalized;
     }
-
-    private record InvitationPayload(Long issuerUserId, Long profileId, String permissionCode) {}
 }

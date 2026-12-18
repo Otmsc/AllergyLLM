@@ -1,8 +1,10 @@
 // DEC-070 生产升级补充断言（0.11.1）：管理端 AI 质量统计 + days clamp + 权限边界 + 版本 bundle 切换
 // 凭证：backend/.run/prod_creds_0105.json（git 忽略）；先跑 scripts/verify_prod_0105.mjs 产生真实 LLM 调用
 import { readFileSync, writeFileSync } from "node:fs";
+// DEC-076：公网入口 HTTP 301 强跳 HTTPS；自签名 IP 证书演示环境需跳过 TLS 校验（仅探针脚本）
+process.env.NODE_TLS_REJECT_UNAUTHORIZED = "0";
 const creds = JSON.parse(readFileSync("backend/.run/prod_creds_0105.json", "utf8"));
-const BASE = "http://101.37.241.65/yaoanjian";
+const BASE = "https://101.37.241.65/yaoanjian";
 let pass = 0, fail = 0, lastMs = 0;
 const records = [];
 const check = (cond, name, extra = "") => {

@@ -67,7 +67,12 @@
 
       <label class="check">
         <input v-model="agreed" type="checkbox" />
-        <span>我已阅读并同意《用户协议》《隐私政策》《敏感个人信息处理规则》</span>
+        <span>
+          我已阅读并同意
+          <router-link to="/legal/terms" target="_blank">《用户协议》</router-link>
+          <router-link to="/legal/privacy" target="_blank">《隐私政策》</router-link>
+          <router-link to="/legal/sensitive" target="_blank">《敏感个人信息处理规则》</router-link>
+        </span>
       </label>
       <p v-if="!agreed" class="login-hint">勾选协议后才能继续；过敏史会在下一步单独征得同意。</p>
 
@@ -105,6 +110,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { login, register } from '../api'
 import { setAuth, auth } from '../stores/auth'
+import { syncConsent, isHealthPath, safeRedirectPath } from '../stores/consent'
 
 const router = useRouter()
 const route = useRoute()
@@ -117,10 +123,16 @@ const form = reactive({
   confirmPassword: ''
 })
 
-function nextPath() {
-  if (route.query.redirect) return String(route.query.redirect)
-  if (auth.user?.roleCode === 'ADMIN') return '/admin/overview'
-  return localStorage.getItem('allergy.consent.v1') === '1' ? '/profile' : '/consent'
+// 登录成功后的跳转：目标为健康页且未同意时先跳 /consent；浏览页不受限（评审 P0-4）
+async function resolveNextPath() {
+  const redirect = safeRedirectPath(route.query.redirect)
+  if (auth.user?.roleCode === 'ADMIN') return redirect || '/admin/overview'
+  const target = redirect || '/profile'
+  if (!isHealthPath(target)) return target
+  const view = await syncConsent()
+  const agreedNow = view ? view.agreed : localStorage.getItem('allergy.consent.v1') === '1'
+  if (agreedNow) return target
+  return { path: '/consent', query: { redirect: target } }
 }
 
 async function submit() {
@@ -150,7 +162,7 @@ async function submit() {
     }
     const data = await login({ username: form.username, password: form.password })
     setAuth(data.token, data.user)
-    router.push(nextPath())
+    router.push(await resolveNextPath())
   } catch {
     // 错误提示由 http 拦截器统一弹出，这里仅避免未处理的 Promise 拒绝
   } finally {
@@ -307,6 +319,12 @@ async function submit() {
 
 .login-sheet .check {
   margin-top: 16px;
+}
+
+.login-sheet .check a {
+  color: var(--red);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .login-hint {

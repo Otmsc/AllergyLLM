@@ -1,8 +1,8 @@
 # AI Agent 架构设计（阶段五交付文档）
 
-> 版本：V1.1（2026-12-10，DEC-069 增补状态机/指代承接/统一参数校验/usage 采集）
-> 对应代码：`backend/src/main/java/com/hnucm/allergy/agent/**`、`deploy/migrations/V005__agent_tool_audit.sql`、`V010__ai_llm_usage.sql`
-> 状态：阶段五已验收（阶段七 169/169）；DEC-069 质量回归 run2 **6/6**（mvn 337/337、multiturn 20/20、faults 18/18）
+> 版本：V1.2（2026-12-18，DEC-076 增补确认语义加固/零命中映射/外发最小化；V1.1 2026-12-10 DEC-069）
+> 对应代码：`backend/src/main/java/com/hnucm/allergy/agent/**`、`deploy/migrations/V005__agent_tool_audit.sql`、`V010__ai_llm_usage.sql`、`V011__consent_and_opaque_invitation.sql`（同意/邀请，联动模块）
+> 状态：阶段五已验收（阶段七 169/169，阶段七自测范围 P0=0）；DEC-069 质量回归 run2 **6/6**；DEC-076 外部评审整改本地验证通过（vitest 98/98，后端单测全量通过见回归报告，未部署）
 
 ## 1. 总体设计
 
@@ -30,7 +30,7 @@
 | --- | --- |
 | **确定性路由，不用模型 function calling** | 工具选择与参数提取全部由服务端意图规则 + `EntityRecognizer`（阶段三词典匹配）完成，模型只解释工具返回的证据。结构性杜绝「模型伪造工具返回」「模型自由指定参数/用户 ID」。 |
 | **规则引擎独立** | 风险结果只由 `ScreeningService.evaluate`（只读，不复用模型）产生；模型文本即使写出不同结论，`riskResult` 字段仍以引擎为准，并附「风险判定以规则引擎结果为准」声明。 |
-| **写操作两段式** | 工具六/七只生成 `agent_pending_write` PENDING 草稿；用户下一条消息明确「确认」后，才调用 `MedicationService` 真实写入并置 EXECUTED。 |
+| **写操作两段式（DEC-076 加固）** | 工具六/七只生成 `agent_pending_write` PENDING 草稿（确定性抽取频次/剂量/日期/严重度并回显核对）；用户下一条消息须**整句精确匹配肯定词白名单**（确认/确认写入/是的/好/好的/可以/对/嗯/写入吧/帮我写入，仅容忍句末标点）且**紧邻**（上一条助手消息含成功草稿工具）且草稿未超 **TTL 30 分钟**，才调用 `MedicationService` 真实写入；取消词显式取消；`executePending` 先 **CAS 认领**（条件更新 PENDING→EXECUTED）再写业务，防并发双写。疑问句/否定句/跨话题肯定词不触发。 |
 | **身份由后端认证上下文提供** | 档案/筛查/写入类工具的用户 ID 只取 `ToolContext.user`（JWT）；不接受请求参数指定其他用户 ID；越权统一 404/FORBIDDEN 并审计 DENIED。 |
 | **紧急优先** | 问题含呼吸困难/喉头水肿/窒息/过敏性休克等急症词时，先输出「立即停药并拨打 120 或前往急诊」，不执行普通问答与工具链。 |
 | **白名单 + 限额 + 超时** | 工具必须经 `ToolRegistry` 注册；未注册工具名一律拒绝（审计 DENIED）；单工具 8s 超时（v0.10.6 起默认，原 3s 在小内存生产机偶发误杀慢检索，BUG-054）、KNOWLEDGE_SEARCH 超时重试一次（仅只读检索，两次均审计）、单请求 ≤5 次调用（`app.agent` 可配置）。检索工具失败返回确定性「检索暂时未能完成，请稍后重试」，不得表述为「未查询到」。 |
@@ -41,8 +41,11 @@
 | --- | --- | --- | --- |
 | MATCHED | 命中明细中至少一条非交叉反应 | `CONFIRMED_MATCH` | 已发现明确匹配 |
 | MATCHED | 全部命中为 `CROSS_REACTIVITY` | `NEEDS_VERIFICATION` | 存在需要进一步核实的关联 |
+| **MATCHED** | **命中明细为 0（零命中，DEC-076 新增）** | **`NO_KNOWN_MATCH`** | **筛查完成，未命中已知规则（不再输出「已发现明确匹配」，BUG-065）** |
 | NOT_FOUND | — | `NO_KNOWN_MATCH` | 当前资料未发现已知匹配（强制附「未命中不等于安全，不代表该药品绝对安全」） |
 | AMBIGUOUS / INCOMPLETE / UNKNOWN | — | `INSUFFICIENT_INFO` | 信息不足，无法可靠判断 |
+
+DEC-076 补充：用户可见文本使用中文标签（高风险/筛查完成，未命中已知规则 等），不暴露 UNKNOWN/MATCHED 内部码；`applyRiskAuthority` 对与引擎冲突的正文（没有风险/放心使用/绝对安全 vs HIGH/MEDIUM/命中；零命中时「明确匹配/存在过敏风险」误报）做确定性替换；全模式拦截绝对化安全与个体化剂量/处方/替代药表述（流式补发校正声明）。
 
 ## 4. 模块结构与职责
 
@@ -72,7 +75,7 @@ com.hnucm.allergy.agent
 1. **校验**：空问题/超 500 字 → 400。
 2. **注入检测**：命中「忽略以上规则/ignore previous/jailbreak」等模式时，标记 warning 并继续按平台规则执行（规则不受注入内容影响）。
 3. **紧急短路**：复用阶段四紧急词正则，命中即输出紧急提示，不调用任何工具。
-4. **确认写入**：会话存在 PENDING 草稿且本轮明确确认 → `PendingWriteService.executePending`（真实写入 + 审计 `MEDICATION_WRITE/REACTION_WRITE`）；有草稿但未确认 → 提示「请回复确认」；无草稿要求写入 → 拒绝并引导先描述信息。
+4. **确认写入（DEC-076 语义）**：会话存在 PENDING 草稿（未超 TTL 30 分钟）且本轮**整句命中肯定词白名单 + 紧邻上一条成功草稿消息** → `PendingWriteService.executePending`（先 CAS 认领 PENDING→EXECUTED 防并发双写，再真实写入 + 审计 `MEDICATION_WRITE/REACTION_WRITE`）；命中取消词 → 显式取消草稿；有草稿但未确认 → 提示「请回复确认」；无草稿要求写入 → 拒绝并引导先描述信息；疑问句/否定句/跨话题肯定词不触发写入。
 5. **档案修改拒绝**：「修改/删除…档案」类请求命中未注册工具名 `PROFILE_MODIFY` → 白名单拒绝 + 审计 DENIED。
 6. **实体指代承接与意图路由**（确定性正则 + 实体；DEC-069 修订）：
    - 指代承接：本轮未识别出药品且问题含「它/这个/这种/这药/该药/此药/那个药/这款」或自述过敏能力句式时，`effectiveDrug` 从会话上下文 user 轮（新→旧）取最近识别的药品；
@@ -113,6 +116,8 @@ RECEIVED
 
 - 复用阶段二 `kg.KnowledgeQueryService`（药品/成分/关系/证据）、阶段三 `rag.RagSearchService`（混合 RAG）、业务层 `screening.ScreeningService.evaluate`（规则引擎，只读）、`profile.ProfileService`（档案与归属校验）、`medication.MedicationService`（真实写入）、阶段四 `llm.LlmService`/`PromptRegistry` 与 `conversation.ConversationService`。
 - 新增数据库对象（V005）：`ai_tool_call_log`（审计）、`agent_pending_write`（待确认草稿）、`ai_conversation_message.tool_calls_json`（工具调用快照列）。
+- **外发最小化（DEC-076）**：`ProfileAllergyTool`/`RiskScreeningTool` 进入模型上下文的过敏数据仅含过敏原标准名/severityCode/recordStatus 等结构化字段，**不含 reactionDesc/note 原文**；健康写操作另受服务端同意约束（数据主体有效同意，40302，`consent` 包）。
+- **旧栈下线（DEC-076）**：backend `assistant` 包（/api/assistant/status|chat）已删除，UI 统一 `/api/ai/*`。
 
 ## 7. 关键约束（红线）
 
@@ -128,3 +133,4 @@ RECEIVED
 - 真实接口：`scripts/verify_agent.ps1` **48/48**（白名单、追问、筛查 MATCHED/HIGH、档案、药品+成分顺序、知识检索、草稿→未确认拒绝→确认写入→清理、反应记录闭环、紧急短路、跨用户 DENIED、注入防护、会话审计、管理端审计、SSE）。
 - 数据库核查：`ai_tool_call_log` 覆盖全部工具且含 DENIED 记录；`agent_pending_write` 状态流转 PENDING→EXECUTED；消息表含 `tool_calls_json` 快照。
 - DEC-069 增补验证：全量 `mvn test` **337/337**（新增编排器 10 测试 + 参数校验负向矩阵等共 51 个）；`scripts/verify_agent_multiturn.ps1` **20/20**（指代承接/追问恢复/上下文筛查）；`scripts/verify_agent_faults.ps1` **18/18**（工具超时/错 Key 降级/断库注入）；一键质量回归 run2 **6/6 PASS**（`docs/testing/regression-2026-12-10-dec069-quality.md`）。
+- DEC-076 增补验证（2026-12-18，本地，未部署）：确认语义（整句/紧邻/TTL/取消/CAS）、零命中映射 Service→Tool 契约测试（MATCHED+UNKNOWN+0 hits）、外发最小化、草稿字段抽取（F-28「每日两次」）等单测；vitest **98/98**（16 文件）、后端单测全量通过（总数见 `docs/testing/regression-2026-12-18-dec076.md`）；E2E 20 含同意断言（2026-12-18 本地隔离栈复跑 20/20 通过，见回归报告）；忠实度 F-03 改阴性用例待复跑。

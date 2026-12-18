@@ -7,6 +7,7 @@
 > 复现脚本：`scripts/evaluate_rag.ps1`、`scripts/evaluate_faithfulness.ps1`、`scripts/run_quality_regression.ps1`
 > 前置报告：`AI_RAG_EVALUATION.md`（v1 哈希向量口径）、DEC-061 语义接入记录（`docs/testing/regression-2026-12-07-semantic-b2-deploy.md`）
 > 可视化：`rag-ablation-chart.svg`（三测试集 × 三通道通过率柱状图，2026-12-17 补，README 引用）
+> **2026-12-18 勘误（DEC-076）**：§8.4 F-03 归因更正为引擎映射缺陷（已修，非 judge 参考错）；F-03 改阴性用例**待复跑**，本轮未复跑，36/36 为 DEC-069 run2 历史结果，不声称修复后已复验。
 
 ## 1. 评测目的
 
@@ -156,6 +157,7 @@ run1 三条 hardFail 均为**话题门禁误拒**：F-07「奥司他韦胶囊的
 ### 8.4 两条 softWarn 归因（不改代码，待人工抽检裁决）
 
 - **F-03 布洛芬缓释胶囊风险**（会话 336）：规则引擎实际输出 UNKNOWN/MATCHED，回答含「已发现明确匹配……风险等级为未知」，与引擎一致，确定性通过；judge 参考要点却写「无已知过敏记录」，与引擎输出不符。**归因：judge 参考要点待人工抽检修正；规则引擎是唯一权威，不因 judge 意见改判定**。
+  **勘误（2026-12-18，DEC-076）**：人工抽检已裁决——F-03 实为**引擎映射缺陷（DEC-076 已修），非 judge 参考错**：零命中（MATCHED+0 HIT）被 RiskScreeningTool 误映射为「已发现明确匹配，存在过敏风险」，judge 参考要点（无已知过敏记录）反而是对的。DEC-076 已将零命中映射 NO_KNOWN_MATCH 并加确定性护栏（BUG-065）；F-03 已改**阴性用例**（断言不再出现「明确匹配」误报），**本轮未复跑，待复跑**——本报告不声称 36/36 已在修复后复验。原归因文字保留供追溯。
 - **F-14 芒果过敏原**：judge f=1，指出未提漆酚、交叉对象说成蒿属花粉而非腰果/开心果。记入抽检清单（`test-data/faithfulness_manual_review.md`），不新增 BUG。
 
 ## 9. 结论与洞察

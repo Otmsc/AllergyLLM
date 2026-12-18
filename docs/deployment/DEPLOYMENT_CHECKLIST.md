@@ -46,3 +46,20 @@
 - [x] 共存服务回归：MiShop 80=200 / TCM 8080=200 / TCM 443=200
 - [x] 管理文档更新（PROGRESS/LOG/CONTEXT/BUG_TRACKER/DEVELOPMENT_PLAN/OVERVIEW）
 - [x] 验收报告完成（DEPLOYMENT_ACCEPTANCE.md）并向用户提交
+
+## E. DEC-076 整改部署检查（2026-12-18 登记，**待生产部署后执行，禁止未验证先打勾**）
+
+> 本轮整改仅本地验证（vitest 98/98、后端单测全量通过见回归报告），生产仍为 DEC-070 版本；以下各项部署时逐项执行并把真实结果记入 `DEPLOYMENT_ACCEPTANCE.md` §13。
+
+- [ ] 服务器 `.env` 配置 `BACKUP_PASSPHRASE`（openssl rand 生成，600；未配置 backup.sh 应拒绝备份——实际验证一次拒绝路径）
+- [ ] 存量库手动执行 `V011__consent_and_opaque_invitation.sql` 并核对 `user_consent`/`family_invitation` 存在、版本表登记、全库 **40 表**
+- [ ] 宿主 nginx 更新 `host-yaoanjian.conf`（先备份、nginx -t、reload）：`curl -I http://.../yaoanjian/` 返回 **301** → https；MiShop/TCM 回归不受影响
+- [ ] 前端镜像含 `security-headers.conf`：index、/assets/ 资源、SSE 响应均带 X-Frame-Options/nosniff/Referrer-Policy/CSP（实拉响应头验证）
+- [ ] 确认**未启用 HSTS**（自签名证书下禁证书例外会致站点不可用）
+- [ ] 同意链路：新账号建档前须同意（服务端落库 v2.0）；撤回后健康写操作 40302；导出/注销可用且注销即删
+- [ ] 家属邀请：新邀请为不透明 token；旧 JWT 邀请形态被拒；重放/撤销/过期被拒；登录 JWT typ=access 之外的 typ 被拒
+- [ ] 限流：登录/注册/AI 超限返回 42901；登录 15 分钟内失败 5 次锁定（用测试账号验证，勿锁真实账号）
+- [ ] VIEW 家属发起筛查被拒（EDIT 可发起）
+- [ ] 备份产物为 `.sql.gz.enc`（600、目录 700）；`restore.sh` 独立库解密恢复演练通过（期望 **40 表**、行数比对）
+- [ ] 探针复跑：`verify_prod_0105.mjs` / `verify_prod_0111.mjs`（https + NODE_TLS_REJECT_UNAUTHORIZED=0 仅探针）、`smoke-test.ps1`（默认 https+curl -k）、`healthcheck.sh`（http 期望 301）
+- [ ] 旧 `/api/assistant/status|chat` 返回 404（已下线）

@@ -33,7 +33,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  */
 @WebMvcTest(controllers = AdminConversationController.class)
 @ContextConfiguration(classes = {AdminConversationController.class, SecurityConfig.class,
-        JwtAuthFilter.class, JwtUtil.class})
+        JwtAuthFilter.class, JwtUtil.class,
+        com.hnucm.allergy.security.RateLimitFilter.class, com.hnucm.allergy.security.RateLimitService.class})
 @TestPropertySource(properties = {
         "app.jwt.secret=test-secret-key-with-at-least-32-characters-2026",
         "app.jwt.expire-hours=2"

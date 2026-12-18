@@ -1,6 +1,6 @@
 # AI Agent 工具清单与调用契约（阶段五交付文档）
 
-> 版本：V1.1（2026-12-10，DEC-069 增补统一参数校验）
+> 版本：V1.2（2026-12-18，DEC-076 增补外发最小化/零命中映射/草稿字段抽取/确认语义；V1.1 2026-12-10 DEC-069）
 > 对应代码：`backend/src/main/java/com/hnucm/allergy/agent/tool/*.java`
 > 白名单入口：`GET /api/ai/agent/tools`
 
@@ -42,7 +42,7 @@
 
 - 入参：`profileId`（可选；缺省取用户默认档案，其次第一个 OWNER 档案，再其次第一个可访问档案）。
 - **安全红线**：用户 ID 只来自 `ToolContext.user.userId()`；不接受任何参数指定其他用户 ID；显式 `profileId` 经 `ProfileService.get` 校验归属，越权抛 FORBIDDEN/NOT_FOUND → 审计 DENIED。
-- 输出 data：`profileId`、`profileName`、`relationToOwner`、`allergies[]`（allergenName/reactionDesc/severityCode/recordStatus/sourceType/confirmedDate/note）、`identityNote`（身份来源声明）。
+- 输出 data：`profileId`、`profileName`、`relationToOwner`、`allergies[]`（allergenName/severityCode/recordStatus/sourceType/confirmedDate 等结构化字段；**DEC-076 外发最小化：不再包含 reactionDesc/note 原文**）、`identityNote`（身份来源声明）。
 
 ### 3.3 INGREDIENT_LOOKUP（工具三）
 
@@ -53,7 +53,7 @@
 ### 3.4 RISK_SCREENING（工具四）
 
 - 入参：`profileId`（可选）、`drugId`/`drugName`。
-- 执行：解析档案（归属校验）→ 解析药品 → `ScreeningService.evaluate(userId, profileId, drugId, null)`（只读，不落库）→ 四态映射。
+- 执行：解析档案（归属校验）→ 解析药品 → `ScreeningService.evaluate(userId, profileId, drugId, null)`（只读，不落库）→ 四态映射。**DEC-076：零命中（MATCHED+0 HIT）映射 NO_KNOWN_MATCH，不再输出「已发现明确匹配」**；过敏数据外发仅结构化字段（不含 reactionDesc/note 原文）；用户可见文本用中文风险标签，不暴露内部码。契约测试覆盖 MATCHED+UNKNOWN+0 hits。
 - 输出 data：
   - `profileId/profileName/drugId/drugName`；
   - `engineMatchStatus/riskLevel/matchedCount/resultSummary`（引擎原始结论）；
@@ -68,27 +68,31 @@
 
 ### 3.6 MEDICATION_DRAFT（工具六）
 
-- 入参：`profileId`（可选）、`drugId`（可选）、`drugName`、`doseDesc/frequencyDesc/startDate/endDate/medicationStatus/note`（可选）。
-- 输出 data：`pendingId`、`profileId`、`drugName`、`status=PENDING`、`confirmRequired=true`、`message`（「回复『确认』才会写入档案」）。
-- **不会**直接调用写入接口；同会话旧 PENDING 草稿自动 CANCELLED。
+- 入参：`profileId`（可选）、`drugId`（可选）、`drugName`、`doseDesc/frequencyDesc/startDate/endDate/medicationStatus/note`（可选）。**DEC-076：编排器确定性抽取频次（每日X次等）/剂量（每次X片/mg等）/日期（ISO 或 昨天/今天/前天）**，不再丢字段。
+- 输出 data：`pendingId`、`profileId`、`drugName`、`status=PENDING`、`confirmRequired=true`、`message`（**回显抽取到的完整字段供核对** +「回复『确认』才会写入档案」）。
+- **不会**直接调用写入接口；同会话旧 PENDING 草稿自动 CANCELLED；草稿 **TTL 30 分钟**（DEC-076）。
 
 ### 3.7 REACTION_DRAFT（工具七）
 
-- 入参：`profileId`（可选）、`medicationId`（可选）、`drugName`（可选）、`symptomDesc`（必填）、`severityCode/occurredAt/outcomeDesc/reportSource/note`（可选）。
-- 输出 data：同 3.6 结构（`symptomDesc` 代替 `drugName`）。
+- 入参：`profileId`（可选）、`medicationId`（可选）、`drugName`（可选）、`symptomDesc`（必填）、`severityCode/occurredAt/outcomeDesc/reportSource/note`（可选）。**DEC-076：确定性抽取日期（ISO 或 昨天/今天/前天）与严重度（轻度/中度/重度→LOW/MEDIUM/HIGH）**。
+- 输出 data：同 3.6 结构（`symptomDesc` 代替 `drugName`；message 回显字段供核对）。
 
 ## 4. 待确认写入流程（工具六/七 → 真实写入）
 
 ```
-用户口述 → MEDICATION_DRAFT/REACTION_DRAFT → agent_pending_write(PENDING)
-→ 用户回复「确认」→ PendingWriteService.executePending（校验归属）
+用户口述 → MEDICATION_DRAFT/REACTION_DRAFT → agent_pending_write(PENDING，字段回显)
+→ 用户下一条消息整句命中肯定词白名单（确认/确认写入/是的/好/好的/可以/对/嗯/写入吧/帮我写入，仅容忍句末标点）
+   且紧邻（上一条助手消息含成功草稿工具）且未超 TTL 30 分钟
+→ PendingWriteService.executePending：先 CAS 认领（条件更新 PENDING→EXECUTED，防并发双写）→ 校验归属
 → MedicationService.createMedication/createReaction（真实写入）
 → 草稿置 EXECUTED + executedAt；审计 MEDICATION_WRITE/REACTION_WRITE
 ```
 
+- 取消词（取消/不记录/别写入/不要写入/先不记录/放弃）→ 显式取消草稿（DEC-076）。
+- 疑问句/否定句/跨话题肯定词（子串含「确认/好」但非整句白名单）→ 不触发写入（DEC-076）。
 - 未确认（如「直接写入」）→ 拒绝并要求「请回复『确认』」。
 - 无草稿要求写入（如「帮我写入」）→ 拒绝：「当前没有待确认的写入草稿」。
-- 写入失败（越权/参数非法）→ 草稿保持 PENDING，可纠正后重试。
+- 写入失败（越权/参数非法）→ `executePending` 为 @Transactional，业务异常回滚 CAS 认领（草稿回到 PENDING），可纠正后重试；并发/重复确认时 CAS 认领失败直接拒绝「未重复写入」。
 
 ## 5. 调用限额与异常处理
 
@@ -105,3 +109,4 @@
 - 白名单数量与名称：`GET /api/ai/agent/tools` 返回 7 个工具（真实接口已断言）。
 - 各工具成功/失败/越权路径：单元测试（`AgentOrchestratorTest`、`RiskScreeningToolTest` 等）与 `scripts/verify_agent.ps1` 48/48 断言覆盖。
 - DEC-069 增补：全量 `mvn test` **337/337**；参数校验负向矩阵 `ToolRegistryParamValidationTest` / `ToolParamSchemaDeclarationTest`；多轮上下文 `scripts/verify_agent_multiturn.ps1` **20/20**、异常注入 `scripts/verify_agent_faults.ps1` **18/18**（工具超时/错 Key 降级/断库）。
+- DEC-076 增补（2026-12-18，本地）：确认语义（整句/紧邻/TTL/取消/CAS）单测、Service→Tool 零命中契约测试（MATCHED+UNKNOWN+0 hits）、外发最小化断言、草稿字段抽取（faithfulness F-28 mustContain「每日两次」）；vitest **98/98**（16 文件）、后端单测全量通过（总数见 `docs/testing/regression-2026-12-18-dec076.md`）。

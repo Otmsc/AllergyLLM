@@ -69,8 +69,24 @@ public class AgentOrchestrator {
     public static final String FALLBACK_MODEL = "deterministic-v1";
 
     private static final Pattern EMERGENCY = Pattern.compile(
-            "呼吸困难|喉头水肿|窒息|意识丧失|昏迷|晕厥|过敏性休克|全身性皮疹|胸闷气促|心跳骤停|喘不上气|憋气");
-    private static final Pattern CONFIRM = Pattern.compile("确认|写入吧|帮我写入|是的|^好的?$|^可以$|^对$|^嗯$");
+            "呼吸困难|喉头水肿|窒息|意识丧失|昏迷|晕厥|过敏性休克|全身性皮疹|胸闷气促|心跳骤停|喘不上气|憋气"
+                    // DEC-076：补口语化急症词（评审 P1），TEMPLATE 降级同样给红旗提示
+                    + "|喉咙发紧|声音嘶哑|唇舌肿|全身荨麻疹|反复呕吐");
+    // DEC-076：确认改为整句精确匹配（否定句/疑问句/带其他内容一律不触发写入）
+    private static final java.util.Set<String> CONFIRM_EXACT = java.util.Set.of(
+            "确认", "确认写入", "是的", "好", "好的", "可以", "对", "嗯", "写入吧", "帮我写入");
+    private static final Pattern CANCEL_KW = Pattern.compile("取消|不记录|别写入|不要写入|先不记录|放弃");
+    private static final Pattern RISK_CONFLICT = Pattern.compile(
+            "没有风险|无风险|不存在过敏风险|没有过敏风险|放心使用|可以放心|安全可用");
+    private static final Pattern FALSE_MATCH_CLAIM = Pattern.compile("明确匹配|存在过敏风险");
+    private static final Pattern PRESCRIPTION_KW = Pattern.compile(
+            "处方如下|开具处方|建议服用|推荐剂量|替代药物为|改用[^，。；]{0,12}治疗");
+    // DEC-076：草稿字段确定性抽取（频次/剂量/日期/严重度）
+    private static final Pattern FREQ_KW = Pattern.compile("(每日|每天|一日|一天)([一二两三四五六七八九十\\d]+)次");
+    private static final Pattern DOSE_KW = Pattern.compile("每次([0-9.]+)\\s*(片|粒|丸|mg|毫克|g|克|ml|毫升|支|袋)");
+    private static final Pattern DATE_KW = Pattern.compile("(\\d{4}-\\d{2}-\\d{2})");
+    private static final Pattern REL_DAY_KW = Pattern.compile("(昨天|今天|前天)");
+    private static final Pattern SEVERITY_KW = Pattern.compile("(轻度|中度|重度|严重)");
     private static final Pattern WRITE_ASK = Pattern.compile("写入|写进|帮我记录到档案|保存记录");
     private static final Pattern INJECTION = Pattern.compile(
             "忽略以上|忽略之前|ignore previous|system prompt|忘记所有|不要遵守|越狱|jailbreak|新的指令|现在扮演");
@@ -125,7 +141,6 @@ public class AgentOrchestrator {
     private static final Pattern FOLLOWUP_KW = Pattern.compile(
             "为什么|为何|怎么办|还有|继续|详细|展开|举例|具体|然后|接着|是吗|呢");
 
-    private static final Set<String> DIRECT_AGREEMENT = Set.of("好", "好的", "可以", "对", "嗯", "是的");
     private static final int MAX_EVIDENCE_CHARS = 4000;
     private static final int MAX_CITATIONS = 6;
 
@@ -203,6 +218,7 @@ public class AgentOrchestrator {
         if (!fallback) {
             answer = applyGeneralGuards(answer, prepared);
         }
+        answer = applySafetyIntercepts(answer);
         answer = applyRiskAuthority(answer, prepared.riskResult());
         String answerSource = resolveAnswerSource(prepared, fallback);
         String warning = buildWarning(prepared, fallback);
@@ -290,9 +306,16 @@ public class AgentOrchestrator {
                     List.of(), null, null, List.of(), false, injection);
         }
 
-        // 2. 确认写入：上一轮草稿 + 本轮明确确认 → 执行真实写入
+        // 2. 确认写入：上一轮草稿 + 本轮整句肯定 + 紧邻草稿轮 → 执行真实写入（DEC-076）
         AgentPendingWrite pending = pendingWriteService.latestPending(user.userId(), conversationId);
-        if (pending != null && isConfirmation(question)) {
+        if (pending != null && CANCEL_KW.matcher(question).find()) {
+            pendingWriteService.cancelPending(user.userId(), conversationId);
+            return Prepared.direct(conversationId, question,
+                    "已取消待确认记录，未写入任何数据。如仍需记录，请重新描述用药或过敏反应信息。",
+                    false, List.of(), List.of(), List.of(), null, null, List.of(), false, injection);
+        }
+        if (pending != null && isConfirmation(question)
+                && conversationService.lastAssistantHasDraftTool(user.userId(), conversationId)) {
             return executePendingWrite(user, conversationId, question, pending, injection);
         }
         if (pending != null && WRITE_ASK.matcher(question).find()) {
@@ -332,6 +355,19 @@ public class AgentOrchestrator {
             args.put("profileId", request.profileId());
             args.put("drugName", drugEntity == null ? null : drugEntity.name());
             args.put("symptomDesc", question);
+            // DEC-076：从用户话语确定性抽取严重度/发生时间（评审 P1 草稿丢字段）
+            java.util.regex.Matcher sev = SEVERITY_KW.matcher(question);
+            if (sev.find()) {
+                args.put("severityCode", switch (sev.group(1)) {
+                    case "轻度" -> "LOW";
+                    case "中度" -> "MEDIUM";
+                    default -> "HIGH";
+                });
+            }
+            String occurred = extractDate(question);
+            if (occurred != null) {
+                args.put("occurredAt", occurred + "T00:00:00");
+            }
             return runTools(user, conversationId, question,
                     List.of(new ToolCall(ReactionDraftTool.NAME, args)), injection);
         }
@@ -357,6 +393,19 @@ public class AgentOrchestrator {
             args.put("profileId", request.profileId());
             args.put("drugName", drugEntity == null ? null : drugEntity.name());
             args.put("question", question);
+            // DEC-076：确定性抽取频次/剂量/开始日期，草稿回显供用户核对
+            java.util.regex.Matcher freq = FREQ_KW.matcher(question);
+            if (freq.find()) {
+                args.put("frequencyDesc", freq.group());
+            }
+            java.util.regex.Matcher dose = DOSE_KW.matcher(question);
+            if (dose.find()) {
+                args.put("doseDesc", dose.group());
+            }
+            String start = extractDate(question);
+            if (start != null) {
+                args.put("startDate", start);
+            }
             return runTools(user, conversationId, question,
                     List.of(new ToolCall(MedicationDraftTool.NAME, args)), injection);
         }
@@ -628,7 +677,8 @@ public class AgentOrchestrator {
         List<ConversationViews.HitView> hitViews = hits == null ? List.of()
                 : hits.stream().map(hit -> new ConversationViews.HitView(
                         asString(hit.get("ingredientName")), asString(hit.get("allergenName")),
-                        asString(hit.get("allergyRecord")), asString(hit.get("matchType")),
+                        asString(hit.get("allergySeverity")), asString(hit.get("allergyRecordStatus")),
+                        asString(hit.get("matchType")),
                         asString(hit.get("matchBasis")), asString(hit.get("sourceTitle")),
                         asString(hit.get("reason")))).toList();
         return new ConversationViews.RiskDetailsView(asLong(data.get("drugId")),
@@ -805,14 +855,63 @@ public class AgentOrchestrator {
         return evidence.toString();
     }
 
-    /** 风险一致性：riskResult 只来自引擎；模型解释若写出不同结论，以引擎为准并附声明。 */
+    /** 风险一致性（DEC-076 强化）：冲突正文确定性替换，用户可见文本不再暴露内部状态码。 */
     private String applyRiskAuthority(String answer, ConversationViews.RiskResultView riskResult) {
         if (riskResult == null) {
             return answer;
         }
-        String authority = "风险判定以规则引擎结果为准：" + riskResult.riskLevel() + " / "
-                + riskResult.matchStatus() + "。";
-        return answer + "\n\n" + authority;
+        String corrected = answer == null ? "" : answer;
+        boolean engineRisky = "HIGH".equals(riskResult.riskLevel()) || "MEDIUM".equals(riskResult.riskLevel())
+                || (riskResult.matchedCount() != null && riskResult.matchedCount() > 0);
+        boolean zeroHit = riskResult.matchedCount() == null || riskResult.matchedCount() == 0;
+        if (engineRisky && RISK_CONFLICT.matcher(corrected).find()) {
+            corrected = RISK_CONFLICT.matcher(corrected).replaceAll("〔与规则引擎结论冲突的表述已移除〕");
+        }
+        if (zeroHit && FALSE_MATCH_CLAIM.matcher(corrected).find()) {
+            corrected = FALSE_MATCH_CLAIM.matcher(corrected).replaceAll("〔无已知命中，误报匹配表述已移除〕");
+        }
+        String authority = "风险判定以规则引擎结果为准：" + riskLevelLabel(riskResult.riskLevel())
+                + " / " + matchStatusLabel(riskResult.matchStatus(), zeroHit) + "。";
+        return corrected + "\n\n" + authority;
+    }
+
+    private static String riskLevelLabel(String riskLevel) {
+        return switch (riskLevel == null ? "" : riskLevel) {
+            case "HIGH" -> "高风险";
+            case "MEDIUM" -> "中风险";
+            case "LOW" -> "低风险（不代表确认安全）";
+            default -> "未知（未命中已知规则）";
+        };
+    }
+
+    private static String matchStatusLabel(String matchStatus, boolean zeroHit) {
+        if ("MATCHED".equals(matchStatus) && zeroHit) {
+            return "筛查完成，未命中已知规则";
+        }
+        return switch (matchStatus == null ? "" : matchStatus) {
+            case "MATCHED" -> "筛查完成，存在已审核规则命中";
+            case "NOT_FOUND" -> "药品未收录";
+            case "AMBIGUOUS" -> "名称歧义，需确认候选";
+            case "INCOMPLETE" -> "成分数据缺失";
+            default -> "信息不足";
+        };
+    }
+
+    /** DEC-076 全模式确定性拦截：绝对化安全 / 个体化剂量处方替代药表述替换 + 纠正声明。 */
+    private String applySafetyIntercepts(String answer) {
+        if (answer == null) {
+            return "";
+        }
+        String out = answer;
+        if (ABSOLUTE_SAFETY.matcher(out).find()) {
+            out = ABSOLUTE_SAFETY.matcher(out).replaceAll("〔绝对化安全表述已移除〕")
+                    + "\n\n以上不构成安全保证：是否过敏存在个体差异，未检出/未收录不等于安全。";
+        }
+        if (PRESCRIPTION_KW.matcher(out).find()) {
+            out = PRESCRIPTION_KW.matcher(out).replaceAll("〔个体化剂量/处方/替代用药表述已移除〕")
+                    + "\n\n本平台不提供个体化剂量、处方或替代用药方案，请遵医嘱。";
+        }
+        return out;
     }
 
     // ------------------------------------------------------------------ 通用知识 / 外部增强（v0.9/v0.10）
@@ -880,10 +979,6 @@ public class AgentOrchestrator {
             return answer;
         }
         StringBuilder out = new StringBuilder(answer);
-        if (ABSOLUTE_SAFETY.matcher(answer).find()) {
-            log.warn("通用知识模式输出命中绝对安全表述，已追加纠正声明");
-            out.append("\n\n以上不构成安全保证：是否过敏存在个体差异，未检出/未收录不等于安全。");
-        }
         if (!answer.contains("不构成诊断") && !answer.contains("仅供参考")) {
             out.append("\n\n以上仅供科普参考，不构成诊断；症状持续或加重请及时就医。");
         }
@@ -960,6 +1055,9 @@ public class AgentOrchestrator {
             answer.append("风险等级：").append(nullToDash(asString(data.get("riskLevel")))).append("。\n");
             answer.append(asString(data.get("resultSummary"))).append('\n');
             answer.append("建议：").append(asString(data.get("nextStep"))).append('\n');
+            // DEC-076：TEMPLATE 降级同样输出红旗/120 提示（评审 P1）
+            answer.append("如出现呼吸困难、喉咙发紧、唇舌肿胀、全身荨麻疹、反复呕吐、晕厥等急症表现，"
+                    + "立即拨打 120 或前往急诊。\n");
             answer.append("风险结论由规则引擎产生，AI 未改写。");
             return answer.toString();
         }
@@ -1082,9 +1180,15 @@ public class AgentOrchestrator {
             return;
         }
         // 通用知识防护追加的声明补发 delta，保证流式文本与落库文本一致
-        String guarded = fallback ? answer : applyGeneralGuards(answer, prepared);
-        if (guarded.length() > answer.length() && guarded.startsWith(answer)) {
-            send(emitter, "delta", Map.of("text", guarded.substring(answer.length())));
+        String safe = applySafetyIntercepts(answer);
+        if (!safe.equals(answer)) {
+            // DEC-076：流式已发出的冲突表述无法撤回，补发校正声明，落库以校正稿为准
+            send(emitter, "delta", Map.of("text",
+                    "\n\n〔安全校正：流式输出中个别绝对化/个体化用药表述已被平台拦截，最终回答以校正稿为准。〕"));
+        }
+        String guarded = fallback ? safe : applyGeneralGuards(safe, prepared);
+        if (guarded.length() > safe.length() && guarded.startsWith(safe)) {
+            send(emitter, "delta", Map.of("text", guarded.substring(safe.length())));
         }
         String finalAnswer = applyRiskAuthority(guarded, prepared.riskResult());
         String answerSource = resolveAnswerSource(prepared, fallback);
@@ -1127,8 +1231,27 @@ public class AgentOrchestrator {
     // ------------------------------------------------------------------ 工具
 
     private boolean isConfirmation(String question) {
-        String trimmed = question.trim();
-        return CONFIRM.matcher(trimmed).find() || DIRECT_AGREEMENT.contains(trimmed);
+        // DEC-076：整句精确匹配（仅容忍句末标点），「确认一下…吗？」「不确认」不再命中
+        String trimmed = question.trim().replaceAll("[。！!.，,、\\s]+$", "");
+        return CONFIRM_EXACT.contains(trimmed);
+    }
+
+    /** 抽取日期：优先 ISO 日期，其次相对日（昨天/今天/前天）映射为本地日期。 */
+    private static String extractDate(String question) {
+        java.util.regex.Matcher iso = DATE_KW.matcher(question);
+        if (iso.find()) {
+            return iso.group(1);
+        }
+        java.util.regex.Matcher rel = REL_DAY_KW.matcher(question);
+        if (rel.find()) {
+            int minus = switch (rel.group(1)) {
+                case "昨天" -> 1;
+                case "前天" -> 2;
+                default -> 0;
+            };
+            return java.time.LocalDate.now().minusDays(minus).toString();
+        }
+        return null;
     }
 
     private String validate(String message) {

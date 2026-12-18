@@ -53,7 +53,8 @@ class AiAdviceServiceTest {
 
     private ScreeningDetailView hit(String ingredient, String allergen, String type) {
         return new ScreeningDetailView(1L, ingredient, "ACTIVE", allergen, "皮疹（HIGH，CONFIRMED）",
-                "青霉素类结构相似", "说明书", "HIT", type, "成分与过敏原在已审核规则中匹配");
+                "青霉素类结构相似", "说明书", "HIT", type, "成分与过敏原在已审核规则中匹配",
+                "HIGH", "CONFIRMED");
     }
 
     @Test

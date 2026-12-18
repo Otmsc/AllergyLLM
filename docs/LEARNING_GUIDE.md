@@ -1,16 +1,16 @@
 # 项目学习指南（LEARNING_GUIDE）
 
-> 更新时间：2026-12-17（DEC-075 仓库整改：38 表口径与 ER 图 V010 同步）
-> 事实口径：后端 **0.11.1**，生产=本地；文中全部路径、配置与数字均来自仓库真实文件与实测记录（出处见各节「相关记录」）。
+> 更新时间：2026-12-18（DEC-076 外部评审整改同步：40 表口径、ER 9 页、确认/同意/限流学习点补述）
+> 事实口径：后端 **0.11.1**（本地含 DEC-076 整改未部署，生产为 DEC-070 版本）；文中全部路径、配置与数字均来自仓库真实文件与实测记录（出处见各节「相关记录」）。
 > 适用对象：课程组成员、新接手的 Agent、想以本项目为样本学习「全栈 + AI 应用开发」的读者。
 > 配套文档：`docs/DOCUMENT_INDEX.md`（全仓库文档地图）。文档与代码冲突时，以代码为准。
 
 ## 0. 项目一页纸
 
-- **定位**：药安鉴——药物过敏智能筛查平台。从课程设计做到真实云服务器部署的 Vue 3 + Spring Boot 全栈项目，叠加完整 AI 助手链路（知识图谱 → 混合 RAG → LLM → 单 Agent）。
+- **定位**：药安鉴——药物过敏智能筛查平台，**课程演示环境、仅测试数据**。从课程设计做到真实云服务器部署的 Vue 3 + Spring Boot 全栈项目，叠加完整 AI 助手链路（知识图谱 → 混合 RAG → LLM → 单 Agent）。
 - **核心闭环**：用户过敏档案 × 药品成分图谱 → **确定性规则引擎筛查（风险唯一权威）** → LLM 只负责解释与整理，不做风险判定。
 - **技术栈**：Vue 3.5 + Vite 5.4 + Element Plus 2.8 / Java 17 + Spring Boot 3.2.5 + MyBatis-Plus 3.5.7 / MySQL 8.0.34 / DeepSeek（对话）+ SiliconFlow BAAI/bge-m3（语义向量）/ Docker Compose + Nginx。
-- **规模**：38 张表（V010 `ai_llm_usage` 后，DEC-069/070）、27 Controller / 32 Service（DEC-065 rg 实数更正）；139 药品、290 成分、220 药-成分关联、78 条 APPROVED 规则（另 10 条 PENDING）；RAG 120 文档 / 1245 分段 / 160 来源。
+- **规模**：40 张表（V011 `user_consent`/`family_invitation` 后，DEC-076）、27 Controller（DEC-076 删 assistant 增 consent 后仍 27）；139 药品、290 成分、220 药-成分关联、78 条 APPROVED 规则（另 10 条 PENDING）；RAG 120 文档 / 1245 分段 / 160 来源。
 - **生产形态**：阿里云 ECS（2 vCPU / 1.8GB + 2GB swap），`/opt/yaoanjian` 三容器，经宿主 nginx 接入 `http(s)://101.37.241.65/yaoanjian/`（HTTPS 为自签名 IP 证书，无域名）。
 - **五条铁律**（先背下来再读代码）：
   1. 规则引擎输出是风险结果的唯一权威，AI 文本必须与之一致。
@@ -64,9 +64,9 @@
 
 ## 3. 阶段 1：数据库与知识建模
 
-**目标**：看懂 38 张表为什么这样拆，理解「别名召回、来源溯源、审核状态机、幂等迁移」四个模式。
+**目标**：看懂 40 张表为什么这样拆，理解「别名召回、来源溯源、审核状态机、幂等迁移」四个模式。
 
-38 表 = 基线 20（`docs/design/schema.sql`）+ 迁移新增 18（V002 9 张、V003 3 张、V004 2 张、V005 2 张、V008 1 张、V010 1 张；V006/007/009 仅加列）。按域分组：
+40 表 = 基线 20（`docs/design/schema.sql`）+ 迁移新增 20（V002 9 张、V003 3 张、V004 2 张、V005 2 张、V008 1 张、V010 1 张、**V011 2 张**；V006/007/009 仅加列）。按域分组：
 
 | 域 | 表 |
 | --- | --- |
@@ -77,23 +77,25 @@
 | 用药与反应 | medication_record、adverse_reaction |
 | 知识治理 | knowledge_audit_log、knowledge_import_batch、knowledge_import_error、knowledge_schema_version |
 | AI 会话与 RAG | ai_rag_document、ai_rag_chunk、rag_schema_version、ai_conversation、ai_conversation_message、ai_tool_call_log、agent_pending_write、ai_web_search_usage、ai_llm_usage（V010，token/延迟/成本用量，不记录正文） |
+| 同意与邀请（V011，DEC-076） | user_consent（版本 v2.0/purpose/撤回留痕）、family_invitation（不透明邀请 token 的 SHA-256 哈希/一次性 accepted_at/revoked_at/expires_at） |
 
 **学习要点**：
 1. **别名表**（drug_alias/ingredient_alias/allergen_alias）：商品名/通用名/英文名多路召回，是检索准确率的地基。
 2. **来源表**（drug_source/ingredient_source/knowledge_source）：字段级溯源，每个事实能回答「从哪来」（DEC-009/044/045）。
 3. **审核状态机**：规则 APPROVED/PENDING，只有 APPROVED 参与正式筛查与正式证据（DEC-044 批量审核留痕）。
-4. **幂等迁移**：`deploy/migrations/V002~V010` 每个都可重复执行；加列用存在性检查 + 版本表登记（V009 是范本，DEC-058）。
+4. **幂等迁移**：`deploy/migrations/V002~V011` 每个都可重复执行；加列用存在性检查 + 版本表登记（V009 是范本，DEC-058）；**存量库升级须手动执行新迁移（当前 V011），`02-migrations.sh` 仅空库首次自动**。
 5. **快照同步**：开发库 → 生产库用 18 张知识表快照导入，用户表不动（DEC-052）。
+6. **凭证最小化（DEC-076）**：邀请 token 明文只出现一次，库内仅存 SHA-256 哈希——与密码 BCrypt 同理，拖库不等于凭证泄露。
 
-核心文件：`docs/design/schema.sql`、`deploy/init/01-schema.sql`、`deploy/migrations/`、`docs/design/ER_DIAGRAM.drawio`（7 页：3 模块联系图 + 总览 + 3 属性页，38 实体/393 属性；2026-12-17 补 V010 `ai_llm_usage`，无外键按独立实体绘制）。
+核心文件：`docs/design/schema.sql`、`deploy/init/01-schema.sql`、`deploy/migrations/`、`docs/design/ER_DIAGRAM.drawio`（**9 个物理页**：逻辑第 1–8 页（3 模块联系图 + 总览第 4 页 + 3 属性页 + 第 8 页同意与邀请）+ 第 8 页属性页（物理索引 9），**40 实体/410 属性**；DEC-076 重生成，避障路由 11 条零穿框）。
 
-相关记录：DEC-004（DDL 用隔离临时 MySQL 验证）、DEC-027（V002 知识图谱）、DEC-051（ER 重绘）、DEC-058（V009）。
+相关记录：DEC-004（DDL 用隔离临时 MySQL 验证）、DEC-027（V002 知识图谱）、DEC-051（ER 重绘）、DEC-058（V009）、DEC-076（V011 + ER 9 页）。
 
 ## 4. 阶段 2：后端骨架与业务闭环
 
 **目标**：追通一次「用药风险筛查」的完整调用链，理解分层与统一响应。
 
-后端按业务域分 20 个包（`backend/src/main/java/com/hnucm/allergy/`）：admin、agent、ai、allergen、assistant、chat、common、config、conversation、family、kg、knowledge、llm、mapper、medication、profile、rag、screening、security、user。
+后端按业务域分 20 个包（`backend/src/main/java/com/hnucm/allergy/`）：admin、agent、ai、allergen、chat、common、config、consent（DEC-076 新增）、conversation、family、kg、knowledge、llm、mapper、medication、profile、rag、screening、security、user（旧 assistant 包已随 DEC-076 删除）。
 
 **骨架四件套**（`common/`）：`ApiResponse` 统一响应、`ErrorCode` 错误码、`BizException` + `GlobalExceptionHandler` 统一异常（缺参 400 而非 500，BUG-020）、`PageView` 分页。
 
@@ -113,11 +115,14 @@
 
 **学习要点**：
 1. **归属校验**：会话、档案、用药记录全部校验 owner；跨用户访问 DENIED（阶段七 S01–S09 实测）。
-2. **家属共享**：无状态 JWT 邀请码复用 `profile_access`（DEC-012），VIEW/EDIT 两级权限、24/168/672h 有效期；备注仅所有者可改（DEC-058）。
-3. **401 语义分流**：登录接口 401 = 凭据错误要弹提示；其余 401 = 会话过期要清态跳转。前端 `http.js` 按 URL 分流（BUG-053，DEC-055）。
-4. **Agent 安全**：工具白名单、提示词注入防护、确认写入、审计——见阶段 5.4 与 `AI_AGENT_SECURITY.md`。
+2. **家属共享（DEC-076 改造）**：邀请为**不透明一次性随机 token**（`family_invitation` 存 SHA-256 哈希，可撤销 revoked_at、过期 expires_at 7–28 天，撤销成员同步作废未使用邀请；旧无状态 JWT 邀请形态已废弃），VIEW/EDIT 两级权限；备注仅所有者可改（DEC-058）；**发起筛查要求 EDIT，VIEW 只读（DEC-076）**。
+3. **令牌类型隔离（DEC-076）**：登录 JWT 带 `typ=access`，`JwtUtil.parse` 拒绝其他 typ——不同用途的凭证不可互换（外部评审 P0：邀请 JWT 曾可当登录令牌）。
+4. **401 语义分流**：登录接口 401 = 凭据错误要弹提示；其余 401 = 会话过期要清态跳转。前端 `http.js` 按 URL 分流（BUG-053，DEC-055）。
+5. **同意与数据主体权利（DEC-076）**：服务端 `user_consent`（v2.0、可撤回）；健康写操作强校验档案所有者有效同意（40302）；`GET /api/users/me/export` 导出、`DELETE /api/users/me` 注销即删+匿名化；法务正文 `/legal/*` 免登录。
+6. **限流与锁定（DEC-076）**：`RateLimitFilter`+`RateLimitService`（进程内单实例口径）——登录 20 次/分/IP、注册 5 次/时/IP、AI 60 次/分/IP + 100 次/日/用户 + 2000 次/日全局费用熔断；登录 15 分钟内失败 5 次锁定；错误码 42901；多实例需外置限流（已知限制）。
+7. **Agent 安全**：工具白名单、提示词注入防护、确认写入、审计——见阶段 5.4 与 `AI_AGENT_SECURITY.md`。
 
-相关记录：DEC-012/055/057；`docs/testing/AI_SECURITY_REVIEW.md`。
+相关记录：DEC-012/055/057/076；`docs/testing/AI_SECURITY_REVIEW.md`。
 
 **练习**：用 curl 带 A 用户 token 请求 B 用户的 conversationId，验证拒绝路径。
 
@@ -125,7 +130,7 @@
 
 **目标**：理解「无 Pinia 的轻量状态管理 + 手写 SSE 客户端 + 医疗场景的可信 UI」。
 
-结构：10 个用户视图（Login/Consent/Search/CommonDrugs/DrugDetail/Candidates/Result/Records/Profile/Assistant）+ 7 个管理视图（Overview/Users/Drugs/Reference/Rules/Medications/Conversations）；`router/index.js` 路由守卫；`stores/`（auth/prefs/session）用自定义 reactive，未引 Pinia。
+结构：10 个用户业务视图（Login/Consent/Search/CommonDrugs/DrugDetail/Candidates/Result/Records/Profile/Assistant）+ LegalView（法务页 `/legal/*` 免登录，DEC-076）+ 7 个管理视图（Overview/Users/Drugs/Reference/Rules/Medications/Conversations）；`router/index.js` 路由守卫（含健康页同意守卫，DEC-076）；`stores/`（auth/prefs/session/consent）用自定义 reactive，未引 Pinia。
 
 **值得精读的四个文件**：
 1. `api/http.js`：axios 封装；401 按 URL 分流（DEC-055）；连接级失败自动探测后端就绪后重试一次（DEC-048）。
@@ -180,7 +185,7 @@
 - `ToolParamSpec` 统一参数校验（DEC-069）：7 工具声明式 schema（类型/必填/长度/枚举），权限校验后、execute 前拦截，负向矩阵单测覆盖。
 - `AgentOrchestrator` **确定性调度**（不是自由 ReAct）：紧急症状 120 短路 → 话题门禁（宽词表覆盖口语）→ 意图路由 → 工具调用（单次 ≤5 个、单工具 8s 超时、KNOWLEDGE_SEARCH 超时重试一次）→ 风险一致性校验 → 审计。
 - **多轮上下文（DEC-069）**：指代消解 `effectiveDrug` 承接上轮药名、筛查追问标记 + 裸药名恢复筛查意图、话题门禁扩充新药词缀与用法关键词（multiturn 专项 20/20）。
-- **两段式确认写入**：Draft 工具只产草稿（agent_pending_write）→ 前端 ConfirmCard → 用户确认 → 真实写入（PendingWriteService）。
+- **两段式确认写入（DEC-076 加固）**：Draft 工具只产草稿（agent_pending_write）→ 前端 ConfirmCard → 用户确认 → 真实写入（PendingWriteService）。确认判定为**整句精确匹配肯定词白名单**（确认/确认写入/是的/好/好的/可以/对/嗯/写入吧/帮我写入，仅容忍句末标点）+ **紧邻性**（上一条助手消息含成功草稿工具）+ **草稿 TTL 30 分钟** + 取消词显式取消；`executePending` 先 **CAS 认领**（条件更新 PENDING→EXECUTED）再写业务，防并发双写。疑问句/否定句/跨话题肯定词不再触发写入。草稿确定性抽取频次/剂量/日期/严重度并回显供核对（DEC-076）。
 - **CRAG 外部增强**（`agent/websearch/`）：检索不足时 Bing 网页抓取 → 失效切博查 API；限额 50 次/人/日 + 全局 200 次/日 + 30s 间隔（MySQL 原子扣减）；外部证据 EXTERNAL/UNVERIFIED 永不进规则引擎。
 - **审计与清理**：ai_tool_call_log 全量留痕；管理端对话审计页（DEC-043）；保留 90 天，每日 03:30 cron 清理（AiAuditCleanupService）。
 - 文档：`AI_AGENT_ARCHITECTURE.md`、`AI_AGENT_TOOLS.md`、`AI_AGENT_SECURITY.md`、`AI_CRAG_FEASIBILITY_REVIEW.md`。相关记录：DEC-030/036/037/038/043/056/069。
@@ -189,7 +194,7 @@
 
 - `chat/ChatService` + `ChatController`：`/api/ai/chat` 与 `/chat/stream`（SseEmitter 180s）；回答统一结构 answer/citations/relatedDrugs/riskResult/warning/conversationId。
 - `conversation/ConversationService`：会话 CRUD + 归属校验 + answer_source 持久化。
-- `assistant/` 是早期 P5「AI 辅助建议」（模板优先降级，DEC-013/024），与 Agent 链路并存，读代码时注意区分。
+- ~~`assistant/` 是早期 P5「AI 辅助建议」~~（**DEC-076 已删除**：旧 `/api/assistant/status|chat` 栈下线，前端死定义同步删除，当前 UI 统一 `/api/ai/*`；结果页四段建议在 `ai/` 包）。
 - 前端：`AssistantView.vue` + 三卡片 + `api/ai.js`（见阶段 4）。
 - 相关记录：DEC-029/031/035/043。
 
@@ -206,11 +211,11 @@
 
 | 层 | 工具 | 当前基线 |
 | --- | --- | --- |
-| 单元测试 | mvn test / vitest | **337/337、82/82** |
+| 单元测试 | mvn test / vitest | 后端全量通过（DEC-069 基线 337/337；DEC-076 总数见回归报告）、vitest **98/98**（16 文件，DEC-076） |
 | 真实接口探针 | `scripts/verify_*.ps1/.mjs` | 阶段七合计 **169/169**（医疗 M01–M10、安全 S01–S09、异常注入 16/16）；DEC-067/069 增断连注入 18/18、multiturn 20/20、faults 18/18 |
-| RAG 评测 | `evaluate_rag.ps1` + 冻结金标 | v1 20/20、v2 59/60、v3 61/70（Recall@K/MRR/NDCG/耗时，九组消融）；忠实度 36/36 hardFail=0 |
+| RAG 评测 | `evaluate_rag.ps1` + 冻结金标 | v1 20/20、v2 59/60、v3 61/70（Recall@K/MRR/NDCG/耗时，九组消融）；忠实度 36/36 hardFail=0（DEC-069 run2；F-03 改阴性用例待复跑，DEC-076） |
 | 性能压测 | k6（`scripts/loadtest/`） | 3m20.7s、1940 请求 0 失败；drug p95 16.06ms、rag p95 118.67ms、SSE p95 3.37s、7108 事件 0 错；RSS 峰值 913.3MB、MySQL 连接恒 11；DEC-067 增 100 VU 压测 23539 请求 0 失败、60min 浸泡 1551 请求 0 失败 |
-| 真实浏览器 + 生产断言 | Playwright E2E + `verify_prod_0105/0111.mjs` | E2E **20/20**（DEC-067）；0.11.1 升级断言 **21/21 + 10/10**（DEC-070） |
+| 真实浏览器 + 生产断言 | Playwright E2E + `verify_prod_0105/0111.mjs` | E2E **20/20**（DEC-067；DEC-076 增同意断言，本轮未本地复跑，见 CI/回归报告）；0.11.1 升级断言 **21/21 + 10/10**（DEC-070；DEC-076 起探针 https 化） |
 
 **回归记录规范**：每轮改动一份 `docs/testing/regression-*.md`，必含复现步骤、根因、修复、真实测试数字、已知限制；映射表见 `DOCUMENT_INDEX.md` §3.2。测试数据必须清理（带守卫 SQL + 先备份）。
 
@@ -222,9 +227,9 @@
 
 **编排**（`deploy/docker-compose.prod.yml`）：mysql 8.0.34（mem 512m、buffer 128M、max-conn 80，**仅 internal data 网络，不暴露公网**）/ backend（768m）/ nginx（64m，绑 127.0.0.1:8090，由宿主 nginx 增量接入 `/yaoanjian/`，与既有项目共存）；4 命名卷、日志 10m×3 轮转、健康检查、自动重启。
 
-**发布链**：`local/upload.ps1`（**清理旧产物**，BUG-048 教训）→ 存量库**手动执行新迁移**（`02-migrations.sh` 仅空库首次初始化自动执行，V009/V010 均此模式）→ `scripts/deploy.sh up`（自动预备份 → 重建 → 健康检查）→ `verify_prod_0105.mjs` 21 断言（含静态资源实拉、双登录、筛查 HIGH/MATCHED、SSE done、越权 401/403）+ 版本专项脚本（0.11.1 轮 `verify_prod_0111.mjs` 10/10）→ 失败 `deploy.sh rollback <版本>`。
+**发布链**：`local/upload.ps1`（**清理旧产物**，BUG-048 教训）→ 存量库**手动执行新迁移**（`02-migrations.sh` 仅空库首次初始化自动执行，V009/V010/V011 均此模式）→ `scripts/deploy.sh up`（自动预备份 → 重建 → 健康检查）→ `verify_prod_0105.mjs` 21 断言（含静态资源实拉、双登录、筛查 HIGH/MATCHED、SSE done、越权 401/403）+ 版本专项脚本（0.11.1 轮 `verify_prod_0111.mjs` 10/10）→ 失败 `deploy.sh rollback <版本>`。DEC-076 起探针走 https（自签名证书仅探针跳过校验）；宿主 nginx 对 /yaoanjian/ HTTP 入口 301 强跳 HTTPS，安全头经 security-headers.conf snippet 显式 include。
 
-**备份**：每日 7 份 + 每周 4 份保留；**恢复能力靠真实演练验证**（DEC-034 独立库恢复 + 行数比对），不是「备份命令成功」就算数。
+**备份**：每日 7 份 + 每周 4 份保留；DEC-076 起 gzip 后 **AES-256-CBC 加密**（openssl -pbkdf2 -iter 200000，口令 BACKUP_PASSPHRASE 仅服务器 .env，未配置拒绝备份），仅存 `.sql.gz.enc`（600）；restore.sh 支持解密并兼容旧 .gz，演练期望表数 40。**恢复能力靠真实演练验证**（DEC-034 独立库恢复 + 行数比对），不是「备份命令成功」就算数。
 
 **四个生产逃逸教训**（详见阶段 12）：BUG-048 双 jar 覆盖、BUG-049 权限白屏、BUG-052 index 缓存、BUG-054 超时误杀。
 
@@ -235,7 +240,7 @@
 - `AI_GAP_CLOSURE_PLAN.md`（DEC-059）：15 项短板四组 A/B/C/D；**A1 生产升级、A2 向量快照、B1 语义 Embedding、B2 实体守卫、C3 独立生产 Key 已实施**（DEC-061）；A3 金标 v3 已实施（DEC-069）；生产版本漂移已由 DEC-070 消除（生产=本地 0.11.1）。
 - `AI_CAPABILITY_ROADMAP.md`（DEC-060）：**E2 Playwright 自动化 E2E 已实施（DEC-067，20/20）、E7 生成忠实度评测已实施（DEC-069，双轨 36 条）**；E1 知识扩充与数据溯源（NMPA 定向采集）/ E3 学术实验矩阵（检索消融部分已由 DEC-069 覆盖）/ E4 药物相互作用检查 / E5 多 Agent 对比 / E6 长辈模式+语音仍未实施，启动前按 SKILL §1b 确认。
 - `AI_FOUR_STAGE_OPTIMIZATION_PLAN.md`（DEC-068）：阶段一/二/四统计已实施（DEC-069）、阶段四部署收口已完成（DEC-070）；阶段三 Python sidecar 可选未实施。
-- 当前已知限制（诚实清单）：V2-23 桃子专题缺失、口语变体排序不稳、BUG-061 剂型/盐型子串陷阱（v3 九条失败冻结）、自签名 IP 证书无域名、备份同盘无异地、10 条 PENDING 规则待审核、远程嵌入 P95 高于哈希、忠实度 10 条人工抽检待执行。
+- 当前已知限制（诚实清单）：V2-23 桃子专题缺失、口语变体排序不稳、BUG-061 剂型/盐型子串陷阱（v3 九条失败冻结）、自签名 IP 证书无域名（301 强跳但不做 HSTS，待域名+可信 CA）、备份同盘无异地（已 AES-256 加密）、限流进程内单实例口径（多实例需外置）、10 条 PENDING 规则待审核、远程嵌入 P95 高于哈希、忠实度 F-03 阴性用例待复跑（DEC-076）、DEC-076 整改待生产部署验收。
 
 ## 11. 值得学习的十大设计决策
 

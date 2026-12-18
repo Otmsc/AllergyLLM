@@ -25,8 +25,9 @@ public final class ConversationViews {
     }
 
     /** 风险明细：只来自规则引擎工具四的结构化结果（四态/命中成分/过敏原/依据/需核实信息）。 */
-    public record HitView(String ingredientName, String allergenName, String allergyRecord,
-                          String matchType, String matchBasis, String sourceTitle, String reason) {
+    public record HitView(String ingredientName, String allergenName, String allergySeverity,
+                          String allergyRecordStatus, String matchType, String matchBasis,
+                          String sourceTitle, String reason) {
     }
 
     public record RiskDetailsView(Long drugId, String drugName, String engineMatchStatus,

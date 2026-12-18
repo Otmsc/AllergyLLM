@@ -60,7 +60,8 @@ class RiskScreeningToolTest {
 
     private ScreeningDetailView hit(String matchType) {
         return new ScreeningDetailView(1L, "阿莫西林", "主要成分", "青霉素类",
-                "既往皮疹", "结构同源", "药典规则", "HIT", matchType, "成分与过敏原在已审核规则中匹配");
+                "既往皮疹", "结构同源", "药典规则", "HIT", matchType, "成分与过敏原在已审核规则中匹配",
+                "SEVERE", "CONFIRMED");
     }
 
     @Test
@@ -102,6 +103,39 @@ class RiskScreeningToolTest {
         assertThat(result.data().get("riskState")).isEqualTo(RiskScreeningTool.NO_KNOWN_MATCH);
         assertThat(result.data().get("riskStateText")).hasToString(
                 "当前资料未发现已知匹配（未命中不等于安全，不代表该药品绝对安全）");
+    }
+
+    @Test
+    void matchedWithZeroHitsMustNotClaimConfirmedMatch() {
+        // DEC-076 契约回归（F-03 根因）：引擎 MATCHED+UNKNOWN+0 命中 ⇒ NO_KNOWN_MATCH，
+        // 禁止输出「已发现明确匹配」；与 ScreeningServiceTest 的无规则预期构成 Service→Tool 契约闭环
+        when(screeningService.evaluate(eq(2L), eq(7L), eq(1L), isNull()))
+                .thenReturn(screening("MATCHED", "UNKNOWN", "未命中已知规则，不代表确认安全", List.of()));
+
+        ToolResult result = tool.execute(ToolRequest.of(Map.of("drugId", 1L)), context);
+
+        assertThat(result.success()).isTrue();
+        assertThat(result.data().get("riskState")).isEqualTo(RiskScreeningTool.NO_KNOWN_MATCH);
+        assertThat(result.data().get("riskStateText")).hasToString(
+                "当前资料未发现已知匹配（未命中不等于安全，不代表该药品绝对安全）");
+        assertThat((String) result.data().get("riskStateText")).doesNotContain("明确匹配");
+    }
+
+    @Test
+    void toolPayloadMustNotLeakReactionFreeText() {
+        // DEC-076 LLM 外发最小化：hits 仅结构化字段，不含过敏记录原文
+        when(screeningService.evaluate(eq(2L), eq(7L), eq(1L), isNull()))
+                .thenReturn(screening("MATCHED", "HIGH", "命中青霉素类过敏规则",
+                        List.of(hit("DIRECT"))));
+
+        ToolResult result = tool.execute(ToolRequest.of(Map.of("drugId", 1L)), context);
+
+        @SuppressWarnings("unchecked")
+        List<Map<String, Object>> hits = (List<Map<String, Object>>) result.data().get("hits");
+        assertThat(hits).hasSize(1);
+        assertThat(hits.get(0)).doesNotContainKey("allergyRecord");
+        assertThat(hits.get(0).get("allergySeverity")).isEqualTo("SEVERE");
+        assertThat(hits.get(0).get("allergyRecordStatus")).isEqualTo("CONFIRMED");
     }
 
     @Test

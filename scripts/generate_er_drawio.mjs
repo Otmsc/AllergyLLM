@@ -1,6 +1,6 @@
 // 生成手绘风格 Chen 记法 ER 图（docs/design/ER_DIAGRAM.drawio，7 页）。
 // 输入：backend/.run/er-old-pages.json（DEC-046 旧图几何）、backend/.run/er-columns.txt（information_schema 字段导出）。
-// 页面：1-3 模块联系图（去标题/图例/注释）；4 全库总览（38 实体合并去重）；5-7 实体-属性图（393 字段椭圆，主键下划线）。
+// 页面：1-3 模块联系图（去标题/图例/注释）；4 全库总览（40 实体合并去重）；5-7 实体-属性图（410 字段椭圆，主键下划线）。
 // 用法：node scripts/generate_er_drawio.mjs
 import fs from 'node:fs';
 import path from 'node:path';
@@ -14,20 +14,45 @@ const oldPages = JSON.parse(readText('backend/.run/er-old-pages.json'));
 if (!oldPages[2].cells.some((c) => c.id === 'n65')) {
   oldPages[2].cells.push({ id: 'n65', value: 'LLM用量表', style: 'rounded=0;whiteSpace=wrap;html=1;', vertex: '1', edge: null, source: null, target: null, parent: '1', gx: '1180', gy: '100', gw: '120', gh: '60', grel: null });
 }
+// V011 user_consent / family_invitation（DEC-076）：独立第 8 页（核心治理扩展），
+// 跨块外键联系（sys_user/user_profile）由总览页避障路由自动走走廊，不破坏既有 1-3 页布局。
+const govPageCells = [
+  { id: 'n200', value: '用户同意记录表', style: 'rounded=0;whiteSpace=wrap;html=1;', vertex: '1', edge: null, source: null, target: null, parent: '1', gx: '40', gy: '100', gw: '120', gh: '60', grel: null },
+  { id: 'n201', value: '家属邀请表', style: 'rounded=0;whiteSpace=wrap;html=1;', vertex: '1', edge: null, source: null, target: null, parent: '1', gx: '420', gy: '100', gw: '120', gh: '60', grel: null },
+  { id: 'n202', value: '同意主体', style: 'rhombus;whiteSpace=wrap;html=1;shapeInside=1;', vertex: '1', edge: null, source: null, target: null, parent: '1', gx: '240', gy: '90', gw: '80', gh: '80', grel: null },
+  { id: 'n203', value: '邀请发出人', style: 'rhombus;whiteSpace=wrap;html=1;shapeInside=1;', vertex: '1', edge: null, source: null, target: null, parent: '1', gx: '620', gy: '90', gw: '80', gh: '80', grel: null },
+  { id: 'n204', value: '邀请档案', style: 'rhombus;whiteSpace=wrap;html=1;shapeInside=1;', vertex: '1', edge: null, source: null, target: null, parent: '1', gx: '820', gy: '90', gw: '80', gh: '80', grel: null },
+  { id: 'n205', value: null, style: 'endArrow=none;html=1;rounded=0;', vertex: null, edge: '1', source: 'n2', target: 'n202', parent: '1', gx: null, gy: null, gw: null, gh: null, grel: '1' },
+  { id: 'n206', value: null, style: 'endArrow=none;html=1;rounded=0;', vertex: null, edge: '1', source: 'n202', target: 'n200', parent: '1', gx: null, gy: null, gw: null, gh: null, grel: '1' },
+  { id: 'n207', value: null, style: 'endArrow=none;html=1;rounded=0;', vertex: null, edge: '1', source: 'n2', target: 'n203', parent: '1', gx: null, gy: null, gw: null, gh: null, grel: '1' },
+  { id: 'n208', value: null, style: 'endArrow=none;html=1;rounded=0;', vertex: null, edge: '1', source: 'n203', target: 'n201', parent: '1', gx: null, gy: null, gw: null, gh: null, grel: '1' },
+  { id: 'n209', value: null, style: 'endArrow=none;html=1;rounded=0;', vertex: null, edge: '1', source: 'n3', target: 'n204', parent: '1', gx: null, gy: null, gw: null, gh: null, grel: '1' },
+  { id: 'n210', value: null, style: 'endArrow=none;html=1;rounded=0;', vertex: null, edge: '1', source: 'n204', target: 'n201', parent: '1', gx: null, gy: null, gw: null, gh: null, grel: '1', points: [[860, 170], [860, 220], [480, 220], [480, 160]] },
+  { id: 'n211', value: '1', style: 'edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=1;defaultLabelBackgroundColor=page;labelPadding=0 4;', vertex: '1', edge: null, source: null, target: null, parent: 'n205', gx: '-0.5', gy: null, gw: null, gh: null, grel: '1' },
+  { id: 'n212', value: 'N', style: 'edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=1;defaultLabelBackgroundColor=page;labelPadding=0 4;', vertex: '1', edge: null, source: null, target: null, parent: 'n206', gx: '0.5', gy: null, gw: null, gh: null, grel: '1' },
+  { id: 'n213', value: '1', style: 'edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=1;defaultLabelBackgroundColor=page;labelPadding=0 4;', vertex: '1', edge: null, source: null, target: null, parent: 'n207', gx: '-0.5', gy: null, gw: null, gh: null, grel: '1' },
+  { id: 'n214', value: 'N', style: 'edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=1;defaultLabelBackgroundColor=page;labelPadding=0 4;', vertex: '1', edge: null, source: null, target: null, parent: 'n208', gx: '0.5', gy: null, gw: null, gh: null, grel: '1' },
+  { id: 'n215', value: '1', style: 'edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=1;defaultLabelBackgroundColor=page;labelPadding=0 4;', vertex: '1', edge: null, source: null, target: null, parent: 'n209', gx: '-0.5', gy: null, gw: null, gh: null, grel: '1' },
+  { id: 'n216', value: 'N', style: 'edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=1;defaultLabelBackgroundColor=page;labelPadding=0 4;', vertex: '1', edge: null, source: null, target: null, parent: 'n210', gx: '0.5', gy: null, gw: null, gh: null, grel: '1' },
+  { id: 'n217', value: '跨页外键：同意主体/邀请发出人的 1 端指向用户账户表（第1页 sys_user）；邀请档案的 1 端指向用户健康档案表（第1页 user_profile）；完整连线见第4页总览。', style: 'text;html=1;align=left;verticalAlign=top;fontSize=11;', vertex: '1', edge: null, source: null, target: null, parent: '1', gx: '40', gy: '260', gw: '900', gh: '40', grel: null },
+];
+oldPages.push({ cells: govPageCells });
 
 // ---------- 表 <-> 旧图节点映射（与 DEC-046 表名对照一致） ----------
 const pageTables = [
   { n2: 'sys_user', n3: 'user_profile', n4: 'profile_allergy', n5: 'allergen', n6: 'profile_access', n7: 'screening_record', n8: 'adverse_reaction', n9: 'medication_record', n10: 'ai_advice_record', n11: 'screening_detail', n12: 'drug', n13: 'drug_ingredient' },
   { n2: 'drug_alias', n3: 'ingredient_alias', n4: 'allergen_alias', n5: 'drug', n6: 'drug_ingredient', n7: 'ingredient', n8: 'ingredient_allergen', n9: 'allergen', n10: 'drug_instruction', n11: 'ingredient_source', n12: 'ingredient_category', n13: 'drug_category', n14: 'allergen_reaction', n15: 'drug_source', n16: 'knowledge_source', n17: 'knowledge_reaction' },
   { n2: 'sys_user', n3: 'ai_conversation', n4: 'ai_conversation_message', n5: 'agent_pending_write', n6: 'ai_web_search_usage', n7: 'ai_tool_call_log', n8: 'drug', n9: 'ai_rag_document', n10: 'ai_rag_chunk', n11: 'knowledge_import_batch', n12: 'knowledge_import_error', n13: 'knowledge_schema_version', n14: 'knowledge_source', n15: 'rag_schema_version', n16: 'knowledge_audit_log', n65: 'ai_llm_usage' },
+  { n200: 'user_consent', n201: 'family_invitation' },
 ];
 const dropCells = [
   new Set(['n1', 'n84', 'n85', 'n86']),
   new Set(['n1', 'n98', 'n99', 'n100']),
   new Set(['n1', 'n62', 'n63', 'n64']),
+  new Set(),
 ];
 const tableName = {}; // table -> 中文实体名
-for (let p = 0; p < 3; p++) {
+for (let p = 0; p < 4; p++) {
   for (const c of oldPages[p].cells) {
     const t = pageTables[p][c.id];
     if (t && !tableName[t]) tableName[t] = c.value;
@@ -102,6 +127,32 @@ if (!columns['ai_llm_usage']) {
     { name: 'created_at', label: '记录时间', pk: false },
   ];
 }
+// V011 字段导出缺失时按 DDL 兜底（deploy/migrations/V011__consent_and_opaque_invitation.sql）
+if (!columns['user_consent']) {
+  columns['user_consent'] = [
+    { name: 'consent_id', label: '同意主键', pk: true },
+    { name: 'user_id', label: '同意用户', pk: false },
+    { name: 'consent_version', label: '同意版本', pk: false },
+    { name: 'purpose_code', label: '处理目的', pk: false },
+    { name: 'agreed_at', label: '同意时间', pk: false },
+    { name: 'withdrawn_at', label: '撤回时间', pk: false },
+    { name: 'created_at', label: '创建时间', pk: false },
+  ];
+}
+if (!columns['family_invitation']) {
+  columns['family_invitation'] = [
+    { name: 'invitation_id', label: '邀请主键', pk: true },
+    { name: 'owner_user_id', label: '发出所有者', pk: false },
+    { name: 'profile_id', label: '共享档案', pk: false },
+    { name: 'permission_code', label: '权限级别', pk: false },
+    { name: 'token_hash', label: '令牌哈希', pk: false },
+    { name: 'expires_at', label: '过期时间', pk: false },
+    { name: 'accepted_at', label: '接受时间', pk: false },
+    { name: 'accepted_by_user_id', label: '接受者', pk: false },
+    { name: 'revoked_at', label: '撤销时间', pk: false },
+    { name: 'created_at', label: '创建时间', pk: false },
+  ];
+}
 const bad = [];
 for (const [t, cols] of Object.entries(columns)) {
   for (const c of cols) {
@@ -128,8 +179,9 @@ function cellXml(c, { idPrefix = '', dx = 0, dy = 0, idMap = null, floatEdges = 
   let geo = '';
   if (c.grel === '1') {
     const gx = c.gx != null ? ` x="${c.gx}"` : '';
-    const pts = points ? `<Array as="points">${points.map(([px, py]) => `<mxPoint x="${Math.round(px)}" y="${Math.round(py)}"/>`).join('')}</Array>` : '';
-    geo = `<mxGeometry${gx} relative="1" as="geometry">${pts}</mxGeometry>`;
+    const pts = points || c.points;
+    const ptsXml = pts ? `<Array as="points">${pts.map(([px, py]) => `<mxPoint x="${Math.round(px)}" y="${Math.round(py)}"/>`).join('')}</Array>` : '';
+    geo = `<mxGeometry${gx} relative="1" as="geometry">${ptsXml}</mxGeometry>`;
   } else if (c.gx != null) {
     geo = `<mxGeometry x="${+c.gx + dx}" y="${+c.gy + dy}" width="${c.gw}" height="${c.gh}" as="geometry"/>`;
   }
@@ -141,10 +193,13 @@ function diagramXml(name, cells) {
 }
 
 // ---------- 第 1-3 页：去文字 ----------
-const cleanPages = oldPages.map((p, i) => {
+const cleanPages = oldPages.slice(0, 3).map((p, i) => {
   const cells = p.cells.filter((c) => c.id !== '0' && c.id !== '1' && !dropCells[i].has(c.id));
   return diagramXml(['第1页-核心业务', '第2页-知识图谱', '第3页-AI助手与RAG'][i], cells.map((c) => cellXml(c)));
 });
+// 第 8 页（同意与邀请）物理位置放在总览之后，保持既有 1-7 页导出索引不变
+const govPage = diagramXml('第8页-同意与邀请',
+  oldPages[3].cells.filter((c) => c.id !== '0' && c.id !== '1').map((c) => cellXml(c)));
 
 // ---------- 第 4 页：全库总览（三块拼接，共享实体合并） ----------
 function bbox(cells) {
@@ -160,32 +215,36 @@ const offsets = [
   { dx: b[0].maxX + 260 - b[1].minX, dy: b[0].minY - b[1].minY },
   { dx: 620 - b[2].minX, dy: Math.max(b[0].maxY, b[1].maxY) + 280 - b[2].minY },
 ];
-const prefixes = ['c_', 'k_', 'a_'];
+offsets.push({ dx: Math.max(b[0].maxX + offsets[0].dx, b[1].maxX + offsets[1].dx, b[2].maxX + offsets[2].dx) + 260 - b[3].minX, dy: b[0].minY - b[3].minY });
+const prefixes = ['c_', 'k_', 'a_', 'g_'];
 const canonical = {}; // table -> 总览节点 id
 const idMap = {};     // 每页旧 id -> 总览 id（共享实体指向首个实体）
-for (let p = 0; p < 3; p++) {
+for (let p = 0; p < 4; p++) {
   for (const [nid, t] of Object.entries(pageTables[p])) {
     const full = prefixes[p] + nid;
     if (!canonical[t]) canonical[t] = full;
     idMap[p + ':' + nid] = canonical[t];
   }
 }
+// 第 8 页跨块外键端点指向第 1 页共享实体
+idMap['3:n2'] = canonical['sys_user'];
+idMap['3:n3'] = canonical['user_profile'];
 // ---------- 第 4 页跨块长线避障：检测直线穿框，改走空白走廊折线 ----------
 const oVerts = [];
 const oEdges = [];
-for (let p = 0; p < 3; p++) {
+for (let p = 0; p < 4; p++) {
   for (const c of kept[p]) {
     const full = prefixes[p] + c.id;
     const mapped = idMap[p + ':' + c.id] ?? full;
     const t = pageTables[p][c.id];
-    if (c.vertex === '1' && c.gx != null && c.parent === '1') {
+    if (c.vertex === '1' && c.gx != null && c.parent === '1' && !/^text;/.test(c.style || '')) {
       if (t && canonical[t] !== full) continue;
       oVerts.push({ id: mapped, x: +c.gx + offsets[p].dx, y: +c.gy + offsets[p].dy, w: +c.gw, h: +c.gh, diamond: /rhombus/.test(c.style || '') });
     }
     if (c.edge === '1' && c.source && c.target) {
       const rs = idMap[p + ':' + c.source] ?? prefixes[p] + c.source;
       const rt = idMap[p + ':' + c.target] ?? prefixes[p] + c.target;
-      oEdges.push({ key: rs + '>' + rt, rs, rt });
+      oEdges.push({ key: rs + '>' + rt, rs, rt, hasPoints: Array.isArray(c.points) });
     }
   }
 }
@@ -228,11 +287,13 @@ const xGapMids = (verts) => {
   return gaps;
 };
 const coreRight = b[0].maxX + offsets[0].dx;
-const topBottom = Math.max(b[0].maxY + offsets[0].dy, b[1].maxY + offsets[1].dy);
+const topBottom = Math.max(b[0].maxY + offsets[0].dy, b[1].maxY + offsets[1].dy,
+  b[2].maxY + offsets[2].dy, b[3].maxY + offsets[3].dy);
 const gyCands = [topBottom + 70, topBottom + 140, topBottom + 210];
 const gxSide = [coreRight + 130];
 const coreGaps = xGapMids(oVerts.filter((v) => v.id.startsWith('c_')));
 const knowGaps = xGapMids(oVerts.filter((v) => v.id.startsWith('k_')));
+const govGaps = xGapMids(oVerts.filter((v) => v.id.startsWith('g_')));
 const gyTop = Math.min(...oVerts.map((v) => v.y)) - 90;
 const routes = {};
 const unrouted = [];
@@ -240,6 +301,7 @@ for (const e of oEdges) {
   const s = vById[e.rs];
   const t = vById[e.rt];
   if (!s || !t) continue;
+  if (e.hasPoints) continue; // 已带手工走廊折线的边不再自动路由
   const cs = center(s);
   const ct = center(t);
   if (!routeHits([cs, ct], [e.rs, e.rt])) continue;
@@ -254,8 +316,8 @@ for (const e of oEdges) {
       cands.push([[gx, s.y + s.h + 50], [gx, gy], [t.x + t.w + 60, gy], [t.x + t.w + 60, t.y + t.h / 2]]);
     }
   }
-  for (const gx of [...coreGaps, ...gxSide, ...knowGaps]) cands.push([[gx, s.y + s.h / 2], [gx, t.y + t.h / 2]]);
-  for (const gx of [...knowGaps, ...gxSide]) cands.push([[s.x + s.w / 2, gyTop], [gx, gyTop], [gx, t.y + t.h / 2]]);
+  for (const gx of [...coreGaps, ...gxSide, ...knowGaps, ...govGaps]) cands.push([[gx, s.y + s.h / 2], [gx, t.y + t.h / 2]]);
+  for (const gx of [...knowGaps, ...gxSide, ...govGaps]) cands.push([[s.x + s.w / 2, gyTop], [gx, gyTop], [gx, t.y + t.h / 2]]);
   const pick = cands.find((pts) => !routeHits([cs, ...pts, ct], [e.rs, e.rt]));
   if (pick) routes[e.key] = pick;
   else unrouted.push(e.key);
@@ -270,9 +332,14 @@ for (const e of oEdges) {
 if (unrouted.length) console.warn('仍穿框的连线: ' + unrouted.join(', '));
 console.log(`避障路由: ${Object.keys(routes).length} 条跨块长线改走走廊`);
 const overviewCells = [];
-for (let p = 0; p < 3; p++) {
+for (let p = 0; p < 4; p++) {
   const localMap = {};
   for (const c of kept[p]) localMap[c.id] = idMap[p + ':' + c.id] ?? prefixes[p] + c.id;
+  if (p === 3) {
+    // 跨块外键端点（sys_user/user_profile 在第 1 页）重映射到共享实体
+    localMap['n2'] = idMap['3:n2'];
+    localMap['n3'] = idMap['3:n3'];
+  }
   for (const c of kept[p]) {
     const t = pageTables[p][c.id];
     if (t && canonical[t] !== prefixes[p] + c.id) continue; // 共享实体只保留首个
@@ -303,6 +370,7 @@ const attrGroups = [
   ['第5页-核心业务属性', ['sys_user', 'user_profile', 'profile_allergy', 'allergen', 'profile_access', 'screening_record', 'adverse_reaction', 'medication_record', 'ai_advice_record', 'screening_detail', 'drug', 'drug_ingredient']],
   ['第6页-知识图谱属性', ['drug_alias', 'ingredient_alias', 'allergen_alias', 'ingredient', 'ingredient_allergen', 'drug_instruction', 'ingredient_source', 'ingredient_category', 'drug_category', 'allergen_reaction', 'drug_source', 'knowledge_source', 'knowledge_reaction']],
   ['第7页-AI助手与RAG属性', ['ai_conversation', 'ai_conversation_message', 'agent_pending_write', 'ai_web_search_usage', 'ai_tool_call_log', 'ai_llm_usage', 'ai_rag_document', 'ai_rag_chunk', 'knowledge_import_batch', 'knowledge_import_error', 'knowledge_schema_version', 'rag_schema_version', 'knowledge_audit_log']],
+  ['第8页-同意与邀请属性', ['user_consent', 'family_invitation']],
 ];
 let seed = 20261207;
 const jitter = (n) => { seed = (seed * 1103515245 + 12345) % 2147483648; return ((seed / 2147483648) - 0.5) * 2 * n; };
@@ -340,7 +408,7 @@ function attrPage(name, tables) {
 }
 const attrPages = attrGroups.map(([n, ts]) => attrPage(n, ts));
 
-const xml = `<mxfile host="app.diagrams.net" type="device">${cleanPages.join('')}${overviewPage}${attrPages.join('')}</mxfile>`;
+const xml = `<mxfile host="app.diagrams.net" type="device">${cleanPages.join('')}${overviewPage}${govPage}${attrPages.join('')}</mxfile>`;
 fs.writeFileSync(path.join(root, 'docs/design/ER_DIAGRAM.drawio'), xml, 'utf8');
 const totalAttrs = Object.values(columns).reduce((s, c) => s + c.length, 0);
-console.log(`OK: 7 页；实体 ${Object.keys(columns).length}；属性 ${totalAttrs}；总览节点 ${overviewCells.length}`);
+console.log(`OK: 9 页（逻辑 1-8，总览为第 4）；实体 ${Object.keys(columns).length}；属性 ${totalAttrs}；总览节点 ${overviewCells.length}`);

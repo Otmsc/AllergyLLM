@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import { auth } from '../stores/auth'
+import { consent, syncConsent, isHealthPath } from '../stores/consent'
 
 const routes = [
   {
@@ -12,6 +13,24 @@ const routes = [
     path: '/consent',
     name: 'consent',
     component: () => import('../views/ConsentView.vue')
+  },
+  {
+    path: '/legal/terms',
+    name: 'legal-terms',
+    component: () => import('../views/LegalView.vue'),
+    meta: { public: true, doc: 'terms' }
+  },
+  {
+    path: '/legal/privacy',
+    name: 'legal-privacy',
+    component: () => import('../views/LegalView.vue'),
+    meta: { public: true, doc: 'privacy' }
+  },
+  {
+    path: '/legal/sensitive',
+    name: 'legal-sensitive',
+    component: () => import('../views/LegalView.vue'),
+    meta: { public: true, doc: 'sensitive' }
   },
   {
     path: '/admin',
@@ -62,7 +81,7 @@ const router = createRouter({
   scrollBehavior: () => ({ top: 0 })
 })
 
-router.beforeEach((to) => {
+router.beforeEach(async (to) => {
   if (!to.meta.public && !auth.token) {
     return { path: '/login', query: { redirect: to.fullPath } }
   }
@@ -71,6 +90,16 @@ router.beforeEach((to) => {
   }
   if (to.path === '/login' && auth.token) {
     return { path: auth.user?.roleCode === 'ADMIN' ? '/admin/overview' : '/profile' }
+  }
+  // 健康页需先完成敏感个人信息单独同意；浏览页（查药/药库/详情）不受限（评审 P0-4）
+  if (auth.token && isHealthPath(to.path)) {
+    const uid = auth.user?.userId ?? null
+    if (!consent.synced || consent.userId !== uid) {
+      await syncConsent()
+    }
+    if (!consent.agreed) {
+      return { path: '/consent', query: { redirect: to.fullPath } }
+    }
   }
   return true
 })

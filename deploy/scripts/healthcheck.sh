@@ -15,8 +15,9 @@ echo "== frontend (internal 8090) =="
 curl -s -o /dev/null -w "http://127.0.0.1:8090/ -> %{http_code}\n" http://127.0.0.1:8090/
 
 echo "== host entry =="
-curl -s -o /dev/null -w "http://127.0.0.1/yaoanjian/ -> %{http_code}\n" http://127.0.0.1/yaoanjian/
-curl -sk -o /dev/null -w "https://127.0.0.1/yaoanjian/ -> %{http_code}\n" https://127.0.0.1/yaoanjian/
+# DEC-076：HTTP 入口应 301 强跳 HTTPS；HTTPS（自签名演示证书）应 200
+curl -s -o /dev/null -w "http://127.0.0.1/yaoanjian/ -> %{http_code} (expect 301)\n" http://127.0.0.1/yaoanjian/
+curl -sk -o /dev/null -w "https://127.0.0.1/yaoanjian/ -> %{http_code} (expect 200)\n" https://127.0.0.1/yaoanjian/
 
 echo "== disk =="
 df -h / /opt | tail -n +1

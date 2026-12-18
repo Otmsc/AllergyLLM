@@ -28,6 +28,8 @@ public class PendingWriteService {
     public static final String PENDING = "PENDING";
     public static final String EXECUTED = "EXECUTED";
     public static final String CANCELLED = "CANCELLED";
+    /** DEC-076：草稿保留 30 分钟，过期自动失效 */
+    public static final long PENDING_TTL_MINUTES = 30;
 
     private final AgentPendingWriteMapper pendingMapper;
     private final MedicationService medicationService;
@@ -69,25 +71,44 @@ public class PendingWriteService {
         return row.getPendingId();
     }
 
-    /** 取当前会话最新一条 PENDING 草稿；不存在返回 null。 */
+    /** 取当前会话最新一条 PENDING 草稿（DEC-076：30 分钟 TTL，过期视为不存在）；不存在返回 null。 */
     public AgentPendingWrite latestPending(Long userId, Long conversationId) {
         List<AgentPendingWrite> rows = pendingMapper.selectList(
                 Wrappers.<AgentPendingWrite>lambdaQuery()
                         .eq(AgentPendingWrite::getConversationId, conversationId)
                         .eq(AgentPendingWrite::getUserId, userId)
                         .eq(AgentPendingWrite::getStatus, PENDING)
+                        .ge(AgentPendingWrite::getCreatedAt, LocalDateTime.now().minusMinutes(PENDING_TTL_MINUTES))
                         .orderByDesc(AgentPendingWrite::getPendingId)
                         .last("LIMIT 1"));
         return rows.isEmpty() ? null : rows.get(0);
     }
 
-    /** 用户确认后执行真实写入；无 PENDING 草稿时直接拒绝。 */
+    /** DEC-076：用户显式取消（取消/不记录/别写入…）时作废草稿。 */
+    @Transactional
+    public void cancelPending(Long userId, Long conversationId) {
+        pendingMapper.update(null, Wrappers.<AgentPendingWrite>lambdaUpdate()
+                .eq(AgentPendingWrite::getConversationId, conversationId)
+                .eq(AgentPendingWrite::getUserId, userId)
+                .eq(AgentPendingWrite::getStatus, PENDING)
+                .set(AgentPendingWrite::getStatus, CANCELLED));
+    }
+
+    /** 用户确认后执行真实写入；无 PENDING 草稿时直接拒绝。DEC-076：先 CAS 认领再写业务，防并发双写。 */
     @Transactional
     public ExecutedWrite executePending(Long userId, Long conversationId) {
         AgentPendingWrite pending = latestPending(userId, conversationId);
         if (pending == null) {
             throw new BizException(ErrorCode.VALIDATION,
-                    "当前没有待确认的写入草稿，请先描述要记录的用药或过敏反应信息");
+                    "当前没有待确认的写入草稿（或已过期/已取消），请先描述要记录的用药或过敏反应信息");
+        }
+        int claimed = pendingMapper.update(null, Wrappers.<AgentPendingWrite>lambdaUpdate()
+                .eq(AgentPendingWrite::getPendingId, pending.getPendingId())
+                .eq(AgentPendingWrite::getStatus, PENDING)
+                .set(AgentPendingWrite::getStatus, EXECUTED)
+                .set(AgentPendingWrite::getExecutedAt, LocalDateTime.now()));
+        if (claimed == 0) {
+            throw new BizException(ErrorCode.VALIDATION, "该草稿已被处理（并发或重复确认），未重复写入");
         }
         Object written;
         if (MEDICATION.equals(pending.getToolName())) {
@@ -103,9 +124,6 @@ public class PendingWriteService {
                             parseDateTime(draft.occurredAt()), draft.symptomDesc(), draft.severityCode(),
                             draft.outcomeDesc(), draft.reportSource(), draft.note()));
         }
-        pending.setStatus(EXECUTED);
-        pending.setExecutedAt(LocalDateTime.now());
-        pendingMapper.updateById(pending);
         return new ExecutedWrite(pending.getToolName(), pending.getPendingId(), written);
     }
 

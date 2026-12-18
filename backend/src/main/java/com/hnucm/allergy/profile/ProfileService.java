@@ -39,15 +39,24 @@ public class ProfileService {
     private final ProfileAllergyMapper allergyMapper;
     private final AllergenMapper allergenMapper;
     private final ScreeningDetailMapper screeningDetailMapper;
+    private final com.hnucm.allergy.consent.ConsentService consentService;
 
     public ProfileService(UserProfileMapper profileMapper, ProfileAccessMapper accessMapper,
                           ProfileAllergyMapper allergyMapper, AllergenMapper allergenMapper,
-                          ScreeningDetailMapper screeningDetailMapper) {
+                          ScreeningDetailMapper screeningDetailMapper,
+                          com.hnucm.allergy.consent.ConsentService consentService) {
         this.profileMapper = profileMapper;
         this.accessMapper = accessMapper;
         this.allergyMapper = allergyMapper;
         this.allergenMapper = allergenMapper;
         this.screeningDetailMapper = screeningDetailMapper;
+        this.consentService = consentService;
+    }
+
+    /** 档案数据主体（所有者）用户 ID，供同意校验使用（DEC-076）。 */
+    public Long ownerUserId(Long profileId) {
+        UserProfile profile = profileMapper.selectById(profileId);
+        return profile == null ? null : profile.getOwnerUserId();
     }
 
     public List<ProfileView> listAccessible(Long userId) {
@@ -76,6 +85,7 @@ public class ProfileService {
 
     @Transactional
     public ProfileView create(Long userId, ProfileRequest request) {
+        consentService.requireConsent(userId);
         String relation = requireEnum(request.relationToOwner(), RELATIONS, "relationToOwner");
         int isDefault = request.isDefault() != null && request.isDefault() == 1 ? 1 : 0;
         if (isDefault == 1) {
@@ -139,6 +149,7 @@ public class ProfileService {
     @Transactional
     public AllergyView addAllergy(Long userId, Long profileId, AllergyRequest request) {
         requireAccess(userId, profileId, true);
+        consentService.requireConsent(ownerUserId(profileId));
         validateAllergy(request);
         Allergen allergen = allergenMapper.selectById(request.allergenId());
         if (allergen == null) {
@@ -160,6 +171,7 @@ public class ProfileService {
     @Transactional
     public AllergyView updateAllergy(Long userId, Long profileId, Long allergyId, AllergyRequest request) {
         requireAccess(userId, profileId, true);
+        consentService.requireConsent(ownerUserId(profileId));
         validateAllergy(request);
         ProfileAllergy existing = allergyMapper.selectById(allergyId);
         if (existing == null || !existing.getProfileId().equals(profileId)) {

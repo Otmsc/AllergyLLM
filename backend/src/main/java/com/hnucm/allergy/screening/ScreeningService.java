@@ -90,6 +90,8 @@ public class ScreeningService {
 
     @Transactional
     public ScreeningView create(Long userId, ScreeningRequest request) {
+        // DEC-076：发起筛查会写入筛查记录，属写操作，要求 EDIT（VIEW 仅可读，SRS 权限矩阵同步）
+        profileService.requireAccess(userId, request.profileId(), true);
         ProfileView profile = profileService.get(userId, request.profileId());
         ScreeningRecord record = newRecord(profile.profileId(), userId);
         List<ScreeningDetail> details = new ArrayList<>();
@@ -265,6 +267,8 @@ public class ScreeningService {
             detail.setIngredientRoleSnapshot(link == null ? null : link.getIngredientRole());
             detail.setAllergenNameSnapshot(allergen == null ? null : allergen.getStandardName());
             detail.setAllergyRecordSnapshot(allergySnapshot(allergy));
+            detail.setSeverityCode(allergy == null ? null : allergy.getSeverityCode());
+            detail.setRecordStatus(allergy == null ? null : allergy.getRecordStatus());
             detail.setMatchBasisSnapshot(rule.getMatchBasis());
             detail.setSourceTitleSnapshot(sourceTitle(source));
             detail.setMatchStatus("HIT");

@@ -61,12 +61,11 @@ public class ProfileAllergyTool implements AgentTool {
         data.put("allergies", allergies.stream().map(allergy -> {
             Map<String, Object> item = new LinkedHashMap<>();
             item.put("allergenName", allergy.allergenName());
-            item.put("reactionDesc", allergy.reactionDesc());
+            // DEC-076 LLM 外发最小化：不发送反应描述/备注原文，仅结构化字段
             item.put("severityCode", allergy.severityCode());
             item.put("recordStatus", allergy.recordStatus());
             item.put("sourceType", allergy.sourceType());
             item.put("confirmedDate", allergy.confirmedDate() == null ? null : allergy.confirmedDate().toString());
-            item.put("note", allergy.note());
             return item;
         }).toList());
         data.put("identityNote", "身份由后端认证上下文提供，未使用请求参数指定用户");

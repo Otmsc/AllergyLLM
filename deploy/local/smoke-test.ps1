@@ -4,7 +4,7 @@
 param(
     [Parameter(Mandatory)][string]$DemoPw,
     [Parameter(Mandatory)][string]$AdminPw,
-    [string]$BaseUrl = "http://101.37.241.65/yaoanjian"
+    [string]$BaseUrl = "https://101.37.241.65/yaoanjian"
 )
 $ErrorActionPreference = "Stop"
 $results = [System.Collections.ArrayList]::new()
@@ -19,7 +19,7 @@ function Record($name, $pass, $detail, $ms) {
 }
 
 function CurlJson($method, $url, $bodyObj, $token) {
-    $args = @("-s", "-X", $method, "-w", "`n%{http_code}", "--max-time", "120", $url)
+    $args = @("-s", "-k", "-X", $method, "-w", "`n%{http_code}", "--max-time", "120", $url)
     if ($token) { $args += @("-H", "Authorization: Bearer $token") }
     if ($null -ne $bodyObj) {
         $f = Join-Path $tmp ([guid]::NewGuid().ToString("N") + ".json")
@@ -39,7 +39,7 @@ $sw = [System.Diagnostics.Stopwatch]::StartNew()
 
 # 1 前端访问
 $sw.Restart()
-$r = & curl.exe -s -o "$tmp\index.html" -w "%{http_code}" "$BaseUrl/"
+$r = & curl.exe -s -k -o "$tmp\index.html" -w "%{http_code}" "$BaseUrl/"
 $ok = ($r -eq "200") -and (Select-String -Path "$tmp\index.html" -Pattern "/yaoanjian/assets/" -Quiet)
 Record "01_frontend" $ok "http=$r assetBase=/yaoanjian/" $sw.ElapsedMilliseconds
 

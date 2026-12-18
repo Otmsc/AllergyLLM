@@ -77,7 +77,10 @@ public class MedicationDraftTool implements AgentTool {
         data.put("status", PendingWriteService.PENDING);
         data.put("confirmRequired", true);
         data.put("message", "已整理为待确认用药记录：药品「" + drugName + "」。"
-                + "回复「确认」才会写入档案；回复其他内容将放弃本记录。");
+                + (request.string("doseDesc") == null ? "" : "剂量：" + request.string("doseDesc") + "；")
+                + (request.string("frequencyDesc") == null ? "" : "频次：" + request.string("frequencyDesc") + "；")
+                + (request.string("startDate") == null ? "" : "开始日期：" + request.string("startDate") + "；")
+                + "请核对以上内容；整句回复「确认」才会写入档案；回复「取消/不记录」放弃；草稿保留 30 分钟。");
         return ToolResult.ok(name(), data);
     }
 }

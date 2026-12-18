@@ -35,13 +35,16 @@ public class MedicationService {
     private final MedicationRecordMapper medicationMapper;
     private final AdverseReactionMapper reactionMapper;
     private final DrugMapper drugMapper;
+    private final com.hnucm.allergy.consent.ConsentService consentService;
 
     public MedicationService(ProfileService profileService, MedicationRecordMapper medicationMapper,
-                             AdverseReactionMapper reactionMapper, DrugMapper drugMapper) {
+                             AdverseReactionMapper reactionMapper, DrugMapper drugMapper,
+                             com.hnucm.allergy.consent.ConsentService consentService) {
         this.profileService = profileService;
         this.medicationMapper = medicationMapper;
         this.reactionMapper = reactionMapper;
         this.drugMapper = drugMapper;
+        this.consentService = consentService;
     }
 
     public PageView<MedicationView> listMedications(Long userId, Long profileId, int page, int size) {
@@ -59,6 +62,7 @@ public class MedicationService {
     @Transactional
     public MedicationView createMedication(Long userId, Long profileId, MedicationRequest request) {
         profileService.requireAccess(userId, profileId, true);
+        consentService.requireConsent(profileService.ownerUserId(profileId));
         MedicationRecord record = new MedicationRecord();
         applyMedication(record, request);
         record.setProfileId(profileId);
@@ -74,6 +78,7 @@ public class MedicationService {
     public MedicationView updateMedication(Long userId, Long profileId, Long medicationId,
                                            MedicationRequest request) {
         profileService.requireAccess(userId, profileId, true);
+        consentService.requireConsent(profileService.ownerUserId(profileId));
         MedicationRecord record = requireMedication(profileId, medicationId);
         applyMedication(record, request);
         record.setUpdatedAt(LocalDateTime.now());
@@ -109,6 +114,7 @@ public class MedicationService {
     @Transactional
     public ReactionView createReaction(Long userId, Long profileId, ReactionRequest request) {
         profileService.requireAccess(userId, profileId, true);
+        consentService.requireConsent(profileService.ownerUserId(profileId));
         AdverseReaction reaction = new AdverseReaction();
         applyReaction(profileId, reaction, request);
         reaction.setCreatedAt(LocalDateTime.now());
@@ -120,6 +126,7 @@ public class MedicationService {
     public ReactionView updateReaction(Long userId, Long profileId, Long reactionId,
                                        ReactionRequest request) {
         profileService.requireAccess(userId, profileId, true);
+        consentService.requireConsent(profileService.ownerUserId(profileId));
         AdverseReaction reaction = requireReaction(profileId, reactionId);
         applyReaction(profileId, reaction, request);
         reactionMapper.updateById(reaction);

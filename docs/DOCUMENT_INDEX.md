@@ -9,7 +9,7 @@
 
 1. 文档与代码/配置/实测结果冲突 → 以代码与可验证结果为准，差异记入 `CURRENT_CONTEXT.md`。
 2. 当前进度与断点 → 以 `PROJECT_PROGRESS.md` + `CURRENT_CONTEXT.md` 为准（其他文档中的状态行可能是历史快照）。
-3. 决策与问题细节 → `DEVELOPMENT_LOG.md`（ISSUE-001~008、DEC-001~076）与 `BUG_TRACKER.md`（编号至 BUG-071，实际登记 65 个，034–039 未启用）。
+3. 决策与问题细节 → `DEVELOPMENT_LOG.md`（ISSUE-001~008、DEC-001~077）与 `BUG_TRACKER.md`（编号至 BUG-071，实际登记 65 个，034–039 未启用）。
 4. AI 八阶段计划 → `docs/ai-assistant/AI_DEVELOPMENT_PLAN.md`（用户重排后的权威版）。
 
 ## 1. 项目管理文档（docs/project-management/，7 份）
@@ -18,11 +18,11 @@
 | --- | --- | --- |
 | `PROJECT_OVERVIEW.md` | 项目是什么、技术栈、核心约束 | 主体为 2026-11-25 快照 + 后续现状修订；只放长期稳定信息 |
 | `PROJECT_PROGRESS.md` | 处于哪个阶段、模块完成度、验收结论 | 阶段视角；功能表与里程碑表按 DEC 追加 |
-| `DEVELOPMENT_LOG.md` | 踩过哪些坑、怎么解决、决策依据 | ISSUE-001~008（初始化期）+ DEC-001~076（决策/问题条目，含文件清单与验证数字） |
+| `DEVELOPMENT_LOG.md` | 踩过哪些坑、怎么解决、决策依据 | ISSUE-001~008（初始化期）+ DEC-001~077（决策/问题条目，含文件清单与验证数字） |
 | `CURRENT_CONTEXT.md` | 现在做什么、断点在哪、下一步 | 交接视角；头部更新栏按时间追加，最新一条在末尾 |
 | `BUG_TRACKER.md` | 缺陷全生命周期：级别/复现/根因/修复/状态 | BUG-001~071（实际 65 个；064~071 为 DEC-076 外部评审修复项）+ 版本变更记录表 |
 | `BUG005_BUG021_FIX_PLAN.md` | BUG-005/021 怎么修：T1–T7 执行方案 | DEC-066 构思，DEC-067 实施 + DEC-069 收口（BUG-005/021 均已解决）；断连注入/浸泡/并发/E2E/SRS/用例/架构图 |
-| `DEVELOPMENT_PLAN.md` | 课程阶段计划（早期） | **2026-11-29 快照，状态列未随进度更新**；进度一律以 PROGRESS/CURRENT_CONTEXT 为准 |
+| `DEVELOPMENT_PLAN.md` | 项目阶段计划（早期） | **2026-11-29 快照，状态列未随进度更新**；进度一律以 PROGRESS/CURRENT_CONTEXT 为准 |
 
 协作规范：`.trae/skills/project-handover/SKILL.md` —— 固定事实（§〇：仓库/服务器/生产形态/AI 开发路径）、开发前构思说明（§1b）、技术改进落档（§1c）、commit/push 仅在用户明确要求时执行（§〇 第 7 条，2026-12-10 修订）。**每次开发前必读**。
 
@@ -111,7 +111,7 @@
 | `AI_TEST_REPORT.md` | 阶段七全链路真实报告（169/169，P0=0） |
 | `AI_SECURITY_REVIEW.md` | 权限/隐私/提示词注入安全审查 |
 | `AI_MEDICAL_SAFETY_REVIEW.md` | 医疗安全 M01–M10 审查（规则引擎唯一权威） |
-| `TEST_REPORT.md` | 课程阶段九系统测试报告（**含测试账号信息，仅限内部查阅，不得复制到对外材料**） |
+| `TEST_REPORT.md` | 阶段九系统测试报告（**含测试账号信息，仅限内部查阅，不得复制到对外材料**） |
 | `COVERAGE_CLOSURE_REPORT.md` | BUG-021 测试缺口收口总报告（T1–T5 实测数字 + 剩余缺口，DEC-067） |
 
 ### 3.2 回归记录（26 份）→ 决策映射
@@ -146,7 +146,7 @@
 | `regression-2026-12-10-dec070-prod-deploy.md` | DEC-070 | 生产升级 0.11.1 部署验收（21/21+10/10，V010 手动执行，备份 6,043,803B，users 基线 2→3） |
 | `regression-2026-12-18-dec076.md` | DEC-076 | 外部评审 P0/P1 修复批次 1+2 回归（vitest 98/98、后端单测全量通过总数以本报告为准、E2E 含同意断言见 CI；DEC-076 执行者撰写） |
 
-纯文档/设计类决策无回归文件：DEC-046/049/051/059/060/062/063/064/065/066/068/071/073（交付物即文档本身）。
+纯文档/设计类决策无回归文件：DEC-046/049/051/059/060/062/063/064/065/066/068/071/073/077（交付物即文档本身）。
 
 ### 3.3 结果 JSON
 
@@ -192,7 +192,7 @@
 | `CLASS_DIAGRAM.drawio` + `CLASS_DIAGRAM_PAGE1_AGENT.png` / `CLASS_DIAGRAM_PAGE2_RAG.png` / `CLASS_DIAGRAM_PAGE3_LLM.png` | 3 页 AI 子系统 UML 类图（页1 Agent 调度与工具 20 节点 / 页2 混合 RAG 23 节点 / 页3 LLM+会话 15 节点；全部属性/方法取自真实源码签名，节选带省略行；DEC-073，draw.io CLI 导出；生成脚本 `scripts/generate_class_drawio.mjs`） |
 | `UML_CLASS_AUTH.drawio` + `UML_CLASS_AUTH.png` | 单页登录认证链路标准 UML 类图（13 真实类/接口/record，15 条关系边带 UML 语义与多重性标注：构造注入关联/依赖/接口泛化/泛型绑定；DEC-074，draw.io CLI 导出目检通过；生成脚本 `scripts/generate_uml_auth_class.mjs`） |
 | `UML_CLASS_BASIC3.drawio` + `UML_CLASS_BASIC3_PAGE1_AUTH.png` / `PAGE2_DRUG.png` / `PAGE3_FRONTEND.png` | 3 页基础链路 UML 类图（认证/药品/前端；DEC-074 配套，生成脚本 `scripts/generate_uml_basic3_drawio.mjs`） |
-| `use-case / class / sequence / activity / communication / state / family-class` 各 `.svg`+`.png` | UML 图（答辩用） |
+| `use-case / class / sequence / activity / communication / state / family-class` 各 `.svg`+`.png` | UML 图（技术面试/项目讲解用） |
 | `design-system.md` / `design-direction.md` / `page-design-spec.md` / `ui-audit-report.md` / `AI_PROMPT.md` | BLISTER 设计体系与页面规范 |
 | `archive/`（6 份）+ `reference/v1.2/` | 历史视觉方案归档（Evidence Ledger/Calm Care 等）与 v1.2 原型参考 |
 | `audit-baseline/` `audit-after/` `audit-current/`、`moodboard.html` | UI 审计截图与情绪板 |
@@ -218,12 +218,12 @@
 | `backend/.../consent/`（ConsentController/ConsentService/UserConsent） | 服务端同意 v2.0（GET/POST /api/users/me/consent、POST withdraw）；健康写操作强校验数据主体同意（40302） |
 | `backend/.../security/RateLimitFilter.java` / `RateLimitService.java` | 接口限流与登录失败锁定（42901，进程内单实例口径） |
 
-## 6. 求职与答辩材料（docs/career/，3 份）
+## 6. 求职与技术面试材料（docs/career/，3 份）
 
 | 文档 | 内容 |
 | --- | --- |
-| `AI_PROJECT_INTERVIEW.md` | 简历版项目描述 + 六大技术亮点 + 24 道 AI 应用面试问答 + 诚实话术与数字出处（DEC-062；DEC-076 口径修正：课程演示/仅测试数据、40 表、不透明邀请、确认语义、vitest 98、评审整改叙事） |
-| `SE_FULLSTACK_DEFENSE_100.md` | 软件工程与全栈答辩 100 问（10 组×10 题）+ 答辩策略 + 3 条高频追问链（DEC-063；2026-12-17 数字刷新到 0.11.1；DEC-076 口径修正与评审整改叙事） |
+| `AI_PROJECT_INTERVIEW.md` | 简历版项目描述 + 六大技术亮点 + 24 道 AI 应用面试问答 + 诚实话术与数字出处（DEC-062；DEC-076 口径修正：演示环境/仅测试数据、40 表、不透明邀请、确认语义、vitest 98、评审整改叙事；DEC-077 定位改个人独立开发项目） |
+| `SE_FULLSTACK_DEFENSE_100.md` | 软件工程与全栈技术面试 100 问（10 组×10 题）+ 面试策略 + 3 条高频追问链（DEC-063；2026-12-17 数字刷新到 0.11.1；DEC-076 口径修正与评审整改叙事；DEC-077 答辩框架改技术面试框架，文件名不变） |
 | `TECHNICAL_CHALLENGES.md` | **11** 大技术难点与解决路径（规则/LLM 边界、混合 RAG、SSE 稳定性、Agent 安全、小内存生产化、部署产物一致性、静默失败取证、降级可观测、测试证据链、文档治理、**外部评审驱动的 P0 整改（DEC-076 新增第 11 节）**）+ 已知限制 |
 
 ## 7. 脚本与数据资产（scripts/）
@@ -245,7 +245,7 @@
 
 ## 8. 根目录与本地辅助
 
-- 根目录：`README.md`（项目入口，2026-12-18 更新：课程演示定位横幅、40 表、DEC-076 能力与口径）、`LICENSE`、**`NOTICE`（DEC-076 新增：DailyMed/openFDA 公开数据、博查图搜与检索引用、药典/WHO/IUIS 等科普整理来源、DeepSeek/SiliconFlow/Bing 服务、前端库许可声明）**、`选题.txt`、`个人竞品分析与功能需求报告.pdf`、`可行性分析报告.pdf`、`数据库设计说明书.pdf`（课程原始资料；截图页需图像核读，见 ISSUE-001）、`gpt.txt`（学习笔记）。原根目录 `ai助手小医仙人物形象.png` 已删除（现用 `frontend/public/ai-assistant.png`）。
+- 根目录：`README.md`（项目入口，2026-12-18 更新：演示环境定位横幅、40 表、DEC-076 能力与口径；DEC-077 定位改个人独立开发项目）、`LICENSE`、**`NOTICE`（DEC-076 新增：DailyMed/openFDA 公开数据、博查图搜与检索引用、药典/WHO/IUIS 等科普整理来源、DeepSeek/SiliconFlow/Bing 服务、前端库许可声明）**、`选题.txt`、`个人竞品分析与功能需求报告.pdf`、`可行性分析报告.pdf`、`数据库设计说明书.pdf`（项目前期调研资料：需求/竞品/可行性/数据库设计；截图页需图像核读，见 ISSUE-001）、`gpt.txt`（学习笔记）。原根目录 `ai助手小医仙人物形象.png` 已删除（现用 `frontend/public/ai-assistant.png`）。
 - **CI**：`.github/workflows/ci.yml`（DEC-075 新增；当前为 backend mvn test + frontend npm ci/test/build 单测+构建；integration job（MySQL service + 真实后端 + Playwright E2E）DEC-076 执行者撰写中，落地见 DEC-076 回归报告）。
 - `backend/.run/`（**git 忽略，不入仓库**）：`start-8081.ps1` 临时启动脚本（`-Jar` 需显式传当前版本）、各轮回归日志、探针脚本、浏览器截图、本地凭据缓存。换机器接手时此目录不存在属正常，按 `CURRENT_CONTEXT.md` 的启动说明重建。
 - 本地工具：draw.io CLI（`D:\draw`，ER 图导出用，不入仓库）。
@@ -255,5 +255,5 @@
 1. **新人学习**：`README.md` → `docs/LEARNING_GUIDE.md` → `PROJECT_OVERVIEW.md` → 按指南分阶段深入代码；要系统补课（B 站课程+源码+实战任务对照）用 `docs/AI_ENGINEER_STUDY_PLAN.md`。
 2. **接手 Agent**：SKILL §〇 固定事实 → `CURRENT_CONTEXT.md`（最新更新栏+断点）→ `PROJECT_PROGRESS.md` → `DEVELOPMENT_LOG.md` 最近 DEC → `BUG_TRACKER.md` 未关闭项 → `AI_ASSISTANT_HANDOVER.md`。
 3. **查一次改动/缺陷**：BUG 或 DEC 编号 → `DEVELOPMENT_LOG.md` 对应条目（含文件清单）→ 本文件 §3.2 映射表找回归记录 → 代码核对。
-4. **答辩/求职**：`career/AI_PROJECT_INTERVIEW.md` → `career/SE_FULLSTACK_DEFENSE_100.md` → `AI_TEST_REPORT.md` → `DEPLOYMENT_ACCEPTANCE.md` → `design/` UML 与 ER。
+4. **技术面试/求职**：`career/AI_PROJECT_INTERVIEW.md` → `career/SE_FULLSTACK_DEFENSE_100.md` → `AI_TEST_REPORT.md` → `DEPLOYMENT_ACCEPTANCE.md` → `design/` UML 与 ER。
 5. **部署/运维**：`DEPLOYMENT_GUIDE.md` → `SERVER_OPERATIONS.md` → `DEPLOYMENT_CHECKLIST.md` → `DEPLOYMENT_ACCEPTANCE.md`。

@@ -2,12 +2,12 @@
 
 > 更新时间：2026-12-18（DEC-076 外部评审整改同步：40 表口径、ER 9 页、确认/同意/限流学习点补述）
 > 事实口径：后端 **0.11.1**（本地含 DEC-076 整改未部署，生产为 DEC-070 版本）；文中全部路径、配置与数字均来自仓库真实文件与实测记录（出处见各节「相关记录」）。
-> 适用对象：课程组成员、新接手的 Agent、想以本项目为样本学习「全栈 + AI 应用开发」的读者。
+> 适用对象：新接手开发者/学习者、新接手的 Agent、想以本项目为样本学习「全栈 + AI 应用开发」的读者。
 > 配套文档：`docs/DOCUMENT_INDEX.md`（全仓库文档地图）。文档与代码冲突时，以代码为准。
 
 ## 0. 项目一页纸
 
-- **定位**：药安鉴——药物过敏智能筛查平台，**课程演示环境、仅测试数据**。从课程设计做到真实云服务器部署的 Vue 3 + Spring Boot 全栈项目，叠加完整 AI 助手链路（知识图谱 → 混合 RAG → LLM → 单 Agent）。
+- **定位**：药安鉴——药物过敏智能筛查平台，**演示环境、仅测试数据**。个人独立开发、已真实云服务器部署的 Vue 3 + Spring Boot 全栈 + AI 应用项目，叠加完整 AI 助手链路（知识图谱 → 混合 RAG → LLM → 单 Agent）。
 - **核心闭环**：用户过敏档案 × 药品成分图谱 → **确定性规则引擎筛查（风险唯一权威）** → LLM 只负责解释与整理，不做风险判定。
 - **技术栈**：Vue 3.5 + Vite 5.4 + Element Plus 2.8 / Java 17 + Spring Boot 3.2.5 + MyBatis-Plus 3.5.7 / MySQL 8.0.34 / DeepSeek（对话）+ SiliconFlow BAAI/bge-m3（语义向量）/ Docker Compose + Nginx。
 - **规模**：40 张表（V011 `user_consent`/`family_invitation` 后，DEC-076）、27 Controller（DEC-076 删 assistant 增 consent 后仍 27）；139 药品、290 成分、220 药-成分关联、78 条 APPROVED 规则（另 10 条 PENDING）；RAG 120 文档 / 1245 分段 / 160 来源。
@@ -313,7 +313,7 @@
 ## 15. 延伸阅读
 
 - 深入设计：`AI_RAG_DESIGN.md`、`AI_AGENT_ARCHITECTURE.md`、`AI_LLM_SERVICE.md`、`AI_PROMPT_DESIGN.md`。
-- 答辩/求职：`docs/career/AI_PROJECT_INTERVIEW.md`（24 问）、`docs/career/SE_FULLSTACK_DEFENSE_100.md`（100 问）。
+- 技术面试/求职：`docs/career/AI_PROJECT_INTERVIEW.md`（24 问）、`docs/career/SE_FULLSTACK_DEFENSE_100.md`（100 问）。
 - 运维：`docs/deployment/` 四份。
 - 全部文档地图与阅读顺序：`docs/DOCUMENT_INDEX.md`。
 - 每次开发前必读：`.trae/skills/project-handover/SKILL.md`（§〇 固定事实、§1b 构思、§1c 落档、§〇.7 提交授权）。

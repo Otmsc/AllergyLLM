@@ -56,12 +56,18 @@ check(forbidden.code !== 0, "普通用户访问统计被拒", `code=${forbidden.
 const noAuth = await api("/api/admin/ai/stats", { raw: true });
 check(noAuth.status === 401, "未登录访问统计 401");
 
-// 5 版本 bundle 切换（旧 0.10.10 主 JS 应 404，新 0.11.1 主 JS 实拉 200）
+// 5 版本 bundle 切换（历史主 JS 应 404，当前主 JS 动态解析实拉 200；DEC-076 起不再硬编码哈希）
 const oldJs = await api("/assets/index-BKlF6efB.js", { raw: true });
 check(oldJs.status === 404, "旧 bundle index-BKlF6efB.js 404");
-const newJs = await api("/assets/index-DeN5TfAU.js", { raw: true });
+const prevJs = await api("/assets/index-DeN5TfAU.js", { raw: true });
+check(prevJs.status === 404, "上一版 bundle index-DeN5TfAU.js 404");
+const idxRes = await api("/", { raw: true });
+const idxText = await idxRes.text();
+const cur = idxText.match(/\/yaoanjian\/(assets\/index-[^"']+\.js)/);
+check(idxRes.status === 200 && !!cur, "index 200 且可解析当前主 JS");
+const newJs = await api("/" + cur[1], { raw: true });
 const bytes = (await newJs.arrayBuffer()).byteLength;
-check(newJs.status === 200 && bytes > 1000000, "新 bundle index-DeN5TfAU.js 实拉 200", `${bytes}B`);
+check(newJs.status === 200 && bytes > 1000000, `当前 bundle ${cur[1]} 实拉 200`, `${bytes}B`);
 
 console.log(`\nRESULT pass=${pass} fail=${fail}`);
 writeFileSync("backend/.run/verify_prod_0111_results.json",

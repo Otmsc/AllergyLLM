@@ -3,7 +3,7 @@
 > 项目：药安鉴（Drug Allergy Check）
 > 阶段：阶段二
 > 日期：2026-12-03
-> 适用：管理员 / 课程验收人员
+> 适用：管理员 / 项目验收人员
 > 入口：`POST /api/admin/knowledge/import`（ADMIN）或命令行 Runner
 
 ---
@@ -71,7 +71,7 @@
 | `document_title` | 文件/说明书标题 | 阿莫西林胶囊说明书 |
 | `document_no` | 文件编号 | 国药准字... |
 | `revision_date` | 版本日期 `yyyy-MM-dd` | 2025-01-01 |
-| `license_note` | 使用限制 | 仅用于课程设计 |
+| `license_note` | 使用限制 | 仅用于演示项目 |
 | `source_verified_status` | PENDING/VERIFIED/REJECTED | VERIFIED |
 | `source_item_ref` | 来源条目定位 | 第 3 页 |
 

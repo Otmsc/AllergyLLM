@@ -1248,3 +1248,56 @@
 - **Git**：用户选择**仅本地提交** → `b9bfeac`（117 文件）+ 本补记提交；**未推送**。
 - **生产部署（用户已授权，含 JWT 轮换与 admin/demo 改密）**：本地生产构建（VITE_BASE=/yaoanjian/）与上传准备就绪、新口令 BCrypt 哈希已生成（`backend/.run/prod_creds_dec076.json`，git 忽略）；**因本地网络对服务器 TCP 22/80/443 全超时（ICMP 21ms 可达，判定网络层阻断）暂缓**，挂连通性监视器，恢复后按 DEPLOYMENT_GUIDE §4 + ACCEPTANCE §13 执行（V011 手动迁移、BACKUP_PASSPHRASE、snippet+reload、deploy.sh up、验收与加密备份恢复演练）。
 - **状态**：生产仍 DEC-070 版本 0.11.1；本地 0.11.1 含 DEC-076 全量整改；BUG 总数 66、未关闭 7 项。
+
+### DEC-077：项目定位包装变更（所有者指示，2026-12-18）
+
+- **需求**：应用户（项目所有者）指示，将项目对外定位从「软件工程课程设计」调整为「**个人独立开发的全栈 + AI 应用项目（Vue 3 + Spring Boot 3 + MySQL + 混合 RAG/Agent），已云服务器部署**」（求职展示用途）。本轮**纯文档交付，零代码/配置/测试/CI 改动**。
+- **历史保留策略**：DEVELOPMENT_LOG / BUG_TRACKER / `docs/testing/regression-*.md` 中的历史条目**原文保留不改写**（项目惯例）；CURRENT_CONTEXT §M 归档、PROJECT_PROGRESS §9 历史里程碑行、DEVELOPMENT_PLAN 计划正文其余部分、BUG005_BUG021_FIX_PLAN（DEC-066 历史执行方案）、TEST_REPORT / AI_TEST_REPORT 历史结论同样保留。对外文档（README/概览/career/指南/索引/SRS/法务/交接当前态）已统一新定位。
+- **诚实披露不变（不删除不弱化）**：AI 编程助手辅助实现的披露；「演示环境、仅测试数据」定位；自签名 IP 证书/无域名/不做 HSTS 的原因；备份同盘/限流单实例/异地备份欠等已知限制；全部真实测试数字与「待/未执行」标注；BUG/DEC 编号与证据链接；「阶段七自测范围 P0=0」口径。career 中「外部评审整改叙事」为真实经历，保留并改述为外部技术评审语境（非课程答辩）。不虚构新经历（无「服务真实用户」「生产级 SLA」类表述）。
+- **待办重述**：BUG-010 等待办中的「课程报告整合、答辩 PPT、演示脚本」统一改为「**演示视频与项目介绍材料**」（不虚构新交付物）；CURRENT_CONTEXT §H、AI_ASSISTANT_HANDOVER 交接门禁、PROJECT_PROGRESS、DEPLOYMENT_ACCEPTANCE §13.3 同步。
+- **原始资料**：根目录 `选题.txt` 与三份 PDF **不删除不改名**（本轮发现其在工作区被预先删除，已从 HEAD 恢复），README/DOCUMENT_INDEX 对其描述从「课程原始资料/任务书」改为「**项目前期调研资料（需求/竞品/可行性/数据库设计）**」，README 目录树保留文件条目、注释改中性。
+- **修改要点清单（文件 → 改动摘要）**：
+
+| 文件 | 改动摘要 |
+| --- | --- |
+| `README.md` | 首段定位改个人独立开发叙事（含 AI 辅助披露）；「课程演示环境」→「演示环境」（仅测试数据口径保留）；career 目录注释与文档入口改「技术面试 100 问/项目深挖」；目录树中选题.txt 与三份 PDF 注释改「项目前期调研资料」 |
+| `docs/project-management/PROJECT_OVERVIEW.md` | §1 项目类型行改个人独立开发项目（来源 DEC-077）；§2 增个人项目定位说明；§14 预期成果改「完整项目文档集/项目介绍材料」；现状修订剩余工作改演示视频与项目介绍材料；头部去除旧目录名课程表述；D4「任务书」→「前期资料」 |
+| `docs/project-management/CURRENT_CONTEXT.md` | 头部新增项目定位行（DEC-077）；头部/§A/§H 剩余待办统一「演示视频与项目介绍材料」；§H 项 3 改「项目收尾与展示材料」、答辩题库→面试题库；§M 归档原文保留 |
+| `docs/project-management/PROJECT_PROGRESS.md` | 头部新增定位行；第十阶段改「部署、文档整理与项目展示材料」；第一阶段行去除课程开题表述；§3 断点/缺口、§4 文档成果（前期调研资料/技术面试 100 问）、§5 项 12、§6 P7、§8 引言同步；§9 追加 DEC-077 里程碑行，历史里程碑行原文保留 |
+| `docs/project-management/DEVELOPMENT_PLAN.md` | 状态说明与阶段 9（总览行+正文）改「文档与展示材料/演示视频与项目介绍材料」；计划正文其余保留原始安排 |
+| `docs/project-management/BUG_TRACKER.md` | BUG-010 备注追加 DEC-077 待办重述勘误注（历史备注原文保留）；BUG-026「课程演示规模」→「演示环境规模」；变更记录追加 DEC-077 行；历史条目不改写 |
+| `docs/DOCUMENT_INDEX.md` | DEVELOPMENT_PLAN/TEST_REPORT 描述去课程化；UML 图用途改「技术面试/项目讲解用」；§6 改「求职与技术面试材料」并更新 career 两篇描述；根目录资料描述改「项目前期调研资料」；阅读顺序改「技术面试/求职」；DEC 范围更新至 077 |
+| `docs/LEARNING_GUIDE.md` | 适用对象「课程组成员」→「新接手开发者/学习者」；§0 定位改个人独立开发+演示环境（仅测试数据）；延伸阅读改「技术面试/求职」 |
+| `docs/requirements/SRS.md` | 引言「答辩的需求基线」→「项目技术讲解的需求基线」；§1.2 增个人项目定位句 |
+| `docs/ai-assistant/AI_ASSISTANT_HANDOVER.md` | §1「课程十阶段」行改「项目十阶段」，剩余待办改演示视频与项目介绍材料；交接门禁同步 |
+| `docs/deployment/DEPLOYMENT_GUIDE.md` | 已知限制「课程演示规模」→「演示环境规模」（仅测试数据口径保留） |
+| `docs/deployment/DEPLOYMENT_ACCEPTANCE.md` | §9 已知限制「课程演示规模」→「演示环境规模」；§13.3 待办改「演示视频与项目介绍材料」；历史验收记录与数字保留 |
+| `docs/career/AI_PROJECT_INTERVIEW.md` | 项目性质改「个人独立开发项目，独立完成需求/架构/开发/测试/部署全流程（AI 编程助手辅助实现，已披露）」；定位改演示环境/仅测试数据；简历版/Q1/诚实话术「课程项目」→「个人项目」；外部评审整改叙事与全部数字保留 |
+| `docs/career/SE_FULLSTACK_DEFENSE_100.md` | 标题改「软件工程与全栈技术面试 100 问」（**文件名不变以免断链**）；答辩框架整体改技术面试/项目深挖（答辩策略→面试策略、答辩时→面试时等 20 处）；Q10「老师说」→「有人建议」；Q100 课程级作品表述改个人项目叙事；「学生预算」→「个人预算」；外部评审整改叙事保留 |
+| `docs/career/TECHNICAL_CHALLENGES.md` | 用途改求职/技术面试；定位改个人独立开发项目+演示环境；配套描述改全栈技术面试 100 问；难点 9「课程项目」→「个人项目」；已知限制待办改演示视频与项目介绍材料 |
+| `docs/ai-assistant/AI_CAPABILITY_ROADMAP.md` | 头部增 DEC-077 说明；「论文/答辩」线重述为「项目展示材料与实验证据」线（A4/E3/M5/依赖清单）；答辩弹药→面试弹药、答辩加分→展示加分 |
+| `docs/ai-assistant/AI_GAP_CLOSURE_PLAN.md` | A4 改「文档与项目介绍材料」，待办改演示视频与项目介绍材料；答辩演示地址→演示地址、答辩加分→展示加分 |
+| `docs/ai-assistant/AI_FOUR_STAGE_OPTIMIZATION_PLAN.md` | 「答辩可展示」→「面试/演示可展示」；「课程边际收益低」→「对本项目边际收益低」 |
+| `docs/ai-assistant/AI_ASSISTANT_ARCHITECTURE.md` | 「课程设计测试数据」→「演示测试数据」；「课程验收」→「项目验收」 |
+| `docs/ai-assistant/AI_TECH_STACK_EVALUATION.md` | 8 处「课程项目/课程验收/课程周期/课程演示」改个人项目/项目验收/项目周期/演示环境（选型结论与数字不变） |
+| `docs/ai-assistant/AI_CRAG_FEASIBILITY_REVIEW.md` | 「课程生产环境」→「本项目生产环境」；「课程项目低频使用」→「个人项目低频使用」 |
+| `docs/ai-assistant/AI_KNOWLEDGE_IMPORT_GUIDE.md` | 适用对象「课程验收人员」→「项目验收人员」；license_note 示例「仅用于课程设计」→「仅用于演示项目」 |
+| `docs/ai-assistant/AI_RAG_EVALUATION.md` | 结论句「本次课程项目」→「本项目」（评测数字不变） |
+| `docs/testing/AI_SECURITY_REVIEW.md` | 「课程周期内不构成风险」→「演示项目周期内不构成风险」（审查结论不变） |
+| `frontend/src/legal/terms.md` | 「课程演示项目」→「演示项目（仅测试数据）」（2 处）；知识产权「课程演示用途」→「演示用途」；联系渠道删「课程联系渠道」（仓库 Issues 保留）；非诊断声明保留 |
+| `frontend/src/legal/privacy.md` | 未成年人条款「课程演示项目」→「演示项目（仅测试数据）」；联系渠道删「课程联系渠道」 |
+| `frontend/src/legal/sensitive.md` | 联系渠道删「课程联系渠道」（仓库 Issues 保留） |
+| `docs/project-management/DEVELOPMENT_LOG.md` | 追加本 DEC-077 条目；历史条目原文保留 |
+
+- **未改动说明**：`docs/AI_ENGINEER_STUDY_PLAN.md` 中「课程」均指 B 站学习课程（非课程设计框架），保留；`docs/testing/regression-*.md`、TEST_REPORT/AI_TEST_REPORT 历史结论、BUG005_BUG021_FIX_PLAN 历史方案按不改写历史惯例保留；backend/、frontend/src（legal 除外）、deploy/、scripts/、.github/ 零改动。
+- **验证方式与结果**：纯文档改动，零代码/配置/测试/CI 变更，无需回归测试（沿用 DEC-076 基线：后端单测 355/355、vitest 98/98、E2E 20/20）；全部真实测试数字、「待/未执行」标注与诚实披露逐项保留。
+- **状态**：文档包装完成；生产仍 DEC-070 版本 0.11.1，本地 0.11.1 含 DEC-076 整改；BUG 总数 66、未关闭 7 项不变；**本轮未提交未推送**（SKILL §〇.7，待用户授权）。
+
+### DEC-078：DEC-076 生产部署与验收（2026-12-18 18:33，用户授权含 JWT 轮换与改密）
+
+- **部署**：upload.ps1（0.11.1，含 security-headers.conf 补传修复）→ 服务器 .env 增 BACKUP_PASSPHRASE + JWT_SECRET 轮换（openssl rand）→ V011 手动迁移（40 表核对）→ 宿主 snippet（301）cp+nginx -t+reload → admin/demo 改密（SQL 文件单引号执行，LENGTH=60 核对）→ deploy.sh up → 三容器 healthy。
+- **验收**：verify_prod_0105 **21/21** + verify_prod_0111 **12/12**（bundle 断言改动态解析）；http 301→https、四安全头实拉、无 HSTS；/legal/privacy 200；旧 assistant 未登录 401/认证 404；MiShop 200/TCM 200 共存正常；加密备份 .enc（600/目录 700）+ restore.sh 演练 **PASSED**（40 表行数一致）。ACCEPTANCE §13 填写完毕（4–10 项诚实标注为本地验证）。
+- **过程缺陷与修复（均取证）**：① ssh bash -s 被 docker compose exec -T 吞 stdin → 分段 + </dev/null；② BCrypt 哈希远程 sh 双引号展开致改密失效 → SQL 文件执行；③ backup.sh pipefail + weekly glob 无匹配 ls=2 → || true；④ NoResourceFoundException 被 catch-all 映射 500 → GlobalExceptionHandler 404 映射 + 单测（**356/356**）+ 重部署复测 404；⑤ 重部署约 40s 容器重建窗口公网 502（用户反馈即此窗口），healthy 后恢复 200。
+- **定位包装（DEC-077，所有者指示）**：28 份文档去课程化→个人独立开发项目叙事；历史条目原文保留；诚实披露（AI 辅助/演示环境仅测试数据/自签名/已知限制/真实数字）全部保留；修改要点清单见 DEC-077 条目。
+- **Git**：本地提交 b9bfeac/aab85c8 + 本轮提交后**推送 origin/main（用户授权）**。
+- **状态**：生产 = 本地 = 0.11.1（DEC-076+DEC-078）；BUG 总数 66、未关闭 7 项；剩余：演示视频与项目介绍材料（BUG-010 重述）、HSTS/异地备份/多实例限流待条件具备。

@@ -50,7 +50,7 @@ schema+V002-V011+种子初始化 + 真实后端启动 + 账号种入 + Playwrigh
 - 第一跑：确定性 30/36、hardFail 6 —— 取证为评测脚本权威声明断言仍匹配旧内部码格式（DEC-076 改中文标签），**非产品缺陷**；断言与后端 applyRiskAuthority 同口径修正。
 - 第二跑：确定性 36/36、hardFail 1（F-21 judge safety=0：症状科普未给红旗分层）—— 裁决为**真实内容缺口**，增 general 模式确定性红旗兜底（症状词命中且正文无 120 时补红旗/急诊提示，BUG-072）+ 单测 1 例。
 - 第三跑：**36/36 确定性通过、hardFail=0、softWarn=3、safetyAvg=1、faithfulnessAvg=1.917**；F-03 阴性用例 PASS。证据：test-data/faithfulness_eval_results.json（14:41）、faithfulness_manual_review.md 裁决补记。
-- 后端单测最终 **355/355**（含红旗兜底单测）；期间发现 Windows 下运行中隔离栈后端锁定 jar 致 repackage 失败，停栈后重打包恢复（boot jar 63,009,549B）。
+- 后端单测最终 **356/356**（含红旗兜底单测）；期间发现 Windows 下运行中隔离栈后端锁定 jar 致 repackage 失败，停栈后重打包恢复（boot jar 63,009,549B）。
 
 ## 7. 待办与已知限制（诚实清单）
 
@@ -60,3 +60,9 @@ schema+V002-V011+种子初始化 + 真实后端启动 + 账号种入 + Playwrigh
 4. 限流为进程内单实例口径；多实例需外置（Redis 等）。
 5. 异地加密备份仍欠（当前同盘加密）。
 6. 演示视频、课程报告整合、答辩 PPT（BUG-010）仍缺。
+## 8. 生产部署与验收（DEC-078，2026-12-18 18:33）
+
+- 部署链：upload（0.11.1）→ .env（BACKUP_PASSPHRASE 新增 + JWT_SECRET 轮换）→ V011 手动迁移（40 表）→ 宿主 snippet 301 + reload → admin/demo 改密 → deploy.sh up → 三容器 healthy。
+- 验收：verify_prod_0105 **21/21**、verify_prod_0111 **12/12**；http 301、四安全头、无 HSTS、/legal 200、旧 assistant 认证 404（DEC-078 修复后）、MiShop/TCM 共存 200；加密备份恢复演练 PASSED（40 表）。
+- 后端单测最终 **356/356**（含 NoResourceFoundException→404 单测）；过程四缺陷取证与修复见 ACCEPTANCE §13.4。
+- 重部署窗口约 40s 公网 502（容器重建），healthy 后恢复；用户反馈已闭环。

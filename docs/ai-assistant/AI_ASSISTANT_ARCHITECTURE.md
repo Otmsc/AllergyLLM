@@ -94,7 +94,7 @@
 
 | 指标 | 当前值 | 说明 |
 | --- | --- | --- |
-| 用户 / 档案 | 10 / 7 | 课程设计测试数据 |
+| 用户 / 档案 | 10 / 7 | 演示测试数据 |
 | 药品 | 139 | 本地 `drug` 有效记录 |
 | 成分 | 203 | ACTIVE 158 / EXCIPIENT 45（2026-12-02 脚本统计） |
 | 过敏原 | 122 | DRUG 41 / FOOD 49 / OTHER 32 |
@@ -402,7 +402,7 @@ public interface GraphRetriever {
 ### 7.3 词法检索实现
 
 - 第一版：MySQL 8 InnoDB FULLTEXT，中文使用 `ngram` 解析器；对标题、药品名、正文分字段加权。
-- 需要说明：MySQL FULLTEXT 的相关度排序不是严格 BM25。若课程验收明确要求 BM25，阶段三增加 Apache Lucene 进程内索引（BM25Similarity），不引入独立搜索服务。
+- 需要说明：MySQL FULLTEXT 的相关度排序不是严格 BM25。若项目验收明确要求 BM25，阶段三增加 Apache Lucene 进程内索引（BM25Similarity），不引入独立搜索服务。
 - 过滤条件：`chunk_status=1`、来源可用、药品/过敏原状态有效；不使用未审核规则。
 
 ### 7.4 融合与重排

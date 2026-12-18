@@ -19,7 +19,7 @@
 | 5 | Agent 工具调用 | **受限单 Agent** | 自定义 `ToolRegistry` + 模型 function calling（不支持时确定性路由） | Spring AI @Tool / 多 Agent | 可控、可审计；避免自主循环与越权 |
 | 6 | 会话上下文存储 | **MySQL** | `ai_chat_session` / `ai_chat_message` | Redis / 浏览器 sessionStorage 作为主存储 | 需跨设备与审计；Redis 非第一版必需 |
 | 7 | SSE 流式响应 | **采用** | Spring MVC `SseEmitter` + fetch 流式读取 | WebSocket | 单向推送足够；现有 MVC 无需 WebFlux |
-| 8 | Docker 云部署 | **采用** | Docker Compose + Nginx + MySQL + 后端容器 | Kubernetes / 多节点编排 | 单机课程项目足够；K8s 过重 |
+| 8 | Docker 云部署 | **采用** | Docker Compose + Nginx + MySQL + 后端容器 | Kubernetes / 多节点编排 | 单机个人项目足够；K8s 过重 |
 
 ---
 
@@ -82,7 +82,7 @@ public interface LlmClient {
 - 新建 `ai_knowledge_chunk`，对 `title`、`chunk_text` 建 FULLTEXT 索引，使用 `WITH PARSER ngram`。
 - 查询时对药品名、过敏原名、标题做字段加权；先过滤 `chunk_status=1`、药品/过敏原有效、来源可用。
 - 与结构化召回用 RRF 融合；结构化结果优先。
-- 明确文档口径：**MySQL FULLTEXT 是词法召回，不宣称严格 BM25**。若课程验收要求 BM25，阶段三引入 Lucene 并保留同一 `LexicalRetriever` 接口。
+- 明确文档口径：**MySQL FULLTEXT 是词法召回，不宣称严格 BM25**。若项目验收要求 BM25，阶段三引入 Lucene 并保留同一 `LexicalRetriever` 接口。
 
 ### 3.4 结论
 
@@ -102,7 +102,7 @@ public interface LlmClient {
 | --- | --- | --- | --- | --- | --- |
 | 不引入向量检索 | 零成本；可解释；无外部依赖 | 对同义改写召回弱 | 低 | 高 | **第一版采用** |
 | 调用 embedding API + Qdrant | 召回强；Qdrant 轻量、Docker 部署简单 | 增加容器、备份、网络与费用；嵌入模型外发文本 | 中—高 | 中 | 阶段三评测后可选 |
-| 本地 BGE-M3 + Qdrant/Milvus | 数据不出内网；中文效果好 | 需要 GPU/CPU 资源与模型运维；镜像体积大 | 高 | 中 | 课程项目不建议第一版 |
+| 本地 BGE-M3 + Qdrant/Milvus | 数据不出内网；中文效果好 | 需要 GPU/CPU 资源与模型运维；镜像体积大 | 高 | 中 | 个人项目不建议第一版 |
 | MySQL 存 JSON 向量 + 全表扫描 | 不新增服务 | 无索引、性能不可接受；MySQL 8 无原生向量类型 | 低 | 低 | 不采用 |
 | pgvector | PostgreSQL 生态成熟 | 与现有 MySQL 技术栈不一致，需迁移 | 高 | 低 | 不采用 |
 
@@ -139,7 +139,7 @@ public interface LlmClient {
 - 节点/边规模达到 10^4–10^5 且多跳可变长度查询成为瓶颈；
 - 需要路径分析、社区发现、图算法；
 - 有独立图数据团队与同步管道。
-当前项目不满足，且课程周期有限，迁移收益低于成本。
+当前项目不满足，且项目周期有限，迁移收益低于成本。
 
 ---
 
@@ -178,7 +178,7 @@ public interface LlmClient {
 | --- | --- | --- | --- |
 | 浏览器 `sessionStorage`（现状） | 零后端成本；刷新不丢 | 不跨设备；不可审计；用户可篡改；不能作为事实来源 | 仅 UI 缓存 |
 | MySQL 新表 | 持久、可审计、跨设备；与现有备份体系一致 | 需建表与清理策略；查询压力小 | **第一版采用** |
-| Redis | 读写快、TTL 方便 | 新服务；持久化与备份需配置；课程项目收益低 | 后续限流/缓存 |
+| Redis | 读写快、TTL 方便 | 新服务；持久化与备份需配置；个人项目收益低 | 后续限流/缓存 |
 | 浏览器 `localStorage` | 简单 | 隐私与跨设备问题更明显 | 不采用 |
 
 ### 7.2 建议
@@ -222,9 +222,9 @@ public interface LlmClient {
 
 | 方案 | 优点 | 缺点 | 适用 |
 | --- | --- | --- | --- |
-| Docker Compose 单机 | 简单、可复现、成本低；适合课程演示 | 单点故障；扩容需手动 | **第一版采用** |
+| Docker Compose 单机 | 简单、可复现、成本低；适合演示环境 | 单点故障；扩容需手动 | **第一版采用** |
 | 传统手工部署 | 无容器学习成本 | 环境不一致、回滚困难 | 不采用 |
-| Kubernetes | 弹性、生态 | 学习与运维成本极高；课程项目过度设计 | 不采用 |
+| Kubernetes | 弹性、生态 | 学习与运维成本极高；个人项目过度设计 | 不采用 |
 | 云托管 PaaS | 运维少 | 费用、平台锁定、数据库迁移限制 | 待确认 |
 
 ### 9.2 建议
@@ -250,7 +250,7 @@ public interface LlmClient {
 | Spring AI | 版本兼容与学习成本；现有客户端可用 | 多模型/多向量库频繁切换 |
 | WebSocket | 单向流式足够 | 需要双向实时协作 |
 | 多 Agent / 自主 ReAct | 安全、成本、调试不可控 | 复杂任务编排且通过安全评审 |
-| Kubernetes | 单机课程项目过度设计 | 多节点、高可用、弹性需求 |
+| Kubernetes | 单机个人项目过度设计 | 多节点、高可用、弹性需求 |
 
 ---
 

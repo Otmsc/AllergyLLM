@@ -770,6 +770,20 @@ class AgentOrchestratorTest {
     }
 
     @Test
+    void generalModeSymptomAnswerGetsDeterministicRedFlag() {
+        // DEC-076（F-21 复跑取证）：症状类科普回答若模型未给红旗，确定性补 120 提示
+        String question = "今天吃了芒果身体不舒服是为什么";
+        insufficientKnowledge(question);
+        when(llmService.available()).thenReturn(true);
+        when(llmService.chat(anyList())).thenReturn(new LlmReply(
+                "可能与芒果过敏有关，建议观察并就医。", "stop", "deepseek-chat"));
+
+        AgentViews.AgentReplyView reply = orchestrator.chat(user, request(question, null, null, null));
+
+        assertThat(reply.answer()).contains("120").contains("红旗提示");
+    }
+
+    @Test
     void absoluteSafetyClaimGetsCorrection() {
         String question = "芒果有哪些过敏原";
         insufficientKnowledge(question);

@@ -24,7 +24,7 @@ ssh $Server "rm -f /opt/yaoanjian/backend/target/allergy-platform-*.jar && rm -r
 
 scp "$jar" "$remote/backend/target/"
 scp deploy/backend/Dockerfile "$remote/backend/"
-scp deploy/frontend/Dockerfile deploy/frontend/nginx.conf "$remote/frontend/"
+scp deploy/frontend/Dockerfile deploy/frontend/nginx.conf deploy/frontend/security-headers.conf "$remote/frontend/"
 scp -r frontend/dist/* "$remote/frontend/dist/"
 scp deploy/docker-compose.prod.yml deploy/.env.example "$remote/"
 scp deploy/init/* "$remote/init/"

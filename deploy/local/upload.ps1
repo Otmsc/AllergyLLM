@@ -1,4 +1,4 @@
-# 药安鉴本地 -> 云服务器上传脚本（pwsh 7）
+# 用药安全平台本地 -> 云服务器上传脚本（pwsh 7）
 # 前提：本地已完成 backend mvn package 与 frontend npm run build（VITE_BASE=/yaoanjian/ VITE_API_BASE=/yaoanjian/api）
 # 用法：pwsh -File deploy/local/upload.ps1 [-Server xiaomi-server] [-Version 0.8.0]
 # 注意：不上传 .env（密钥只在服务器端生成）；不上传任何用户数据

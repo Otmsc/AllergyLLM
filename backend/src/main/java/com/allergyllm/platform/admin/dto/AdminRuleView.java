@@ -6,5 +6,5 @@ public record AdminRuleView(Long relationId, Long ingredientId, String ingredien
                             Long allergenId, String allergenName, String matchType, String riskLevel,
                             String matchBasis, Long sourceId, String sourceName, String reviewStatus,
                             Long reviewedBy, String reviewedByName, LocalDateTime reviewedAt,
-                            LocalDateTime createdAt) {
+                            LocalDateTime createdAt, String sourceVerifiedStatus) {
 }

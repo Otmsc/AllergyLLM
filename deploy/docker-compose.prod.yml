@@ -1,4 +1,4 @@
-# 药安鉴生产编排：mysql + backend + nginx（前端产物）
+# 用药安全平台生产编排：mysql + backend + nginx（前端产物）
 # 宿主机 Nginx 以 /yaoanjian/ 路径反代 127.0.0.1:8090；数据库不暴露公网
 name: yaoanjian
 
@@ -47,8 +47,8 @@ services:
     build:
       context: ./backend
       args:
-        APP_VERSION: ${APP_VERSION:-0.11.1}
-    image: yaoanjian-backend:${APP_VERSION:-0.11.1}
+        APP_VERSION: ${APP_VERSION:-0.11.22}
+    image: yaoanjian-backend:${APP_VERSION:-0.11.22}
     environment:
       SPRING_PROFILES_ACTIVE: prod
       DB_URL: jdbc:mysql://mysql:3306/allergy_llm?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai
@@ -60,6 +60,8 @@ services:
       LLM_MODEL: ${LLM_MODEL:-deepseek-chat}
       WEB_SEARCH_API_KEY: ${WEB_SEARCH_API_KEY:-}
       AGENT_TOOL_TIMEOUT_MS: ${AGENT_TOOL_TIMEOUT_MS:-8000}
+      # 外部候选药品（openFDA）仅管理端显式预览/导入，默认关闭（DEC-080）
+      EXTERNAL_DRUG_IMPORT_ENABLED: ${EXTERNAL_DRUG_IMPORT_ENABLED:-false}
       AI_EMBEDDING_BASE_URL: ${AI_EMBEDDING_BASE_URL:-https://api.siliconflow.cn/v1}
       AI_EMBEDDING_API_KEY: ${AI_EMBEDDING_API_KEY:-}
       AI_EMBEDDING_MODEL: ${AI_EMBEDDING_MODEL:-BAAI/bge-m3}
@@ -87,7 +89,7 @@ services:
 
   nginx:
     build: ./frontend
-    image: yaoanjian-frontend:${APP_VERSION:-0.11.1}
+    image: yaoanjian-frontend:${APP_VERSION:-0.11.22}
     ports:
       - "127.0.0.1:8090:80"
     volumes:

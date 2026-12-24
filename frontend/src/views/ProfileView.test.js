@@ -171,11 +171,11 @@ describe('ProfileView 家属邀请抽屉（BUG-057）', () => {
     await findButton(wrapper, '生成邀请码', '.drawer-stub').trigger('click')
     await flushPromises()
 
-    expect(createFamilyInvite).toHaveBeenCalledWith(1, { permissionCode: 'VIEW', expireHours: 168 })
+    expect(createFamilyInvite).toHaveBeenCalledWith(1, { permissionCode: 'VIEW', expireMinutes: 1440 })
     expect(wrapper.find('.invite-code').element.value).toBe('TEST-INVITE-CODE')
   })
 
-  it('可选择可编辑权限与 28 天有效期', async () => {
+  it('可选择可编辑权限与 7 小时有效期', async () => {
     createFamilyInvite.mockResolvedValue({ inviteCode: 'CODE-2', expireSeconds: 2419200 })
     const wrapper = mountView()
     await flushPromises()
@@ -183,11 +183,11 @@ describe('ProfileView 家属邀请抽屉（BUG-057）', () => {
     await findButton(wrapper, '生成邀请码').trigger('click')
     const selects = wrapper.find('.drawer-stub').findAll('select')
     await selects[0].setValue('EDIT')
-    await selects[1].setValue('672')
+    await selects[1].setValue('420')
     await findButton(wrapper, '生成邀请码', '.drawer-stub').trigger('click')
     await flushPromises()
 
-    expect(createFamilyInvite).toHaveBeenCalledWith(1, { permissionCode: 'EDIT', expireHours: 672 })
+    expect(createFamilyInvite).toHaveBeenCalledWith(1, { permissionCode: 'EDIT', expireMinutes: 420 })
   })
 })
 
@@ -287,5 +287,37 @@ describe('ProfileView 家属备注（DEC-058）', () => {
     await findButton(wrapper, '备注', '.member-row__ops').trigger('click')
     await flushPromises()
     expect(updateFamilyRemark).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('ProfileView 过敏记录状态（DEC-080 RULED_OUT 展示）', () => {
+  it('已排除记录显示「已排除 · 不参与筛查」且不计入已核验数量', async () => {
+    listAllergies.mockResolvedValue([
+      {
+        profileAllergyId: 1,
+        allergenId: 10,
+        allergenName: '青霉素类',
+        reactionDesc: '皮疹',
+        severityCode: 'MEDIUM',
+        recordStatus: 'CONFIRMED',
+        sourceType: 'CLINICAL_RECORD',
+        confirmedDate: '2026-10-01'
+      },
+      {
+        profileAllergyId: 2,
+        allergenId: 11,
+        allergenName: '磺胺类',
+        reactionDesc: '瘙痒',
+        severityCode: 'LOW',
+        recordStatus: 'RULED_OUT',
+        sourceType: 'SELF_REPORTED',
+        confirmedDate: '2026-09-01'
+      }
+    ])
+    const wrapper = mountView()
+    await flushPromises()
+
+    expect(wrapper.text()).toContain('已排除 · 不参与筛查')
+    expect(wrapper.text()).toContain('1 / 2')
   })
 })

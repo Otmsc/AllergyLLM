@@ -21,7 +21,7 @@ public class DrugController {
         this.drugService = drugService;
     }
 
-    @Operation(summary = "按药品名称或别名搜索药品（本地优先 + 外部回填）")
+    @Operation(summary = "按药品名称或别名搜索药品（仅本地库）")
     @GetMapping
     public ApiResponse<PageView<DrugSummaryView>> search(
             @RequestParam(required = false) String keyword,
@@ -30,14 +30,14 @@ public class DrugController {
         return ApiResponse.ok(drugService.search(keyword, page, size));
     }
 
-    @Operation(summary = "常见药品列表（仅本地，不触发外部拉取）")
+    @Operation(summary = "常见药品列表（仅本地带图药品，中文药品优先）")
     @GetMapping("/registry")
     public ApiResponse<PageView<DrugSummaryView>> registry(
             @RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "20") int size,
             @RequestParam(required = false) String keyword) {
         if (keyword != null && !keyword.isBlank()) {
-            return ApiResponse.ok(drugService.localSearch(keyword, page, size));
+            return ApiResponse.ok(drugService.registrySearch(keyword, page, size));
         }
         return ApiResponse.ok(drugService.registry(page, size));
     }

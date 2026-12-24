@@ -44,7 +44,7 @@ class AdminStatsServiceTest {
         when(userMapper.selectCount(isNull())).thenReturn(12L);
         when(userMapper.selectCount(any(Wrapper.class))).thenReturn(11L);
         when(profileMapper.selectCount(isNull())).thenReturn(8L);
-        when(drugMapper.selectCount(isNull())).thenReturn(100L);
+        when(drugMapper.selectCount(any(Wrapper.class))).thenReturn(100L);
         when(ingredientMapper.selectCount(isNull())).thenReturn(56L);
         when(allergenMapper.selectCount(isNull())).thenReturn(18L);
         when(ingredientAllergenMapper.selectCount(any(Wrapper.class))).thenReturn(4L, 7L, 2L);

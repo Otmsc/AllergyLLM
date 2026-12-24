@@ -48,7 +48,7 @@ public class ChatService {
     private static final Logger log = LoggerFactory.getLogger(ChatService.class);
 
     public static final String DISCLAIMER =
-            "AI 回答仅用于用药信息整理，不构成诊断或处方；风险判定以规则引擎结果和医生、药师意见为准。";
+            "AI 回答仅用于用药信息整理。";
     private static final String FALLBACK_PROVIDER = "LOCAL_FALLBACK";
     private static final String FALLBACK_MODEL = "knowledge-template-v1";
     private static final int MAX_CONTEXT_DOCS = 4;

@@ -286,7 +286,7 @@ class AgentOrchestratorTest {
                 .thenReturn(ToolResult.ok(KnowledgeSearchTool.NAME, Map.of(
                         "insufficientEvidence", false,
                         "documents", List.of(Map.of("title", "芒果过敏的可能过敏原",
-                                "sourceName", "药安鉴科普知识汇编", "snippet", "芒果含抑制蛋白等致敏蛋白")))));
+                                "sourceName", "用药科普知识汇编", "snippet", "芒果含抑制蛋白等致敏蛋白")))));
         AgentOrchestrator local = orchestratorWithTimeout(100);
 
         AgentViews.AgentReplyView reply = local.chat(user, request(question, null, null, null));

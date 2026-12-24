@@ -8,8 +8,16 @@
         <label class="field__label" for="drug-keyword">通用名 / 商品名 / 批准文号 / 厂商</label>
         <input id="drug-keyword" v-model.trim="keyword" class="input" type="search" placeholder="输入关键词" />
       </div>
+      <div class="field">
+        <label class="field__label" for="drug-scope">药品库范围</label>
+        <select id="drug-scope" v-model="scope" class="input" @change="onScopeChange">
+          <option value="LOCAL">本地药库（与用户端一致）</option>
+          <option value="ALL">全部药品（含停用/无图）</option>
+        </select>
+      </div>
       <div class="admin-toolbar__spacer" />
       <button class="btn btn--ghost btn--sm" type="button" :disabled="loading" @click="reset">重置</button>
+      <button class="btn btn--ghost btn--sm" type="button" @click="openExternal">外部导入（待审）</button>
       <button class="btn btn--sm" type="button" @click="openCreate">新增药品</button>
     </form>
 
@@ -18,7 +26,7 @@
     <div v-else-if="!rows.length" class="admin-empty">没有符合条件的药品。</div>
 
     <template v-else>
-      <p class="admin-note">共 {{ total }} 种药品 · 第 {{ page }} / {{ totalPages }} 页</p>
+      <p class="admin-note">{{ listSummary }}</p>
       <div class="admin-table">
         <div class="admin-row admin-row--head" :style="gridStyle">
           <span>#</span>
@@ -32,9 +40,27 @@
         </div>
         <div v-for="drug in rows" :key="drug.drugId" class="admin-row" :style="gridStyle">
           <span class="admin-row__mono">{{ drug.drugId }}</span>
-          <span>
-            <span class="admin-row__main">{{ drug.genericName }}</span>
-            <span class="admin-row__sub">{{ drug.brandName || drug.englishName || '—' }}</span>
+          <span class="admin-drug-cell">
+            <span class="admin-drug-thumb-wrap">
+              <img
+                v-if="imageState(drug) === 'ok'"
+                :src="resolveAssetUrl(drug.imageUrl)"
+                :alt="drug.genericName"
+                class="admin-drug-thumb"
+                loading="lazy"
+                @error="markThumbBroken(drug.drugId)"
+              />
+              <span v-else class="admin-drug-thumb admin-drug-thumb--empty">
+                {{ imageState(drug) === 'placeholder' ? '占位' : (imageState(drug) === 'broken' ? '失效' : '无图') }}
+              </span>
+            </span>
+            <span class="admin-drug-cell__body">
+              <span class="admin-row__main">{{ drug.genericName }}</span>
+              <span class="admin-row__sub">{{ drug.brandName || drug.englishName || '—' }}</span>
+              <span v-if="drug.aliases && drug.aliases.length" class="admin-row__sub">
+                别名：{{ drug.aliases.join(' / ') }}
+              </span>
+            </span>
           </span>
           <span class="admin-row__mono">{{ drug.approvalNo || '—' }}</span>
           <span>
@@ -51,6 +77,7 @@
           <span class="admin-row__actions">
             <button class="btn btn--ghost btn--xs" type="button" @click="openEdit(drug)">编辑</button>
             <button class="btn btn--ghost btn--xs" type="button" @click="openIngredients(drug)">成分</button>
+            <button class="btn btn--ghost btn--xs" type="button" @click="openSources(drug)">来源</button>
           </span>
         </div>
       </div>
@@ -109,8 +136,21 @@
           </select>
         </div>
         <div class="field field--full">
+          <label class="field__label" for="drug-aliases">别名（多个用逗号或顿号分隔，最多 20 个）</label>
+          <textarea id="drug-aliases" v-model.trim="drugForm.aliasesText" class="input" rows="2"
+                    placeholder="例如：阿莫仙、Amoxil" />
+        </div>
+        <div class="field field--full">
           <label class="field__label" for="drug-image">图片地址</label>
           <input id="drug-image" v-model.trim="drugForm.imageUrl" class="input" type="text" />
+        </div>
+        <div v-if="imageFormPreview" class="field field--full">
+          <span class="field__label">图片预览</span>
+          <div class="admin-drug-preview">
+            <img v-if="!previewBroken" :src="imageFormPreview" alt="药品图片预览"
+                 @error="previewBroken = true" />
+            <span v-else class="admin-drug-preview__empty">图片无法加载</span>
+          </div>
         </div>
         <div class="field field--full">
           <label class="field__label" for="drug-usage">用法用量</label>
@@ -214,6 +254,128 @@
         </button>
       </template>
     </AdminDialog>
+
+    <AdminDialog v-model="sourcesDialogOpen" :title="`知识来源 · ${activeDrug?.genericName || ''}`"
+                 eyebrow="Drug Sources" width="780px">
+      <div v-if="sourcesLoading" class="admin-empty">正在加载来源关联…</div>
+      <div v-else-if="sourcesError" class="admin-empty">{{ sourcesError }}</div>
+      <div v-else-if="!drugSources.length" class="admin-empty">该药品尚未关联知识来源。</div>
+      <div v-else class="admin-table">
+        <div class="admin-row admin-row--head" :style="sourceGridStyle">
+          <span>来源</span>
+          <span>条目定位</span>
+          <span>核验状态</span>
+          <span>操作</span>
+        </div>
+        <div v-for="link in drugSources" :key="link.linkId" class="admin-row" :style="sourceGridStyle">
+          <span>
+            <span class="admin-row__main">{{ link.sourceName }}</span>
+            <span class="admin-row__sub">{{ link.sourceType }}{{ link.isPrimary === 1 ? ' · 主要来源' : '' }}</span>
+          </span>
+          <span class="admin-row__sub">{{ link.sourceItemRef || '—' }}</span>
+          <span>
+            <select class="input input--mini" :value="link.verifiedStatus"
+                    aria-label="来源核验状态"
+                    @change="updateDrugSourceStatus(link, $event.target.value)">
+              <option value="PENDING">待核验</option>
+              <option value="VERIFIED">已核验</option>
+              <option value="REJECTED">已驳回</option>
+            </select>
+          </span>
+          <span class="admin-row__actions">
+            <button class="btn btn--danger btn--xs" type="button" :disabled="removingSourceId === link.linkId"
+                    @click="removeDrugSource(link)">
+              取消关联
+            </button>
+          </span>
+        </div>
+      </div>
+
+      <div class="admin-form-grid" style="margin-top: 16px">
+        <div class="field">
+          <label class="field__label" for="drug-source-select">来源 *</label>
+          <select id="drug-source-select" v-model.number="sourceForm.sourceId" class="input">
+            <option :value="0">请选择来源</option>
+            <option v-for="item in sourceOptions" :key="item.sourceId" :value="item.sourceId">
+              {{ item.sourceName }}（{{ item.sourceType }}）
+            </option>
+          </select>
+        </div>
+        <div class="field">
+          <label class="field__label" for="drug-source-ref">条目定位</label>
+          <input id="drug-source-ref" v-model.trim="sourceForm.sourceItemRef" class="input" type="text"
+                 placeholder="如说明书章节 / 页面编号" />
+        </div>
+        <div class="field">
+          <label class="field__label" for="drug-source-verified">核验状态</label>
+          <select id="drug-source-verified" v-model="sourceForm.verifiedStatus" class="input">
+            <option value="PENDING">待核验</option>
+            <option value="VERIFIED">已核验</option>
+            <option value="REJECTED">已驳回</option>
+          </select>
+        </div>
+        <div class="field">
+          <label class="field__label" for="drug-source-primary">主要来源</label>
+          <select id="drug-source-primary" v-model.number="sourceForm.isPrimary" class="input">
+            <option :value="0">否</option>
+            <option :value="1">是</option>
+          </select>
+        </div>
+      </div>
+
+      <template #footer>
+        <button class="btn btn--ghost btn--sm" type="button" @click="sourcesDialogOpen = false">关闭</button>
+        <button class="btn btn--primary btn--sm" type="button" :disabled="!sourceForm.sourceId || addingSource"
+                @click="addDrugSource">
+          {{ addingSource ? '关联中…' : '关联来源' }}
+        </button>
+      </template>
+    </AdminDialog>
+
+    <AdminDialog v-model="externalDialogOpen" title="外部候选药品导入" eyebrow="openFDA Preview" width="860px">
+      <p class="admin-note">
+        仅管理员显式操作：先预览外部候选（只读，不写库），确认后导入为「待审」药品（停用状态），
+        需在本页复核并启用后才会对用户可见；导入自动登记来源并写入知识审计日志。
+      </p>
+      <div class="admin-inline">
+        <div class="field" style="flex: 1; min-width: 220px">
+          <label class="field__label" for="external-keyword">药品关键词（英文通用名 / 商品名）</label>
+          <input id="external-keyword" v-model.trim="externalKeyword" class="input" type="search"
+                 placeholder="例如 amoxicillin" @keyup.enter="previewExternal" />
+        </div>
+        <button class="btn btn--sm" type="button" :disabled="externalLoading" @click="previewExternal">
+          {{ externalLoading ? '查询中…' : '预览候选' }}
+        </button>
+      </div>
+      <p v-if="externalMessage" class="admin-note">{{ externalMessage }}</p>
+      <div v-if="externalCandidates.length" class="admin-table" style="margin-top: 12px">
+        <div class="admin-row admin-row--head" :style="externalGridStyle">
+          <span>外部 ID</span>
+          <span>通用名 / 商品名</span>
+          <span>厂商</span>
+          <span>剂型</span>
+          <span>操作</span>
+        </div>
+        <div v-for="item in externalCandidates" :key="item.externalId" class="admin-row" :style="externalGridStyle">
+          <span class="admin-row__mono">{{ item.externalId }}</span>
+          <span>
+            <span class="admin-row__main">{{ item.genericName }}</span>
+            <span class="admin-row__sub">{{ item.brandName || '—' }}</span>
+          </span>
+          <span class="admin-row__sub">{{ item.manufacturer || '—' }}</span>
+          <span class="admin-row__sub">{{ item.dosageForm || item.route || '—' }}</span>
+          <span class="admin-row__actions">
+            <button class="btn btn--ghost btn--xs" type="button" :disabled="importingId === item.externalId"
+                    @click="importExternal(item)">
+              {{ importingId === item.externalId ? '导入中…' : '导入（待审）' }}
+            </button>
+          </span>
+        </div>
+      </div>
+      <template #footer>
+        <button class="btn btn--ghost btn--sm" type="button" @click="externalDialogOpen = false">关闭</button>
+      </template>
+    </AdminDialog>
   </div>
 </template>
 
@@ -223,20 +385,41 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import AdminDialog from '../../components/AdminDialog.vue'
 import {
   adminAddDrugIngredient,
+  adminAddDrugSource,
   adminCreateDrug,
+  adminImportExternalDrug,
   adminListDrugIngredients,
   adminListDrugs,
   adminListIngredients,
+  adminListDrugSources,
+  adminListSources,
+  adminPreviewExternalDrugs,
   adminRemoveDrugIngredient,
-  adminUpdateDrug
+  adminRemoveDrugSource,
+  adminUpdateDrug,
+  adminUpdateDrugSource
 } from '../../api'
 import { debounce } from '../../utils/debounce'
+import { resolveAssetUrl } from '../../utils/assets'
 
 const gridStyle = {
-  gridTemplateColumns: '52px minmax(160px, 1.6fr) 130px 130px minmax(120px, 1fr) 56px 70px 140px'
+  gridTemplateColumns: '52px minmax(200px, 1.8fr) 130px 130px minmax(120px, 1fr) 56px 70px 190px'
 }
 const linkGridStyle = {
   gridTemplateColumns: 'minmax(160px, 1.4fr) 80px 80px 120px 100px'
+}
+const sourceGridStyle = {
+  gridTemplateColumns: 'minmax(180px, 1.5fr) 140px 120px 100px'
+}
+const externalGridStyle = {
+  gridTemplateColumns: '110px minmax(170px, 1.5fr) minmax(120px, 1fr) 100px 120px'
+}
+
+function parseAliases(text) {
+  return String(text || '')
+    .split(/[,，、;；\n]/)
+    .map((item) => item.trim())
+    .filter(Boolean)
 }
 
 const rows = ref([])
@@ -245,9 +428,15 @@ const page = ref(1)
 const pageSize = 20
 const keyword = ref('')
 const appliedKeyword = ref('')
+const scope = ref('LOCAL')
 const loading = ref(false)
 const error = ref('')
 const totalPages = computed(() => Math.max(1, Math.ceil(total.value / pageSize)))
+const listSummary = computed(() => (scope.value === 'LOCAL'
+  ? `本地药库 ${total.value} 种（与用户端常见药品一致：有效且有图）· 第 ${page.value} / ${totalPages.value} 页`
+  : `全部药品 ${total.value} 种（含停用、缺图/占位图）· 第 ${page.value} / ${totalPages.value} 页`))
+const brokenThumbs = ref(new Set())
+const previewBroken = ref(false)
 
 const drugDialogOpen = ref(false)
 const editingDrug = ref(null)
@@ -270,9 +459,33 @@ const emptyDrugForm = () => ({
   storage: '',
   regionCode: 'CN',
   labelVersion: '',
-  drugStatus: 1
+  drugStatus: 1,
+  aliasesText: ''
 })
 const drugForm = reactive(emptyDrugForm())
+const imageFormPreview = computed(() => {
+  const url = (drugForm.imageUrl || '').trim()
+  if (!url || url.toLowerCase().includes('placeholder')) return ''
+  return resolveAssetUrl(url)
+})
+
+watch(() => drugForm.imageUrl, () => {
+  previewBroken.value = false
+})
+
+function imageState(drug) {
+  const url = (drug?.imageUrl || '').trim()
+  if (!url) return 'missing'
+  if (url.toLowerCase().includes('placeholder')) return 'placeholder'
+  if (brokenThumbs.value.has(drug.drugId)) return 'broken'
+  return 'ok'
+}
+
+function markThumbBroken(drugId) {
+  const next = new Set(brokenThumbs.value)
+  next.add(drugId)
+  brokenThumbs.value = next
+}
 
 const ingredientDialogOpen = ref(false)
 const activeDrug = ref(null)
@@ -291,6 +504,7 @@ async function load() {
   try {
     const resp = await adminListDrugs({
       keyword: appliedKeyword.value || undefined,
+      scope: scope.value,
       page: page.value,
       size: pageSize
     })
@@ -324,7 +538,16 @@ function applyFilter() {
 }
 
 function reset() {
+  const hadKeyword = keyword.value !== ''
+  debouncedApply.cancel()
   keyword.value = ''
+  scope.value = 'LOCAL'
+  if (!hadKeyword) applyFilter()
+}
+
+function onScopeChange() {
+  debouncedApply.cancel()
+  applyFilter()
 }
 
 function goPage(target) {
@@ -336,12 +559,14 @@ function goPage(target) {
 function openCreate() {
   editingDrug.value = null
   Object.assign(drugForm, emptyDrugForm())
+  previewBroken.value = false
   formError.value = ''
   drugDialogOpen.value = true
 }
 
 function openEdit(drug) {
   editingDrug.value = drug
+  previewBroken.value = false
   Object.assign(drugForm, emptyDrugForm(), {
     genericName: drug.genericName || '',
     brandName: drug.brandName || '',
@@ -359,7 +584,8 @@ function openEdit(drug) {
     storage: drug.storage || '',
     regionCode: drug.regionCode || 'CN',
     labelVersion: drug.labelVersion || '',
-    drugStatus: drug.drugStatus ?? 1
+    drugStatus: drug.drugStatus ?? 1,
+    aliasesText: (drug.aliases || []).join('、')
   })
   formError.value = ''
   drugDialogOpen.value = true
@@ -373,7 +599,8 @@ async function submitDrug() {
   saving.value = true
   formError.value = ''
   try {
-    const payload = { ...drugForm, drugStatus: Number(drugForm.drugStatus) }
+    const { aliasesText, ...rest } = drugForm
+    const payload = { ...rest, drugStatus: Number(drugForm.drugStatus), aliases: parseAliases(aliasesText) }
     if (editingDrug.value) {
       await adminUpdateDrug(editingDrug.value.drugId, payload)
       ElMessage.success('药品已更新')
@@ -495,5 +722,220 @@ async function removeIngredient(link) {
   }
 }
 
+// ---------------- 药品来源关联 ----------------
+const sourcesDialogOpen = ref(false)
+const sourcesLoading = ref(false)
+const sourcesError = ref('')
+const drugSources = ref([])
+const sourceOptions = ref([])
+const addingSource = ref(false)
+const removingSourceId = ref(null)
+const sourceForm = reactive({ sourceId: 0, sourceItemRef: '', verifiedStatus: 'PENDING', isPrimary: 0 })
+
+async function openSources(drug) {
+  activeDrug.value = drug
+  sourceForm.sourceId = 0
+  sourceForm.sourceItemRef = ''
+  sourceForm.verifiedStatus = 'PENDING'
+  sourceForm.isPrimary = 0
+  sourcesDialogOpen.value = true
+  await Promise.all([loadDrugSources(), loadSourceOptions()])
+}
+
+async function loadDrugSources() {
+  if (!activeDrug.value) return
+  sourcesLoading.value = true
+  sourcesError.value = ''
+  try {
+    drugSources.value = (await adminListDrugSources(activeDrug.value.drugId)) || []
+  } catch (e) {
+    sourcesError.value = e?.response?.data?.message || '来源关联加载失败'
+    drugSources.value = []
+  } finally {
+    sourcesLoading.value = false
+  }
+}
+
+async function loadSourceOptions() {
+  try {
+    const resp = await adminListSources({ status: 1, page: 1, size: 50 })
+    sourceOptions.value = resp?.items ?? []
+  } catch {
+    sourceOptions.value = []
+  }
+}
+
+async function addDrugSource() {
+  if (!sourceForm.sourceId) {
+    ElMessage.warning('请选择知识来源')
+    return
+  }
+  addingSource.value = true
+  try {
+    await adminAddDrugSource(activeDrug.value.drugId, {
+      sourceId: sourceForm.sourceId,
+      sourceItemRef: sourceForm.sourceItemRef || null,
+      verifiedStatus: sourceForm.verifiedStatus,
+      isPrimary: Number(sourceForm.isPrimary) || 0
+    })
+    ElMessage.success('来源已关联')
+    sourceForm.sourceId = 0
+    sourceForm.sourceItemRef = ''
+    sourceForm.verifiedStatus = 'PENDING'
+    sourceForm.isPrimary = 0
+    await loadDrugSources()
+  } catch {
+    // 错误提示由请求拦截器统一展示
+  } finally {
+    addingSource.value = false
+  }
+}
+
+async function updateDrugSourceStatus(link, status) {
+  try {
+    await adminUpdateDrugSource(activeDrug.value.drugId, link.linkId, {
+      sourceId: link.sourceId,
+      sourceItemRef: link.sourceItemRef || null,
+      verifiedStatus: status,
+      isPrimary: link.isPrimary
+    })
+    ElMessage.success('来源核验状态已更新')
+    await loadDrugSources()
+  } catch {
+    await loadDrugSources()
+  }
+}
+
+async function removeDrugSource(link) {
+  try {
+    await ElMessageBox.confirm(`确定取消来源「${link.sourceName}」与该药品的关联？`, '取消关联',
+      { confirmButtonText: '取消关联', cancelButtonText: '返回', type: 'warning' })
+  } catch {
+    return
+  }
+  removingSourceId.value = link.linkId
+  try {
+    await adminRemoveDrugSource(activeDrug.value.drugId, link.linkId)
+    ElMessage.success('来源关联已取消')
+    await loadDrugSources()
+  } catch {
+    // 错误提示由请求拦截器统一展示
+  } finally {
+    removingSourceId.value = null
+  }
+}
+
+// ---------------- 外部候选药品（openFDA，仅预览 + 显式导入） ----------------
+const externalDialogOpen = ref(false)
+const externalKeyword = ref('')
+const externalLoading = ref(false)
+const externalMessage = ref('')
+const externalCandidates = ref([])
+const importingId = ref(null)
+
+function openExternal() {
+  externalKeyword.value = ''
+  externalMessage.value = ''
+  externalCandidates.value = []
+  externalDialogOpen.value = true
+}
+
+async function previewExternal() {
+  if (!externalKeyword.value) {
+    externalMessage.value = '请输入药品关键词'
+    return
+  }
+  externalLoading.value = true
+  externalMessage.value = ''
+  externalCandidates.value = []
+  try {
+    const resp = await adminPreviewExternalDrugs(externalKeyword.value)
+    if (resp && resp.enabled === false) {
+      externalMessage.value = resp.message || '外部药品导入未启用（需配置 EXTERNAL_DRUG_IMPORT_ENABLED=true）'
+    } else {
+      externalCandidates.value = resp?.candidates ?? []
+      externalMessage.value = resp?.message || ''
+    }
+  } catch (e) {
+    externalMessage.value = e?.response?.data?.message || '预览失败'
+  } finally {
+    externalLoading.value = false
+  }
+}
+
+async function importExternal(item) {
+  importingId.value = item.externalId
+  try {
+    const result = await adminImportExternalDrug({
+      keyword: externalKeyword.value,
+      externalId: item.externalId
+    })
+    ElMessage.success(`已导入为待审药品 #${result.drugId}（停用状态，需复核后启用）`)
+    await load()
+  } catch {
+    // 错误提示由请求拦截器统一展示
+  } finally {
+    importingId.value = null
+  }
+}
+
 onMounted(load)
 </script>
+
+<style scoped>
+.admin-drug-cell {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.admin-drug-cell__body {
+  min-width: 0;
+}
+
+.admin-drug-thumb-wrap {
+  flex: 0 0 auto;
+}
+
+.admin-drug-thumb {
+  display: block;
+  width: 52px;
+  height: 38px;
+  object-fit: cover;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: var(--paper);
+}
+
+.admin-drug-thumb--empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  color: var(--ink-3);
+  background: var(--paper-2);
+}
+
+.admin-drug-preview {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 120px;
+  height: 88px;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: var(--paper);
+}
+
+.admin-drug-preview img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.admin-drug-preview__empty {
+  font-size: 11px;
+  color: var(--ink-3);
+}
+</style>

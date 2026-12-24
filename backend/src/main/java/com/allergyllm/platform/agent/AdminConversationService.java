@@ -53,10 +53,17 @@ public class AdminConversationService {
 
     /** 会话分页；username 非空时按用户名模糊匹配过滤。审计视角包含已结束会话。 */
     public PageView<ConversationAuditView> list(String username, int page, int size) {
+        return list(username, null, page, size);
+    }
+
+    /** 会话分页；username 模糊过滤，userId 精确过滤（两者可同时使用）。 */
+    public PageView<ConversationAuditView> list(String username, Long userId, int page, int size) {
         int pageNo = Math.max(page, 1);
         int pageSize = Math.min(Math.max(size, 1), MAX_PAGE_SIZE);
-        LambdaQueryWrapper<AiConversation> wrapper = Wrappers.<AiConversation>lambdaQuery()
-                .orderByDesc(AiConversation::getUpdatedAt);
+        LambdaQueryWrapper<AiConversation> wrapper = Wrappers.<AiConversation>lambdaQuery();
+        if (userId != null) {
+            wrapper.eq(AiConversation::getUserId, userId);
+        }
         if (username != null && !username.isBlank()) {
             List<Long> userIds = userMapper.selectList(Wrappers.<SysUser>lambdaQuery()
                             .like(SysUser::getUsername, username.trim()))
@@ -66,6 +73,7 @@ public class AdminConversationService {
             }
             wrapper.in(AiConversation::getUserId, userIds);
         }
+        wrapper.orderByDesc(AiConversation::getUpdatedAt);
         IPage<AiConversation> result = conversationMapper.selectPage(new Page<>(pageNo, pageSize), wrapper);
         Map<Long, String> names = usernames(result.getRecords());
         List<ConversationAuditView> items = result.getRecords().stream()

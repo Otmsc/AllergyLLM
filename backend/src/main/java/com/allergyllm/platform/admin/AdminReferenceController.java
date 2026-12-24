@@ -4,11 +4,14 @@ import com.hnucm.allergy.admin.dto.AdminAllergenView;
 import com.hnucm.allergy.admin.dto.AdminIngredientView;
 import com.hnucm.allergy.admin.dto.AllergenUpsertRequest;
 import com.hnucm.allergy.admin.dto.IngredientUpsertRequest;
+import com.hnucm.allergy.admin.dto.SourceLinkRequest;
+import com.hnucm.allergy.admin.dto.SourceLinkView;
 import com.hnucm.allergy.common.ApiResponse;
 import com.hnucm.allergy.common.PageView;
 import com.hnucm.allergy.security.SecurityUtils;
 import io.swagger.v3.oas.annotations.Operation;
 import jakarta.validation.Valid;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -78,5 +81,36 @@ public class AdminReferenceController {
             @Valid @RequestBody AllergenUpsertRequest request) {
         return ApiResponse.ok(knowledgeService.updateAllergen(
                 SecurityUtils.currentUser().userId(), allergenId, request));
+    }
+
+    @Operation(summary = "查看成分已关联的知识来源")
+    @GetMapping("/ingredients/{ingredientId}/sources")
+    public ApiResponse<java.util.List<SourceLinkView>> listIngredientSources(@PathVariable Long ingredientId) {
+        return ApiResponse.ok(knowledgeService.listIngredientSources(ingredientId));
+    }
+
+    @Operation(summary = "为成分关联知识来源")
+    @PostMapping("/ingredients/{ingredientId}/sources")
+    public ApiResponse<SourceLinkView> addIngredientSource(@PathVariable Long ingredientId,
+                                                           @Valid @RequestBody SourceLinkRequest request) {
+        return ApiResponse.ok(knowledgeService.addIngredientSource(
+                SecurityUtils.currentUser().userId(), ingredientId, request));
+    }
+
+    @Operation(summary = "更新成分来源关联（核验状态 / 主要来源 / 条目定位）")
+    @PutMapping("/ingredients/{ingredientId}/sources/{linkId}")
+    public ApiResponse<SourceLinkView> updateIngredientSource(@PathVariable Long ingredientId,
+                                                              @PathVariable Long linkId,
+                                                              @Valid @RequestBody SourceLinkRequest request) {
+        return ApiResponse.ok(knowledgeService.updateIngredientSource(
+                SecurityUtils.currentUser().userId(), ingredientId, linkId, request));
+    }
+
+    @Operation(summary = "取消成分来源关联")
+    @DeleteMapping("/ingredients/{ingredientId}/sources/{linkId}")
+    public ApiResponse<Void> removeIngredientSource(@PathVariable Long ingredientId,
+                                                    @PathVariable Long linkId) {
+        knowledgeService.removeIngredientSource(SecurityUtils.currentUser().userId(), ingredientId, linkId);
+        return ApiResponse.ok();
     }
 }

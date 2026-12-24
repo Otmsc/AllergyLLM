@@ -23,6 +23,8 @@ import com.hnucm.allergy.mapper.KnowledgeSourceMapper;
 import com.hnucm.allergy.mapper.ProfileAllergyMapper;
 import com.hnucm.allergy.mapper.ScreeningDetailMapper;
 import com.hnucm.allergy.mapper.ScreeningRecordMapper;
+import com.hnucm.allergy.mapper.SysUserMapper;
+import com.hnucm.allergy.user.SysUser;
 import com.hnucm.allergy.profile.ProfileAllergy;
 import com.hnucm.allergy.profile.ProfileService;
 import com.hnucm.allergy.profile.dto.ProfileView;
@@ -42,12 +44,15 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Function;
+import java.util.regex.MatchResult;
 import java.util.stream.Collectors;
 
 @Service
 public class ScreeningService {
 
     private static final String STATUS_MATCHED = "MATCHED";
+    /** 筛查已完成但未命中任何已审核规则：独立状态，绝不与 MATCHED 混淆（DEC-076 F-03 口径统一）。 */
+    private static final String STATUS_NO_KNOWN_MATCH = "NO_KNOWN_MATCH";
     private static final String STATUS_AMBIGUOUS = "AMBIGUOUS";
     private static final String STATUS_NOT_FOUND = "NOT_FOUND";
     private static final String STATUS_INCOMPLETE = "INCOMPLETE";
@@ -67,6 +72,8 @@ public class ScreeningService {
     private final KnowledgeSourceMapper knowledgeSourceMapper;
     private final ScreeningRecordMapper screeningRecordMapper;
     private final ScreeningDetailMapper screeningDetailMapper;
+    private final SysUserMapper userMapper;
+    private final com.hnucm.allergy.family.FamilyActivityService activityService;
 
     public ScreeningService(ProfileService profileService, DrugMapper drugMapper,
                             DrugAliasMapper drugAliasMapper, DrugIngredientMapper drugIngredientMapper,
@@ -74,7 +81,9 @@ public class ScreeningService {
                             ProfileAllergyMapper profileAllergyMapper, AllergenMapper allergenMapper,
                             KnowledgeSourceMapper knowledgeSourceMapper,
                             ScreeningRecordMapper screeningRecordMapper,
-                            ScreeningDetailMapper screeningDetailMapper) {
+                            ScreeningDetailMapper screeningDetailMapper,
+                            SysUserMapper userMapper,
+                            com.hnucm.allergy.family.FamilyActivityService activityService) {
         this.profileService = profileService;
         this.drugMapper = drugMapper;
         this.drugAliasMapper = drugAliasMapper;
@@ -86,12 +95,14 @@ public class ScreeningService {
         this.knowledgeSourceMapper = knowledgeSourceMapper;
         this.screeningRecordMapper = screeningRecordMapper;
         this.screeningDetailMapper = screeningDetailMapper;
+        this.userMapper = userMapper;
+        this.activityService = activityService;
     }
 
     @Transactional
     public ScreeningView create(Long userId, ScreeningRequest request) {
         // DEC-076：发起筛查会写入筛查记录，属写操作，要求 EDIT（VIEW 仅可读，SRS 权限矩阵同步）
-        profileService.requireAccess(userId, request.profileId(), true);
+        String role = profileService.requireAccess(userId, request.profileId(), true);
         ProfileView profile = profileService.get(userId, request.profileId());
         ScreeningRecord record = newRecord(profile.profileId(), userId);
         List<ScreeningDetail> details = new ArrayList<>();
@@ -104,7 +115,10 @@ public class ScreeningService {
             detail.setCreatedAt(LocalDateTime.now());
             screeningDetailMapper.insert(detail);
         }
-        return toView(record, profile.profileName(), details, candidates);
+        ScreenResultLabel label = labelOf(record);
+        activityService.record(request.profileId(), userId, role, "SCREENING_CREATE", "SCREENING",
+                record.getScreeningId(), "发起用药筛查：" + label.drugName() + "（" + label.result() + "）");
+        return toView(record, profile, details, candidates, operatorName(userId));
     }
 
     /**
@@ -117,7 +131,7 @@ public class ScreeningService {
         List<ScreeningDetail> details = new ArrayList<>();
         List<ScreeningCandidateView> candidates =
                 resolveAndScreen(profile, drugId, drugName, record, details);
-        return toView(record, profile.profileName(), details, candidates);
+        return toView(record, profile, details, candidates, operatorName(userId));
     }
 
     private ScreeningRecord newRecord(Long profileId, Long userId) {
@@ -184,7 +198,8 @@ public class ScreeningService {
                 Wrappers.<ScreeningDetail>lambdaQuery()
                         .eq(ScreeningDetail::getScreeningId, screeningId)
                         .orderByAsc(ScreeningDetail::getDetailId));
-        return toView(record, profile.profileName(), details, List.of());
+        return toView(record, profile, details, List.of(),
+                operatorName(record.getOperatorUserId()));
     }
 
     public PageView<ScreeningView> list(Long userId, Long profileId, int page, int size) {
@@ -196,8 +211,10 @@ public class ScreeningService {
                         .eq(ScreeningRecord::getProfileId, profileId)
                         .orderByDesc(ScreeningRecord::getCreatedAt)
                         .orderByDesc(ScreeningRecord::getScreeningId));
+        java.util.Map<Long, String> operatorNames = loadOperatorNames(result.getRecords());
         return new PageView<>(result.getTotal(), pageNo, pageSize, result.getRecords().stream()
-                .map(r -> toView(r, profile.profileName(), List.of(), List.of()))
+                .map(r -> toView(r, profile, List.of(), List.of(),
+                        operatorNames.get(r.getOperatorUserId())))
                 .toList());
     }
 
@@ -233,7 +250,7 @@ public class ScreeningService {
                         .eq(IngredientAllergen::getReviewStatus, REVIEW_APPROVED));
 
         if (rules.isEmpty()) {
-            record.setMatchStatus(STATUS_MATCHED);
+            record.setMatchStatus(STATUS_NO_KNOWN_MATCH);
             record.setRiskLevel("UNKNOWN");
             record.setResultSummary("未命中已知规则，不代表确认安全，请咨询医生或药师。");
             details.add(noHitDetail());
@@ -407,14 +424,60 @@ public class ScreeningService {
         return map;
     }
 
-    private ScreeningView toView(ScreeningRecord record, String profileName,
-                                 List<ScreeningDetail> details, List<ScreeningCandidateView> candidates) {
-        return new ScreeningView(record.getScreeningId(), record.getProfileId(), profileName,
+    private ScreeningView toView(ScreeningRecord record, ProfileView profile,
+                                 List<ScreeningDetail> details, List<ScreeningCandidateView> candidates,
+                                 String operatorName) {
+        String operatorRole = record.getOperatorUserId() != null
+                && record.getOperatorUserId().equals(profile.ownerUserId()) ? "OWNER" : "FAMILY";
+        return new ScreeningView(record.getScreeningId(), record.getProfileId(), profile.profileName(),
                 record.getOperatorUserId(), record.getDrugId(), record.getInputDrugName(),
                 record.getDrugNameSnapshot(), record.getManufacturerSnapshot(), record.getStrengthSnapshot(),
                 record.getLabelVersionSnapshot(), record.getMatchStatus(), record.getRiskLevel(),
                 record.getMatchedCount(), record.getResultSummary(), record.getCreatedAt(),
-                details.stream().map(ScreeningDetailView::from).toList(), candidates);
+                details.stream().map(ScreeningDetailView::from).toList(), candidates,
+                operatorName, operatorRole);
+    }
+
+    private String operatorName(Long userId) {
+        if (userId == null) {
+            return null;
+        }
+        SysUser user = userMapper.selectById(userId);
+        return user == null ? null : user.getUsername();
+    }
+
+    private java.util.Map<Long, String> loadOperatorNames(List<ScreeningRecord> records) {
+        Set<Long> ids = records.stream().map(ScreeningRecord::getOperatorUserId)
+                .filter(java.util.Objects::nonNull).collect(Collectors.toSet());
+        if (ids.isEmpty()) {
+            return Map.of();
+        }
+        Map<Long, String> names = new HashMap<>();
+        for (SysUser user : userMapper.selectBatchIds(ids)) {
+            names.put(user.getUserId(), user.getUsername());
+        }
+        return names;
+    }
+
+    private ScreenResultLabel labelOf(ScreeningRecord record) {
+        String drugName = record.getDrugNameSnapshot() != null
+                ? record.getDrugNameSnapshot() : record.getInputDrugName();
+        String result;
+        if ("MATCHED".equals(record.getMatchStatus())) {
+            result = "风险 " + record.getRiskLevel();
+        } else if ("NO_KNOWN_MATCH".equals(record.getMatchStatus())) {
+            result = "未命中已知规则";
+        } else if ("AMBIGUOUS".equals(record.getMatchStatus())) {
+            result = "药品存在歧义";
+        } else if ("NOT_FOUND".equals(record.getMatchStatus())) {
+            result = "未找到药品";
+        } else {
+            result = "数据不足未完成";
+        }
+        return new ScreenResultLabel(drugName == null ? "未知药品" : drugName, result);
+    }
+
+    private record ScreenResultLabel(String drugName, String result) {
     }
 
     private record MatchResult(Drug drug, List<Drug> candidates) {

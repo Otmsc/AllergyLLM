@@ -29,6 +29,7 @@ export const RELATION_LABEL = {
 
 export const MATCH_STATUS_LABEL = {
   MATCHED: '已匹配药品',
+  NO_KNOWN_MATCH: '未命中已知规则',
   AMBIGUOUS: '药品存在歧义',
   NOT_FOUND: '未找到药品',
   INCOMPLETE: '成分数据缺失'
@@ -36,6 +37,7 @@ export const MATCH_STATUS_LABEL = {
 
 export const MATCH_STATUS_TAG = {
   MATCHED: 'success',
+  NO_KNOWN_MATCH: 'info',
   AMBIGUOUS: 'warning',
   NOT_FOUND: 'info',
   INCOMPLETE: 'warning'

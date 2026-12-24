@@ -1,6 +1,5 @@
 <template>
   <div class="page">
-    <p class="eyebrow"><span>Screen 03</span><span>过敏档案</span></p>
 
     <div v-if="loading" class="sheet">
       <div class="skeleton">
@@ -42,7 +41,7 @@
         </div>
       </header>
 
-      <p class="filehint">{{ completenessHint }}。</p>
+      <p v-if="completenessHint" class="filehint">{{ completenessHint }}。</p>
 
       <div v-if="profiles.length" class="profiles">
         <span class="profiles__cap mono">{{ profiles.length > 1 ? '切换档案' : '我的档案' }}</span>
@@ -135,7 +134,8 @@
         <section class="lower-block">
           <div class="lower-head">
             <h2>家庭档案</h2>
-            <span class="tag tag--mid">{{ isProfileOwner ? '档案所有者' : (profile.permission === 'EDIT' ? '共享可编辑' : '共享只读') }}</span>
+            <span class="tag tag--mid">{{ familyPermissionText({ permissionCode: isProfileOwner ? 'OWNER' : profile.permission }) }}</span>
+            <router-link class="link-quiet" to="/family">家庭照护 →</router-link>
           </div>
 
           <div class="family-tools">
@@ -182,6 +182,7 @@
                     <span v-if="m.memberRemark" class="member-remark" title="家属备注">{{ m.memberRemark }}</span>
                     <span class="tag" :class="familyPermissionClass(m)">{{ familyPermissionText(m) }}</span>
                     <span v-if="m.permissionCode !== 'OWNER' && m.accessStatus === 0" class="tag tag--unknown">已撤销</span>
+                    <span v-else-if="m.permissionCode !== 'OWNER' && m.expired" class="tag tag--high">已过期</span>
                   </div>
                   <p class="tiny">
                     <template v-if="m.phone">{{ m.phone }} · </template>
@@ -189,6 +190,9 @@
                       {{ formatMemberDate(m.grantedAt) }} · {{ m.grantedByName ? `由 ${m.grantedByName} 授权` : '档案所有者' }}
                     </template>
                     <template v-else>档案所有者</template>
+                    <template v-if="m.permissionCode !== 'OWNER'">
+                      · {{ m.expired ? '已过期' : (m.expiresAt ? `有效期至 ${formatMemberDate(m.expiresAt)}` : '长期有效') }}
+                    </template>
                   </p>
                 </div>
                 <div v-if="isProfileOwner && m.permissionCode !== 'OWNER' && m.accessStatus === 1" class="member-row__ops">
@@ -198,6 +202,7 @@
                     <option value="EDIT">可编辑</option>
                   </select>
                   <button class="link-quiet" type="button" @click="editRemark(m)">备注</button>
+                  <router-link v-if="m.expired" class="link-quiet" to="/family">续期</router-link>
                   <button class="link-quiet link-quiet--danger" type="button"
                     @click="removeMember(m.accessId, m.username || `用户 #${m.userId}`)">
                     移除
@@ -216,9 +221,6 @@
       </div>
     </template>
 
-    <p class="footer-note">
-      药安鉴为用药信息辅助工具，不提供诊断、处方与治疗建议，不替代医师或药师。所有结论请以说明书与专业意见为准。
-    </p>
 
     <AllergenModal
       v-model="modalOpen"
@@ -238,16 +240,17 @@
         <label class="invite-field">
           <span>家属权限</span>
           <select v-model="invitePermission" class="input">
-            <option value="VIEW">只读（推荐）</option>
+            <option value="VIEW">只读</option>
             <option value="EDIT">可编辑</option>
           </select>
         </label>
         <label class="invite-field">
           <span>有效期</span>
-          <select v-model.number="inviteExpireHours" class="input">
-            <option :value="24">24 小时</option>
-            <option :value="168">7 天</option>
-            <option :value="672">28 天</option>
+          <select v-model.number="inviteExpireMinutes" class="input">
+            <option :value="5">5 分钟</option>
+            <option :value="60">1 小时</option>
+            <option :value="420">7 小时</option>
+            <option :value="1440">24 小时</option>
           </select>
         </label>
         <button
@@ -336,6 +339,7 @@ import { RELATION_LABEL } from '../utils/format'
 import {
   RECORD_STATUS_TEXT,
   SOURCE_TYPE_TEXT,
+  isNoKnownMatch,
   riskMeta,
   riskTagText,
   severityMeta,
@@ -390,10 +394,11 @@ const completeness = computed(() => {
 const completenessHint = computed(() => {
   if (!allergies.value.length) return '还没有过敏记录，添加后才能参与药品成分比对'
   if (completeness.value === 100) return '档案信息完整，可以逐项比对了'
-  return '仍有记录缺严重程度、反应表现或确认状态，补全后可提升判定准确度'
+  return ''
 })
 
 function severityText(item) {
+  if (item.recordStatus === 'RULED_OUT') return '已排除 · 不参与筛查'
   if (String(item.reactionDesc || '').includes('休克')) return '曾致休克'
   const meta = severityMeta(item.severityCode)
   return item.recordStatus === 'CONFIRMED' ? meta.label : `${meta.label} · 未确认`
@@ -407,7 +412,7 @@ function sevDot(code) {
 }
 
 function riskTagClass(item) {
-  if (item.matchStatus === 'MATCHED' && item.riskLevel === 'UNKNOWN') return 'tag--safe'
+  if (isNoKnownMatch(item)) return 'tag--safe'
   const tone = riskMeta(item).tone
   if (tone === 'red') return 'tag--high'
   if (tone === 'orange' || tone === 'yellow') return 'tag--mid'
@@ -564,7 +569,7 @@ const familyLoading = ref(false)
 const members = ref([])
 const inviteDrawer = ref(false)
 const invitePermission = ref('VIEW')
-const inviteExpireHours = ref(24 * 7)
+const inviteExpireMinutes = ref(24 * 60)
 const generatedInvite = ref(null)
 const generatedInviteExpiresAt = ref('')
 const inviteGenerating = ref(false)
@@ -584,7 +589,7 @@ async function loadMembers(force = false) {
 
 function openInvite() {
   invitePermission.value = 'VIEW'
-  inviteExpireHours.value = 24 * 7
+  inviteExpireMinutes.value = 24 * 60
   generatedInvite.value = null
   inviteDrawer.value = true
 }
@@ -595,10 +600,10 @@ async function generateInvite() {
   try {
     const res = await createFamilyInvite(profile.value.profileId, {
       permissionCode: invitePermission.value,
-      expireHours: inviteExpireHours.value
+      expireMinutes: inviteExpireMinutes.value
     })
     generatedInvite.value = res?.inviteCode
-    const expires = new Date(Date.now() + (res?.expireSeconds ?? inviteExpireHours.value * 3600) * 1000)
+    const expires = new Date(Date.now() + (res?.expireSeconds ?? inviteExpireMinutes.value * 60) * 1000)
     generatedInviteExpiresAt.value = expires.toLocaleString('zh-CN', {
       year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit'
     })
@@ -726,8 +731,8 @@ function profileShortLabel(item) {
 
 function familyPermissionText(m) {
   if (m.permissionCode === 'OWNER') return '档案所有者'
-  if (m.permissionCode === 'EDIT') return '可编辑'
-  return '只读'
+  if (m.permissionCode === 'EDIT') return '可编辑照护者'
+  return '只读亲属'
 }
 
 function familyPermissionClass(m) {
@@ -740,7 +745,10 @@ function formatMemberDate(value) {
   if (!value) return ''
   const d = new Date(value)
   if (Number.isNaN(d.getTime())) return String(value).slice(0, 10)
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+  const date = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+  const raw = String(value)
+  if (!raw.includes('T')) return date
+  return `${date} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
 }
 </script>
 

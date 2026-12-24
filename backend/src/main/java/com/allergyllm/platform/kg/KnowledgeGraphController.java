@@ -1,6 +1,8 @@
 package com.hnucm.allergy.kg;
 
 import com.hnucm.allergy.common.ApiResponse;
+import com.hnucm.allergy.kg.dto.KnowledgeGraphView;
+import com.hnucm.allergy.screening.ScreeningService;
 import com.hnucm.allergy.common.BizException;
 import com.hnucm.allergy.common.ErrorCode;
 import com.hnucm.allergy.common.PageView;
@@ -21,9 +23,29 @@ import java.util.List;
 public class KnowledgeGraphController {
 
     private final KnowledgeQueryService queryService;
+    private final ScreeningService screeningService;
 
-    public KnowledgeGraphController(KnowledgeQueryService queryService) {
+    public KnowledgeGraphController(KnowledgeQueryService queryService,
+                                    ScreeningService screeningService) {
         this.queryService = queryService;
+        this.screeningService = screeningService;
+    }
+
+    @Operation(summary = "知识图谱可视化数据（药品→成分→过敏原，可按筛查记录高亮命中路径）")
+    @GetMapping("/graph")
+    public ApiResponse<KnowledgeGraphView> graph(
+            @RequestParam(required = false) Long drugId,
+            @RequestParam(required = false) Long screeningId,
+            @RequestParam(defaultValue = "false") boolean includePending) {
+        AuthUser user = SecurityUtils.currentUser();
+        boolean admin = "ADMIN".equals(user.roleCode());
+        if (includePending && !admin) {
+            throw new BizException(ErrorCode.FORBIDDEN, "仅管理员可查看未审核关系");
+        }
+        if (screeningId != null && !admin) {
+            screeningService.get(user.userId(), screeningId);
+        }
+        return ApiResponse.ok(queryService.graph(drugId, screeningId, includePending && admin));
     }
 
     @Operation(summary = "按名称/商品名/别名分页查询药品")

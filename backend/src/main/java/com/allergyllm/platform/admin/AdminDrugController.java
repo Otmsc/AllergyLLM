@@ -4,6 +4,8 @@ import com.hnucm.allergy.admin.dto.AdminDrugView;
 import com.hnucm.allergy.admin.dto.DrugIngredientAddRequest;
 import com.hnucm.allergy.admin.dto.DrugIngredientLinkView;
 import com.hnucm.allergy.admin.dto.DrugUpsertRequest;
+import com.hnucm.allergy.admin.dto.SourceLinkRequest;
+import com.hnucm.allergy.admin.dto.SourceLinkView;
 import com.hnucm.allergy.common.ApiResponse;
 import com.hnucm.allergy.common.PageView;
 import com.hnucm.allergy.security.SecurityUtils;
@@ -35,9 +37,10 @@ public class AdminDrugController {
     @GetMapping
     public ApiResponse<PageView<AdminDrugView>> list(
             @RequestParam(required = false) String keyword,
+            @RequestParam(required = false) String scope,
             @RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "20") int size) {
-        return ApiResponse.ok(knowledgeService.listDrugs(keyword, page, size));
+        return ApiResponse.ok(knowledgeService.listDrugs(keyword, scope, page, size));
     }
 
     @Operation(summary = "新增药品")
@@ -72,6 +75,35 @@ public class AdminDrugController {
     @DeleteMapping("/{drugId}/ingredients/{linkId}")
     public ApiResponse<Void> removeIngredient(@PathVariable Long drugId, @PathVariable Long linkId) {
         knowledgeService.removeDrugIngredient(SecurityUtils.currentUser().userId(), drugId, linkId);
+        return ApiResponse.ok();
+    }
+
+    @Operation(summary = "查看药品已关联的知识来源")
+    @GetMapping("/{drugId}/sources")
+    public ApiResponse<List<SourceLinkView>> listSources(@PathVariable Long drugId) {
+        return ApiResponse.ok(knowledgeService.listDrugSources(drugId));
+    }
+
+    @Operation(summary = "为药品关联知识来源")
+    @PostMapping("/{drugId}/sources")
+    public ApiResponse<SourceLinkView> addSource(@PathVariable Long drugId,
+                                                 @Valid @RequestBody SourceLinkRequest request) {
+        return ApiResponse.ok(knowledgeService.addDrugSource(
+                SecurityUtils.currentUser().userId(), drugId, request));
+    }
+
+    @Operation(summary = "更新药品来源关联（核验状态 / 主要来源 / 条目定位）")
+    @PutMapping("/{drugId}/sources/{linkId}")
+    public ApiResponse<SourceLinkView> updateSource(@PathVariable Long drugId, @PathVariable Long linkId,
+                                                    @Valid @RequestBody SourceLinkRequest request) {
+        return ApiResponse.ok(knowledgeService.updateDrugSource(
+                SecurityUtils.currentUser().userId(), drugId, linkId, request));
+    }
+
+    @Operation(summary = "取消药品来源关联")
+    @DeleteMapping("/{drugId}/sources/{linkId}")
+    public ApiResponse<Void> removeSource(@PathVariable Long drugId, @PathVariable Long linkId) {
+        knowledgeService.removeDrugSource(SecurityUtils.currentUser().userId(), drugId, linkId);
         return ApiResponse.ok();
     }
 }

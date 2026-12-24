@@ -133,10 +133,6 @@
               <label class="field__label" for="reactionNote">补充备注</label>
               <textarea id="reactionNote" v-model="reactionForm.note" class="input" rows="2" maxlength="500" placeholder="选填"></textarea>
             </div>
-
-            <div class="note note--medium" style="margin-top: 14px">
-              <p>反应日志只用于个人回顾与复诊沟通，不构成诊断。出现呼吸困难、喉头水肿或休克表现时请立即就医或拨打急救电话。</p>
-            </div>
           </template>
         </div>
 

@@ -39,13 +39,15 @@ class MedicationServiceTest {
     private DrugMapper drugMapper;
     @Mock
     private com.hnucm.allergy.consent.ConsentService consentService;
+    @Mock
+    private com.hnucm.allergy.family.FamilyActivityService activityService;
 
     private MedicationService medicationService;
 
     @BeforeEach
     void setUp() {
         medicationService = new MedicationService(profileService, medicationMapper, reactionMapper, drugMapper,
-                consentService);
+                consentService, activityService);
     }
 
     @Test

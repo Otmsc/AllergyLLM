@@ -1,6 +1,7 @@
 package com.hnucm.allergy.admin;
 
 import com.hnucm.allergy.admin.dto.AdminUserView;
+import com.hnucm.allergy.admin.dto.UserPasswordResetRequest;
 import com.hnucm.allergy.admin.dto.UserStatusRequest;
 import com.hnucm.allergy.common.ApiResponse;
 import com.hnucm.allergy.common.PageView;
@@ -34,6 +35,14 @@ public class AdminUserController {
             @RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "20") int size) {
         return ApiResponse.ok(adminUserService.list(keyword, roleCode, accountStatus, page, size));
+    }
+
+    @Operation(summary = "重置用户密码")
+    @PutMapping("/{userId}/password")
+    public ApiResponse<AdminUserView> resetPassword(@PathVariable Long userId,
+                                                    @Valid @RequestBody UserPasswordResetRequest request) {
+        return ApiResponse.ok(adminUserService.resetPassword(
+                SecurityUtils.currentUser().userId(), userId, request.password()));
     }
 
     @Operation(summary = "启用或停用用户账号")

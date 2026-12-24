@@ -3,22 +3,45 @@ package com.hnucm.allergy.admin;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import com.baomidou.mybatisplus.core.conditions.Wrapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.hnucm.allergy.admin.dto.AdminDrugView;
 import com.hnucm.allergy.admin.dto.AdminRuleView;
+import com.hnucm.allergy.common.PageView;
 import com.hnucm.allergy.admin.dto.DrugIngredientAddRequest;
 import com.hnucm.allergy.admin.dto.DrugUpsertRequest;
 import com.hnucm.allergy.admin.dto.RuleCreateRequest;
 import com.hnucm.allergy.admin.dto.RuleReviewRequest;
+import com.hnucm.allergy.admin.dto.RuleRevertRequest;
+import com.hnucm.allergy.admin.dto.SourceLinkRequest;
+import com.hnucm.allergy.admin.dto.ExternalImportRequest;
+import com.hnucm.allergy.admin.dto.ExternalPreviewView;
+import com.hnucm.allergy.admin.dto.SourceUpsertRequest;
+import com.hnucm.allergy.admin.dto.SourceView;
 import com.hnucm.allergy.allergen.Allergen;
+import com.hnucm.allergy.knowledge.DrugAlias;
+import com.hnucm.allergy.rag.IngredientAlias;
+import com.hnucm.allergy.rag.AllergenAlias;
 import com.hnucm.allergy.common.BizException;
 import com.hnucm.allergy.common.ErrorCode;
 import com.hnucm.allergy.knowledge.Drug;
 import com.hnucm.allergy.knowledge.Ingredient;
 import com.hnucm.allergy.knowledge.IngredientAllergen;
+import com.hnucm.allergy.kg.IngredientSource;
+import com.hnucm.allergy.knowledge.KnowledgeSource;
+import com.hnucm.allergy.knowledge.DrugIngestionService;
+import com.hnucm.allergy.knowledge.external.ExternalDrugFetcher;
+import com.hnucm.allergy.knowledge.external.FetchedDrug;
+import com.hnucm.allergy.mapper.AllergenAliasMapper;
 import com.hnucm.allergy.mapper.AllergenMapper;
+import com.hnucm.allergy.mapper.DrugAliasMapper;
 import com.hnucm.allergy.mapper.DrugIngredientMapper;
 import com.hnucm.allergy.mapper.DrugMapper;
+import com.hnucm.allergy.mapper.DrugSourceMapper;
+import com.hnucm.allergy.mapper.IngredientAliasMapper;
 import com.hnucm.allergy.mapper.IngredientAllergenMapper;
 import com.hnucm.allergy.mapper.IngredientMapper;
+import com.hnucm.allergy.mapper.IngredientSourceMapper;
 import com.hnucm.allergy.mapper.KnowledgeAuditLogMapper;
 import com.hnucm.allergy.mapper.KnowledgeSourceMapper;
 import com.hnucm.allergy.mapper.SysUserMapper;
@@ -26,15 +49,18 @@ import com.hnucm.allergy.user.SysUser;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -47,6 +73,13 @@ class AdminKnowledgeServiceTest {
     @Mock(lenient = true) private DrugIngredientMapper drugIngredientMapper;
     @Mock(lenient = true) private IngredientAllergenMapper ingredientAllergenMapper;
     @Mock(lenient = true) private KnowledgeSourceMapper knowledgeSourceMapper;
+    @Mock(lenient = true) private DrugAliasMapper drugAliasMapper;
+    @Mock(lenient = true) private IngredientAliasMapper ingredientAliasMapper;
+    @Mock(lenient = true) private AllergenAliasMapper allergenAliasMapper;
+    @Mock(lenient = true) private DrugSourceMapper drugSourceMapper;
+    @Mock(lenient = true) private IngredientSourceMapper ingredientSourceMapper;
+    @Mock(lenient = true) private DrugIngestionService drugIngestionService;
+    @Mock(lenient = true) private ExternalDrugFetcher externalDrugFetcher;
     @Mock(lenient = true) private SysUserMapper userMapper;
     @Mock(lenient = true) private KnowledgeAuditLogMapper auditLogMapper;
 
@@ -54,12 +87,18 @@ class AdminKnowledgeServiceTest {
 
     @BeforeEach
     void setUp() {
+        service = buildService(false);
+    }
+
+    private AdminKnowledgeService buildService(boolean externalEnabled) {
         ObjectMapper objectMapper = new ObjectMapper()
                 .registerModule(new JavaTimeModule())
                 .disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
-        service = new AdminKnowledgeService(drugMapper, ingredientMapper, allergenMapper,
+        return new AdminKnowledgeService(drugMapper, ingredientMapper, allergenMapper,
                 drugIngredientMapper, ingredientAllergenMapper, knowledgeSourceMapper,
-                userMapper, auditLogMapper, objectMapper);
+                drugAliasMapper, ingredientAliasMapper, allergenAliasMapper,
+                drugSourceMapper, ingredientSourceMapper, drugIngestionService,
+                externalDrugFetcher, externalEnabled, userMapper, auditLogMapper, objectMapper);
     }
 
     private Ingredient ingredient(Long id, String name) {
@@ -91,7 +130,7 @@ class AdminKnowledgeServiceTest {
         when(drugMapper.selectCount(any())).thenReturn(1L);
         DrugUpsertRequest request = new DrugUpsertRequest("阿莫西林胶囊", null, null, null,
                 null, "国药准字H12345", null, null, null, null, null, null, null, null,
-                null, null, 1);
+                null, null, 1, null);
 
         assertThatThrownBy(() -> service.createDrug(1L, request))
                 .isInstanceOf(BizException.class)
@@ -215,7 +254,7 @@ class AdminKnowledgeServiceTest {
         when(ingredientMapper.selectCount(any())).thenReturn(1L);
 
         assertThatThrownBy(() -> service.createIngredient(9L,
-                new com.hnucm.allergy.admin.dto.IngredientUpsertRequest("青霉素", "Penicillin", "ACTIVE", null, 1)))
+                new com.hnucm.allergy.admin.dto.IngredientUpsertRequest("青霉素", "Penicillin", "ACTIVE", null, 1, null)))
                 .isInstanceOf(BizException.class)
                 .extracting(ex -> ((BizException) ex).getErrorCode())
                 .isEqualTo(ErrorCode.CONFLICT);
@@ -227,7 +266,7 @@ class AdminKnowledgeServiceTest {
         when(allergenMapper.selectCount(any())).thenReturn(0L);
 
         assertThatThrownBy(() -> service.createAllergen(9L,
-                new com.hnucm.allergy.admin.dto.AllergenUpsertRequest("花粉", "PLANT", null, null, 1)))
+                new com.hnucm.allergy.admin.dto.AllergenUpsertRequest("花粉", "PLANT", null, null, 1, null)))
                 .isInstanceOf(BizException.class)
                 .extracting(ex -> ((BizException) ex).getErrorCode())
                 .isEqualTo(ErrorCode.VALIDATION);
@@ -238,7 +277,7 @@ class AdminKnowledgeServiceTest {
         when(allergenMapper.selectById(77L)).thenReturn(null);
 
         assertThatThrownBy(() -> service.updateAllergen(9L, 77L,
-                new com.hnucm.allergy.admin.dto.AllergenUpsertRequest("花粉", "DRUG", null, null, 1)))
+                new com.hnucm.allergy.admin.dto.AllergenUpsertRequest("花粉", "DRUG", null, null, 1, null)))
                 .isInstanceOf(BizException.class)
                 .extracting(ex -> ((BizException) ex).getErrorCode())
                 .isEqualTo(ErrorCode.NOT_FOUND);
@@ -256,5 +295,249 @@ class AdminKnowledgeServiceTest {
                 .extracting(ex -> ((BizException) ex).getErrorCode())
                 .isEqualTo(ErrorCode.NOT_FOUND);
         verify(drugIngredientMapper, never()).deleteById(any(Long.class));
+    }
+
+    @Test
+    void createDrugShouldPersistDedupedAliasesAndAudit() {
+        DrugUpsertRequest request = new DrugUpsertRequest("阿莫西林胶囊", null, null, null,
+                null, null, "国药准字H00001", null, null, null, null, null, null, null,
+                null, null, 1, List.of("阿莫西林", "Amoxicillin", "amoxicillin", "阿莫西林胶囊"));
+
+        service.createDrug(9L, request);
+
+        verify(drugMapper).insert(any(Drug.class));
+        verify(drugAliasMapper, times(2)).insert(any(DrugAlias.class));
+        verify(auditLogMapper, times(2)).insert(any(KnowledgeAuditLog.class));
+    }
+
+    @Test
+    void createIngredientShouldRejectTooManyAliases() {
+        List<String> aliases = new ArrayList<>();
+        for (int i = 0; i < 21; i++) {
+            aliases.add("alias-" + i);
+        }
+        when(ingredientMapper.selectCount(any())).thenReturn(0L);
+
+        assertThatThrownBy(() -> service.createIngredient(9L,
+                new com.hnucm.allergy.admin.dto.IngredientUpsertRequest("青霉素V", null, "ACTIVE", null, 1, aliases)))
+                .isInstanceOf(BizException.class)
+                .extracting(ex -> ((BizException) ex).getErrorCode())
+                .isEqualTo(ErrorCode.VALIDATION);
+        verify(ingredientMapper, never()).insert(any(Ingredient.class));
+        verify(ingredientAliasMapper, never()).insert(any(com.hnucm.allergy.rag.IngredientAlias.class));
+    }
+
+    @Test
+    void createSourceShouldPersistAndWriteAudit() {
+        when(knowledgeSourceMapper.selectCount(any())).thenReturn(0L);
+        SourceUpsertRequest request = new SourceUpsertRequest("中国药典 2025 版", "REGULATORY_LABEL",
+                "国家药典委员会", null, "药典正文", null, null, null, null, 1);
+
+        SourceView view = service.createSource(9L, request);
+
+        assertThat(view.sourceName()).isEqualTo("中国药典 2025 版");
+        assertThat(view.sourceType()).isEqualTo("REGULATORY_LABEL");
+        verify(knowledgeSourceMapper).insert(any(KnowledgeSource.class));
+        verify(auditLogMapper).insert(any(KnowledgeAuditLog.class));
+    }
+
+    @Test
+    void disableSourceShouldRejectWhenReferencedByRule() {
+        KnowledgeSource source = new KnowledgeSource();
+        source.setSourceId(6L);
+        source.setSourceStatus(1);
+        when(knowledgeSourceMapper.selectById(6L)).thenReturn(source);
+        when(ingredientAllergenMapper.selectCount(any())).thenReturn(2L);
+
+        assertThatThrownBy(() -> service.disableSource(9L, 6L))
+                .isInstanceOf(BizException.class)
+                .extracting(ex -> ((BizException) ex).getErrorCode())
+                .isEqualTo(ErrorCode.CONFLICT);
+        verify(knowledgeSourceMapper, never()).updateById(any(KnowledgeSource.class));
+    }
+
+    @Test
+    void addIngredientSourceShouldPersistVerifiedFlag() {
+        when(ingredientMapper.selectById(1L)).thenReturn(ingredient(1L, "青霉素"));
+        KnowledgeSource source = new KnowledgeSource();
+        source.setSourceId(6L);
+        source.setSourceName("药典");
+        source.setSourceType("REGULATORY_LABEL");
+        source.setSourceStatus(1);
+        when(knowledgeSourceMapper.selectById(6L)).thenReturn(source);
+        when(ingredientSourceMapper.selectCount(any())).thenReturn(0L);
+
+        service.addIngredientSource(9L, 1L, new SourceLinkRequest(6L, "P25", 1, "VERIFIED"));
+
+        verify(ingredientSourceMapper).insert(any(IngredientSource.class));
+        verify(auditLogMapper).insert(any(KnowledgeAuditLog.class));
+    }
+
+    @Test
+    void createRuleShouldRejectSourceNotVerifiedForIngredient() {
+        when(ingredientMapper.selectById(1L)).thenReturn(ingredient(1L, "青霉素"));
+        when(allergenMapper.selectById(2L)).thenReturn(allergen(2L, "青霉素类"));
+        KnowledgeSource source = new KnowledgeSource();
+        source.setSourceId(6L);
+        source.setSourceStatus(1);
+        when(knowledgeSourceMapper.selectById(6L)).thenReturn(source);
+        when(ingredientSourceMapper.selectCount(any())).thenReturn(0L);
+
+        assertThatThrownBy(() -> service.createRule(9L,
+                new RuleCreateRequest(1L, 2L, "DIRECT", "HIGH", "说明书交叉过敏", 6L)))
+                .isInstanceOf(BizException.class)
+                .extracting(ex -> ((BizException) ex).getErrorCode())
+                .isEqualTo(ErrorCode.VALIDATION);
+        verify(ingredientAllergenMapper, never()).insert(any(IngredientAllergen.class));
+    }
+
+    @Test
+    void externalPreviewShouldBeDisabledByDefault() {
+        when(externalDrugFetcher.sourceName()).thenReturn("openFDA");
+
+        ExternalPreviewView preview = service.previewExternalDrugs("amoxicillin");
+
+        assertThat(preview.enabled()).isFalse();
+        assertThat(preview.candidates()).isEmpty();
+        verify(externalDrugFetcher, never()).search(any(String.class));
+    }
+
+    @Test
+    void externalImportShouldRejectWhenDisabled() {
+        assertThatThrownBy(() -> service.importExternalDrug(9L,
+                new ExternalImportRequest("amoxicillin", "ext-1")))
+                .isInstanceOf(BizException.class)
+                .extracting(ex -> ((BizException) ex).getErrorCode())
+                .isEqualTo(ErrorCode.FORBIDDEN);
+        verify(drugIngestionService, never()).importCandidate(any(), org.mockito.ArgumentMatchers.anyInt());
+    }
+
+    @Test
+    void enabledExternalImportShouldWriteWithPendingStatusAndAudit() {
+        AdminKnowledgeService enabled = buildService(true);
+        FetchedDrug candidate = new FetchedDrug("ext-1", "openFDA", "AMOXICILLIN", "Amoxil", null,
+                "CAPSULE", "ORAL", null, List.of());
+        when(externalDrugFetcher.search("amoxicillin")).thenReturn(List.of(candidate));
+        when(drugIngestionService.importCandidate(candidate, 0))
+                .thenReturn(new DrugIngestionService.ImportedDrug(88L, true, 1));
+        when(knowledgeSourceMapper.selectList(any())).thenReturn(List.of());
+        when(drugSourceMapper.selectCount(any())).thenReturn(0L);
+
+        var result = enabled.importExternalDrug(9L, new ExternalImportRequest("amoxicillin", "ext-1"));
+
+        assertThat(result.drugId()).isEqualTo(88L);
+        assertThat(result.drugStatus()).isZero();
+        assertThat(result.sourceLinkCreated()).isTrue();
+        verify(drugIngestionService).importCandidate(candidate, 0);
+        verify(knowledgeSourceMapper).insert(any(KnowledgeSource.class));
+        verify(drugSourceMapper).insert(any(com.hnucm.allergy.knowledge.DrugSource.class));
+        verify(auditLogMapper, times(3)).insert(any(KnowledgeAuditLog.class));
+    }
+
+    @Test
+    void listRulesShouldRejectUnknownSourceStatusFilter() {
+        assertThatThrownBy(() -> service.listRules(null, null, "DONE", 1, 20))
+                .isInstanceOf(BizException.class)
+                .extracting(ex -> ((BizException) ex).getErrorCode())
+                .isEqualTo(ErrorCode.VALIDATION);
+    }
+
+    @Test
+    void revertRuleShouldRestoreSnapshotAndResetToPending() {
+        IngredientAllergen rule = new IngredientAllergen();
+        rule.setRelationId(5L);
+        rule.setIngredientId(10L);
+        rule.setAllergenId(3L);
+        rule.setMatchType("DIRECT");
+        rule.setRiskLevel("HIGH");
+        rule.setMatchBasis("当前依据");
+        rule.setReviewStatus("APPROVED");
+        when(ingredientAllergenMapper.selectById(5L)).thenReturn(rule);
+        when(ingredientAllergenMapper.selectCount(any())).thenReturn(0L);
+        KnowledgeAuditLog audit = new KnowledgeAuditLog();
+        audit.setAuditId(1L);
+        audit.setEntityType("RULE");
+        audit.setEntityId(5L);
+        audit.setBeforeData("{\"matchType\":\"CROSS_REACTIVITY\",\"riskLevel\":\"MEDIUM\",\"matchBasis\":\"历史依据\",\"sourceId\":null}");
+        when(auditLogMapper.selectById(1L)).thenReturn(audit);
+        when(ingredientMapper.selectBatchIds(any())).thenReturn(List.of(ingredient(10L, "阿莫西林")));
+        when(allergenMapper.selectBatchIds(any())).thenReturn(List.of(allergen(3L, "青霉素类")));
+        when(ingredientSourceMapper.selectList(any())).thenReturn(List.of());
+
+        AdminRuleView view = service.revertRule(9L, 5L, new RuleRevertRequest(1L, true, "恢复旧版"));
+
+        assertThat(view.matchType()).isEqualTo("CROSS_REACTIVITY");
+        assertThat(view.riskLevel()).isEqualTo("MEDIUM");
+        assertThat(view.matchBasis()).isEqualTo("历史依据");
+        assertThat(view.reviewStatus()).isEqualTo("PENDING");
+        verify(ingredientAllergenMapper).update(any(), any());
+        verify(auditLogMapper).insert(any(KnowledgeAuditLog.class));
+    }
+
+    @Test
+    void listDrugsLocalScopeShouldMatchUserRegistryAndSupportAliasKeyword() {
+        Page<Drug> page = new Page<>(1, 20);
+        page.setRecords(List.of());
+        page.setTotal(0);
+        when(drugMapper.selectPage(any(), any())).thenReturn(page);
+        DrugAlias alias = new DrugAlias();
+        alias.setDrugId(9L);
+        alias.setAliasName("阿莫仙");
+        when(drugAliasMapper.selectList(any())).thenReturn(List.of(alias));
+
+        PageView<AdminDrugView> result = service.listDrugs("阿莫仙", "LOCAL", 1, 20);
+
+        assertThat(result.total()).isZero();
+        assertThat(result.items()).isEmpty();
+        @SuppressWarnings("unchecked")
+        ArgumentCaptor<Wrapper<Drug>> captor = ArgumentCaptor.forClass(Wrapper.class);
+        verify(drugMapper).selectPage(any(), captor.capture());
+        String sql = captor.getValue().getSqlSegment();
+        assertThat(sql).contains("drug_status").contains("image_url")
+                .contains("generic_name").contains("drug_id");
+    }
+
+    @Test
+    void listDrugsAllScopeShouldNotApplyLocalLibraryFilter() {
+        Page<Drug> page = new Page<>(1, 20);
+        page.setRecords(List.of());
+        page.setTotal(0);
+        when(drugMapper.selectPage(any(), any())).thenReturn(page);
+
+        service.listDrugs(null, "ALL", 1, 20);
+
+        @SuppressWarnings("unchecked")
+        ArgumentCaptor<Wrapper<Drug>> captor = ArgumentCaptor.forClass(Wrapper.class);
+        verify(drugMapper).selectPage(any(), captor.capture());
+        String sql = captor.getValue().getSqlSegment();
+        assertThat(sql).doesNotContain("image_url").doesNotContain("drug_status");
+    }
+
+    @Test
+    void listDrugsInvalidScopeShouldBeRejected() {
+        assertThatThrownBy(() -> service.listDrugs(null, "BAD", 1, 20))
+                .isInstanceOf(BizException.class)
+                .extracting(ex -> ((BizException) ex).getErrorCode())
+                .isEqualTo(ErrorCode.VALIDATION);
+        verify(drugMapper, never()).selectPage(any(), any());
+    }
+
+    @Test
+    void revertRuleWithoutSnapshotShouldBeRejected() {
+        IngredientAllergen rule = new IngredientAllergen();
+        rule.setRelationId(5L);
+        rule.setIngredientId(10L);
+        rule.setAllergenId(3L);
+        when(ingredientAllergenMapper.selectById(5L)).thenReturn(rule);
+        KnowledgeAuditLog audit = new KnowledgeAuditLog();
+        audit.setAuditId(2L);
+        audit.setEntityType("RULE");
+        audit.setEntityId(5L);
+        when(auditLogMapper.selectById(2L)).thenReturn(audit);
+
+        assertThatThrownBy(() -> service.revertRule(9L, 5L, new RuleRevertRequest(2L, true, null)))
+                .isInstanceOf(BizException.class)
+                .extracting(ex -> ((BizException) ex).getErrorCode())
+                .isEqualTo(ErrorCode.VALIDATION);
     }
 }

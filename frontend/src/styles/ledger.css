@@ -1,5 +1,5 @@
 /* ==========================================================================
-   药安鉴 · BLISTER 基础样式
+   BLISTER 基础样式
    依赖 tokens.css；骨白纸、1px 线、处方红、方角；无玻璃、无渐变光晕。
    ========================================================================== */
 
@@ -810,24 +810,76 @@ select.input {
   text-transform: uppercase;
 }
 
-.nav__links {
+.nav__rail {
+  --nav-item-w: 96px;
   display: flex;
   align-items: center;
   gap: 4px;
   grid-column: 2;
   justify-self: center;
+  min-width: 0;
+}
+
+.nav__links {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  /* 默认一屏展示 4 项，其余横向滑动 */
+  width: calc(var(--nav-item-w) * 4 + 4px * 3);
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  padding: 0;
+  overscroll-behavior-x: contain;
+}
+
+.nav__links::-webkit-scrollbar {
+  display: none;
+}
+
+.nav__arrow {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 22px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: 2px;
+  background: none;
+  color: var(--ink-2);
+  cursor: pointer;
+  transition: color var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease);
+}
+
+.nav__arrow:hover:not(:disabled) {
+  background: var(--paper-2);
+  color: var(--ink);
+}
+
+.nav__arrow:disabled {
+  opacity: 0.28;
+  cursor: default;
 }
 
 .nav__link {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  justify-content: center;
+  flex: 0 0 var(--nav-item-w);
+  width: var(--nav-item-w);
+  box-sizing: border-box;
   height: 34px;
-  padding: 0 12px;
+  padding: 0 6px;
   border-radius: 2px;
   color: var(--ink-2);
   font-size: 13.5px;
   letter-spacing: 0.02em;
+  white-space: nowrap;
+  scroll-snap-align: start;
   transition: color var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease);
 }
 
@@ -1012,10 +1064,10 @@ select.input {
 
 .drawer__head {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 22px 22px 14px;
+  padding: 18px 22px 12px;
   border-bottom: 2px solid var(--ink);
 }
 
@@ -1063,17 +1115,45 @@ select.input {
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  width: 100%;
-  padding: 11px 0;
+  width: calc(100% + 16px);
+  margin: 2px -8px;
+  padding: 10px 8px;
   border: 0;
+  border-radius: 2px;
   background: none;
   text-align: left;
   cursor: pointer;
   color: var(--ink);
+  transition: background-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
 }
 
-.drawer__row:hover {
+.drawer__row:hover:not(:disabled):not(.is-static) {
+  background: var(--paper-2);
+  color: var(--ink);
+}
+
+.drawer__row:active:not(:disabled):not(.is-static) {
+  background: var(--red-wash);
   color: var(--red);
+}
+
+.drawer__row.is-static {
+  cursor: default;
+}
+
+.drawer__row.is-static:hover {
+  background: none;
+  color: var(--ink);
+}
+
+.drawer__status {
+  flex: none;
+  font-size: 10.5px;
+  color: var(--ink-3);
+}
+
+.drawer__row-title.is-danger {
+  color: var(--risk-high);
 }
 
 .drawer__row-text {
@@ -1249,7 +1329,13 @@ select.input {
   }
 
   .tabbar__item.is-active {
+    background: var(--paper-2);
     color: var(--ink);
+    font-weight: 600;
+  }
+
+  .tabbar__item.is-active .tabbar__icon {
+    border-width: 1.5px;
   }
 
   .tabbar__item.is-active::before {
@@ -1257,7 +1343,7 @@ select.input {
     position: absolute;
     top: 0;
     width: 28px;
-    height: 2px;
+    height: 3px;
     background: var(--red);
   }
 

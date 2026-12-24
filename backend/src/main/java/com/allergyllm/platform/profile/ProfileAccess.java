@@ -27,6 +27,9 @@ public class ProfileAccess {
 
     private Integer accessStatus;
 
+    /** 共享授权有效期；NULL = 长期有效 */
+    private LocalDateTime expiresAt;
+
     private LocalDateTime createdAt;
 
     private LocalDateTime updatedAt;

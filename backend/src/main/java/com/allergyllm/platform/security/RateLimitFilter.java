@@ -43,12 +43,12 @@ public class RateLimitFilter extends OncePerRequestFilter {
             max = 60;
             window = 60_000L;
             if (!rateLimitService.allow("ai-day-global", 2000, 24 * 3_600_000L)) {
-                reject(response, "今日 AI 调用总量已达上限，请稍后再试");
+                reject(response, "今日 AI工具 调用总量已达上限，请稍后再试");
                 return;
             }
             AuthUser user = currentUser();
             if (user != null && !rateLimitService.allow("ai-day-user:" + user.userId(), 100, 24 * 3_600_000L)) {
-                reject(response, "今日 AI 问答次数已达上限（100 次/日），请明日再试");
+                reject(response, "今日 AI助手 问答次数已达上限（100 次/日），请明日再试");
                 return;
             }
         }

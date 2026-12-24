@@ -46,15 +46,18 @@ public class FamilyService {
     private final UserProfileMapper profileMapper;
     private final SysUserMapper userMapper;
     private final FamilyInvitationMapper invitationMapper;
+    private final FamilyActivityService activityService;
 
     public FamilyService(ProfileService profileService, ProfileAccessMapper accessMapper,
                          UserProfileMapper profileMapper, SysUserMapper userMapper,
-                         FamilyInvitationMapper invitationMapper) {
+                         FamilyInvitationMapper invitationMapper,
+                         FamilyActivityService activityService) {
         this.profileService = profileService;
         this.accessMapper = accessMapper;
         this.profileMapper = profileMapper;
         this.userMapper = userMapper;
         this.invitationMapper = invitationMapper;
+        this.activityService = activityService;
     }
 
     /**
@@ -64,9 +67,16 @@ public class FamilyService {
     public InvitationView createInvitation(Long userId, Long profileId, InvitationRequest request) {
         profileService.requireOwner(userId, profileId);
         String permission = normalizePermission(request.permissionCode());
-        long expireHours = request.expireHours() == null || request.expireHours() <= 0
-                ? DEFAULT_EXPIRE_HOURS
-                : Math.min(request.expireHours(), DEFAULT_EXPIRE_HOURS * 4); // 最长 28 天
+        long maxSeconds = Duration.ofHours(DEFAULT_EXPIRE_HOURS * 4).toSeconds(); // 最长 28 天
+        long expireSeconds;
+        if (request.expireMinutes() != null && request.expireMinutes() > 0) {
+            expireSeconds = Math.min(Duration.ofMinutes(request.expireMinutes()).toSeconds(), maxSeconds);
+        } else {
+            long expireHours = request.expireHours() == null || request.expireHours() <= 0
+                    ? DEFAULT_EXPIRE_HOURS
+                    : Math.min(request.expireHours(), DEFAULT_EXPIRE_HOURS * 4);
+            expireSeconds = Duration.ofHours(expireHours).toSeconds();
+        }
         UserProfile profile = profileMapper.selectById(profileId);
 
         byte[] raw = new byte[32];
@@ -77,11 +87,13 @@ public class FamilyService {
         invitation.setProfileId(profileId);
         invitation.setPermissionCode(permission);
         invitation.setTokenHash(sha256(code));
-        invitation.setExpiresAt(LocalDateTime.now().plusSeconds(Duration.ofHours(expireHours).toSeconds()));
+        invitation.setExpiresAt(LocalDateTime.now().plusSeconds(expireSeconds));
         invitationMapper.insert(invitation);
+        activityService.record(profileId, userId, "OWNER", "FAMILY_INVITE", "FAMILY",
+                invitation.getInvitationId(),
+                "生成家属邀请码（" + permissionLabel(permission) + "，有效期 " + expireText(expireSeconds) + "）");
 
-        return new InvitationView(code, profileId, profile.getProfileName(), permission,
-                Duration.ofHours(expireHours).toSeconds());
+        return new InvitationView(code, profileId, profile.getProfileName(), permission, expireSeconds);
     }
 
     /**
@@ -131,6 +143,8 @@ public class FamilyService {
             access.setPermissionCode(permission);
             access.setAccessStatus(1);
             access.setGrantedByUserId(issuerUserId);
+            // DEC-082：共享授权继承本次邀请的有效期（到期自动失效）
+            access.setExpiresAt(invitation.getExpiresAt());
             accessMapper.updateById(access);
         } else {
             access = new ProfileAccess();
@@ -139,11 +153,16 @@ public class FamilyService {
             access.setPermissionCode(permission);
             access.setGrantedByUserId(issuerUserId);
             access.setAccessStatus(1);
+            access.setExpiresAt(invitation.getExpiresAt());
             accessMapper.insert(access);
         }
         invitation.setAcceptedAt(LocalDateTime.now());
         invitation.setAcceptedByUserId(userId);
         invitationMapper.updateById(invitation);
+        activityService.record(profileId, userId, permission, "FAMILY_ACCEPT", "MEMBER",
+                access.getAccessId(), "接受家庭共享邀请（" + permissionLabel(permission) + "，"
+                        + (invitation.getExpiresAt() == null ? "长期有效"
+                        : "有效期至 " + invitation.getExpiresAt().toLocalDate()) + "）");
         return buildMemberView(access, profile);
     }
 
@@ -190,7 +209,7 @@ public class FamilyService {
                     owner == null ? null : owner.getPhone(),
                     "OWNER", null, "档案所有者",
                     profile != null ? profile.getCreatedAt() : null,
-                    null, null, 1));
+                    null, null, 1, null, false));
         }
         for (ProfileAccess access : accesses) {
             result.add(buildMemberView(access, profile, userByUserId));
@@ -226,6 +245,11 @@ public class FamilyService {
                 .isNull("accepted_at")
                 .isNull("revoked_at")
                 .set("revoked_at", LocalDateTime.now()));
+        boolean ownerRevoked = profile.getOwnerUserId().equals(userId);
+        activityService.record(access.getProfileId(), userId,
+                ownerRevoked ? "OWNER" : access.getPermissionCode(),
+                "FAMILY_REVOKE", "MEMBER", accessId,
+                ownerRevoked ? "撤销家属共享授权" : "主动退出家庭共享");
     }
 
     /**
@@ -249,6 +273,8 @@ public class FamilyService {
                 .eq("access_id", accessId)
                 .set("member_remark", normalized));
         access.setMemberRemark(normalized);
+        activityService.record(profileId, userId, "OWNER", "FAMILY_REMARK", "MEMBER", accessId,
+                normalized == null ? "清除家属备注" : "设置家属备注：" + normalized);
         return buildMemberView(access, profileMapper.selectById(profileId));
     }
 
@@ -266,8 +292,39 @@ public class FamilyService {
         if (access == null) {
             throw new BizException(ErrorCode.NOT_FOUND, "绑定关系不存在");
         }
+        String before = access.getPermissionCode();
         access.setPermissionCode(permission);
         accessMapper.updateById(access);
+        activityService.record(profileId, userId, "OWNER", "FAMILY_PERMISSION", "MEMBER", accessId,
+                "调整家属共享权限：" + permissionLabel(before) + " → " + permissionLabel(permission));
+        return buildMemberView(access, profileMapper.selectById(profileId));
+    }
+
+    /**
+     * DEC-082：档案所有者设置/清除家属授权有效期。
+     * expireHours 为空或 0 表示长期有效；上限 8760 小时（365 天）；到期后 requireAccess 自动拒绝。
+     */
+    @Transactional
+    public FamilyMemberView updateExpiry(Long userId, Long profileId, Long accessId, Long expireHours) {
+        profileService.requireOwner(userId, profileId);
+        ProfileAccess access = accessMapper.selectOne(Wrappers.<ProfileAccess>lambdaQuery()
+                .eq(ProfileAccess::getAccessId, accessId)
+                .eq(ProfileAccess::getProfileId, profileId));
+        if (access == null) {
+            throw new BizException(ErrorCode.NOT_FOUND, "绑定关系不存在");
+        }
+        LocalDateTime expiresAt = null;
+        if (expireHours != null && expireHours > 0) {
+            long capped = Math.min(expireHours, 24L * 365);
+            expiresAt = LocalDateTime.now().plusSeconds(Duration.ofHours(capped).toSeconds());
+        }
+        accessMapper.update(null, new com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper<ProfileAccess>()
+                .eq("access_id", accessId)
+                .set("expires_at", expiresAt));
+        access.setExpiresAt(expiresAt);
+        activityService.record(profileId, userId, "OWNER", "FAMILY_EXPIRY", "MEMBER", accessId,
+                expiresAt == null ? "将家属授权设为长期有效"
+                        : "将家属授权有效期设为 " + (expireHours > 24 ? (expireHours / 24) + " 天" : expireHours + " 小时"));
         return buildMemberView(access, profileMapper.selectById(profileId));
     }
 
@@ -305,7 +362,11 @@ public class FamilyService {
                 relationLabel(profile),
                 access.getCreatedAt(), access.getGrantedByUserId(),
                 granter == null ? null : granter.getUsername(),
-                access.getAccessStatus());
+                access.getAccessStatus(), access.getExpiresAt(), FamilyMemberView.isExpired(access));
+    }
+
+    private static String permissionLabel(String permission) {
+        return "EDIT".equals(permission) ? "可编辑照护者" : "只读亲属";
     }
 
     private static String relationLabel(UserProfile profile) {
@@ -320,5 +381,15 @@ public class FamilyService {
             throw new BizException(ErrorCode.VALIDATION, "permissionCode 只能是 VIEW 或 EDIT");
         }
         return normalized;
+    }
+
+    private String expireText(long seconds) {
+        if (seconds % 3600 == 0) {
+            return (seconds / 3600) + " 小时";
+        }
+        if (seconds % 60 == 0) {
+            return (seconds / 60) + " 分钟";
+        }
+        return seconds + " 秒";
     }
 }

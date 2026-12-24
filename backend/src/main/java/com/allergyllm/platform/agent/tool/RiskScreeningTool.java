@@ -91,8 +91,10 @@ public class RiskScreeningTool implements AgentTool {
                 state = CONFIRMED_MATCH;
                 stateText = "已发现明确匹配，存在过敏风险";
             }
-        } else if ("NOT_FOUND".equals(result.matchStatus())
+        } else if ("NO_KNOWN_MATCH".equals(result.matchStatus())
+                || "NOT_FOUND".equals(result.matchStatus())
                 || ("MATCHED".equals(result.matchStatus()) && hits.isEmpty())) {
+            // NO_KNOWN_MATCH 为规则引擎零命中的正式状态；后两项兼容历史数据与不存在药品
             state = NO_KNOWN_MATCH;
             stateText = "当前资料未发现已知匹配（未命中不等于安全，不代表该药品绝对安全）";
         } else {

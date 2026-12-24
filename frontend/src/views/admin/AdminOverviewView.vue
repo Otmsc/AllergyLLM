@@ -21,6 +21,8 @@
         <AdminStatPie title="用户账号状态" subtitle="启用与停用账号占比" :items="userPieItems" />
       </div>
 
+      <AdminAiQualityPanel />
+
       <div class="admin-link-grid">
         <router-link v-for="link in links" :key="link.path" class="admin-link" :to="link.path">
           <p class="admin-link__title">{{ link.title }}</p>
@@ -39,6 +41,7 @@
 import { computed, onMounted, ref } from 'vue'
 import { adminGetStats } from '../../api'
 import AdminStatPie from '../../components/AdminStatPie.vue'
+import AdminAiQualityPanel from '../../components/AdminAiQualityPanel.vue'
 
 const stats = ref({
   userCount: 0,
@@ -62,7 +65,7 @@ const error = ref('')
 const cards = computed(() => [
   { key: 'users', label: '用户总数', value: stats.value.userCount, note: `启用 ${format(stats.value.activeUserCount)} 个` },
   { key: 'profiles', label: '健康档案', value: stats.value.profileCount, note: '含本人与家属档案' },
-  { key: 'drugs', label: '药品', value: stats.value.drugCount, note: '本地药库' },
+  { key: 'drugs', label: '药品', value: stats.value.drugCount, note: '本地药库（与用户端一致）' },
   { key: 'ingredients', label: '成分', value: stats.value.ingredientCount, note: '有效成分与辅料' },
   { key: 'allergens', label: '过敏原', value: stats.value.allergenCount, note: '标准过敏原' },
   { key: 'pending', label: '待审核规则', value: stats.value.pendingRuleCount, note: '不参与筛查', accent: true },
@@ -97,11 +100,9 @@ const userPieItems = computed(() => [
 ])
 
 const links = [
-  { path: '/admin/users', title: '用户管理', desc: '查看账号、启用或停用用户。' },
-  { path: '/admin/drugs', title: '药品与成分', desc: '新增药品、维护药品与成分的关联。' },
+  { path: '/admin/users', title: '用户管理', desc: '查看账号、启用或停用，并查看用药记录与 AI 对话。' },
   { path: '/admin/rules', title: '规则审核', desc: '新建成分-过敏原规则并审核。' },
-  { path: '/admin/medications', title: '用药记录', desc: '跨档案查看用药与反应记录。' },
-  { path: '/admin/reference', title: '基础数据', desc: '查看成分与过敏原标准数据。' }
+  { path: '/admin/reference', title: '基础数据', desc: '管理药品、成分、过敏原与知识来源。' }
 ]
 
 function format(value) {

@@ -17,6 +17,7 @@ import com.hnucm.allergy.screening.ScreeningDetail;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -40,17 +41,20 @@ public class ProfileService {
     private final AllergenMapper allergenMapper;
     private final ScreeningDetailMapper screeningDetailMapper;
     private final com.hnucm.allergy.consent.ConsentService consentService;
+    private final com.hnucm.allergy.family.FamilyActivityService activityService;
 
     public ProfileService(UserProfileMapper profileMapper, ProfileAccessMapper accessMapper,
                           ProfileAllergyMapper allergyMapper, AllergenMapper allergenMapper,
                           ScreeningDetailMapper screeningDetailMapper,
-                          com.hnucm.allergy.consent.ConsentService consentService) {
+                          com.hnucm.allergy.consent.ConsentService consentService,
+                          com.hnucm.allergy.family.FamilyActivityService activityService) {
         this.profileMapper = profileMapper;
         this.accessMapper = accessMapper;
         this.allergyMapper = allergyMapper;
         this.allergenMapper = allergenMapper;
         this.screeningDetailMapper = screeningDetailMapper;
         this.consentService = consentService;
+        this.activityService = activityService;
     }
 
     /** 档案数据主体（所有者）用户 ID，供同意校验使用（DEC-076）。 */
@@ -67,9 +71,12 @@ public class ProfileService {
                         .orderByAsc(UserProfile::getProfileId))
                 .forEach(p -> result.add(ProfileView.from(p, "OWNER")));
 
+        LocalDateTime now = LocalDateTime.now();
         List<ProfileAccess> shares = accessMapper.selectList(Wrappers.<ProfileAccess>lambdaQuery()
                 .eq(ProfileAccess::getUserId, userId)
-                .eq(ProfileAccess::getAccessStatus, 1));
+                .eq(ProfileAccess::getAccessStatus, 1)).stream()
+                .filter(a -> a.getExpiresAt() == null || a.getExpiresAt().isAfter(now))
+                .toList();
         if (!shares.isEmpty()) {
             Map<Long, String> permissionByProfile = shares.stream()
                     .collect(Collectors.toMap(ProfileAccess::getProfileId,
@@ -99,6 +106,8 @@ public class ProfileService {
         profile.setIsDefault(isDefault);
         profile.setProfileStatus(1);
         profileMapper.insert(profile);
+        activityService.record(profile.getProfileId(), userId, "OWNER", "PROFILE_CREATE", "PROFILE",
+                profile.getProfileId(), "建立健康档案：「" + profile.getProfileName() + "」");
         return ProfileView.from(profile, "OWNER");
     }
 
@@ -122,6 +131,8 @@ public class ProfileService {
         update.setRemark(request.remark());
         update.setIsDefault(isDefault);
         profileMapper.updateById(update);
+        activityService.record(profileId, userId, "OWNER", "PROFILE_UPDATE", "PROFILE", profileId,
+                "更新档案信息：「" + update.getProfileName() + "」");
         return ProfileView.from(profileMapper.selectById(profileId), "OWNER");
     }
 
@@ -132,6 +143,8 @@ public class ProfileService {
         update.setProfileId(profileId);
         update.setProfileStatus(0);
         profileMapper.updateById(update);
+        activityService.record(profileId, userId, "OWNER", "PROFILE_DISABLE", "PROFILE", profileId,
+                "停用档案");
     }
 
     public List<AllergyView> listAllergies(Long userId, Long profileId) {
@@ -148,7 +161,7 @@ public class ProfileService {
 
     @Transactional
     public AllergyView addAllergy(Long userId, Long profileId, AllergyRequest request) {
-        requireAccess(userId, profileId, true);
+        String role = requireAccess(userId, profileId, true);
         consentService.requireConsent(ownerUserId(profileId));
         validateAllergy(request);
         Allergen allergen = allergenMapper.selectById(request.allergenId());
@@ -165,12 +178,16 @@ public class ProfileService {
         allergy.setConfirmedDate(request.confirmedDate());
         allergy.setNote(request.note());
         allergyMapper.insert(allergy);
+        activityService.record(profileId, userId, role, "ALLERGY_CREATE", "ALLERGY",
+                allergy.getProfileAllergyId(), "新增过敏记录：" + allergen.getStandardName()
+                        + "（" + severityLabel(request.severityCode()) + "，"
+                        + allergyStatusLabel(request.recordStatus()) + "）");
         return AllergyView.from(allergy, allergen.getStandardName());
     }
 
     @Transactional
     public AllergyView updateAllergy(Long userId, Long profileId, Long allergyId, AllergyRequest request) {
-        requireAccess(userId, profileId, true);
+        String role = requireAccess(userId, profileId, true);
         consentService.requireConsent(ownerUserId(profileId));
         validateAllergy(request);
         ProfileAllergy existing = allergyMapper.selectById(allergyId);
@@ -191,21 +208,27 @@ public class ProfileService {
         update.setConfirmedDate(request.confirmedDate());
         update.setNote(request.note());
         allergyMapper.updateById(update);
+        activityService.record(profileId, userId, role, "ALLERGY_UPDATE", "ALLERGY", allergyId,
+                "更新过敏记录：" + allergen.getStandardName() + "（" + severityLabel(request.severityCode())
+                        + "，" + allergyStatusLabel(request.recordStatus()) + "）");
         return AllergyView.from(allergyMapper.selectById(allergyId), allergen.getStandardName());
     }
 
     @Transactional
     public void deleteAllergy(Long userId, Long profileId, Long allergyId) {
-        requireAccess(userId, profileId, true);
+        String role = requireAccess(userId, profileId, true);
         ProfileAllergy existing = allergyMapper.selectById(allergyId);
         if (existing == null || !existing.getProfileId().equals(profileId)) {
             throw new BizException(ErrorCode.NOT_FOUND, "过敏记录不存在");
         }
+        Allergen allergen = allergenMapper.selectById(existing.getAllergenId());
         // 筛查明细可能外键引用该记录：先置空引用再删除，快照字段保留筛查历史（BUG-058）
         screeningDetailMapper.update(null, Wrappers.<ScreeningDetail>lambdaUpdate()
                 .eq(ScreeningDetail::getProfileAllergyId, allergyId)
                 .set(ScreeningDetail::getProfileAllergyId, null));
         allergyMapper.deleteById(allergyId);
+        activityService.record(profileId, userId, role, "ALLERGY_DELETE", "ALLERGY", allergyId,
+                "删除过敏记录：" + (allergen == null ? "#" + allergyId : allergen.getStandardName()));
     }
 
     public String requireAccess(Long userId, Long profileId, boolean needEdit) {
@@ -222,6 +245,10 @@ public class ProfileService {
                 .eq(ProfileAccess::getAccessStatus, 1));
         if (access == null) {
             throw new BizException(ErrorCode.FORBIDDEN);
+        }
+        // DEC-082：共享授权有效期到期自动失效，需持有人重新邀请/续期
+        if (access.getExpiresAt() != null && !access.getExpiresAt().isAfter(LocalDateTime.now())) {
+            throw new BizException(ErrorCode.FORBIDDEN, "共享授权已过期，请联系档案所有者重新授权");
         }
         String permission = access.getPermissionCode();
         if (needEdit && !"EDIT".equals(permission)) {
@@ -255,6 +282,26 @@ public class ProfileService {
         return allergenMapper.selectBatchIds(ids).stream()
                 .collect(Collectors.toMap(Allergen::getAllergenId, Function.identity(),
                         (a, b) -> a, LinkedHashMap::new));
+    }
+
+    private static String allergyStatusLabel(String status) {
+        if (status == null) return "状态未填";
+        return switch (status) {
+            case "CONFIRMED" -> "已确认";
+            case "SUSPECTED" -> "疑似";
+            case "RULED_OUT" -> "已排除";
+            default -> status;
+        };
+    }
+
+    private static String severityLabel(String severity) {
+        if (severity == null) return "程度未填";
+        return switch (severity) {
+            case "HIGH" -> "重度";
+            case "MEDIUM" -> "中度";
+            case "LOW" -> "轻度";
+            default -> "程度未填";
+        };
     }
 
     private void validateAllergy(AllergyRequest request) {

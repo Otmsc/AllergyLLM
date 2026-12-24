@@ -96,7 +96,7 @@ class ChatServiceTest {
         assertThat(reply.citations()).isEmpty();
         assertThat(reply.riskResult()).isNull();
         assertThat(reply.provider()).isEqualTo("LOCAL_FALLBACK");
-        assertThat(reply.warning()).contains("不构成诊断").contains("未调用正式风险筛查");
+        assertThat(reply.warning()).contains("仅用于用药信息整理").contains("未调用正式风险筛查");
     }
 
     @Test

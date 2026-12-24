@@ -43,12 +43,14 @@ class FamilyServiceTest {
     @Mock(lenient = true) private UserProfileMapper profileMapper;
     @Mock(lenient = true) private SysUserMapper userMapper;
     @Mock private FamilyInvitationMapper invitationMapper;
+    @Mock(lenient = true) private FamilyActivityService activityService;
     private FamilyService familyService;
     private String lastCode;
 
     @BeforeEach
     void setUp() {
-        familyService = new FamilyService(profileService, accessMapper, profileMapper, userMapper, invitationMapper);
+        familyService = new FamilyService(profileService, accessMapper, profileMapper, userMapper,
+                invitationMapper, activityService);
     }
 
     private static String sha256(String value) {
@@ -64,7 +66,7 @@ class FamilyServiceTest {
     private FamilyInvitation issuedInvite(Long ownerId, Long profileId, String permission) {
         when(profileMapper.selectById(profileId)).thenReturn(profile(profileId, ownerId));
         InvitationView view = familyService.createInvitation(ownerId, profileId,
-                new InvitationRequest(permission, null, null));
+                new InvitationRequest(permission, null, null, null));
         lastCode = view.inviteCode();
         ArgumentCaptor<FamilyInvitation> captor = ArgumentCaptor.forClass(FamilyInvitation.class);
         verify(invitationMapper).insert(captor.capture());
@@ -95,7 +97,7 @@ class FamilyServiceTest {
     void createInvitationShouldRequireOwner() {
         doThrow(new BizException(ErrorCode.FORBIDDEN, "仅档案所有者")).when(profileService)
                 .requireOwner(99L, 7L);
-        assertThatThrownBy(() -> familyService.createInvitation(99L, 7L, new InvitationRequest("VIEW", null, null)))
+        assertThatThrownBy(() -> familyService.createInvitation(99L, 7L, new InvitationRequest("VIEW", null, null, null)))
                 .isInstanceOf(BizException.class)
                 .extracting(ex -> ((BizException) ex).getErrorCode())
                 .isEqualTo(ErrorCode.FORBIDDEN);
@@ -104,7 +106,7 @@ class FamilyServiceTest {
     @Test
     void createInvitationShouldBeOpaqueTokenNotJwt() {
         when(profileMapper.selectById(7L)).thenReturn(profile(7L, 2L));
-        InvitationView view = familyService.createInvitation(2L, 7L, new InvitationRequest(null, null, null));
+        InvitationView view = familyService.createInvitation(2L, 7L, new InvitationRequest(null, null, null, null));
         assertThat(view.permissionCode()).isEqualTo("VIEW");
         assertThat(view.profileId()).isEqualTo(7L);
         assertThat(view.profileName()).isEqualTo("档案-7");
@@ -281,7 +283,7 @@ class FamilyServiceTest {
 
     @Test
     void invalidPermissionShouldBeRejected() {
-        InvitationRequest request = new InvitationRequest("ADMIN", null, null);
+        InvitationRequest request = new InvitationRequest("ADMIN", null, null, null);
         assertThatThrownBy(() -> familyService.createInvitation(2L, 7L, request))
                 .isInstanceOf(BizException.class)
                 .extracting(ex -> ((BizException) ex).getErrorCode())
@@ -356,6 +358,50 @@ class FamilyServiceTest {
                 .isInstanceOf(BizException.class)
                 .extracting(ex -> ((BizException) ex).getErrorCode())
                 .isEqualTo(ErrorCode.NOT_FOUND);
+        verify(accessMapper, never()).update(any(), any());
+    }
+
+    @Test
+    void acceptInvitationShouldInheritInvitationExpiry() {
+        FamilyInvitation invite = issuedInvite(2L, 7L, "EDIT");
+        when(accessMapper.selectOne(any())).thenReturn(null);
+        ArgumentCaptor<ProfileAccess> captor = ArgumentCaptor.forClass(ProfileAccess.class);
+
+        var view = familyService.acceptInvitation(5L, new AcceptInvitationRequest(lastCode));
+
+        verify(accessMapper).insert(captor.capture());
+        assertThat(captor.getValue().getExpiresAt()).isEqualTo(invite.getExpiresAt());
+        assertThat(view.expiresAt()).isEqualTo(invite.getExpiresAt());
+        assertThat(view.expired()).isFalse();
+        assertThat(view.permissionCode()).isEqualTo("EDIT");
+    }
+
+    @Test
+    void updateExpiryShouldSetAndClearExpiry() {
+        ProfileAccess access = memberAccess(10L);
+        when(accessMapper.selectOne(any())).thenReturn(access);
+        when(profileMapper.selectById(7L)).thenReturn(profile(7L, 2L));
+        when(userMapper.selectBatchIds(any())).thenReturn(List.of(user(5L, "家属"), user(2L, "owner")));
+
+        var view = familyService.updateExpiry(2L, 7L, 10L, 168L);
+
+        verify(accessMapper).update(any(), any());
+        assertThat(view.expiresAt()).isAfter(LocalDateTime.now().plusHours(167));
+        assertThat(view.expired()).isFalse();
+
+        var cleared = familyService.updateExpiry(2L, 7L, 10L, 0L);
+        assertThat(cleared.expiresAt()).isNull();
+        assertThat(cleared.expired()).isFalse();
+    }
+
+    @Test
+    void updateExpiryShouldRejectStranger() {
+        doThrow(new BizException(ErrorCode.FORBIDDEN, "仅档案所有者")).when(profileService)
+                .requireOwner(99L, 7L);
+        assertThatThrownBy(() -> familyService.updateExpiry(99L, 7L, 10L, 24L))
+                .isInstanceOf(BizException.class)
+                .extracting(ex -> ((BizException) ex).getErrorCode())
+                .isEqualTo(ErrorCode.FORBIDDEN);
         verify(accessMapper, never()).update(any(), any());
     }
 }

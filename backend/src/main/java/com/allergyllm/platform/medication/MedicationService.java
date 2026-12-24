@@ -36,15 +36,18 @@ public class MedicationService {
     private final AdverseReactionMapper reactionMapper;
     private final DrugMapper drugMapper;
     private final com.hnucm.allergy.consent.ConsentService consentService;
+    private final com.hnucm.allergy.family.FamilyActivityService activityService;
 
     public MedicationService(ProfileService profileService, MedicationRecordMapper medicationMapper,
                              AdverseReactionMapper reactionMapper, DrugMapper drugMapper,
-                             com.hnucm.allergy.consent.ConsentService consentService) {
+                             com.hnucm.allergy.consent.ConsentService consentService,
+                             com.hnucm.allergy.family.FamilyActivityService activityService) {
         this.profileService = profileService;
         this.medicationMapper = medicationMapper;
         this.reactionMapper = reactionMapper;
         this.drugMapper = drugMapper;
         this.consentService = consentService;
+        this.activityService = activityService;
     }
 
     public PageView<MedicationView> listMedications(Long userId, Long profileId, int page, int size) {
@@ -61,7 +64,7 @@ public class MedicationService {
 
     @Transactional
     public MedicationView createMedication(Long userId, Long profileId, MedicationRequest request) {
-        profileService.requireAccess(userId, profileId, true);
+        String role = profileService.requireAccess(userId, profileId, true);
         consentService.requireConsent(profileService.ownerUserId(profileId));
         MedicationRecord record = new MedicationRecord();
         applyMedication(record, request);
@@ -71,30 +74,36 @@ public class MedicationService {
         record.setCreatedAt(now);
         record.setUpdatedAt(now);
         medicationMapper.insert(record);
+        activityService.record(profileId, userId, role, "MEDICATION_CREATE", "MEDICATION",
+                record.getMedicationId(), "新增用药记录：" + record.getDrugNameSnapshot());
         return MedicationView.from(record);
     }
 
     @Transactional
     public MedicationView updateMedication(Long userId, Long profileId, Long medicationId,
                                            MedicationRequest request) {
-        profileService.requireAccess(userId, profileId, true);
+        String role = profileService.requireAccess(userId, profileId, true);
         consentService.requireConsent(profileService.ownerUserId(profileId));
         MedicationRecord record = requireMedication(profileId, medicationId);
         applyMedication(record, request);
         record.setUpdatedAt(LocalDateTime.now());
         medicationMapper.updateById(record);
+        activityService.record(profileId, userId, role, "MEDICATION_UPDATE", "MEDICATION",
+                medicationId, "更新用药记录：" + record.getDrugNameSnapshot());
         return MedicationView.from(record);
     }
 
     @Transactional
     public void deleteMedication(Long userId, Long profileId, Long medicationId) {
-        profileService.requireAccess(userId, profileId, true);
-        requireMedication(profileId, medicationId);
+        String role = profileService.requireAccess(userId, profileId, true);
+        MedicationRecord record = requireMedication(profileId, medicationId);
         // 保留反应日志：先解除关联，再删除用药记录，避免外键约束吞掉历史
         reactionMapper.update(null, new UpdateWrapper<AdverseReaction>()
                 .eq("medication_id", medicationId)
                 .set("medication_id", null));
         medicationMapper.deleteById(medicationId);
+        activityService.record(profileId, userId, role, "MEDICATION_DELETE", "MEDICATION",
+                medicationId, "删除用药记录：" + record.getDrugNameSnapshot());
     }
 
     public PageView<ReactionView> listReactions(Long userId, Long profileId, Long medicationId,
@@ -113,31 +122,40 @@ public class MedicationService {
 
     @Transactional
     public ReactionView createReaction(Long userId, Long profileId, ReactionRequest request) {
-        profileService.requireAccess(userId, profileId, true);
+        String role = profileService.requireAccess(userId, profileId, true);
         consentService.requireConsent(profileService.ownerUserId(profileId));
         AdverseReaction reaction = new AdverseReaction();
         applyReaction(profileId, reaction, request);
         reaction.setCreatedAt(LocalDateTime.now());
         reactionMapper.insert(reaction);
+        activityService.record(profileId, userId, role, "REACTION_CREATE", "REACTION",
+                reaction.getReactionId(), "新增反应日志：" + (reaction.getDrugNameSnapshot() == null
+                        ? "未关联药品" : reaction.getDrugNameSnapshot()));
         return ReactionView.from(reaction);
     }
 
     @Transactional
     public ReactionView updateReaction(Long userId, Long profileId, Long reactionId,
                                        ReactionRequest request) {
-        profileService.requireAccess(userId, profileId, true);
+        String role = profileService.requireAccess(userId, profileId, true);
         consentService.requireConsent(profileService.ownerUserId(profileId));
         AdverseReaction reaction = requireReaction(profileId, reactionId);
         applyReaction(profileId, reaction, request);
         reactionMapper.updateById(reaction);
+        activityService.record(profileId, userId, role, "REACTION_UPDATE", "REACTION",
+                reactionId, "更新反应日志：" + (reaction.getDrugNameSnapshot() == null
+                        ? "未关联药品" : reaction.getDrugNameSnapshot()));
         return ReactionView.from(reaction);
     }
 
     @Transactional
     public void deleteReaction(Long userId, Long profileId, Long reactionId) {
-        profileService.requireAccess(userId, profileId, true);
-        requireReaction(profileId, reactionId);
+        String role = profileService.requireAccess(userId, profileId, true);
+        AdverseReaction reaction = requireReaction(profileId, reactionId);
         reactionMapper.deleteById(reactionId);
+        activityService.record(profileId, userId, role, "REACTION_DELETE", "REACTION",
+                reactionId, "删除反应日志：" + (reaction.getDrugNameSnapshot() == null
+                        ? "未关联药品" : reaction.getDrugNameSnapshot()));
     }
 
     private void applyMedication(MedicationRecord record, MedicationRequest request) {

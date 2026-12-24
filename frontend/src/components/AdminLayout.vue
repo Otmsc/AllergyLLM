@@ -2,10 +2,10 @@
   <div class="admin-shell">
     <header class="admin-nav">
       <div class="admin-nav__inner">
-        <router-link class="brand" to="/admin/overview" aria-label="药安鉴管理端">
+        <router-link class="brand" to="/admin/overview" aria-label="安全用药平台管理端">
           <span class="brandmark" aria-hidden="true">安</span>
           <span class="brand__txt">
-            <span class="brand__name">药安鉴</span>
+            <span class="brand__name">安全用药平台</span>
             <span class="brand__en"> Admin Console</span>
           </span>
         </router-link>
@@ -44,11 +44,9 @@ const route = useRoute()
 const menu = [
   { path: '/admin/overview', label: '概览', no: '01' },
   { path: '/admin/users', label: '用户', no: '02' },
-  { path: '/admin/drugs', label: '药品', no: '03' },
-  { path: '/admin/rules', label: '规则审核', no: '04' },
-  { path: '/admin/medications', label: '用药记录', no: '05' },
-  { path: '/admin/reference', label: '基础数据', no: '06' },
-  { path: '/admin/conversations', label: '对话审计', no: '07' }
+  { path: '/admin/rules', label: '规则审核', no: '03' },
+  { path: '/admin/reference', label: '基础数据', no: '04' },
+  { path: '/admin/governance', label: '知识治理', no: '05' }
 ]
 </script>
 
@@ -109,16 +107,27 @@ const menu = [
 }
 
 .admin-nav__link.is-active {
-  border-color: var(--ink);
-  background: var(--ink);
-  color: var(--paper);
+  position: relative;
+  border-color: transparent;
+  background: var(--paper-2);
+  color: var(--ink);
   font-size: 14.5px;
   font-weight: 600;
 }
 
+.admin-nav__link.is-active::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 7px;
+  bottom: 7px;
+  width: 3px;
+  background: var(--red);
+}
+
 .admin-nav__link.is-active .num {
-  color: var(--paper);
-  opacity: 0.7;
+  color: var(--red);
+  opacity: 1;
 }
 
 .admin-nav__right {

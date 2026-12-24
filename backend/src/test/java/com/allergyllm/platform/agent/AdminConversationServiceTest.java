@@ -1,6 +1,7 @@
 package com.hnucm.allergy.agent;
 
 import com.baomidou.mybatisplus.core.MybatisConfiguration;
+import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -17,6 +18,7 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
@@ -95,6 +97,24 @@ class AdminConversationServiceTest {
         assertThat(result.total()).isZero();
         assertThat(result.items()).isEmpty();
         verify(conversationMapper, never()).selectPage(any(), any());
+    }
+
+
+    @Test
+    void listFiltersByUserIdExactly() {
+        Page<AiConversation> page = new Page<>(1, 20);
+        page.setRecords(List.of());
+        page.setTotal(0);
+        when(conversationMapper.selectPage(any(), any())).thenReturn(page);
+
+        PageView<AdminConversationService.ConversationAuditView> result = service.list(null, 9L, 1, 20);
+
+        assertThat(result.total()).isZero();
+        @SuppressWarnings("unchecked")
+        ArgumentCaptor<Wrapper<AiConversation>> captor = ArgumentCaptor.forClass(Wrapper.class);
+        verify(conversationMapper).selectPage(any(), captor.capture());
+        assertThat(captor.getValue().getSqlSegment()).contains("user_id");
+        verify(userMapper, never()).selectList(any());
     }
 
     @Test

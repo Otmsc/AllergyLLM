@@ -1,6 +1,5 @@
 <template>
-  <div class="page">
-    <p class="eyebrow"><span>Screen 03</span><span>常见药品</span></p>
+  <div :class="embedded ? 'drug-registry' : 'page'">
     <h1 class="lede">本地药库<br /><em>已收录的药品</em></h1>
 
     <form class="rxbar rxbar--sm" @submit.prevent="applyFilter">
@@ -11,7 +10,7 @@
 
     <SkeletonBlock v-if="loading" variant="table" :rows="8" />
     <div class="ledger-hint" v-else-if="error" :class="['ledger-hint--err']">{{ error }}</div>
-    <div class="ledger-hint" v-else-if="!records.length">本地药库当前为空。先用"查药"功能搜一个关键词，系统会自动从 openFDA 拉取并回填。</div>
+    <div class="ledger-hint" v-else-if="!records.length">本地药库暂无可展示的常见药品（仅展示已收录且带药品图片的有效药品）。</div>
 
     <template v-else>
       <p class="ledger-cap mono">
@@ -41,8 +40,8 @@
           @keydown.enter="goDetail(d)"
         >
           <span class="ledger-row__c ledger-row__c--img">
-            <img :src="resolveAssetUrl(d.imageUrl) || PLACEHOLDER" :alt="d.genericName" class="drug-thumb" loading="lazy"
-                 @error="onImgError" />
+            <img :src="resolveAssetUrl(d.imageUrl)" :alt="d.genericName" class="drug-thumb" loading="lazy"
+                 @error="onImgError(d)" />
           </span>
           <span class="ledger-row__c ledger-row__c--idx mono">{{ (page - 1) * pageSize + i + 1 }}</span>
           <span class="ledger-row__c">
@@ -92,7 +91,10 @@ import SkeletonBlock from '../components/SkeletonBlock.vue'
 import { resolveAssetUrl } from '../utils/assets'
 import { debounce } from '../utils/debounce'
 
-const PLACEHOLDER = resolveAssetUrl('/img/drug-placeholder.svg')
+defineProps({
+  embedded: { type: Boolean, default: false }
+})
+
 const router = useRouter()
 
 const records = ref([])
@@ -118,8 +120,10 @@ async function load() {
   try {
     // http 拦截器已解包 body.data，此处直接拿到 { total, page, size, items }
     const resp = await listDrugRegistry(appliedKeyword.value, page.value, pageSize.value)
-    records.value = resp?.items ?? []
-    total.value = resp?.total ?? 0
+    // 无图片信息的药品不展示（后端已过滤，前端再兜底一次）
+    const items = (resp?.items ?? []).filter((item) => item.imageUrl && String(item.imageUrl).trim())
+    records.value = items
+    total.value = Math.max(0, (resp?.total ?? 0) - ((resp?.items?.length ?? 0) - items.length))
   } catch (e) {
     error.value = e?.response?.data?.message || '加载失败'
     records.value = []
@@ -168,10 +172,12 @@ function goDetail(drug) {
   router.push(`/drugs/${drug.drugId}`)
 }
 
-function onImgError(e) {
-  if (e?.target && !e.target.dataset.fallback) {
-    e.target.dataset.fallback = '1'
-    e.target.src = PLACEHOLDER
+/** 图片加载失败（缺失/失效）的药品直接移出常见药品展示，不使用占位符顶替。 */
+function onImgError(drug) {
+  const before = records.value.length
+  records.value = records.value.filter((item) => item.drugId !== drug.drugId)
+  if (records.value.length !== before) {
+    total.value = Math.max(0, total.value - (before - records.value.length))
   }
 }
 
@@ -185,7 +191,7 @@ function fmtDate(s) {
 
 function sourceLabel(v) {
   if (!v) return '本地录入'
-  if (v.startsWith('openFDA')) return 'openFDA 自动'
+  if (v.startsWith('openFDA')) return '外部导入'
   if (v.includes('manual') || v.startsWith('v') || v.startsWith('label')) return '本地录入'
   return v.length > 18 ? v.slice(0, 16) + '…' : v
 }

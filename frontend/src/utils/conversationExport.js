@@ -18,12 +18,12 @@ function formatStamp(date) {
 }
 
 export function conversationFileName(date = new Date()) {
-  return `药安鉴对话-${date.getFullYear()}${pad(date.getMonth() + 1)}${pad(date.getDate())}` +
+  return `用药助手对话-${date.getFullYear()}${pad(date.getMonth() + 1)}${pad(date.getDate())}` +
     `-${pad(date.getHours())}${pad(date.getMinutes())}.md`
 }
 
 export function buildConversationMarkdown(messages, { title = '', exportedAt = new Date() } = {}) {
-  const lines = ['# 药安鉴 AI 助手对话记录']
+  const lines = ['# AI 用药助手对话记录']
   if (title) lines.push('', `会话：${title}`)
   lines.push('', `导出时间：${formatStamp(exportedAt)}`, '')
 

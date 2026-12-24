@@ -250,14 +250,12 @@ public class AgentOrchestrator {
         String model = llmService.available() ? llmService.model() : FALLBACK_MODEL;
         boolean fallback = prepared.directAnswer() != null || !llmService.available();
         sendMeta(emitter, prepared, provider, model, resolveAnswerSource(prepared, fallback));
-
         if (fallback) {
             String answer = prepared.directAnswer() != null
                     ? prepared.directAnswer() : fallbackAnswer(prepared);
             emitLocalStream(emitter, finished, prepared, answer, provider, model, true);
             return emitter;
         }
-
         LlmUsageContext.set(user.userId(), prepared.conversationId(), "AGENT_STREAM");
         StreamHandle handle;
         try {
@@ -267,13 +265,11 @@ public class AgentOrchestrator {
                 buffer.append(text);
                 send(emitter, "delta", Map.of("text", text));
             }
-
             @Override
             public void onFinish(String finishReason) {
                 finishStream(emitter, finished, prepared, buffer.toString(),
                         llmService.providerName(), llmService.model(), false);
             }
-
             @Override
             public void onError(LlmException exception) {
                 log.warn("Agent 流式模型调用失败，降级为本地模板：{}", exception.getMessage());
@@ -893,6 +889,7 @@ public class AgentOrchestrator {
         }
         return switch (matchStatus == null ? "" : matchStatus) {
             case "MATCHED" -> "筛查完成，存在已审核规则命中";
+            case "NO_KNOWN_MATCH" -> "筛查完成，未命中已知规则";
             case "NOT_FOUND" -> "药品未收录";
             case "AMBIGUOUS" -> "名称歧义，需确认候选";
             case "INCOMPLETE" -> "成分数据缺失";

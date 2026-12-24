@@ -44,8 +44,6 @@
     <p class="risk-card__next">
       {{ view.nextStep || '建议咨询医生或药师后再用药。' }}
     </p>
-
-    <p class="risk-card__note mono">风险结论由规则引擎产生 · AI 解释不得改写 · 不构成诊断或处方</p>
   </section>
 </template>
 
@@ -90,7 +88,8 @@ const view = computed(() => {
       resultSummary: props.result.resultSummary,
       matchedCount: props.result.matchedCount,
       riskState: props.result.matchStatus === 'MATCHED' ? 'CONFIRMED_MATCH'
-        : props.result.matchStatus === 'NOT_FOUND' ? 'NO_KNOWN_MATCH' : 'INSUFFICIENT_INFO',
+        : props.result.matchStatus === 'NOT_FOUND' || props.result.matchStatus === 'NO_KNOWN_MATCH'
+          ? 'NO_KNOWN_MATCH' : 'INSUFFICIENT_INFO',
       riskStateText: props.result.resultSummary,
       hits: []
     }

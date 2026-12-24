@@ -57,6 +57,14 @@ public class AdminMedicationService {
 
     public PageView<AdminMedicationView> list(LocalDate fromDate, LocalDate toDate, String drugName,
                                               String reactionType, int page, int size) {
+        return list(fromDate, toDate, drugName, reactionType, null, page, size);
+    }
+
+    /**
+     * 管理端用药记录分页；userId 非空时仅返回该用户名下档案（本人及其创建的家属档案）的用药记录。
+     */
+    public PageView<AdminMedicationView> list(LocalDate fromDate, LocalDate toDate, String drugName,
+                                              String reactionType, Long userId, int page, int size) {
         if (fromDate != null && toDate != null && fromDate.isAfter(toDate)) {
             throw new BizException(ErrorCode.VALIDATION, "开始日期不能晚于结束日期");
         }
@@ -72,8 +80,20 @@ public class AdminMedicationService {
                 .apply(severity != null,
                         "EXISTS (SELECT 1 FROM adverse_reaction ar "
                                 + "WHERE ar.medication_id = medication_record.medication_id "
-                                + "AND ar.severity_code = {0})", severity)
-                .orderByDesc(MedicationRecord::getStartDate)
+                                + "AND ar.severity_code = {0})", severity);
+        if (userId != null) {
+            List<Long> profileIds = profileMapper.selectList(Wrappers.<UserProfile>lambdaQuery()
+                            .eq(UserProfile::getOwnerUserId, userId))
+                    .stream()
+                    .map(UserProfile::getProfileId)
+                    .filter(id -> id != null)
+                    .toList();
+            if (profileIds.isEmpty()) {
+                return new PageView<>(0, pageNo, pageSize, List.of());
+            }
+            wrapper.in(MedicationRecord::getProfileId, profileIds);
+        }
+        wrapper.orderByDesc(MedicationRecord::getStartDate)
                 .orderByDesc(MedicationRecord::getMedicationId);
 
         IPage<MedicationRecord> result = medicationMapper.selectPage(

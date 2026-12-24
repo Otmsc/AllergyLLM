@@ -76,7 +76,7 @@ class AdminConversationAccessControlTest {
     @Test
     @WithMockUser(roles = "ADMIN")
     void adminShouldAccess() throws Exception {
-        when(conversationService.list(any(), anyInt(), anyInt()))
+        when(conversationService.list(any(), any(), anyInt(), anyInt()))
                 .thenReturn(new PageView<>(0, 1, 20, List.of()));
 
         mockMvc.perform(get("/api/admin/ai/conversations"))

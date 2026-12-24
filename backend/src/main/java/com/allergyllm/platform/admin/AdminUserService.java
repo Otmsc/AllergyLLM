@@ -6,10 +6,12 @@ import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.hnucm.allergy.admin.dto.AdminUserView;
 import com.hnucm.allergy.common.BizException;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import com.hnucm.allergy.common.ErrorCode;
 import com.hnucm.allergy.common.PageView;
 import com.hnucm.allergy.mapper.SysUserMapper;
 import com.hnucm.allergy.user.SysUser;
+import java.util.Objects;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -23,10 +25,14 @@ public class AdminUserService {
 
     private static final int MAX_PAGE_SIZE = 50;
 
-    private final SysUserMapper userMapper;
+    private static final int MIN_PASSWORD_LENGTH = 6;
 
-    public AdminUserService(SysUserMapper userMapper) {
+    private final SysUserMapper userMapper;
+    private final PasswordEncoder passwordEncoder;
+
+    public AdminUserService(SysUserMapper userMapper, PasswordEncoder passwordEncoder) {
         this.userMapper = userMapper;
+        this.passwordEncoder = passwordEncoder;
     }
 
     public PageView<AdminUserView> list(String keyword, String roleCode, Integer accountStatus,
@@ -49,6 +55,27 @@ public class AdminUserService {
                 .map(AdminUserView::from)
                 .toList();
         return new PageView<>(result.getTotal(), pageNo, pageSize, items);
+    }
+
+    /** 管理员重置指定用户密码（BCrypt 存库）；不返回密码哈希。 */
+    @Transactional
+    public AdminUserView resetPassword(Long operatorUserId, Long targetUserId, String newPassword) {
+        if (newPassword == null || newPassword.length() < MIN_PASSWORD_LENGTH) {
+            throw new BizException(ErrorCode.VALIDATION, "密码长度不能少于 " + MIN_PASSWORD_LENGTH + " 位");
+        }
+        if (newPassword.length() > 64) {
+            throw new BizException(ErrorCode.VALIDATION, "密码长度不能超过 64 位");
+        }
+        SysUser target = userMapper.selectById(targetUserId);
+        if (target == null) {
+            throw new BizException(ErrorCode.NOT_FOUND, "用户不存在");
+        }
+        SysUser update = new SysUser();
+        update.setUserId(targetUserId);
+        update.setPasswordHash(passwordEncoder.encode(newPassword));
+        userMapper.updateById(update);
+        target.setPasswordHash(update.getPasswordHash());
+        return AdminUserView.from(target);
     }
 
     @Transactional

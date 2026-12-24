@@ -48,13 +48,13 @@ class AiAdviceServiceTest {
     private ScreeningView screening(String drug, String status, String risk, int matched,
                                     String summary, List<ScreeningDetailView> details) {
         return new ScreeningView(100L, 7L, "测试档案", 2L, 12L, drug, drug, "某制药", "0.25g", "v1",
-                status, risk, matched, summary, LocalDateTime.now(), details, List.of());
+                status, risk, matched, summary, LocalDateTime.now(), details, List.of(), "tester", "OWNER");
     }
 
     private ScreeningDetailView hit(String ingredient, String allergen, String type) {
         return new ScreeningDetailView(1L, ingredient, "ACTIVE", allergen, "皮疹（HIGH，CONFIRMED）",
                 "青霉素类结构相似", "说明书", "HIT", type, "成分与过敏原在已审核规则中匹配",
-                "HIGH", "CONFIRMED");
+                "HIGH", "CONFIRMED", null, null, null);
     }
 
     @Test

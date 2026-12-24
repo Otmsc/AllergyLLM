@@ -8,7 +8,10 @@ import com.hnucm.allergy.knowledge.DrugIngredient;
 import com.hnucm.allergy.knowledge.Ingredient;
 import com.hnucm.allergy.knowledge.IngredientAllergen;
 import com.hnucm.allergy.knowledge.KnowledgeSource;
+import com.hnucm.allergy.kg.dto.KnowledgeGraphView;
 import com.hnucm.allergy.kg.dto.KnowledgeViews;
+import com.hnucm.allergy.screening.ScreeningDetail;
+import com.hnucm.allergy.screening.ScreeningRecord;
 import com.hnucm.allergy.mapper.AllergenMapper;
 import com.hnucm.allergy.mapper.AllergenReactionMapper;
 import com.hnucm.allergy.mapper.DrugAliasMapper;
@@ -23,6 +26,8 @@ import com.hnucm.allergy.mapper.IngredientMapper;
 import com.hnucm.allergy.mapper.IngredientSourceMapper;
 import com.hnucm.allergy.mapper.KnowledgeReactionMapper;
 import com.hnucm.allergy.mapper.KnowledgeSourceMapper;
+import com.hnucm.allergy.mapper.ScreeningDetailMapper;
+import com.hnucm.allergy.mapper.ScreeningRecordMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -57,6 +62,8 @@ class KnowledgeQueryServiceTest {
     @Mock private AllergenReactionMapper allergenReactionMapper;
     @Mock private DrugInstructionMapper instructionMapper;
     @Mock private IngredientSourceMapper ingredientSourceMapper;
+    @Mock private ScreeningRecordMapper screeningRecordMapper;
+    @Mock private ScreeningDetailMapper screeningDetailMapper;
 
     private KnowledgeQueryService service;
 
@@ -65,7 +72,7 @@ class KnowledgeQueryServiceTest {
         service = new KnowledgeQueryService(drugMapper, drugAliasMapper, ingredientMapper, allergenMapper,
                 drugIngredientMapper, ingredientAllergenMapper, sourceMapper, drugSourceMapper,
                 categoryMapper, ingredientCategoryMapper, reactionMapper, allergenReactionMapper,
-                instructionMapper, ingredientSourceMapper);
+                instructionMapper, ingredientSourceMapper, screeningRecordMapper, screeningDetailMapper);
     }
 
     private Drug drug(long id, String name) {
@@ -229,5 +236,74 @@ class KnowledgeQueryServiceTest {
         link.setIngredientRole("ACTIVE");
         link.setSortNo(0);
         return link;
+    }
+
+    @Test
+    void graphShouldReturnDrugIngredientAllergenSubgraph() {
+        when(drugMapper.selectById(1L)).thenReturn(drug(1L, "阿莫西林胶囊"));
+        when(drugIngredientMapper.selectList(any())).thenReturn(List.of(link(1L, 10L)));
+        when(ingredientMapper.selectBatchIds(any())).thenReturn(List.of(ingredient(10L, "阿莫西林")));
+        when(ingredientAllergenMapper.selectList(any())).thenReturn(List.of(rule(5L, 10L, 3L, "APPROVED")));
+        when(allergenMapper.selectBatchIds(any())).thenReturn(List.of(allergen(3L, "青霉素类")));
+
+        KnowledgeGraphView graph = service.graph(1L, null, false);
+
+        assertThat(graph.meta().scope()).isEqualTo("DRUG");
+        assertThat(graph.meta().title()).isEqualTo("阿莫西林胶囊");
+        assertThat(graph.nodes().stream().map(KnowledgeGraphView.GraphNode::type).toList())
+                .containsExactly("DRUG", "INGREDIENT", "ALLERGEN");
+        assertThat(graph.edges()).hasSize(2);
+        assertThat(graph.edges()).anyMatch(e -> "rule:5".equals(e.id()) && e.formal()
+                && "APPROVED".equals(e.reviewStatus()));
+    }
+
+    @Test
+    void graphIncludePendingShouldExposeFormalFalseEdges() {
+        when(drugMapper.selectById(1L)).thenReturn(drug(1L, "阿莫西林胶囊"));
+        when(drugIngredientMapper.selectList(any())).thenReturn(List.of(link(1L, 10L)));
+        when(ingredientMapper.selectBatchIds(any())).thenReturn(List.of(ingredient(10L, "阿莫西林")));
+        when(ingredientAllergenMapper.selectList(any())).thenReturn(List.of(
+                rule(5L, 10L, 3L, "APPROVED"), rule(6L, 10L, 4L, "PENDING")));
+        when(allergenMapper.selectBatchIds(any())).thenReturn(List.of(
+                allergen(3L, "青霉素类"), allergen(4L, "头孢菌素类")));
+
+        KnowledgeGraphView graph = service.graph(1L, null, true);
+
+        assertThat(graph.meta().includesPending()).isTrue();
+        assertThat(graph.meta().ruleCount()).isEqualTo(2);
+        assertThat(graph.meta().pendingRuleCount()).isEqualTo(1);
+        assertThat(graph.edges()).anyMatch(e -> "rule:6".equals(e.id()) && !e.formal()
+                && "PENDING".equals(e.reviewStatus()));
+    }
+
+    @Test
+    void graphWithScreeningShouldHighlightHitPath() {
+        ScreeningRecord record = new ScreeningRecord();
+        record.setScreeningId(100L);
+        record.setDrugId(1L);
+        record.setProfileId(7L);
+        when(screeningRecordMapper.selectById(100L)).thenReturn(record);
+        ScreeningDetail detail = new ScreeningDetail();
+        detail.setDetailId(1L);
+        detail.setScreeningId(100L);
+        detail.setIngredientId(10L);
+        detail.setAllergenId(3L);
+        detail.setRelationId(5L);
+        detail.setIngredientNameSnapshot("阿莫西林");
+        detail.setAllergenNameSnapshot("青霉素类");
+        detail.setMatchStatus("HIT");
+        when(screeningDetailMapper.selectList(any())).thenReturn(List.of(detail));
+        when(drugMapper.selectById(1L)).thenReturn(drug(1L, "阿莫西林胶囊"));
+        when(drugIngredientMapper.selectList(any())).thenReturn(List.of(link(1L, 10L)));
+        when(ingredientMapper.selectBatchIds(any())).thenReturn(List.of(ingredient(10L, "阿莫西林")));
+        when(ingredientAllergenMapper.selectList(any())).thenReturn(List.of(rule(5L, 10L, 3L, "APPROVED")));
+        when(allergenMapper.selectBatchIds(any())).thenReturn(List.of(allergen(3L, "青霉素类")));
+
+        KnowledgeGraphView graph = service.graph(null, 100L, false);
+
+        assertThat(graph.meta().scope()).isEqualTo("SCREENING");
+        assertThat(graph.meta().screeningId()).isEqualTo(100L);
+        assertThat(graph.meta().hitEdgeIds()).contains("rule:5");
+        assertThat(graph.meta().hitNodeIds()).contains("drug:1", "ingredient:10", "allergen:3");
     }
 }

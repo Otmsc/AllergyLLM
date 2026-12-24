@@ -5,6 +5,8 @@ import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
+import java.util.List;
+
 public record DrugUpsertRequest(
         @NotBlank(message = "通用名称不能为空")
         @Size(max = 150, message = "通用名称不能超过 150 字")
@@ -26,5 +28,7 @@ public record DrugUpsertRequest(
         @Size(max = 50, message = "说明书版本不能超过 50 字") String labelVersion,
         @Min(value = 0, message = "drugStatus 只能为 0 或 1")
         @Max(value = 1, message = "drugStatus 只能为 0 或 1")
-        Integer drugStatus) {
+        Integer drugStatus,
+        /* 别名全量列表：null 表示不改动现有别名；空列表表示清空；最多 20 个 */
+        List<String> aliases) {
 }

@@ -61,8 +61,8 @@ export function resetConsent() {
 
 // ------------------------------ 路由分流 ------------------------------
 // 只读浏览页不受同意限制；健康页（档案/记录/筛查结果/候选）需先完成单独同意。
-const BROWSE_PREFIXES = ['/common-drugs', '/search', '/drugs']
-const HEALTH_PREFIXES = ['/profile', '/records', '/candidates', '/result']
+const BROWSE_PREFIXES = ['/common-drugs', '/search', '/drugs', '/knowledge-graph']
+const HEALTH_PREFIXES = ['/profile', '/records', '/candidates', '/result', '/plans', '/follow-up', '/family']
 
 function matchPrefix(path, prefixes) {
   return prefixes.some((prefix) => path === prefix || path.startsWith(`${prefix}/`))

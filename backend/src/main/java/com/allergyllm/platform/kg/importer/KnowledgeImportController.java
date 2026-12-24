@@ -1,6 +1,7 @@
 package com.hnucm.allergy.kg.importer;
 
 import com.hnucm.allergy.common.ApiResponse;
+import com.hnucm.allergy.common.PageView;
 import com.hnucm.allergy.common.BizException;
 import com.hnucm.allergy.common.ErrorCode;
 import com.hnucm.allergy.kg.dto.KnowledgeViews;
@@ -48,6 +49,23 @@ public class KnowledgeImportController {
         } catch (IOException ex) {
             throw new BizException(ErrorCode.VALIDATION, "读取上传文件失败");
         }
+    }
+
+    @Operation(summary = "分页查询导入批次队列（可按状态/类型筛选）")
+    @GetMapping("/batches")
+    public ApiResponse<PageView<KnowledgeViews.ImportBatchSummaryView>> listBatches(
+            @RequestParam(required = false) String status,
+            @RequestParam(required = false) String type,
+            @RequestParam(defaultValue = "1") int page,
+            @RequestParam(defaultValue = "20") int size) {
+        return ApiResponse.ok(importService.listBatches(status, type, page, size));
+    }
+
+    @Operation(summary = "重试失败批次（使用上次上传的原始文件重新校验并导入）")
+    @PostMapping("/batches/{batchId}/retry")
+    public ApiResponse<KnowledgeViews.ImportBatchView> retry(@PathVariable Long batchId) {
+        return ApiResponse.ok(importService.retryBatch(
+                SecurityUtils.currentUser().userId(), batchId));
     }
 
     @Operation(summary = "查询导入批次与错误明细")

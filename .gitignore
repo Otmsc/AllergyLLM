@@ -57,14 +57,16 @@ application-local.properties
 .secure/
 
 # 工作区临时产物（不入库）
-.trae/
-.trae-html-share-packages/
 backend/.run/
 frontend/test-results/
 frontend/playwright-report/
-
+.trae/
+.trae-html-share-packages/
 # 非本项目文件（其他课程材料）
 /中医智能问诊平台-课程设计汇报.pptx
 
 # 大体积交付压缩包仅本地留存（DEC-076 仓库瘦身）
 docs/interface-design/界面设计阶段交付.zip
+
+# 工作区辅助目录（不入库）
+.workbuddy/

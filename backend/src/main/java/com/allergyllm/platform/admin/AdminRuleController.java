@@ -2,6 +2,8 @@ package com.hnucm.allergy.admin;
 
 import com.hnucm.allergy.admin.dto.AdminRuleView;
 import com.hnucm.allergy.admin.dto.RuleCreateRequest;
+import com.hnucm.allergy.admin.dto.GovernanceViews;
+import com.hnucm.allergy.admin.dto.RuleRevertRequest;
 import com.hnucm.allergy.admin.dto.RuleReviewRequest;
 import com.hnucm.allergy.common.ApiResponse;
 import com.hnucm.allergy.common.PageView;
@@ -22,9 +24,12 @@ import org.springframework.web.bind.annotation.RestController;
 public class AdminRuleController {
 
     private final AdminKnowledgeService knowledgeService;
+    private final AdminGovernanceService governanceService;
 
-    public AdminRuleController(AdminKnowledgeService knowledgeService) {
+    public AdminRuleController(AdminKnowledgeService knowledgeService,
+                               AdminGovernanceService governanceService) {
         this.knowledgeService = knowledgeService;
+        this.governanceService = governanceService;
     }
 
     @Operation(summary = "成分-过敏原规则分页查询（可按审核状态与关键词筛选）")
@@ -32,9 +37,10 @@ public class AdminRuleController {
     public ApiResponse<PageView<AdminRuleView>> list(
             @RequestParam(required = false) String reviewStatus,
             @RequestParam(required = false) String keyword,
+            @RequestParam(required = false) String sourceStatus,
             @RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "20") int size) {
-        return ApiResponse.ok(knowledgeService.listRules(reviewStatus, keyword, page, size));
+        return ApiResponse.ok(knowledgeService.listRules(reviewStatus, keyword, sourceStatus, page, size));
     }
 
     @Operation(summary = "新建成分-过敏原规则（默认待审核）")
@@ -48,6 +54,20 @@ public class AdminRuleController {
     public ApiResponse<AdminRuleView> review(@PathVariable Long relationId,
                                              @Valid @RequestBody RuleReviewRequest request) {
         return ApiResponse.ok(knowledgeService.reviewRule(
+                SecurityUtils.currentUser().userId(), relationId, request));
+    }
+
+    @Operation(summary = "规则审核历史（基于知识审计日志，含变更前后快照）")
+    @GetMapping("/{relationId}/history")
+    public ApiResponse<java.util.List<GovernanceViews.AuditLogView>> history(@PathVariable Long relationId) {
+        return ApiResponse.ok(governanceService.ruleHistory(relationId));
+    }
+
+    @Operation(summary = "回滚规则到历史版本（恢复后重置为待审核，不直接生效）")
+    @PostMapping("/{relationId}/revert")
+    public ApiResponse<AdminRuleView> revert(@PathVariable Long relationId,
+                                             @Valid @RequestBody RuleRevertRequest request) {
+        return ApiResponse.ok(knowledgeService.revertRule(
                 SecurityUtils.currentUser().userId(), relationId, request));
     }
 }

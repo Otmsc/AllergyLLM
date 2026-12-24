@@ -14,7 +14,12 @@ import com.hnucm.allergy.knowledge.DrugSource;
 import com.hnucm.allergy.knowledge.Ingredient;
 import com.hnucm.allergy.knowledge.IngredientAllergen;
 import com.hnucm.allergy.knowledge.KnowledgeSource;
+import com.hnucm.allergy.kg.dto.KnowledgeGraphView;
 import com.hnucm.allergy.kg.dto.KnowledgeViews;
+import com.hnucm.allergy.mapper.ScreeningDetailMapper;
+import com.hnucm.allergy.mapper.ScreeningRecordMapper;
+import com.hnucm.allergy.screening.ScreeningDetail;
+import com.hnucm.allergy.screening.ScreeningRecord;
 import com.hnucm.allergy.mapper.AllergenMapper;
 import com.hnucm.allergy.mapper.AllergenReactionMapper;
 import com.hnucm.allergy.mapper.DrugAliasMapper;
@@ -39,6 +44,7 @@ import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -67,6 +73,8 @@ public class KnowledgeQueryService {
     private final AllergenReactionMapper allergenReactionMapper;
     private final DrugInstructionMapper instructionMapper;
     private final IngredientSourceMapper ingredientSourceMapper;
+    private final ScreeningRecordMapper screeningRecordMapper;
+    private final ScreeningDetailMapper screeningDetailMapper;
 
     public KnowledgeQueryService(DrugMapper drugMapper, DrugAliasMapper drugAliasMapper,
                                  IngredientMapper ingredientMapper, AllergenMapper allergenMapper,
@@ -76,7 +84,9 @@ public class KnowledgeQueryService {
                                  DrugCategoryMapper categoryMapper, IngredientCategoryMapper ingredientCategoryMapper,
                                  KnowledgeReactionMapper reactionMapper, AllergenReactionMapper allergenReactionMapper,
                                  DrugInstructionMapper instructionMapper,
-                                 IngredientSourceMapper ingredientSourceMapper) {
+                                 IngredientSourceMapper ingredientSourceMapper,
+                                 ScreeningRecordMapper screeningRecordMapper,
+                                 ScreeningDetailMapper screeningDetailMapper) {
         this.drugMapper = drugMapper;
         this.drugAliasMapper = drugAliasMapper;
         this.ingredientMapper = ingredientMapper;
@@ -91,6 +101,207 @@ public class KnowledgeQueryService {
         this.allergenReactionMapper = allergenReactionMapper;
         this.instructionMapper = instructionMapper;
         this.ingredientSourceMapper = ingredientSourceMapper;
+        this.screeningRecordMapper = screeningRecordMapper;
+        this.screeningDetailMapper = screeningDetailMapper;
+    }
+
+    /**
+     * 知识图谱可视化数据（DEC-083 方案 2）：围绕单个药品展开 药品→成分→过敏原 子图。
+     * 默认仅包含 APPROVED 规则；管理员可 includePending=true 查看待审核/驳回规则（formal=false）。
+     * 传入 screeningId 时返回命中路径（hitEdgeIds/hitNodeIds）用于高亮。
+     */
+    public KnowledgeGraphView graph(Long drugId, Long screeningId, boolean includePending) {
+        Long resolvedDrugId = drugId;
+        ScreeningRecord screeningRecord = null;
+        List<ScreeningDetail> screeningDetails = List.of();
+        if (screeningId != null) {
+            screeningRecord = screeningRecordMapper.selectById(screeningId);
+            if (screeningRecord == null) {
+                throw new BizException(ErrorCode.NOT_FOUND, "筛查记录不存在");
+            }
+            screeningDetails = screeningDetailMapper.selectList(Wrappers.<ScreeningDetail>lambdaQuery()
+                    .eq(ScreeningDetail::getScreeningId, screeningId)
+                    .orderByAsc(ScreeningDetail::getDetailId));
+            if (screeningRecord.getDrugId() != null) {
+                resolvedDrugId = screeningRecord.getDrugId();
+            }
+        }
+        if (resolvedDrugId == null) {
+            throw new BizException(ErrorCode.VALIDATION, "该筛查未匹配到药品，无法展示知识图谱");
+        }
+        Drug drug = requireDrug(resolvedDrugId);
+        List<DrugIngredient> links = drugIngredientMapper.selectList(Wrappers.<DrugIngredient>lambdaQuery()
+                .eq(DrugIngredient::getDrugId, resolvedDrugId)
+                .orderByAsc(DrugIngredient::getSortNo));
+        Set<Long> ingredientIds = links.stream().map(DrugIngredient::getIngredientId)
+                .collect(Collectors.toCollection(java.util.LinkedHashSet::new));
+        Map<Long, Ingredient> ingredientById = ingredientIds.isEmpty() ? Map.of()
+                : ingredientMapper.selectBatchIds(ingredientIds).stream()
+                .collect(Collectors.toMap(Ingredient::getIngredientId, Function.identity(), (a, b) -> a));
+
+        List<IngredientAllergen> rules;
+        if (ingredientIds.isEmpty()) {
+            rules = List.of();
+        } else {
+            com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<IngredientAllergen> wrapper =
+                    Wrappers.<IngredientAllergen>lambdaQuery()
+                            .in(IngredientAllergen::getIngredientId, ingredientIds)
+                            .orderByAsc(IngredientAllergen::getRelationId);
+            if (!includePending) {
+                wrapper.eq(IngredientAllergen::getReviewStatus, APPROVED);
+            }
+            rules = ingredientAllergenMapper.selectList(wrapper);
+        }
+        Set<Long> allergenIds = rules.stream().map(IngredientAllergen::getAllergenId)
+                .filter(Objects::nonNull).collect(Collectors.toSet());
+        Map<Long, Allergen> allergenById = allergenIds.isEmpty() ? Map.of()
+                : allergenMapper.selectBatchIds(allergenIds).stream()
+                .collect(Collectors.toMap(Allergen::getAllergenId, Function.identity(), (a, b) -> a));
+
+        List<KnowledgeGraphView.GraphNode> nodes = new ArrayList<>();
+        List<KnowledgeGraphView.GraphEdge> edges = new ArrayList<>();
+        Map<String, String> nodeLabels = new HashMap<>();
+        String drugNodeId = "drug:" + drug.getDrugId();
+        String drugSub = firstNonBlank(drug.getBrandName(),
+                joinNonBlank(drug.getDosageForm(), drug.getStrength()), drug.getManufacturer());
+        nodes.add(new KnowledgeGraphView.GraphNode(drugNodeId, "DRUG", drug.getDrugId(),
+                drug.getGenericName(), drugSub, ""));
+        nodeLabels.put(drugNodeId, drug.getGenericName());
+        Map<Long, String> drugIngEdgeByIngredient = new HashMap<>();
+        Set<Long> addedIngredients = new java.util.HashSet<>();
+        for (DrugIngredient link : links) {
+            Ingredient ingredient = ingredientById.get(link.getIngredientId());
+            if (ingredient == null) {
+                continue;
+            }
+            String ingNodeId = "ingredient:" + ingredient.getIngredientId();
+            String role = link.getIngredientRole() == null ? ingredient.getIngredientType() : link.getIngredientRole();
+            if (addedIngredients.add(ingredient.getIngredientId())) {
+                nodes.add(new KnowledgeGraphView.GraphNode(ingNodeId, "INGREDIENT",
+                        ingredient.getIngredientId(), ingredient.getStandardName(),
+                        ingredient.getEnglishName() == null || ingredient.getEnglishName().isBlank()
+                                ? ("EXCIPIENT".equals(role) ? "辅料" : "有效成分")
+                                : ingredient.getEnglishName(),
+                        role));
+                nodeLabels.put(ingNodeId, ingredient.getStandardName());
+            }
+            String edgeId = "drugIng:" + (link.getDrugIngredientId() == null
+                    ? link.getDrugId() + "-" + link.getIngredientId() : link.getDrugIngredientId());
+            edges.add(new KnowledgeGraphView.GraphEdge(edgeId, "DRUG_INGREDIENT", drugNodeId, ingNodeId,
+                    null, null, null, null, true,
+                    "EXCIPIENT".equals(role) ? "辅料" : "有效成分"));
+            drugIngEdgeByIngredient.put(ingredient.getIngredientId(), edgeId);
+        }
+        Set<String> addedAllergens = new java.util.HashSet<>();
+        int pendingRules = 0;
+        for (IngredientAllergen rule : rules) {
+            Ingredient ingredient = ingredientById.get(rule.getIngredientId());
+            Allergen allergen = allergenById.get(rule.getAllergenId());
+            if (ingredient == null || allergen == null) {
+                continue;
+            }
+            String algNodeId = "allergen:" + allergen.getAllergenId();
+            if (addedAllergens.add(algNodeId)) {
+                nodes.add(new KnowledgeGraphView.GraphNode(algNodeId, "ALLERGEN",
+                        allergen.getAllergenId(), allergen.getStandardName(),
+                        allergen.getCategoryCode() == null ? "过敏原" : allergen.getCategoryCode() + " 类过敏原",
+                        ""));
+                nodeLabels.put(algNodeId, allergen.getStandardName());
+            }
+            boolean formal = APPROVED.equals(rule.getReviewStatus());
+            if (!formal) {
+                pendingRules++;
+            }
+            edges.add(new KnowledgeGraphView.GraphEdge("rule:" + rule.getRelationId(), "RULE",
+                    "ingredient:" + ingredient.getIngredientId(), algNodeId, rule.getRelationId(),
+                    rule.getMatchType(), rule.getRiskLevel(), rule.getReviewStatus(), formal, null));
+        }
+
+        List<String> hitEdgeIds = new ArrayList<>();
+        List<String> hitNodeIds = new ArrayList<>();
+        if (screeningRecord != null) {
+            Set<String> hitEdges = new java.util.LinkedHashSet<>();
+            Set<String> hitNodes = new java.util.LinkedHashSet<>();
+            for (ScreeningDetail detail : screeningDetails) {
+                if (!"HIT".equals(detail.getMatchStatus())) {
+                    continue;
+                }
+                hitNodes.add(drugNodeId);
+                String ingNodeId = null;
+                if (detail.getIngredientId() != null && ingredientById.containsKey(detail.getIngredientId())) {
+                    ingNodeId = "ingredient:" + detail.getIngredientId();
+                    hitNodes.add(ingNodeId);
+                    String edge = drugIngEdgeByIngredient.get(detail.getIngredientId());
+                    if (edge != null) {
+                        hitEdges.add(edge);
+                    }
+                }
+                String algNodeId = detail.getAllergenId() != null && allergenById.containsKey(detail.getAllergenId())
+                        ? "allergen:" + detail.getAllergenId() : null;
+                boolean ruleMatched = false;
+                if (detail.getRelationId() != null) {
+                    String ruleEdgeId = "rule:" + detail.getRelationId();
+                    for (KnowledgeGraphView.GraphEdge edge : edges) {
+                        if (ruleEdgeId.equals(edge.id())) {
+                            hitEdges.add(ruleEdgeId);
+                            hitNodes.add(edge.source());
+                            hitNodes.add(edge.target());
+                            ruleMatched = true;
+                            break;
+                        }
+                    }
+                }
+                if (!ruleMatched) {
+                    for (KnowledgeGraphView.GraphEdge edge : edges) {
+                        if (!"RULE".equals(edge.type()) || !edge.formal()) {
+                            continue;
+                        }
+                        boolean ingMatch = (detail.getIngredientNameSnapshot() != null
+                                && detail.getIngredientNameSnapshot().equals(nodeLabels.get(edge.source())))
+                                || (ingNodeId != null && ingNodeId.equals(edge.source()));
+                        boolean algMatch = (detail.getAllergenNameSnapshot() != null
+                                && detail.getAllergenNameSnapshot().equals(nodeLabels.get(edge.target())))
+                                || (algNodeId != null && algNodeId.equals(edge.target()));
+                        if (ingMatch && algMatch) {
+                            hitEdges.add(edge.id());
+                            hitNodes.add(edge.source());
+                            hitNodes.add(edge.target());
+                            break;
+                        }
+                    }
+                }
+                if (algNodeId != null) {
+                    hitNodes.add(algNodeId);
+                }
+            }
+            hitEdgeIds.addAll(hitEdges);
+            hitNodeIds.addAll(hitNodes);
+        }
+
+        long ingredientCount = nodes.stream().filter(n -> "INGREDIENT".equals(n.type())).count();
+        long allergenCount = nodes.stream().filter(n -> "ALLERGEN".equals(n.type())).count();
+        KnowledgeGraphView.GraphMeta meta = new KnowledgeGraphView.GraphMeta(
+                screeningRecord == null ? "DRUG" : "SCREENING", drug.getDrugId(), screeningId,
+                drug.getGenericName(), includePending, 1, (int) ingredientCount, (int) allergenCount,
+                rules.size(), pendingRules, hitEdgeIds, hitNodeIds);
+        return new KnowledgeGraphView(nodes, edges, meta);
+    }
+
+    private static String firstNonBlank(String... values) {
+        for (String value : values) {
+            if (value != null && !value.isBlank()) {
+                return value;
+            }
+        }
+        return "";
+    }
+
+    private static String joinNonBlank(String first, String second) {
+        String a = first == null ? "" : first.trim();
+        String b = second == null ? "" : second.trim();
+        if (a.isEmpty()) return b;
+        if (b.isEmpty()) return a;
+        return a + " " + b;
     }
 
     public PageView<KnowledgeViews.DrugSummary> searchDrugs(String keyword, int page, int size) {

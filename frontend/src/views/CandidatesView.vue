@@ -1,6 +1,5 @@
 <template>
   <div class="page">
-    <p class="eyebrow"><span>Screen 01</span><span>选择药品</span></p>
 
     <form class="cand-search" @submit.prevent="submitSearch">
       <div class="cand-search__line">
@@ -209,7 +208,7 @@ async function runSearch(value) {
   activeKeyword.value = text
   filterForm.value = ''
   filterManufacturer.value = ''
-  if (text.length < 2) {
+  if (!text) {
     items.value = []
     total.value = 0
     loading.value = false
@@ -247,16 +246,12 @@ watch(keyword, (value) => {
     syncUrl('')
     return
   }
-  if (value.length < 2) {
-    debouncedLiveSearch.cancel()
-    return
-  }
   debouncedLiveSearch(value)
 })
 
 function submitSearch() {
-  if (keyword.value.length < 2) {
-    ElMessage.warning('请至少输入 2 个字')
+  if (!keyword.value.trim()) {
+    ElMessage.warning('请输入药品名称')
     return
   }
   debouncedLiveSearch.cancel()

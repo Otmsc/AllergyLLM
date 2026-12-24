@@ -2,6 +2,7 @@ package com.hnucm.allergy.admin;
 
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.hnucm.allergy.admin.dto.AdminStatsView;
+import com.hnucm.allergy.knowledge.Drug;
 import com.hnucm.allergy.knowledge.IngredientAllergen;
 import com.hnucm.allergy.mapper.AllergenMapper;
 import com.hnucm.allergy.mapper.DrugMapper;
@@ -47,7 +48,11 @@ public class AdminStatsService {
         long activeUserCount = userMapper.selectCount(Wrappers.<SysUser>lambdaQuery()
                 .eq(SysUser::getAccountStatus, 1));
         long profileCount = profileMapper.selectCount(null);
-        long drugCount = drugMapper.selectCount(null);
+        long drugCount = drugMapper.selectCount(Wrappers.<Drug>query()
+                .eq("drug_status", 1)
+                .isNotNull("image_url")
+                .apply("TRIM(image_url) <> ''")
+                .apply("image_url NOT LIKE '%placeholder%'"));
         long ingredientCount = ingredientMapper.selectCount(null);
         long allergenCount = allergenMapper.selectCount(null);
         long pendingRuleCount = ingredientAllergenMapper.selectCount(

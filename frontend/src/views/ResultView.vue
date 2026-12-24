@@ -1,6 +1,5 @@
 <template>
   <div class="page page--wide">
-    <p class="eyebrow"><span>Screen 02</span><span>筛查结果</span></p>
 
     <div v-if="loading" class="sheet" style="margin-top: 20px">
       <div class="skeleton">
@@ -68,10 +67,6 @@
           <p v-if="ingredientsFallback" class="hint" style="margin-top: 12px">
             {{ ingredientsFallback }}
           </p>
-          <p class="hint" style="margin-top: 12px">
-            药片大小表示成分地位：有效成分（大）与辅料（小）。<strong>命中只发生在有效成分</strong>时才是用药风险；
-            辅料命中单独标注，不等同于禁用。
-          </p>
         </div>
 
         <aside class="verdict-col">
@@ -111,6 +106,13 @@
                   {{ ritualVisible ? '收起比对过程' : '查看比对过程' }}
                 </button>
                 <button class="btn btn--quiet" type="button" @click="openSources">说明书来源</button>
+                <router-link
+                  v-if="screening.drugId"
+                  class="btn btn--quiet"
+                  :to="{ path: '/knowledge-graph', query: { screeningId: screening.screeningId } }"
+                >
+                  查看命中图谱 →
+                </router-link>
               </div>
 
               <div v-if="ritualVisible" class="ritual-wrap">
@@ -125,9 +127,6 @@
         <section id="hit-evidence" class="basis">
           <h3>未完成比对的原因</h3>
           <p class="basis__reason">{{ grayReason }}</p>
-          <p class="hint" style="margin-top: 8px">
-            数据不足时，规则引擎不会用推测值补齐，也不会降低风险等级，而是直接给出「未完成筛查」。
-          </p>
           <p class="hint" style="margin-top: 10px">
             <strong>未完成比对 ≠ 安全</strong>　·　请勿据此判断这盒药可以服用
           </p>
@@ -178,9 +177,6 @@
             </tbody>
           </table>
         </div>
-        <p class="hint" style="margin-top: 10px">
-          风险等级由规则引擎判定；大模型不参与等级判定，只把上述依据转写成通顺的话。
-        </p>
       </section>
 
       <section v-if="crossDetails.length && !isIncomplete" class="basis">
@@ -219,14 +215,8 @@
             <p>{{ section.text }}</p>
           </div>
           <p class="ai__note">{{ advice.disclaimer }}</p>
-          <p class="ai__note">
-            来源：{{ adviceSource }} · 提示词版本 {{ advice.promptVersion }} · 发送内容仅含药品与规则结果，不含姓名与手机号
-          </p>
           <button class="btn btn--quiet btn--sm" type="button" @click="refreshAdvice">重新生成</button>
         </template>
-        <p v-else class="ai__note">
-          本次筛查由规则引擎完成，结论见上方。AI 仅做语言说明，不参与风险判定，也不提供替代用药或剂量建议。
-        </p>
       </div>
 
       <section class="basis">
@@ -266,9 +256,6 @@
         </button>
       </section>
 
-      <p class="footer-note">
-        药安鉴为用药信息辅助工具，不提供诊断、处方与治疗建议，不替代医师或药师。所有结论请以说明书与专业意见为准。
-      </p>
     </template>
 
     <el-dialog v-model="sourcesOpen" title="说明书与知识来源" width="560px">
@@ -313,6 +300,7 @@ import {
   INGREDIENT_ROLE_TEXT,
   RISK_META,
   formatDate,
+  isNoKnownMatch,
   riskMeta
 } from '../utils/risk'
 
@@ -328,9 +316,7 @@ const sourcesOpen = ref(false)
 const ritualVisible = ref(false)
 
 const baseMeta = computed(() => riskMeta(screening.value))
-const isNoHit = computed(
-  () => screening.value.matchStatus === 'MATCHED' && screening.value.riskLevel === 'UNKNOWN'
-)
+const isNoHit = computed(() => isNoKnownMatch(screening.value))
 const displayMeta = computed(() => {
   if (isNoHit.value) {
     return { ...RISK_META.UNKNOWN, label: '未命中已知规则', stamp: '未命中', spectrum: 'gray' }
@@ -581,17 +567,6 @@ const adviceSections = computed(() => {
   ].filter((item) => item.text)
 })
 
-const adviceSource = computed(() => {
-  if (!advice.value) return ''
-  if (advice.value.fallbackUsed || advice.value.requestStatus === 'FAILED') {
-    return '外部模型调用失败，已降级为本地规则模板'
-  }
-  if (advice.value.provider === 'TEMPLATE') {
-    return '本地规则模板（未配置外部模型）'
-  }
-  return `模型：${advice.value.modelName || advice.value.provider}`
-})
-
 function ruleCode(row, index) {
   if (row.detailId) return `D-${String(row.detailId).padStart(3, '0')}`
   return `R-${String(index + 1).padStart(3, '0')}`
@@ -653,7 +628,7 @@ async function copyText(text, tip) {
 
 function copyClinic() {
   const lines = [
-    '药安鉴 · 复诊摘要',
+    '复诊摘要',
     `筛查药品：${drugTitle.value}`,
     `筛查时间：${formatDate(screening.value.createdAt)}`,
     `筛查结论：${stampText.value}`,

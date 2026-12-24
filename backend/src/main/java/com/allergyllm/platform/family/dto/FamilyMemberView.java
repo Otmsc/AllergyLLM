@@ -15,12 +15,19 @@ public record FamilyMemberView(
         LocalDateTime grantedAt,
         Long grantedByUserId,
         String grantedByName,
-        Integer accessStatus) {
+        Integer accessStatus,
+        LocalDateTime expiresAt,
+        boolean expired) {
 
     public static FamilyMemberView from(ProfileAccess access, String username, String phone,
                                          String grantedByName, String relationLabel) {
         return new FamilyMemberView(access.getAccessId(), access.getUserId(), username, phone,
                 access.getPermissionCode(), access.getMemberRemark(), relationLabel, access.getCreatedAt(),
-                access.getGrantedByUserId(), grantedByName, access.getAccessStatus());
+                access.getGrantedByUserId(), grantedByName, access.getAccessStatus(),
+                access.getExpiresAt(), isExpired(access));
+    }
+
+    public static boolean isExpired(ProfileAccess access) {
+        return access.getExpiresAt() != null && !access.getExpiresAt().isAfter(LocalDateTime.now());
     }
 }

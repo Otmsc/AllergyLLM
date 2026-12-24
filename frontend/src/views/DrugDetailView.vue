@@ -1,9 +1,15 @@
 <template>
   <div class="page">
-    <p class="eyebrow"><span>Screen 03 / 药品</span><span>详细信息</span></p>
 
     <div class="detail-head">
       <button class="back-link" type="button" @click="router.back()">← 返回药库</button>
+      <router-link
+        v-if="drug"
+        class="btn btn--ghost btn--sm"
+        :to="{ path: '/knowledge-graph', query: { drugId: drug.drugId } }"
+      >
+        在知识图谱中查看 →
+      </router-link>
     </div>
 
     <SkeletonBlock v-if="loading" variant="detail" />
@@ -54,9 +60,6 @@
         </template>
 
         <h2 class="block-title">说明书信息</h2>
-        <p v-if="drug.labelVersion && drug.labelVersion.startsWith('openFDA')" class="api-note">
-          以下文字来自公开药品说明书资料（部分为英文原文），仅作信息展示，不作为用药依据；未收录项留空。
-        </p>
         <dl class="info-list">
           <div class="info-row"><dt>用法用量</dt><dd class="multiline">{{ drug.usageDosage || '' }}</dd></div>
           <div class="info-row"><dt>功效 / 适应症</dt><dd class="multiline">{{ drug.indications || '' }}</dd></div>
@@ -74,9 +77,6 @@
           </div>
         </dl>
 
-        <p class="footer-note">
-          药安鉴为用药信息辅助工具，不提供诊断、处方与治疗建议，不替代医师或药师。用药请遵医嘱并阅读说明书。
-        </p>
       </section>
     </div>
   </div>
@@ -188,7 +188,7 @@ onMounted(load)
 </script>
 
 <style scoped>
-.detail-head { margin-bottom: 22px; }
+.detail-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 22px; }
 .back-link { background: none; border: none; padding: 0; cursor: pointer; color: var(--ink-2); font-size: 13px; text-decoration: underline; text-underline-offset: 3px; }
 .back-link:hover { color: var(--red-deep); }
 

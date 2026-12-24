@@ -1,9 +1,9 @@
 <template>
   <section class="consent-page">
     <header class="consent-top">
-      <router-link class="brand" to="/consent" aria-label="药安鉴">
+      <router-link class="brand" to="/consent" aria-label="安全用药平台">
         <span class="brandmark" aria-hidden="true">安</span>
-        <span class="brand__name">药安鉴</span>
+        <span class="brand__name">安全用药平台</span>
       </router-link>
       <button class="link-quiet" type="button" @click="logout">退出登录</button>
     </header>
@@ -69,7 +69,7 @@
           </div>
           <div class="policy__section">
             <h3>四、你的权利与撤回</h3>
-            <p>可随时查看、更正、删除任一条过敏记录，也可导出你的全部个人数据。撤回同意、导出与注销入口均在「工具」面板；撤回后不影响撤回前已完成的处理，但将停止新的健康数据写入与档案外发。</p>
+            <p>可随时查看、更正、删除任一条过敏记录，也可导出你的全部个人数据；导出与注销入口均在「工具」面板。</p>
           </div>
         </section>
 
@@ -93,7 +93,7 @@
         </div>
 
         <p v-if="serverAgreed" class="note note--low" style="margin-top: 16px">
-          <span>你已完成单独同意（{{ consent.version || 'v2.0' }}）。如需撤回，请前往「工具」面板。</span>
+          <span>你已完成单独同意（{{ consent.version || 'v2.0' }}）。</span>
         </p>
         <p v-else-if="!agreed" class="note note--medium" style="margin-top: 16px">
           <span>请先勾选上方同意，才能开始建档（这是法规要求，不能跳过）。</span>
@@ -109,7 +109,7 @@
     </main>
 
     <p class="consent-bottom">
-      药安鉴为用药信息辅助工具，不提供诊断、处方与治疗建议，不替代医师或药师。
+      本平台为用药信息辅助工具，不提供诊断、处方与治疗建议，不替代医师或药师。
     </p>
   </section>
 </template>
@@ -168,7 +168,7 @@ async function start() {
 
 function skip() {
   // 只读浏览，不进入建档页，也不写同意标记
-  router.push('/common-drugs')
+  router.push('/search?tab=common')
 }
 
 function logout() {

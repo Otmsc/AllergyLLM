@@ -7,5 +7,6 @@ public record ScreeningView(Long screeningId, Long profileId, String profileName
                             Long drugId, String inputDrugName, String drugName, String manufacturer,
                             String strength, String labelVersion, String matchStatus, String riskLevel,
                             Integer matchedCount, String resultSummary, LocalDateTime createdAt,
-                            List<ScreeningDetailView> details, List<ScreeningCandidateView> candidates) {
+                            List<ScreeningDetailView> details, List<ScreeningCandidateView> candidates,
+                            String operatorName, String operatorRole) {
 }

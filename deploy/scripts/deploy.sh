@@ -1,5 +1,5 @@
 #!/bin/bash
-# 药安鉴服务器端部署 / 升级 / 回滚入口（在 /opt/yaoanjian 执行）
+# 用药安全平台服务器端部署 / 升级 / 回滚入口（在 /opt/yaoanjian 执行）
 # 用法：
 #   ./scripts/deploy.sh up          # 构建并启动（首次或升级后）
 #   ./scripts/deploy.sh rollback <version>  # 切回指定镜像 tag（需该 tag 镜像仍在本机）

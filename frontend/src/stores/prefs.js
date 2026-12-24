@@ -1,6 +1,6 @@
 import { reactive } from 'vue'
 
-const KEY_NAV = 'allergy.navCollapsed'
+const KEY_NAV = 'allergy.sidebarCollapsed'
 
 export const prefs = reactive({
   navCollapsed: localStorage.getItem(KEY_NAV) === '1'

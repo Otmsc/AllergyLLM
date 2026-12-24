@@ -20,7 +20,7 @@ describe('conversationExport', () => {
       title: '用药咨询',
       exportedAt: new Date(2026, 11, 5, 14, 30)
     })
-    expect(md).toContain('# 药安鉴 AI 助手对话记录')
+    expect(md).toContain('# AI 用药助手对话记录')
     expect(md).toContain('会话：用药咨询')
     expect(md).toContain('导出时间：2026-12-05 14:30')
     expect(md).toContain('## 你 · 14:01')
@@ -47,6 +47,6 @@ describe('conversationExport', () => {
   })
 
   it('文件名带日期时间且为 .md', () => {
-    expect(conversationFileName(new Date(2026, 11, 5, 9, 5))).toBe('药安鉴对话-20261205-0905.md')
+    expect(conversationFileName(new Date(2026, 11, 5, 9, 5))).toBe('用药助手对话-20261205-0905.md')
   })
 })

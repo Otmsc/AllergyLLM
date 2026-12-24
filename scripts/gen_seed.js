@@ -1,6 +1,6 @@
 // 生成 100 种常见药品数据 + 图片 URL 的 SQL，灌入 MySQL allergy_llm.drug
 // 用法: node gen_seed.js > seed.sql  然后 mysql < seed.sql
-// 图片源: placehold.co (药安鉴品牌色 #F2EFE6 底 + #B32E24 红字，中文渲染为 SVG 矢量)
+// 图片源: placehold.co (用药安全平台品牌色 #F2EFE6 底 + #B32E24 红字，中文渲染为 SVG 矢量)
 
 const drugs = [
   // 抗生素/抗菌 (20)

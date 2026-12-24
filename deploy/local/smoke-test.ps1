@@ -1,4 +1,4 @@
-# 药安鉴生产上线冒烟测试（本地 Windows -> 公网入口，pwsh 7）
+# 用药安全平台生产上线冒烟测试（本地 Windows -> 公网入口，pwsh 7）
 # 用法：pwsh -File deploy/local/smoke-test.ps1 -DemoPw <口令> -AdminPw <口令>
 # 输出：控制台 PASS/FAIL + docs/deployment/stage8_smoke_results.json（真实测量，禁止手工改写）
 param(

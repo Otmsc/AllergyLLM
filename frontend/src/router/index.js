@@ -41,10 +41,12 @@ const routes = [
       { path: 'overview', name: 'admin-overview', component: () => import('../views/admin/AdminOverviewView.vue') },
       { path: 'users', name: 'admin-users', component: () => import('../views/admin/AdminUsersView.vue') },
       { path: 'drugs', name: 'admin-drugs', component: () => import('../views/admin/AdminDrugsView.vue') },
+      { path: 'reference/drugs', redirect: '/admin/reference?tab=drugs' },
       { path: 'rules', name: 'admin-rules', component: () => import('../views/admin/AdminRulesView.vue') },
-      { path: 'medications', name: 'admin-medications', component: () => import('../views/admin/AdminMedicationsView.vue') },
       { path: 'reference', name: 'admin-reference', component: () => import('../views/admin/AdminReferenceView.vue') },
-      { path: 'conversations', name: 'admin-conversations', component: () => import('../views/admin/AdminConversationsView.vue') }
+      { path: 'governance', name: 'admin-governance', component: () => import('../views/admin/AdminGovernanceView.vue') },
+      { path: 'medications', redirect: '/admin/users' },
+      { path: 'conversations', redirect: '/admin/users' }
     ]
   },
   {
@@ -54,18 +56,23 @@ const routes = [
     children: [
       { path: 'profile', name: 'profile', component: () => import('../views/ProfileView.vue') },
       { path: 'search', name: 'search', component: () => import('../views/SearchView.vue') },
-      { path: 'common-drugs', name: 'common-drugs', component: () => import('../views/CommonDrugsView.vue') },
       { path: 'assistant', name: 'assistant', component: () => import('../views/AssistantView.vue') },
       { path: 'drugs/:id', name: 'drug-detail', component: () => import('../views/DrugDetailView.vue') },
       { path: 'candidates', name: 'candidates', component: () => import('../views/CandidatesView.vue') },
       { path: 'result/:id', name: 'result', component: () => import('../views/ResultView.vue') },
-      { path: 'records', name: 'records', component: () => import('../views/RecordsView.vue') }
+      { path: 'records', name: 'records', component: () => import('../views/RecordsView.vue') },
+      { path: 'follow-up', name: 'follow-up', component: () => import('../views/FollowUpSummaryView.vue') },
+      { path: 'family', name: 'family', component: () => import('../views/FamilyCareView.vue') },
+      { path: 'knowledge-graph', name: 'knowledge-graph', component: () => import('../views/KnowledgeGraphView.vue') }
     ]
   },
+  // 常见药品并入药品信息（/search?tab=common），用药计划并入用药记录（/records?tab=plans）
+  { path: '/common-drugs', redirect: (to) => ({ path: '/search', query: { ...to.query, tab: 'common' } }) },
+  { path: '/plans', redirect: (to) => ({ path: '/records', query: { ...to.query, tab: 'plans' } }) },
   // 旧版路径保留重定向，避免书签失效
   { path: '/profiles/:pathMatch(.*)*', redirect: '/profile' },
   { path: '/profiles', redirect: '/profile' },
-  { path: '/drugs', redirect: '/common-drugs' },
+  { path: '/drugs', redirect: (to) => ({ path: '/search', query: { ...to.query, tab: 'common' } }) },
   { path: '/screen', redirect: '/search' },
   { path: '/screenings', redirect: '/records' },
   {

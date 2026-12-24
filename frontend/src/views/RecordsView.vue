@@ -1,6 +1,7 @@
 <template>
   <div class="page">
-    <p class="eyebrow"><span>Screen 04</span><span>用药与反应记录</span></p>
+    <PageTabs v-model="activeTab" :items="tabs" label="用药记录" />
+    <template v-if="activeTab === 'records'">
 
     <h1 class="rec-title">这次用药，后来怎么样了</h1>
 
@@ -187,13 +188,16 @@
               </span>
               <span class="logline__b">
                 {{ item.strength || '规格未记录' }}　·　命中 {{ item.matchedCount || 0 }} 项　·　{{ profileName }}
+                <template v-if="item.operatorName && item.operatorRole === 'FAMILY'">
+                  　·　操作人 {{ item.operatorName }}（家属代录）
+                </template>
               </span>
               <router-link class="link-quiet" :to="`/result/${item.screeningId}`">
                 查看详情与规则依据 →
               </router-link>
             </span>
             <span class="logline__st mono">
-              {{ item.matchStatus === 'MATCHED' ? '已比对' : '未完成' }}<br />
+              {{ item.matchStatus === 'MATCHED' ? '已比对' : item.matchStatus === 'NO_KNOWN_MATCH' ? '未命中规则' : '未完成' }}<br />
               {{ isHit(item) ? '命中过敏原' : isNoHit(item) ? '未命中档案' : '需要复核' }}
             </span>
           </div>
@@ -214,6 +218,9 @@
           <button class="btn btn--solid btn--block btn--sm" type="button" @click="copyClinic">
             生成并复制摘要
           </button>
+          <router-link class="btn btn--ghost btn--block btn--sm" style="margin-top: 8px" to="/follow-up">
+            打开打印版复诊摘要 →
+          </router-link>
         </section>
 
         <section class="side-block">
@@ -271,10 +278,6 @@
       </aside>
     </div>
 
-    <p class="footer-note">
-      药安鉴 · 用药信息辅助工具 ｜ 不提供诊断、处方与替代用药建议 ｜ 风险由规则引擎判定，每条结论可追溯到成分与来源<br />
-      数据来源：国家药品监督管理局公开数据 · 药品说明书 · 院内审核规则库 ｜ 记录内容仅你本人可见
-    </p>
 
     <RecordDrawer
       v-model="medicationDrawer"
@@ -291,14 +294,19 @@
       :medications="medications"
       @saved="onRecordsSaved"
     />
+    </template>
+    <MedicationPlanView v-else embedded />
   </div>
 </template>
 
 <script setup>
 import { computed, onMounted, ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import RecordDrawer from '../components/RecordDrawer.vue'
 import ReactionTimeline from '../components/ReactionTimeline.vue'
+import PageTabs from '../components/PageTabs.vue'
+import MedicationPlanView from './MedicationPlanView.vue'
 import {
   deleteMedication,
   deleteReaction,
@@ -309,7 +317,18 @@ import {
   listScreenings
 } from '../api'
 import { session } from '../stores/session'
-import { formatDate, riskMeta, riskTagText, shortDate } from '../utils/risk'
+import { formatDate, isNoKnownMatch, riskMeta, riskTagText, shortDate } from '../utils/risk'
+
+const route = useRoute()
+const router = useRouter()
+const activeTab = computed({
+  get: () => (route.query.tab === 'plans' ? 'plans' : 'records'),
+  set: (tab) => router.replace({ path: '/records', query: tab === 'plans' ? { tab: 'plans' } : {} })
+})
+const tabs = [
+  { key: 'records', label: '用药与反应记录' },
+  { key: 'plans', label: '用药计划' }
+]
 
 const loading = ref(false)
 const loadingMore = ref(false)
@@ -391,7 +410,7 @@ function isHit(item) {
 }
 
 function isNoHit(item) {
-  return item.matchStatus === 'MATCHED' && item.riskLevel === 'UNKNOWN'
+  return isNoKnownMatch(item)
 }
 
 function tagClass(item) {
@@ -644,7 +663,7 @@ async function copyClinic() {
     : ['· 暂无反应日志']
 
   const text = [
-    '药安鉴 · 复诊摘要',
+    '复诊摘要',
     `档案：${profileName.value}`,
     '过敏史：',
     ...allergyLines,

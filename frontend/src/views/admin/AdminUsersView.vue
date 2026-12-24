@@ -64,6 +64,8 @@
           </span>
           <span class="admin-row__mono">{{ formatDateTime(user.lastLoginAt) }}</span>
           <span class="admin-row__actions">
+            <button class="btn btn--ghost btn--xs" type="button" @click="openMedications(user)">用药记录</button>
+            <button class="btn btn--ghost btn--xs" type="button" @click="openConversations(user)">AI 对话</button>
             <button
               v-if="user.accountStatus === 1"
               class="btn btn--danger btn--xs"
@@ -92,6 +94,9 @@
         <button class="btn btn--ghost btn--sm" :disabled="loading || page >= totalPages" @click="goPage(page + 1)">下一页</button>
       </div>
     </template>
+
+    <AdminUserMedicationsDialog v-model="medicationsOpen" :user="activeUser" />
+    <AdminUserConversationsDialog v-model="conversationsOpen" :user="activeUser" />
   </div>
 </template>
 
@@ -101,9 +106,11 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import { adminListUsers, adminUpdateUserStatus } from '../../api'
 import { formatDateTime } from '../../utils/format'
 import { debounce } from '../../utils/debounce'
+import AdminUserMedicationsDialog from '../../components/AdminUserMedicationsDialog.vue'
+import AdminUserConversationsDialog from '../../components/AdminUserConversationsDialog.vue'
 
 const gridStyle = {
-  gridTemplateColumns: 'minmax(150px, 1.2fr) 90px minmax(180px, 1.4fr) 80px 150px 100px'
+  gridTemplateColumns: 'minmax(125px, 1.05fr) 76px minmax(140px, 1.25fr) 66px 132px minmax(228px, 1.5fr)'
 }
 
 const rows = ref([])
@@ -117,6 +124,9 @@ const applied = ref({ keyword: '', roleCode: '', accountStatus: '' })
 const loading = ref(false)
 const error = ref('')
 const busyId = ref(null)
+const activeUser = ref(null)
+const medicationsOpen = ref(false)
+const conversationsOpen = ref(false)
 
 const totalPages = computed(() => Math.max(1, Math.ceil(total.value / pageSize)))
 
@@ -174,6 +184,16 @@ function goPage(target) {
   if (loading.value || target < 1 || target > totalPages.value || target === page.value) return
   page.value = target
   load()
+}
+
+function openMedications(user) {
+  activeUser.value = user
+  medicationsOpen.value = true
+}
+
+function openConversations(user) {
+  activeUser.value = user
+  conversationsOpen.value = true
 }
 
 async function changeStatus(user, nextStatus) {

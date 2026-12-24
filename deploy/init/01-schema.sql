@@ -301,7 +301,7 @@ CREATE TABLE screening_record (
     manufacturer_snapshot   VARCHAR(150) NULL COMMENT '生产企业快照',
     strength_snapshot       VARCHAR(100) NULL COMMENT '规格快照',
     label_version_snapshot  VARCHAR(50)  NULL COMMENT '说明书版本快照',
-    match_status            VARCHAR(20) NOT NULL COMMENT 'MATCHED/AMBIGUOUS/NOT_FOUND/INCOMPLETE',
+    match_status            VARCHAR(20) NOT NULL COMMENT 'MATCHED/NO_KNOWN_MATCH/AMBIGUOUS/NOT_FOUND/INCOMPLETE',
     risk_level              VARCHAR(20) NOT NULL DEFAULT 'UNKNOWN' COMMENT 'HIGH/MEDIUM/LOW/UNKNOWN，LOW 不表示确认安全',
     matched_count           SMALLINT UNSIGNED NOT NULL DEFAULT 0 COMMENT '命中条目数量',
     result_summary          VARCHAR(1000) NULL COMMENT '结果摘要',

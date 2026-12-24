@@ -1,15 +1,12 @@
 <template>
   <div class="page ai-page">
-    <p class="eyebrow"><span>Screen 05</span><span>AI 助手</span></p>
 
     <header class="page-head ai-head">
       <div class="page-head__titles">
         <h1>问药之前，<em>先问清楚</em>。</h1>
       </div>
       <div class="page-head__actions">
-        <span class="mode-tag" :class="status.modelConfigured ? 'is-model' : 'is-local'">
-          {{ status.modelConfigured ? `模型 · ${status.model || '已接入'}` : '本地知识模板' }}
-        </span>
+        <span class="mode-tag">智能问答</span>
         <button class="btn btn--quiet btn--sm" type="button" @click="openHistory">
           对话历史
         </button>
@@ -21,7 +18,7 @@
       <div class="home__hero">
         <div class="home__mark" aria-hidden="true">AI</div>
         <div class="home__text">
-          <p class="home__hello">你好，我是药安鉴 AI 助手。</p>
+          <p class="home__hello">你好，我是 AI 用药助手。</p>
         </div>
       </div>
 
@@ -82,7 +79,6 @@
           @keydown.enter.exact.prevent="send()"
         />
         <div class="composer__foot">
-          <p class="composer__hint mono">Enter 发送 · Shift+Enter 换行 · 请勿输入姓名与手机号</p>
           <span class="composer__count mono">{{ draft.length }}/500</span>
           <button class="btn btn--primary btn--sm" type="submit" :disabled="!draft.trim()">
             发送
@@ -99,7 +95,7 @@
         <div class="chat__id">
           <span class="chat__mark" aria-hidden="true">AI</span>
           <div>
-            <b>药安鉴 AI 助手</b>
+            <b>AI 用药助手</b>
             <p class="mono">{{ conversationId ? `CONVERSATION · ${conversationId}` : 'NEW CONVERSATION' }}</p>
           </div>
         </div>
@@ -162,7 +158,7 @@
             </p>
             <p v-if="msg.status === 'stopped'" class="msg__warn">已停止生成。</p>
             <p v-if="msg.fallback" class="msg__warn">
-              本次回答由本地确定性模板生成，具体原因见下方说明。
+              当前以本地知识模式回答，具体原因见下方说明。
             </p>
 
             <!-- 风险结果卡片（数据只来自后端规则引擎） -->
@@ -255,7 +251,6 @@ import {
   agentChat,
   agentChatStream,
   deleteAiConversation,
-  getAiStatus,
   listAiConversations,
   listAiMessages
 } from '../api/ai'
@@ -271,7 +266,6 @@ import { sanitizeWarning } from '../utils/warningText'
 const DISCLAIMER =
   'AI 回答仅用于用药信息整理，不构成诊断或处方；风险判定以规则引擎结果和医生、药师意见为准。'
 
-const status = reactive({ modelConfigured: false, provider: '', model: '' })
 const mode = ref('home')
 const conversationId = ref(null)
 const conversations = ref([])
@@ -333,9 +327,7 @@ function shortTime(value) {
 
 function providerLabel(msg) {
   if (msg.status === 'streaming') return '生成中'
-  if (msg.fallback) return '本地模板'
-  if (msg.provider) return `${msg.provider} · ${msg.model || ''}`
-  return '药安鉴 AI 助手'
+  return '回复'
 }
 
 async function scrollToBottom() {
@@ -648,16 +640,7 @@ function submitQuick() {
 
 // ------------------------------------------------------------------ 初始化
 
-async function loadStatus() {
-  try {
-    Object.assign(status, await getAiStatus())
-  } catch {
-    /* 状态读取失败时保留本地默认提示，不阻塞提问 */
-  }
-}
-
 onMounted(() => {
-  loadStatus()
   scrollToBottom()
 })
 </script>

@@ -1,9 +1,9 @@
 <template>
   <section class="legal-page">
     <header class="legal-top">
-      <router-link class="brand" to="/common-drugs" aria-label="药安鉴">
+      <router-link class="brand" to="/search?tab=common" aria-label="安全用药平台">
         <span class="brandmark" aria-hidden="true">安</span>
-        <span class="brand__name">药安鉴</span>
+        <span class="brand__name">安全用药平台</span>
       </router-link>
       <button class="link-quiet" type="button" @click="goBack">返回</button>
     </header>
@@ -37,7 +37,7 @@
     </main>
 
     <p class="legal-bottom">
-      药安鉴为用药信息辅助工具，不提供诊断、处方与治疗建议，不替代医师或药师。
+      本平台为用药信息辅助工具，不提供诊断、处方与治疗建议，不替代医师或药师。
     </p>
   </section>
 </template>
@@ -66,7 +66,7 @@ const html = computed(() => renderLegalMarkdown(doc.value.source))
 
 function goBack() {
   if (window.history.length > 1) router.back()
-  else router.push('/common-drugs')
+  else router.push('/search?tab=common')
 }
 </script>
 

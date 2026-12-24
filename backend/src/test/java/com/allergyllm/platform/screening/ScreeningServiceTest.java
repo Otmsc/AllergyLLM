@@ -18,6 +18,7 @@ import com.hnucm.allergy.mapper.KnowledgeSourceMapper;
 import com.hnucm.allergy.mapper.ProfileAllergyMapper;
 import com.hnucm.allergy.mapper.ScreeningDetailMapper;
 import com.hnucm.allergy.mapper.ScreeningRecordMapper;
+import com.hnucm.allergy.mapper.SysUserMapper;
 import com.hnucm.allergy.profile.ProfileAllergy;
 import com.hnucm.allergy.profile.ProfileService;
 import com.hnucm.allergy.profile.dto.ProfileView;
@@ -68,6 +69,10 @@ class ScreeningServiceTest {
     private ScreeningRecordMapper screeningRecordMapper;
     @Mock
     private ScreeningDetailMapper screeningDetailMapper;
+    @Mock(lenient = true)
+    private SysUserMapper userMapper;
+    @Mock(lenient = true)
+    private com.hnucm.allergy.family.FamilyActivityService activityService;
 
     private ScreeningService screeningService;
 
@@ -75,7 +80,8 @@ class ScreeningServiceTest {
     void setUp() {
         screeningService = new ScreeningService(profileService, drugMapper, drugAliasMapper,
                 drugIngredientMapper, ingredientMapper, ingredientAllergenMapper, profileAllergyMapper,
-                allergenMapper, knowledgeSourceMapper, screeningRecordMapper, screeningDetailMapper);
+                allergenMapper, knowledgeSourceMapper, screeningRecordMapper, screeningDetailMapper,
+                userMapper, activityService);
         when(profileService.get(USER_ID, PROFILE_ID))
                 .thenReturn(new ProfileView(PROFILE_ID, USER_ID, "Alice 本人", "SELF",
                         null, 1, 1, "OWNER"));
@@ -139,7 +145,7 @@ class ScreeningServiceTest {
 
         ScreeningView view = screeningService.create(USER_ID, new ScreeningRequest(PROFILE_ID, 3L, null));
 
-        assertThat(view.matchStatus()).isEqualTo("MATCHED");
+        assertThat(view.matchStatus()).isEqualTo("NO_KNOWN_MATCH");
         assertThat(view.riskLevel()).isEqualTo("UNKNOWN");
         assertThat(view.matchedCount()).isZero();
         assertThat(view.details()).hasSize(1);
@@ -198,7 +204,7 @@ class ScreeningServiceTest {
 
         ScreeningView view = screeningService.create(USER_ID, new ScreeningRequest(PROFILE_ID, null, "阿莫西林"));
 
-        assertThat(view.matchStatus()).isEqualTo("MATCHED");
+        assertThat(view.matchStatus()).isEqualTo("NO_KNOWN_MATCH");
         assertThat(view.drugId()).isEqualTo(1L);
     }
 

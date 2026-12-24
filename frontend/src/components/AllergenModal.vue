@@ -126,20 +126,20 @@
 
             <div class="switch-row">
               <span>
-                是否由医生确认
-                <small>未确认的记录仍参与比对，但结论会注明可信度。</small>
+                记录状态（医生确认情况）
+                <small>已确认 / 疑似仍参与筛查，疑似会注明可信度；标记「已排除」的记录仅保留在档案中，不参与比对。</small>
               </span>
-              <button
-                class="switch"
-                :class="{ 'is-on': confirmed }"
-                type="button"
-                role="switch"
-                :aria-checked="confirmed"
-                aria-label="是否由医生确认"
-                @click="confirmed = !confirmed"
+              <select
+                id="allergyStatus"
+                v-model="recordStatus"
+                class="input"
+                aria-label="过敏记录状态"
+                style="max-width: 168px"
               >
-                <span></span>
-              </button>
+                <option value="CONFIRMED">医生已确认</option>
+                <option value="SUSPECTED">疑似（未确认）</option>
+                <option value="RULED_OUT">已排除</option>
+              </select>
             </div>
 
             <div class="field" style="margin-top: 14px">
@@ -201,7 +201,7 @@ const selectedId = ref(null)
 const selectedName = ref('')
 const reactions = ref([])
 const severity = ref('MEDIUM')
-const confirmed = ref(false)
+const recordStatus = ref('SUSPECTED')
 const confirmedDate = ref('')
 const sourceType = ref('SELF_REPORTED')
 const saving = ref(false)
@@ -267,7 +267,7 @@ function reset() {
     ? String(record.reactionDesc).split(/[、,，/]/).map((item) => item.trim()).filter(Boolean)
     : []
   severity.value = record?.severityCode || 'MEDIUM'
-  confirmed.value = record?.recordStatus === 'CONFIRMED'
+  recordStatus.value = record?.recordStatus || 'SUSPECTED'
   confirmedDate.value = record?.confirmedDate || ''
   sourceType.value = record?.sourceType || 'SELF_REPORTED'
   loadAllergens()
@@ -316,7 +316,7 @@ async function save() {
     allergenId: selectedId.value,
     reactionDesc: reactions.value.join('、') || null,
     severityCode: severity.value,
-    recordStatus: confirmed.value ? 'CONFIRMED' : 'SUSPECTED',
+    recordStatus: recordStatus.value,
     sourceType: sourceType.value,
     confirmedDate: confirmedDate.value || null,
     note: null

@@ -64,6 +64,16 @@ export const RISK_META = {
   }
 }
 
+/**
+ * 规则引擎「筛查完成但零命中」的独立状态（后端 match_status=NO_KNOWN_MATCH）。
+ * 兼容旧数据：历史 MATCHED + UNKNOWN 同样视为零命中，绝不当作已发现明确匹配。
+ */
+export function isNoKnownMatch(screening) {
+  if (!screening) return false
+  if (screening.matchStatus === 'NO_KNOWN_MATCH') return true
+  return screening.matchStatus === 'MATCHED' && screening.riskLevel === 'UNKNOWN'
+}
+
 export function riskMeta(screening) {
   if (!screening) return RISK_META.UNKNOWN
   if (screening.matchStatus && screening.matchStatus !== 'MATCHED') {

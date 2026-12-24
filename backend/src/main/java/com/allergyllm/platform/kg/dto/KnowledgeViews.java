@@ -76,7 +76,16 @@ public final class KnowledgeViews {
                                   Integer totalRows, Integer successRows, Integer skippedRows,
                                   Integer failedRows, String status, Long operatorUserId,
                                   String errorFileName, LocalDateTime startedAt,
-                                  LocalDateTime finishedAt, List<ImportErrorView> errors) {
+                                  LocalDateTime finishedAt, List<ImportErrorView> errors,
+                                  Long retryOfBatchId, Integer retryCount, boolean canRetry) {
+    }
+
+    public record ImportBatchSummaryView(Long batchId, String importType, String fileName, String fileHash,
+                                         Integer totalRows, Integer successRows, Integer skippedRows,
+                                         Integer failedRows, String status, Long operatorUserId,
+                                         String operatorName, String errorFileName,
+                                         LocalDateTime startedAt, LocalDateTime finishedAt,
+                                         Long retryOfBatchId, Integer retryCount, boolean canRetry) {
     }
 
     public record ImportErrorView(Integer rowNo, String columnName, String errorCode,

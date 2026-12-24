@@ -2,12 +2,15 @@ package com.hnucm.allergy.admin.dto;
 
 import com.hnucm.allergy.allergen.Allergen;
 
-public record AdminAllergenView(Long allergenId, String standardName, String categoryCode,
-                                String description, String riskNote, Integer recordStatus) {
+import java.util.List;
 
-    public static AdminAllergenView from(Allergen allergen) {
+public record AdminAllergenView(Long allergenId, String standardName, String categoryCode,
+                                String description, String riskNote, Integer recordStatus,
+                                List<String> aliases) {
+
+    public static AdminAllergenView from(Allergen allergen, List<String> aliases) {
         return new AdminAllergenView(allergen.getAllergenId(), allergen.getStandardName(),
                 allergen.getCategoryCode(), allergen.getDescription(), allergen.getRiskNote(),
-                allergen.getRecordStatus());
+                allergen.getRecordStatus(), aliases == null ? List.of() : aliases);
     }
 }

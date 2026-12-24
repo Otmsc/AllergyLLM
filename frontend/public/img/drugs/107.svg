@@ -2,7 +2,7 @@
   <rect width="600" height="450" fill="#F2EFE6"/>
   <rect x="1" y="1" width="598" height="448" fill="none" stroke="#D9D2C2" stroke-width="2"/>
   <rect x="1" y="1" width="598" height="46" fill="#191E1B"/>
-  <text x="26" y="30" font-family="'SFMono-Regular',Consolas,monospace" font-size="13" letter-spacing="3" fill="#F2EFE6">药安鉴 · 药盒示意</text>
+  <text x="26" y="30" font-family="'SFMono-Regular',Consolas,monospace" font-size="13" letter-spacing="3" fill="#F2EFE6">药盒示意</text>
   <text x="574" y="30" text-anchor="end" font-family="'SFMono-Regular',Consolas,monospace" font-size="12" letter-spacing="2" fill="#8E968F">NO.107</text>
   <g font-family="'Noto Sans SC','Microsoft YaHei','PingFang SC',sans-serif" font-weight="700" font-size="38" fill="#191E1B" text-anchor="middle">
     <text x="300" y="210"><tspan x="300" dy="0">头孢氨苄胶囊</tspan></text>

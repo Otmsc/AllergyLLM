@@ -31,9 +31,10 @@ public class AdminMedicationController {
             @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate toDate,
             @RequestParam(required = false) String drugName,
             @RequestParam(required = false) String reactionType,
+            @RequestParam(required = false) Long userId,
             @RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "20") int size) {
         return ApiResponse.ok(adminMedicationService.list(
-                fromDate, toDate, drugName, reactionType, page, size));
+                fromDate, toDate, drugName, reactionType, userId, page, size));
     }
 }

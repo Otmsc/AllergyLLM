@@ -9,6 +9,8 @@ import com.hnucm.allergy.mapper.ProfileAccessMapper;
 import com.hnucm.allergy.mapper.ProfileAllergyMapper;
 import com.hnucm.allergy.mapper.ScreeningDetailMapper;
 import com.hnucm.allergy.mapper.UserProfileMapper;
+import com.hnucm.allergy.allergen.Allergen;
+import com.hnucm.allergy.profile.dto.AllergyRequest;
 import com.hnucm.allergy.screening.ScreeningDetail;
 import org.apache.ibatis.builder.MapperBuilderAssistant;
 import org.junit.jupiter.api.BeforeAll;
@@ -21,9 +23,15 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.contains;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.inOrder;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -41,6 +49,8 @@ class ProfileServiceTest {
     private ScreeningDetailMapper screeningDetailMapper;
     @Mock
     private com.hnucm.allergy.consent.ConsentService consentService;
+    @Mock
+    private com.hnucm.allergy.family.FamilyActivityService activityService;
 
     private ProfileService profileService;
 
@@ -55,7 +65,7 @@ class ProfileServiceTest {
     @BeforeEach
     void setUp() {
         profileService = new ProfileService(profileMapper, accessMapper, allergyMapper, allergenMapper,
-                screeningDetailMapper, consentService);
+                screeningDetailMapper, consentService, activityService);
     }
 
     @Test
@@ -124,5 +134,39 @@ class ProfileServiceTest {
         profile.setOwnerUserId(ownerId);
         profile.setProfileStatus(1);
         return profile;
+    }
+
+    @Test
+    void expiredShareShouldBeForbidden() {
+        when(profileMapper.selectById(10L)).thenReturn(profile(10L, 2L));
+        ProfileAccess access = new ProfileAccess();
+        access.setProfileId(10L);
+        access.setUserId(3L);
+        access.setPermissionCode("VIEW");
+        access.setAccessStatus(1);
+        access.setExpiresAt(LocalDateTime.now().minusMinutes(1));
+        when(accessMapper.selectOne(any())).thenReturn(access);
+
+        assertThatThrownBy(() -> profileService.requireAccess(3L, 10L, false))
+                .isInstanceOf(BizException.class)
+                .hasMessageContaining("过期")
+                .extracting(ex -> ((BizException) ex).getErrorCode())
+                .isEqualTo(ErrorCode.FORBIDDEN);
+    }
+
+    @Test
+    void addAllergyShouldRecordFamilyActivity() {
+        when(profileMapper.selectById(10L)).thenReturn(profile(10L, 2L));
+        Allergen allergen = new Allergen();
+        allergen.setAllergenId(3L);
+        allergen.setStandardName("青霉素类");
+        when(allergenMapper.selectById(3L)).thenReturn(allergen);
+        when(allergyMapper.insert(any(ProfileAllergy.class))).thenReturn(1);
+
+        profileService.addAllergy(2L, 10L, new AllergyRequest(3L, "皮疹", "HIGH", "CONFIRMED",
+                "CLINICAL_RECORD", LocalDate.of(2026, 5, 1), null));
+
+        verify(activityService).record(eq(10L), eq(2L), eq("OWNER"), eq("ALLERGY_CREATE"),
+                eq("ALLERGY"), any(), contains("青霉素类"));
     }
 }

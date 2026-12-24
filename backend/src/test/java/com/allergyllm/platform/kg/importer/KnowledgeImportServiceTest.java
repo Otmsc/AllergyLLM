@@ -20,6 +20,7 @@ import com.hnucm.allergy.mapper.KnowledgeImportBatchMapper;
 import com.hnucm.allergy.mapper.KnowledgeImportErrorMapper;
 import com.hnucm.allergy.mapper.KnowledgeReactionMapper;
 import com.hnucm.allergy.mapper.KnowledgeSourceMapper;
+import com.hnucm.allergy.mapper.SysUserMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -63,6 +64,7 @@ class KnowledgeImportServiceTest {
     @Mock private KnowledgeImportBatchMapper batchMapper;
     @Mock private KnowledgeImportErrorMapper errorMapper;
     @Mock private KnowledgeAuditLogMapper auditMapper;
+    @Mock(lenient = true) private SysUserMapper userMapper;
 
     private KnowledgeImportService service;
     private final AtomicReference<KnowledgeImportBatch> storedBatch = new AtomicReference<>();
@@ -75,7 +77,8 @@ class KnowledgeImportServiceTest {
         service = new KnowledgeImportService(drugMapper, ingredientMapper, allergenMapper, drugIngredientMapper,
                 ingredientAllergenMapper, sourceMapper, drugSourceMapper, categoryMapper,
                 ingredientCategoryMapper, reactionMapper, allergenReactionMapper, instructionMapper,
-                ingredientSourceMapper, batchMapper, errorMapper, auditMapper, new ObjectMapper(), transactionManager);
+                ingredientSourceMapper, batchMapper, errorMapper, auditMapper, new ObjectMapper(), transactionManager,
+                userMapper);
         doAnswer(invocation -> {
             KnowledgeImportBatch batch = invocation.getArgument(0);
             batch.setBatchId(1L);
@@ -155,5 +158,70 @@ class KnowledgeImportServiceTest {
     private KnowledgeViews.ImportBatchView importCsv(String csv) {
         return service.importBytes(csv.getBytes(StandardCharsets.UTF_8), "test.csv",
                 ImportType.GRAPH, null);
+    }
+
+    @Test
+    void retryWithoutStoredFileShouldBeRejected() {
+        KnowledgeImportBatch batch = new KnowledgeImportBatch();
+        batch.setBatchId(9L);
+        batch.setImportType("GRAPH");
+        batch.setStatus("FAILED");
+        storedBatch.set(batch);
+        when(batchMapper.selectById(9L)).thenReturn(batch);
+
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> service.retryBatch(2L, 9L))
+                .isInstanceOf(com.hnucm.allergy.common.BizException.class)
+                .extracting(ex -> ((com.hnucm.allergy.common.BizException) ex).getErrorCode())
+                .isEqualTo(com.hnucm.allergy.common.ErrorCode.VALIDATION);
+    }
+
+    @Test
+    void retryShouldReuseStoredFileAndRecordRetryChain() {
+        KnowledgeImportBatch source = new KnowledgeImportBatch();
+        source.setBatchId(1L);
+        source.setImportType("GRAPH");
+        source.setFileName("bad.csv");
+        source.setStatus("FAILED");
+        source.setRetryCount(0);
+        source.setFileContent("drug_generic_name,ingredient_name\n测试药品,\n".getBytes(StandardCharsets.UTF_8));
+        storedBatch.set(source);
+        storedErrors.clear();
+
+        KnowledgeViews.ImportBatchView result = service.retryBatch(9L, 1L);
+
+        assertThat(result.status()).isEqualTo("FAILED");
+        assertThat(result.retryOfBatchId()).isEqualTo(1L);
+        assertThat(result.retryCount()).isEqualTo(1);
+        assertThat(result.canRetry()).isTrue();
+        assertThat(storedBatch.get().getRetryOfBatchId()).isEqualTo(1L);
+        assertThat(storedBatch.get().getFileContent()).isNotEmpty();
+    }
+
+    @Test
+    void listBatchesShouldReturnSummaryWithRetryFlag() {
+        KnowledgeImportBatch batch = new KnowledgeImportBatch();
+        batch.setBatchId(3L);
+        batch.setImportType("GRAPH");
+        batch.setFileName("a.csv");
+        batch.setStatus("FAILED");
+        batch.setOperatorUserId(9L);
+        batch.setRetryCount(0);
+        batch.setFileContent(new byte[]{1});
+        com.baomidou.mybatisplus.extension.plugins.pagination.Page<KnowledgeImportBatch> page =
+                new com.baomidou.mybatisplus.extension.plugins.pagination.Page<>(1, 20);
+        page.setRecords(List.of(batch));
+        page.setTotal(1);
+        when(batchMapper.selectPage(any(), any())).thenReturn(page);
+        com.hnucm.allergy.user.SysUser user = new com.hnucm.allergy.user.SysUser();
+        user.setUserId(9L);
+        user.setUsername("admin");
+        when(userMapper.selectBatchIds(any())).thenReturn(List.of(user));
+
+        var result = service.listBatches("FAILED", "GRAPH", 1, 20);
+
+        assertThat(result.total()).isEqualTo(1);
+        assertThat(result.items()).hasSize(1);
+        assertThat(result.items().get(0).operatorName()).isEqualTo("admin");
+        assertThat(result.items().get(0).canRetry()).isTrue();
     }
 }

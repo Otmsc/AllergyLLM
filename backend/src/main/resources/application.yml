@@ -66,6 +66,10 @@ app:
     retention-days: ${AI_AUDIT_RETENTION_DAYS:90}
     cleanup-enabled: ${AI_AUDIT_CLEANUP_ENABLED:true}
     cleanup-cron: ${AI_AUDIT_CLEANUP_CRON:0 30 3 * * ?}
+  knowledge:
+    # 外部候选药品（openFDA）仅在管理端显式预览/导入；默认关闭，用户查询链路永不触发外部抓取（DEC-076）
+    external-drug:
+      enabled: ${EXTERNAL_DRUG_IMPORT_ENABLED:false}
   rag:
     default-top-k: ${RAG_TOP_K:5}
     max-top-k: 20

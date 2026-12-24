@@ -24,7 +24,7 @@ public class OpenAiCompatibleProvider implements AiAdviceProvider {
 
     public static final String NAME = "OPENAI_COMPATIBLE";
     private static final String SYSTEM_PROMPT = String.join("\n",
-            "你是「药安鉴」平台的用药安全信息整理助手。",
+            "你是安全用药平台的用药安全信息整理助手。",
             "只依据用户提供的规则引擎结果做通俗解释，不得改变、新增或推翻风险结论，不得推荐具体药品、剂量或处方。",
             "必须输出严格 JSON（不要 Markdown 代码块），且只包含四个字符串字段：",
             "explanation（对规则结果的通俗解释）、alternatives（替代药物方向的说明，只建议咨询专业人员）、",

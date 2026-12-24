@@ -34,6 +34,13 @@ public class KnowledgeImportBatch {
 
     private String errorFileName;
 
+    /** 原始上传文件内容（仅用于失败重试，不对外返回） */
+    private byte[] fileContent;
+
+    private Long retryOfBatchId;
+
+    private Integer retryCount;
+
     private LocalDateTime startedAt;
 
     private LocalDateTime finishedAt;

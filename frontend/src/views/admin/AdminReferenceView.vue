@@ -4,17 +4,27 @@
     <h1 class="admin-title">基础 <em>数据</em></h1>
 
     <div class="admin-toolbar" style="gap: 8px">
+      <button class="btn btn--sm" :class="{ 'btn--primary': tab === 'drugs' }" type="button"
+              @click="switchTab('drugs')">
+        药品
+      </button>
       <button class="btn btn--sm" :class="{ 'btn--primary': tab === 'ingredients' }" type="button"
-              @click="tab = 'ingredients'">
+              @click="switchTab('ingredients')">
         成分
       </button>
       <button class="btn btn--sm" :class="{ 'btn--primary': tab === 'allergens' }" type="button"
-              @click="tab = 'allergens'">
+              @click="switchTab('allergens')">
         过敏原
+      </button>
+      <button class="btn btn--sm" :class="{ 'btn--primary': tab === 'sources' }" type="button"
+              @click="switchTab('sources')">
+        知识来源
       </button>
     </div>
 
-    <template v-if="tab === 'ingredients'">
+    <AdminDrugsPanel v-if="tab === 'drugs'" ref="drugsPanelRef" />
+
+    <template v-else-if="tab === 'ingredients'">
       <form class="admin-toolbar" @submit.prevent="applyIngredientFilter">
         <div class="field">
           <label class="field__label" for="ing-keyword">成分名称 / 英文名</label>
@@ -43,7 +53,10 @@
           </div>
           <div v-for="item in ingredientRows" :key="item.ingredientId" class="admin-row" :style="ingGridStyle">
             <span class="admin-row__mono">{{ item.ingredientId }}</span>
-            <span class="admin-row__main">{{ item.standardName }}</span>
+            <span>
+              <span class="admin-row__main">{{ item.standardName }}</span>
+              <span v-if="item.aliases && item.aliases.length" class="admin-row__sub">别名：{{ item.aliases.join(' / ') }}</span>
+            </span>
             <span class="admin-row__sub">{{ item.englishName || '—' }}</span>
             <span class="admin-row__mono">{{ item.ingredientType === 'EXCIPIENT' ? '辅料' : '有效成分' }}</span>
             <span class="admin-row__mono">{{ item.allergenRuleCount }}</span>
@@ -54,6 +67,7 @@
             </span>
             <span class="admin-row__actions">
               <button class="btn btn--ghost btn--xs" type="button" @click="openEditIngredient(item)">编辑</button>
+              <button class="btn btn--ghost btn--xs" type="button" @click="openIngredientSources(item)">来源</button>
             </span>
           </div>
         </div>
@@ -66,7 +80,7 @@
       </template>
     </template>
 
-    <template v-else>
+    <template v-else-if="tab === 'allergens'">
       <form class="admin-toolbar" @submit.prevent="applyAllergenFilter">
         <div class="field">
           <label class="field__label" for="alg-keyword">过敏原名称</label>
@@ -95,7 +109,10 @@
           </div>
           <div v-for="item in allergenRows" :key="item.allergenId" class="admin-row" :style="algGridStyle">
             <span class="admin-row__mono">{{ item.allergenId }}</span>
-            <span class="admin-row__main">{{ item.standardName }}</span>
+            <span>
+              <span class="admin-row__main">{{ item.standardName }}</span>
+              <span v-if="item.aliases && item.aliases.length" class="admin-row__sub">别名：{{ item.aliases.join(' / ') }}</span>
+            </span>
             <span class="admin-row__mono">{{ item.categoryCode }}</span>
             <span class="admin-row__sub">{{ item.description || '—' }}</span>
             <span class="admin-row__sub">{{ item.riskNote || '—' }}</span>
@@ -114,6 +131,63 @@
           <button class="btn btn--ghost btn--sm" :disabled="algLoading || algPage <= 1" @click="goAllergenPage(algPage - 1)">上一页</button>
           <span class="admin-pager__info">{{ algPage }} / {{ algPages }}</span>
           <button class="btn btn--ghost btn--sm" :disabled="algLoading || algPage >= algPages" @click="goAllergenPage(algPage + 1)">下一页</button>
+        </div>
+      </template>
+    </template>
+
+    <template v-else>
+      <form class="admin-toolbar" @submit.prevent="applySourceFilter">
+        <div class="field">
+          <label class="field__label" for="src-keyword">来源名称 / 发布机构 / 文件标题</label>
+          <input id="src-keyword" v-model.trim="srcKeyword" class="input" type="search" placeholder="输入关键词" />
+        </div>
+        <div class="admin-toolbar__spacer" />
+        <button class="btn btn--ghost btn--sm" type="button" :disabled="srcLoading" @click="resetSources">重置</button>
+        <button class="btn btn--sm" type="button" @click="openCreateSource">新增来源</button>
+      </form>
+
+      <div v-if="srcLoading" class="admin-empty">正在加载知识来源…</div>
+      <div v-else-if="srcError" class="admin-empty">{{ srcError }}</div>
+      <div v-else-if="!sourceRows.length" class="admin-empty">没有符合条件的知识来源。</div>
+
+      <template v-else>
+        <p class="admin-note">共 {{ srcTotal }} 条来源 · 第 {{ srcPage }} / {{ srcPages }} 页</p>
+        <div class="admin-table">
+          <div class="admin-row admin-row--head" :style="srcGridStyle">
+            <span>#</span>
+            <span>来源名称</span>
+            <span>类型</span>
+            <span>发布机构</span>
+            <span>修订日期</span>
+            <span>状态</span>
+            <span>操作</span>
+          </div>
+          <div v-for="item in sourceRows" :key="item.sourceId" class="admin-row" :style="srcGridStyle">
+            <span class="admin-row__mono">{{ item.sourceId }}</span>
+            <span>
+              <span class="admin-row__main">{{ item.sourceName }}</span>
+              <span class="admin-row__sub">{{ item.documentTitle || item.documentNo || '—' }}</span>
+            </span>
+            <span class="admin-row__mono">{{ item.sourceType }}</span>
+            <span class="admin-row__sub">{{ item.publisher || '—' }}</span>
+            <span class="admin-row__sub">{{ item.revisionDate || '—' }}</span>
+            <span>
+              <span class="tag" :class="item.sourceStatus === 1 ? 'tag--ok' : 'tag--off'">
+                {{ item.sourceStatus === 1 ? '启用' : '停用' }}
+              </span>
+            </span>
+            <span class="admin-row__actions">
+              <button class="btn btn--ghost btn--xs" type="button" @click="openEditSource(item)">编辑</button>
+              <button v-if="item.sourceStatus === 1" class="btn btn--danger btn--xs" type="button"
+                      @click="disableSource(item)">停用</button>
+            </span>
+          </div>
+        </div>
+
+        <div class="admin-pager">
+          <button class="btn btn--ghost btn--sm" :disabled="srcLoading || srcPage <= 1" @click="goSourcePage(srcPage - 1)">上一页</button>
+          <span class="admin-pager__info">{{ srcPage }} / {{ srcPages }}</span>
+          <button class="btn btn--ghost btn--sm" :disabled="srcLoading || srcPage >= srcPages" @click="goSourcePage(srcPage + 1)">下一页</button>
         </div>
       </template>
     </template>
@@ -142,6 +216,11 @@
             <option :value="1">启用</option>
             <option :value="0">停用</option>
           </select>
+        </div>
+        <div class="field field--full">
+          <label class="field__label" for="ing-aliases">别名（多个用逗号或顿号分隔，最多 20 个）</label>
+          <textarea id="ing-aliases" v-model.trim="ingredientForm.aliasesText" class="input" rows="2"
+                    placeholder="例如：青霉素G、Penicillin G" />
         </div>
         <div class="field field--full">
           <label class="field__label" for="ing-desc">成分说明</label>
@@ -180,6 +259,11 @@
           </select>
         </div>
         <div class="field field--full">
+          <label class="field__label" for="alg-aliases">别名（多个用逗号或顿号分隔，最多 20 个）</label>
+          <textarea id="alg-aliases" v-model.trim="allergenForm.aliasesText" class="input" rows="2"
+                    placeholder="例如：盘尼西林" />
+        </div>
+        <div class="field field--full">
           <label class="field__label" for="alg-desc">过敏原说明</label>
           <textarea id="alg-desc" v-model.trim="allergenForm.description" class="input" rows="2" />
         </div>
@@ -196,31 +280,184 @@
         </button>
       </template>
     </AdminDialog>
+
+    <AdminDialog v-model="sourceDialogOpen" :title="editingSource ? '编辑知识来源' : '新增知识来源'"
+                 eyebrow="Knowledge Source" width="720px">
+      <div class="admin-form-grid">
+        <div class="field">
+          <label class="field__label" for="src-name">来源名称 *</label>
+          <input id="src-name" v-model.trim="sourceForm.sourceName" class="input" type="text" />
+        </div>
+        <div class="field">
+          <label class="field__label" for="src-type">来源类型 *</label>
+          <select id="src-type" v-model="sourceForm.sourceType" class="input">
+            <option value="REGULATORY_LABEL">监管说明书</option>
+            <option value="OFFICIAL_DATABASE">官方数据库</option>
+            <option value="PUBLIC_DATABASE">公开数据库</option>
+            <option value="MANUAL_REVIEW">人工审核</option>
+            <option value="OTHER">其他</option>
+          </select>
+        </div>
+        <div class="field">
+          <label class="field__label" for="src-publisher">发布机构</label>
+          <input id="src-publisher" v-model.trim="sourceForm.publisher" class="input" type="text" />
+        </div>
+        <div class="field">
+          <label class="field__label" for="src-url">来源地址</label>
+          <input id="src-url" v-model.trim="sourceForm.sourceUrl" class="input" type="text" />
+        </div>
+        <div class="field">
+          <label class="field__label" for="src-title">文件 / 说明书标题</label>
+          <input id="src-title" v-model.trim="sourceForm.documentTitle" class="input" type="text" />
+        </div>
+        <div class="field">
+          <label class="field__label" for="src-no">文件编号</label>
+          <input id="src-no" v-model.trim="sourceForm.documentNo" class="input" type="text" />
+        </div>
+        <div class="field">
+          <label class="field__label" for="src-rev">修订日期</label>
+          <input id="src-rev" v-model="sourceForm.revisionDate" class="input" type="date" />
+        </div>
+        <div class="field">
+          <label class="field__label" for="src-status">状态</label>
+          <select id="src-status" v-model.number="sourceForm.sourceStatus" class="input">
+            <option :value="1">启用</option>
+            <option :value="0">停用</option>
+          </select>
+        </div>
+        <div class="field field--full">
+          <label class="field__label" for="src-license">授权 / 使用限制说明</label>
+          <textarea id="src-license" v-model.trim="sourceForm.licenseNote" class="input" rows="2" />
+        </div>
+      </div>
+      <p v-if="sourceFormError" class="field__error">{{ sourceFormError }}</p>
+      <template #footer>
+        <button class="btn btn--ghost btn--sm" type="button" @click="sourceDialogOpen = false">取消</button>
+        <button class="btn btn--primary btn--sm" type="button" :disabled="sourceSaving" @click="submitSource">
+          {{ sourceSaving ? '保存中…' : '保存' }}
+        </button>
+      </template>
+    </AdminDialog>
+
+    <AdminDialog v-model="ingSourceDialogOpen" :title="`成分来源 · ${activeIngredient?.standardName || ''}`"
+                 eyebrow="Ingredient Sources" width="760px">
+      <div v-if="ingSourcesLoading" class="admin-empty">正在加载来源关联…</div>
+      <div v-else-if="ingSourcesError" class="admin-empty">{{ ingSourcesError }}</div>
+      <div v-else-if="!ingSources.length" class="admin-empty">该成分尚未关联知识来源。</div>
+      <div v-else class="admin-table">
+        <div class="admin-row admin-row--head" :style="sourceGridStyle">
+          <span>来源</span>
+          <span>条目定位</span>
+          <span>核验状态</span>
+          <span>操作</span>
+        </div>
+        <div v-for="link in ingSources" :key="link.linkId" class="admin-row" :style="sourceGridStyle">
+          <span>
+            <span class="admin-row__main">{{ link.sourceName }}</span>
+            <span class="admin-row__sub">{{ link.sourceType }}</span>
+          </span>
+          <span class="admin-row__sub">{{ link.sourceItemRef || '—' }}</span>
+          <span>
+            <select class="input input--mini" :value="link.verifiedStatus" aria-label="来源核验状态"
+                    @change="updateIngSourceStatus(link, $event.target.value)">
+              <option value="PENDING">待核验</option>
+              <option value="VERIFIED">已核验</option>
+              <option value="REJECTED">已驳回</option>
+            </select>
+          </span>
+          <span class="admin-row__actions">
+            <button class="btn btn--danger btn--xs" type="button" :disabled="removingIngSourceId === link.linkId"
+                    @click="removeIngSource(link)">
+              取消关联
+            </button>
+          </span>
+        </div>
+      </div>
+      <p class="admin-note">规则若要引用来源，需先在本成分类别把来源核验为「已核验（VERIFIED）」。</p>
+      <div class="admin-form-grid" style="margin-top: 12px">
+        <div class="field">
+          <label class="field__label" for="ing-src-select">来源 *</label>
+          <select id="ing-src-select" v-model.number="ingSourceForm.sourceId" class="input">
+            <option :value="0">请选择来源</option>
+            <option v-for="item in sourceOptions" :key="item.sourceId" :value="item.sourceId">
+              {{ item.sourceName }}（{{ item.sourceType }}）
+            </option>
+          </select>
+        </div>
+        <div class="field">
+          <label class="field__label" for="ing-src-ref">条目定位</label>
+          <input id="ing-src-ref" v-model.trim="ingSourceForm.sourceItemRef" class="input" type="text" />
+        </div>
+        <div class="field">
+          <label class="field__label" for="ing-src-verified">核验状态</label>
+          <select id="ing-src-verified" v-model="ingSourceForm.verifiedStatus" class="input">
+            <option value="PENDING">待核验</option>
+            <option value="VERIFIED">已核验</option>
+            <option value="REJECTED">已驳回</option>
+          </select>
+        </div>
+      </div>
+      <template #footer>
+        <button class="btn btn--ghost btn--sm" type="button" @click="ingSourceDialogOpen = false">关闭</button>
+        <button class="btn btn--primary btn--sm" type="button" :disabled="!ingSourceForm.sourceId || addingIngSource"
+                @click="addIngSource">
+          {{ addingIngSource ? '关联中…' : '关联来源' }}
+        </button>
+      </template>
+    </AdminDialog>
   </div>
 </template>
 
 <script setup>
 import { computed, onMounted, reactive, ref, watch } from 'vue'
-import { ElMessage } from 'element-plus'
+import { useRoute, useRouter } from 'vue-router'
+import { ElMessage, ElMessageBox } from 'element-plus'
 import AdminDialog from '../../components/AdminDialog.vue'
+import AdminDrugsPanel from './AdminDrugsPanel.vue'
 import {
+  adminAddIngredientSource,
   adminCreateAllergen,
   adminCreateIngredient,
+  adminCreateSource,
+  adminDisableSource,
   adminListAllergens,
+  adminListIngredientSources,
   adminListIngredients,
+  adminListSources,
+  adminRemoveIngredientSource,
   adminUpdateAllergen,
-  adminUpdateIngredient
+  adminUpdateIngredient,
+  adminUpdateIngredientSource,
+  adminUpdateSource
 } from '../../api'
 import { debounce } from '../../utils/debounce'
 
 const ingGridStyle = {
-  gridTemplateColumns: '60px minmax(160px, 1.4fr) minmax(140px, 1.2fr) 100px 70px 80px 80px'
+  gridTemplateColumns: '52px minmax(150px, 1.4fr) minmax(110px, 1fr) 84px 56px 66px 168px'
 }
 const algGridStyle = {
-  gridTemplateColumns: '60px minmax(140px, 1fr) 80px minmax(160px, 1.4fr) minmax(160px, 1.4fr) 80px 80px'
+  gridTemplateColumns: '52px minmax(130px, 0.9fr) 80px minmax(150px, 1.3fr) minmax(150px, 1.3fr) 66px 96px'
+}
+const srcGridStyle = {
+  gridTemplateColumns: '52px minmax(160px, 1.5fr) 130px minmax(110px, 1fr) 96px 66px 170px'
+}
+const sourceGridStyle = {
+  gridTemplateColumns: 'minmax(180px, 1.5fr) 140px 120px 100px'
 }
 
-const tab = ref('ingredients')
+function parseAliases(text) {
+  return String(text || '')
+    .split(/[,，、;；\n]/)
+    .map((item) => item.trim())
+    .filter(Boolean)
+}
+
+const route = useRoute()
+const router = useRouter()
+const VALID_TABS = ['drugs', 'ingredients', 'allergens', 'sources']
+const initialTab = VALID_TABS.includes(String(route.query.tab || '')) ? String(route.query.tab) : 'drugs'
+const tab = ref(initialTab)
+const drugsPanelRef = ref(null)
 
 const ingredientRows = ref([])
 const ingTotal = ref(0)
@@ -251,7 +488,8 @@ const emptyIngredientForm = () => ({
   englishName: '',
   ingredientType: 'ACTIVE',
   description: '',
-  recordStatus: 1
+  recordStatus: 1,
+  aliasesText: ''
 })
 const ingredientForm = reactive(emptyIngredientForm())
 
@@ -264,7 +502,8 @@ const emptyAllergenForm = () => ({
   categoryCode: 'DRUG',
   description: '',
   riskNote: '',
-  recordStatus: 1
+  recordStatus: 1,
+  aliasesText: ''
 })
 const allergenForm = reactive(emptyAllergenForm())
 
@@ -378,7 +617,8 @@ function openEditIngredient(item) {
     englishName: item.englishName || '',
     ingredientType: item.ingredientType || 'ACTIVE',
     description: item.description || '',
-    recordStatus: item.recordStatus ?? 1
+    recordStatus: item.recordStatus ?? 1,
+    aliasesText: (item.aliases || []).join('、')
   })
   ingredientFormError.value = ''
   ingredientDialogOpen.value = true
@@ -392,11 +632,13 @@ async function submitIngredient() {
   ingredientSaving.value = true
   ingredientFormError.value = ''
   try {
+    const { aliasesText: ingAliasesText, ...ingRest } = ingredientForm
+    const ingPayload = { ...ingRest, aliases: parseAliases(ingAliasesText) }
     if (editingIngredient.value) {
-      await adminUpdateIngredient(editingIngredient.value.ingredientId, { ...ingredientForm })
+      await adminUpdateIngredient(editingIngredient.value.ingredientId, ingPayload)
       ElMessage.success('成分已更新')
     } else {
-      await adminCreateIngredient({ ...ingredientForm })
+      await adminCreateIngredient(ingPayload)
       ElMessage.success('成分已新增')
     }
     ingredientDialogOpen.value = false
@@ -422,7 +664,8 @@ function openEditAllergen(item) {
     categoryCode: item.categoryCode || 'DRUG',
     description: item.description || '',
     riskNote: item.riskNote || '',
-    recordStatus: item.recordStatus ?? 1
+    recordStatus: item.recordStatus ?? 1,
+    aliasesText: (item.aliases || []).join('、')
   })
   allergenFormError.value = ''
   allergenDialogOpen.value = true
@@ -436,11 +679,13 @@ async function submitAllergen() {
   allergenSaving.value = true
   allergenFormError.value = ''
   try {
+    const { aliasesText: algAliasesText, ...algRest } = allergenForm
+    const algPayload = { ...algRest, aliases: parseAliases(algAliasesText) }
     if (editingAllergen.value) {
-      await adminUpdateAllergen(editingAllergen.value.allergenId, { ...allergenForm })
+      await adminUpdateAllergen(editingAllergen.value.allergenId, algPayload)
       ElMessage.success('过敏原已更新')
     } else {
-      await adminCreateAllergen({ ...allergenForm })
+      await adminCreateAllergen(algPayload)
       ElMessage.success('过敏原已新增')
     }
     allergenDialogOpen.value = false
@@ -452,8 +697,282 @@ async function submitAllergen() {
   }
 }
 
+// ---------------- 知识来源管理 ----------------
+const srcRowsAll = ref([])
+const sourceRows = srcRowsAll
+const srcTotal = ref(0)
+const srcPage = ref(1)
+const srcPageSize = 20
+const srcKeyword = ref('')
+const srcApplied = ref('')
+const srcLoading = ref(false)
+const srcError = ref('')
+const srcPages = computed(() => Math.max(1, Math.ceil(srcTotal.value / srcPageSize)))
+const sourceOptions = ref([])
+
+const sourceDialogOpen = ref(false)
+const editingSource = ref(null)
+const sourceSaving = ref(false)
+const sourceFormError = ref('')
+const emptySourceForm = () => ({
+  sourceName: '',
+  sourceType: 'REGULATORY_LABEL',
+  publisher: '',
+  sourceUrl: '',
+  documentTitle: '',
+  documentNo: '',
+  revisionDate: '',
+  licenseNote: '',
+  sourceStatus: 1
+})
+const sourceForm = reactive(emptySourceForm())
+
+async function loadSources() {
+  srcLoading.value = true
+  srcError.value = ''
+  try {
+    const resp = await adminListSources({
+      keyword: srcApplied.value || undefined,
+      page: srcPage.value,
+      size: srcPageSize
+    })
+    srcRowsAll.value = resp?.items ?? []
+    srcTotal.value = resp?.total ?? 0
+  } catch (e) {
+    srcError.value = e?.response?.data?.message || '知识来源加载失败'
+    srcRowsAll.value = []
+    srcTotal.value = 0
+  } finally {
+    srcLoading.value = false
+  }
+}
+
+async function loadSourceOptions() {
+  try {
+    const resp = await adminListSources({ status: 1, page: 1, size: 50 })
+    sourceOptions.value = resp?.items ?? []
+  } catch {
+    sourceOptions.value = []
+  }
+}
+
+const debouncedSrcApply = debounce(() => {
+  if (tab.value === 'sources') applySourceFilter()
+}, 300)
+
+watch(srcKeyword, (value) => {
+  if (!value) {
+    debouncedSrcApply.cancel()
+    if (tab.value === 'sources') applySourceFilter()
+    return
+  }
+  if (tab.value === 'sources') debouncedSrcApply()
+})
+
+function applySourceFilter() {
+  debouncedSrcApply.cancel()
+  srcPage.value = 1
+  srcApplied.value = srcKeyword.value
+  loadSources()
+}
+
+function resetSources() {
+  srcKeyword.value = ''
+}
+
+function goSourcePage(target) {
+  if (srcLoading.value || target < 1 || target > srcPages.value || target === srcPage.value) return
+  srcPage.value = target
+  loadSources()
+}
+
+function switchTab(name) {
+  if (!VALID_TABS.includes(name)) name = 'drugs'
+  tab.value = name
+  if (String(route.query.tab || '') !== name) {
+    router.replace({ query: { ...route.query, tab: name } })
+  }
+  if (name === 'sources') {
+    loadSources()
+    loadSourceOptions()
+  } else if (name === 'ingredients') {
+    loadIngredients()
+  } else if (name === 'allergens') {
+    loadAllergens()
+  } else if (name === 'drugs') {
+    drugsPanelRef.value?.load()
+  }
+}
+
+watch(() => route.query.tab, (value) => {
+  const next = VALID_TABS.includes(String(value || '')) ? String(value) : 'drugs'
+  if (next !== tab.value) switchTab(next)
+})
+
+function openCreateSource() {
+  editingSource.value = null
+  Object.assign(sourceForm, emptySourceForm())
+  sourceFormError.value = ''
+  sourceDialogOpen.value = true
+}
+
+function openEditSource(item) {
+  editingSource.value = item
+  Object.assign(sourceForm, emptySourceForm(), {
+    sourceName: item.sourceName || '',
+    sourceType: item.sourceType || 'REGULATORY_LABEL',
+    publisher: item.publisher || '',
+    sourceUrl: item.sourceUrl || '',
+    documentTitle: item.documentTitle || '',
+    documentNo: item.documentNo || '',
+    revisionDate: item.revisionDate || '',
+    licenseNote: item.licenseNote || '',
+    sourceStatus: item.sourceStatus ?? 1
+  })
+  sourceFormError.value = ''
+  sourceDialogOpen.value = true
+}
+
+async function submitSource() {
+  if (!sourceForm.sourceName) {
+    sourceFormError.value = '来源名称不能为空'
+    return
+  }
+  sourceSaving.value = true
+  sourceFormError.value = ''
+  try {
+    const payload = { ...sourceForm, revisionDate: sourceForm.revisionDate || null }
+    if (editingSource.value) {
+      await adminUpdateSource(editingSource.value.sourceId, payload)
+      ElMessage.success('知识来源已更新')
+    } else {
+      await adminCreateSource(payload)
+      ElMessage.success('知识来源已新增')
+    }
+    sourceDialogOpen.value = false
+    await Promise.all([loadSources(), loadSourceOptions()])
+  } catch (e) {
+    sourceFormError.value = e?.response?.data?.message || '保存失败'
+  } finally {
+    sourceSaving.value = false
+  }
+}
+
+async function disableSource(item) {
+  try {
+    await ElMessageBox.confirm(`确定停用来源「${item.sourceName}」？已被规则引用的来源会被拒绝停用。`, '停用来源',
+      { confirmButtonText: '停用', cancelButtonText: '返回', type: 'warning' })
+  } catch {
+    return
+  }
+  try {
+    await adminDisableSource(item.sourceId)
+    ElMessage.success('来源已停用')
+    await Promise.all([loadSources(), loadSourceOptions()])
+  } catch {
+    // 错误提示由请求拦截器统一展示
+  }
+}
+
+// ---------------- 成分来源关联 ----------------
+const ingSourceDialogOpen = ref(false)
+const activeIngredient = ref(null)
+const ingSources = ref([])
+const ingSourcesLoading = ref(false)
+const ingSourcesError = ref('')
+const addingIngSource = ref(false)
+const removingIngSourceId = ref(null)
+const ingSourceForm = reactive({ sourceId: 0, sourceItemRef: '', verifiedStatus: 'PENDING' })
+
+async function openIngredientSources(item) {
+  activeIngredient.value = item
+  ingSourceForm.sourceId = 0
+  ingSourceForm.sourceItemRef = ''
+  ingSourceForm.verifiedStatus = 'PENDING'
+  ingSourceDialogOpen.value = true
+  await Promise.all([loadIngSources(), loadSourceOptions()])
+}
+
+async function loadIngSources() {
+  if (!activeIngredient.value) return
+  ingSourcesLoading.value = true
+  ingSourcesError.value = ''
+  try {
+    ingSources.value = (await adminListIngredientSources(activeIngredient.value.ingredientId)) || []
+  } catch (e) {
+    ingSourcesError.value = e?.response?.data?.message || '来源关联加载失败'
+    ingSources.value = []
+  } finally {
+    ingSourcesLoading.value = false
+  }
+}
+
+async function addIngSource() {
+  if (!ingSourceForm.sourceId) {
+    ElMessage.warning('请选择知识来源')
+    return
+  }
+  addingIngSource.value = true
+  try {
+    await adminAddIngredientSource(activeIngredient.value.ingredientId, {
+      sourceId: ingSourceForm.sourceId,
+      sourceItemRef: ingSourceForm.sourceItemRef || null,
+      verifiedStatus: ingSourceForm.verifiedStatus,
+      isPrimary: 0
+    })
+    ElMessage.success('来源已关联')
+    ingSourceForm.sourceId = 0
+    ingSourceForm.sourceItemRef = ''
+    ingSourceForm.verifiedStatus = 'PENDING'
+    await loadIngSources()
+  } catch {
+    // 错误提示由请求拦截器统一展示
+  } finally {
+    addingIngSource.value = false
+  }
+}
+
+async function updateIngSourceStatus(link, status) {
+  try {
+    await adminUpdateIngredientSource(activeIngredient.value.ingredientId, link.linkId, {
+      sourceId: link.sourceId,
+      sourceItemRef: link.sourceItemRef || null,
+      verifiedStatus: status,
+      isPrimary: link.isPrimary
+    })
+    ElMessage.success('来源核验状态已更新')
+    await loadIngSources()
+  } catch {
+    await loadIngSources()
+  }
+}
+
+async function removeIngSource(link) {
+  try {
+    await ElMessageBox.confirm(`确定取消来源「${link.sourceName}」与该成分的关联？`, '取消关联',
+      { confirmButtonText: '取消关联', cancelButtonText: '返回', type: 'warning' })
+  } catch {
+    return
+  }
+  removingIngSourceId.value = link.linkId
+  try {
+    await adminRemoveIngredientSource(activeIngredient.value.ingredientId, link.linkId)
+    ElMessage.success('来源关联已取消')
+    await loadIngSources()
+  } catch {
+    // 错误提示由请求拦截器统一展示
+  } finally {
+    removingIngSourceId.value = null
+  }
+}
+
 onMounted(() => {
-  loadIngredients()
-  loadAllergens()
+  if (tab.value === 'sources') {
+    loadSources()
+    loadSourceOptions()
+  } else if (tab.value !== 'drugs') {
+    loadIngredients()
+    loadAllergens()
+  }
 })
 </script>

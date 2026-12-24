@@ -1,6 +1,7 @@
 <template>
   <div class="page">
-    <p class="eyebrow"><span>Screen 01</span><span>查询</span></p>
+    <PageTabs v-model="activeTab" :items="tabs" label="药品信息" />
+    <template v-if="activeTab === 'search'">
 
     <div class="search-grid">
       <div>
@@ -19,7 +20,7 @@
               @keydown.esc="closeSuggestions"
               @blur="closeSuggestions"
             />
-            <button class="rxbar__go" type="submit" :disabled="keyword.length < 2">核对</button>
+            <button class="rxbar__go" type="submit" :disabled="!keyword.trim()">核对</button>
           </form>
           <div v-if="suggestOpen && (suggestLoading || suggestions.length)" class="rx-suggest">
             <p v-if="suggestLoading && !suggestions.length" class="rx-suggest__hint mono">正在检索本地药库…</p>
@@ -38,7 +39,6 @@
             </button>
           </div>
         </div>
-        <p class="hint">支持标准名 · 商品名 · 常见别名；同名不同规格会分别列出</p>
 
         <div v-if="session.searchHistory.length" class="recentq">
           <p class="recentq__cap mono">RECENT KEYWORDS · 最近查过</p>
@@ -79,10 +79,6 @@
             </div>
           </div>
 
-          <p class="dossier__foot">
-            结果按<strong>当前档案</strong>比对，结果页会写明使用的档案编号与筛查时间。
-          </p>
-
           <div class="dossier__stat">
             <div><b>{{ stats.month }}</b><span>本月核对</span></div>
             <div><b class="is-bad">{{ stats.hit }}</b><span>命中</span></div>
@@ -119,23 +115,33 @@
       </div>
       <router-link v-if="recent.length" class="link-quiet" to="/records">查看全部筛查记录 →</router-link>
     </div>
-
-    <p class="footer-note">
-      找不到你的药？说明知识库尚未收录该药品。请以说明书为准，并携带药盒咨询药师——查不到不等于安全。
-    </p>
+    </template>
+    <CommonDrugsView v-else embedded />
   </div>
 </template>
 
 <script setup>
 import { computed, onMounted, ref, watch } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { listAllergies, listScreenings, searchDrugs } from '../api'
 import { session, pushSearchHistory, clearSearchHistory } from '../stores/session'
-import { riskMeta, shortDate } from '../utils/risk'
+import { isNoKnownMatch, riskMeta, shortDate } from '../utils/risk'
 import { debounce } from '../utils/debounce'
+import PageTabs from '../components/PageTabs.vue'
+import CommonDrugsView from './CommonDrugsView.vue'
 
+const route = useRoute()
 const router = useRouter()
+const activeTab = computed({
+  get: () => (route.query.tab === 'common' ? 'common' : 'search'),
+  set: (tab) => router.replace({ path: '/search', query: tab === 'common' ? { tab: 'common' } : {} })
+})
+const tabs = [
+  { key: 'search', label: '药品查询' },
+  { key: 'common', label: '常见药品' }
+]
+
 const keyword = ref('')
 const recent = ref([])
 const allRecords = ref([])
@@ -166,7 +172,7 @@ async function loadSuggestions(value) {
 const debouncedSuggest = debounce(loadSuggestions, 300)
 
 watch(keyword, (value) => {
-  if (!value || value.length < 2) {
+  if (!value || !value.trim()) {
     debouncedSuggest.cancel()
     suggestSeq += 1
     suggestions.value = []
@@ -226,7 +232,7 @@ function riskTone(item) {
 }
 
 function isNoHit(item) {
-  return item.matchStatus === 'MATCHED' && item.riskLevel === 'UNKNOWN'
+  return isNoKnownMatch(item)
 }
 
 function tagClass(item) {
@@ -281,8 +287,8 @@ async function loadAllergies() {
 }
 
 function goSearch() {
-  if (keyword.value.length < 2) {
-    ElMessage.warning('请至少输入 2 个字')
+  if (!keyword.value.trim()) {
+    ElMessage.warning('请输入药品名称')
     return
   }
   useKeyword(keyword.value)
@@ -590,13 +596,6 @@ onMounted(() => {
   gap: 5px;
   font-family: var(--f-mono);
   font-size: 9.5px;
-  color: var(--ink-3);
-}
-
-.dossier__foot {
-  margin-top: 12px;
-  font-size: 11.5px;
-  line-height: 1.6;
   color: var(--ink-3);
 }
 

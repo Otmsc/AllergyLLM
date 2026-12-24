@@ -1,11 +1,14 @@
 package com.hnucm.allergy.kg.importer;
 
+import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.hnucm.allergy.admin.KnowledgeAuditLog;
 import com.hnucm.allergy.allergen.Allergen;
 import com.hnucm.allergy.common.BizException;
 import com.hnucm.allergy.common.ErrorCode;
+import com.hnucm.allergy.common.PageView;
 import com.hnucm.allergy.knowledge.Drug;
 import com.hnucm.allergy.knowledge.DrugIngredient;
 import com.hnucm.allergy.knowledge.DrugSource;
@@ -37,6 +40,8 @@ import com.hnucm.allergy.mapper.KnowledgeImportBatchMapper;
 import com.hnucm.allergy.mapper.KnowledgeImportErrorMapper;
 import com.hnucm.allergy.mapper.KnowledgeReactionMapper;
 import com.hnucm.allergy.mapper.KnowledgeSourceMapper;
+import com.hnucm.allergy.mapper.SysUserMapper;
+import com.hnucm.allergy.user.SysUser;
 import org.apache.commons.csv.CSVFormat;
 import org.apache.commons.csv.CSVParser;
 import org.apache.commons.csv.CSVPrinter;
@@ -76,6 +81,8 @@ import java.util.Set;
 public class KnowledgeImportService {
 
     private static final int MAX_ROWS = 5000;
+    private static final int MAX_PAGE_SIZE = 50;
+    private static final Set<String> BATCH_STATUSES = Set.of("RUNNING", "SUCCESS", "PARTIAL", "FAILED");
     private static final Set<String> REVIEW_STATUSES = Set.of("PENDING", "APPROVED", "REJECTED");
     private static final Set<String> MATCH_TYPES = Set.of("DIRECT", "CROSS_REACTIVITY", "RELATED", "UNCERTAIN");
     private static final Set<String> RISK_LEVELS = Set.of("HIGH", "MEDIUM", "LOW", "UNKNOWN");
@@ -108,6 +115,7 @@ public class KnowledgeImportService {
     private final KnowledgeAuditLogMapper auditMapper;
     private final ObjectMapper objectMapper;
     private final TransactionTemplate transactionTemplate;
+    private final SysUserMapper userMapper;
 
     public KnowledgeImportService(DrugMapper drugMapper, IngredientMapper ingredientMapper,
                                   AllergenMapper allergenMapper, DrugIngredientMapper drugIngredientMapper,
@@ -122,7 +130,7 @@ public class KnowledgeImportService {
                                   KnowledgeImportBatchMapper batchMapper,
                                   KnowledgeImportErrorMapper errorMapper,
                                   KnowledgeAuditLogMapper auditMapper, ObjectMapper objectMapper,
-                                  PlatformTransactionManager transactionManager) {
+                                  PlatformTransactionManager transactionManager, SysUserMapper userMapper) {
         this.drugMapper = drugMapper;
         this.ingredientMapper = ingredientMapper;
         this.allergenMapper = allergenMapper;
@@ -141,10 +149,88 @@ public class KnowledgeImportService {
         this.auditMapper = auditMapper;
         this.objectMapper = objectMapper;
         this.transactionTemplate = new TransactionTemplate(transactionManager);
+        this.userMapper = userMapper;
     }
 
     public KnowledgeViews.ImportBatchView importBytes(byte[] bytes, String fileName, ImportType type,
                                                        Long operatorUserId) {
+        return importInternal(bytes, fileName, type, operatorUserId, null, 0);
+    }
+
+    /** 失败批次重试：使用上次保留的原始文件重新校验并导入，生成新的批次记录（保留重试链路）。 */
+    public KnowledgeViews.ImportBatchView retryBatch(Long operatorUserId, Long batchId) {
+        KnowledgeImportBatch source = batchMapper.selectById(batchId);
+        if (source == null) {
+            throw new BizException(ErrorCode.NOT_FOUND, "导入批次不存在");
+        }
+        if (source.getFileContent() == null || source.getFileContent().length == 0) {
+            throw new BizException(ErrorCode.VALIDATION, "该批次未保留原始文件，无法重试，请重新上传文件");
+        }
+        ImportType type;
+        try {
+            type = ImportType.from(source.getImportType());
+        } catch (Exception ex) {
+            throw new BizException(ErrorCode.VALIDATION, "原批次类型无法识别，请重新上传文件");
+        }
+        int nextRetry = (source.getRetryCount() == null ? 0 : source.getRetryCount()) + 1;
+        return importInternal(source.getFileContent(), source.getFileName(), type, operatorUserId,
+                source.getBatchId(), nextRetry);
+    }
+
+    public PageView<KnowledgeViews.ImportBatchSummaryView> listBatches(String status, String importType,
+                                                                       int page, int size) {
+        int pageNo = Math.max(page, 1);
+        int pageSize = Math.min(Math.max(size, 1), MAX_PAGE_SIZE);
+        String statusFilter = trimToNull(status);
+        if (statusFilter != null) {
+            statusFilter = statusFilter.toUpperCase(Locale.ROOT);
+            if (!BATCH_STATUSES.contains(statusFilter)) {
+                throw new BizException(ErrorCode.VALIDATION, "status 只能是 RUNNING/SUCCESS/PARTIAL/FAILED");
+            }
+        }
+        String typeFilter = trimToNull(importType);
+        if (typeFilter != null) {
+            typeFilter = typeFilter.toUpperCase(Locale.ROOT);
+            if (!"GRAPH".equals(typeFilter) && !"INSTRUCTION".equals(typeFilter)) {
+                throw new BizException(ErrorCode.VALIDATION, "type 只能是 GRAPH 或 INSTRUCTION");
+            }
+        }
+        IPage<KnowledgeImportBatch> result = batchMapper.selectPage(new Page<>(pageNo, pageSize),
+                Wrappers.<KnowledgeImportBatch>lambdaQuery()
+                        .eq(statusFilter != null, KnowledgeImportBatch::getStatus, statusFilter)
+                        .eq(typeFilter != null, KnowledgeImportBatch::getImportType, typeFilter)
+                        .orderByDesc(KnowledgeImportBatch::getBatchId));
+        List<KnowledgeImportBatch> records = result.getRecords();
+        Map<Long, String> names = new LinkedHashMap<>();
+        Set<Long> userIds = new LinkedHashSet<>();
+        for (KnowledgeImportBatch batch : records) {
+            if (batch.getOperatorUserId() != null) {
+                userIds.add(batch.getOperatorUserId());
+            }
+        }
+        if (!userIds.isEmpty()) {
+            for (SysUser user : userMapper.selectBatchIds(userIds)) {
+                names.put(user.getUserId(), user.getUsername());
+            }
+        }
+        List<KnowledgeViews.ImportBatchSummaryView> items = new ArrayList<>();
+        for (KnowledgeImportBatch batch : records) {
+            boolean canRetry = batch.getFileContent() != null && batch.getFileContent().length > 0
+                    && "FAILED".equals(batch.getStatus());
+            items.add(new KnowledgeViews.ImportBatchSummaryView(batch.getBatchId(), batch.getImportType(),
+                    batch.getFileName(), batch.getFileHash(), batch.getTotalRows(), batch.getSuccessRows(),
+                    batch.getSkippedRows(), batch.getFailedRows(), batch.getStatus(),
+                    batch.getOperatorUserId(), names.get(batch.getOperatorUserId()),
+                    batch.getErrorFileName(), batch.getStartedAt(), batch.getFinishedAt(),
+                    batch.getRetryOfBatchId(), batch.getRetryCount() == null ? 0 : batch.getRetryCount(),
+                    canRetry));
+        }
+        return new PageView<>(result.getTotal(), pageNo, pageSize, items);
+    }
+
+    private KnowledgeViews.ImportBatchView importInternal(byte[] bytes, String fileName, ImportType type,
+                                                         Long operatorUserId, Long retryOfBatchId,
+                                                         int retryCount) {
         if (bytes == null || bytes.length == 0) {
             throw new BizException(ErrorCode.VALIDATION, "导入文件为空");
         }
@@ -158,6 +244,9 @@ public class KnowledgeImportService {
         batch.setFailedRows(0);
         batch.setStatus("RUNNING");
         batch.setOperatorUserId(operatorUserId);
+        batch.setFileContent(bytes);
+        batch.setRetryOfBatchId(retryOfBatchId);
+        batch.setRetryCount(retryCount);
         batch.setStartedAt(LocalDateTime.now());
         batch.setCreatedAt(LocalDateTime.now());
         batchMapper.insert(batch);
@@ -221,7 +310,9 @@ public class KnowledgeImportService {
         return new KnowledgeViews.ImportBatchView(batch.getBatchId(), batch.getImportType(),
                 batch.getFileName(), batch.getFileHash(), batch.getTotalRows(), batch.getSuccessRows(),
                 batch.getSkippedRows(), batch.getFailedRows(), batch.getStatus(), batch.getOperatorUserId(),
-                batch.getErrorFileName(), batch.getStartedAt(), batch.getFinishedAt(), errors);
+                batch.getErrorFileName(), batch.getStartedAt(), batch.getFinishedAt(), errors,
+                batch.getRetryOfBatchId(), batch.getRetryCount() == null ? 0 : batch.getRetryCount(),
+                batch.getFileContent() != null && batch.getFileContent().length > 0);
     }
 
     public String errorsCsv(Long batchId) {
@@ -1038,5 +1129,13 @@ public class KnowledgeImportService {
 
     private record ImportErrorItem(int rowNo, String columnName, String errorCode,
                                    String message, String severity, String rawData) {
+    }
+
+    private static String trimToNull(String value) {
+        if (value == null) {
+            return null;
+        }
+        String trimmed = value.trim();
+        return trimmed.isEmpty() ? null : trimmed;
     }
 }

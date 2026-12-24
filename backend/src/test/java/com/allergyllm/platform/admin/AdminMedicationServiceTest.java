@@ -112,6 +112,38 @@ class AdminMedicationServiceTest {
         assertThat(sql).contains("start_date", "drug_name_snapshot", "EXISTS", "severity_code");
     }
 
+
+    @Test
+    void shouldFilterByOwnedProfilesWhenUserIdProvided() {
+        UserProfile profile = new UserProfile();
+        profile.setProfileId(3L);
+        profile.setOwnerUserId(9L);
+        when(profileMapper.selectList(any())).thenReturn(List.of(profile));
+        Page<MedicationRecord> page = new Page<>(1, 20);
+        page.setRecords(List.of());
+        page.setTotal(0);
+        when(medicationMapper.selectPage(any(), any())).thenReturn(page);
+
+        PageView<AdminMedicationView> result = service.list(null, null, null, null, 9L, 1, 20);
+
+        assertThat(result.total()).isZero();
+        @SuppressWarnings("unchecked")
+        ArgumentCaptor<Wrapper<MedicationRecord>> captor = ArgumentCaptor.forClass(Wrapper.class);
+        verify(medicationMapper).selectPage(any(), captor.capture());
+        assertThat(captor.getValue().getSqlSegment()).contains("profile_id");
+    }
+
+    @Test
+    void userWithoutProfilesShouldReturnEmptyWithoutScanningMedications() {
+        when(profileMapper.selectList(any())).thenReturn(List.of());
+
+        PageView<AdminMedicationView> result = service.list(null, null, null, null, 404L, 1, 20);
+
+        assertThat(result.total()).isZero();
+        assertThat(result.items()).isEmpty();
+        verify(medicationMapper, never()).selectPage(any(), any());
+    }
+
     @Test
     void invalidReactionTypeShouldBeRejected() {
         assertThatThrownBy(() -> service.list(null, null, null, "SEVERE", 1, 20))

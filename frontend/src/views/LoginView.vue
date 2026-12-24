@@ -4,8 +4,8 @@
       <div class="brand">
         <span class="brandmark" aria-hidden="true">安</span>
         <span class="brand__txt">
-          <span class="brand__name">药安鉴</span>
-          <span class="brand__en">Drug Allergy Check</span>
+          <span class="brand__name">安全用药平台</span>
+          <span class="brand__en">Medication Safety</span>
         </span>
       </div>
 

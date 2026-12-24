@@ -38,6 +38,14 @@ export const getDrug = (drugId) => http.get(`/drugs/${drugId}`)
 // 知识图谱公开查询：成分关联的过敏原（含审核状态），供药品详情页关系图使用
 export const listIngredientAllergens = (ingredientId, page = 1, size = 50) =>
   http.get(`/knowledge/ingredients/${ingredientId}/allergens`, { params: { page, size } })
+// 知识图谱可视化（DEC-083 方案 2）
+export const getKnowledgeGraph = (params) => http.get('/knowledge/graph', { params })
+export const searchKnowledgeDrugs = (keyword, page = 1, size = 10) =>
+  http.get('/knowledge/drugs', { params: { keyword, page, size } })
+export const getKnowledgeDrug = (drugId) => http.get(`/knowledge/drugs/${drugId}`)
+export const getKnowledgeIngredient = (ingredientId) => http.get(`/knowledge/ingredients/${ingredientId}`)
+export const getKnowledgeAllergen = (allergenId) => http.get(`/knowledge/allergens/${allergenId}`)
+export const getKnowledgeRelation = (relationId) => http.get(`/knowledge/relations/${relationId}`)
 
 export const createScreening = (data) => http.post('/screenings', data)
 export const getScreening = (screeningId) => http.get(`/screenings/${screeningId}`)
@@ -78,6 +86,38 @@ export const updateFamilyPermission = (profileId, accessId, permissionCode) =>
 export const updateFamilyRemark = (profileId, accessId, remark) =>
   http.put(`/family/members/${accessId}/remark`, { remark }, { params: { profileId } })
 
+// 家庭照护协同增强（DEC-082 方案 4）
+export const updateFamilyExpiry = (profileId, accessId, expireHours) =>
+  http.put(`/family/members/${accessId}/expiry`, { expireHours }, { params: { profileId } })
+export const listFamilyActivity = (profileId, params = {}) =>
+  http.get('/family/activity', { params: { profileId, ...params } })
+
+// 用药计划 / 随访提醒（DEC-082 方案 1）
+export const listMedicationPlans = (profileId, params = {}) =>
+  http.get(`/profiles/${profileId}/medication-plans`, { params })
+export const createMedicationPlan = (profileId, data) =>
+  http.post(`/profiles/${profileId}/medication-plans`, data)
+export const updateMedicationPlan = (profileId, planId, data) =>
+  http.put(`/profiles/${profileId}/medication-plans/${planId}`, data)
+export const updateMedicationPlanStatus = (profileId, planId, planStatus) =>
+  http.put(`/profiles/${profileId}/medication-plans/${planId}/status`, { planStatus })
+export const deleteMedicationPlan = (profileId, planId) =>
+  http.delete(`/profiles/${profileId}/medication-plans/${planId}`)
+export const getTodayPlans = (profileId, date) =>
+  http.get(`/profiles/${profileId}/medication-plans/today`, { params: date ? { date } : {} })
+export const logPlanDose = (profileId, planId, data) =>
+  http.post(`/profiles/${profileId}/medication-plans/${planId}/logs`, data)
+export const undoPlanDose = (profileId, planId, date, slotTime) =>
+  http.delete(`/profiles/${profileId}/medication-plans/${planId}/logs`, {
+    params: { ...(date ? { date } : {}), slotTime }
+  })
+export const getPlanAdherence = (profileId, days = 7) =>
+  http.get(`/profiles/${profileId}/medication-plans/adherence`, { params: { days } })
+export const getPlanReminders = (profileId, days = 7) =>
+  http.get(`/profiles/${profileId}/medication-plans/reminders.ics`, { params: { days } })
+export const getFollowUpSummary = (profileId) =>
+  http.get(`/profiles/${profileId}/follow-up-summary`)
+
 // ------------------------------ AI 助手 ------------------------------
 // DEC-076：旧 /api/assistant/* 模板栈已下线（后端同步删除），统一走 /api/ai/* Agent 链路
 
@@ -107,6 +147,58 @@ export const adminUpdateAllergen = (allergenId, data) => http.put(`/admin/allerg
 export const adminListRules = (params) => http.get('/admin/rules', { params })
 export const adminCreateRule = (data) => http.post('/admin/rules', data)
 export const adminReviewRule = (relationId, data) => http.put(`/admin/rules/${relationId}/review`, data)
+export const adminRuleHistory = (relationId) => http.get(`/admin/rules/${relationId}/history`)
+export const adminRevertRule = (relationId, data) => http.post(`/admin/rules/${relationId}/revert`, data)
+
+// 知识治理工作台（DEC-083 方案 6）
+export const adminGetGovernanceOverview = () => http.get('/admin/governance/overview')
+export const adminListGovernanceSourceLinks = (params) =>
+  http.get('/admin/governance/source-links', { params })
+export const adminListImageIssues = (params) => http.get('/admin/governance/image-issues', { params })
+export const adminListAuditLogs = (params) => http.get('/admin/governance/audit-logs', { params })
+export const adminExportAuditLogs = (params) =>
+  http.get('/admin/governance/audit-logs/export', { params, responseType: 'text' })
+
+// 导入批次队列与重试
+export const adminListImportBatches = (params) => http.get('/admin/knowledge/import/batches', { params })
+export const adminGetImportBatch = (batchId) => http.get(`/admin/knowledge/import/batches/${batchId}`)
+export const adminRetryImportBatch = (batchId) =>
+  http.post(`/admin/knowledge/import/batches/${batchId}/retry`)
+export const adminImportKnowledge = (file, type = 'GRAPH') => {
+  const form = new FormData()
+  form.append('file', file)
+  return http.post('/admin/knowledge/import', form, { params: { type } })
+}
+export const adminDownloadImportErrors = (batchId) =>
+  http.get(`/admin/knowledge/import/batches/${batchId}/errors.csv`, { responseType: 'text' })
+
+// 知识来源维护（DEC-076 整改）
+export const adminListSources = (params) => http.get('/admin/sources', { params })
+export const adminCreateSource = (data) => http.post('/admin/sources', data)
+export const adminUpdateSource = (sourceId, data) => http.put(`/admin/sources/${sourceId}`, data)
+export const adminDisableSource = (sourceId) => http.delete(`/admin/sources/${sourceId}`)
+
+// 药品 / 成分来源关联
+export const adminListDrugSources = (drugId) => http.get(`/admin/drugs/${drugId}/sources`)
+export const adminAddDrugSource = (drugId, data) => http.post(`/admin/drugs/${drugId}/sources`, data)
+export const adminUpdateDrugSource = (drugId, linkId, data) =>
+  http.put(`/admin/drugs/${drugId}/sources/${linkId}`, data)
+export const adminRemoveDrugSource = (drugId, linkId) =>
+  http.delete(`/admin/drugs/${drugId}/sources/${linkId}`)
+
+export const adminListIngredientSources = (ingredientId) =>
+  http.get(`/admin/ingredients/${ingredientId}/sources`)
+export const adminAddIngredientSource = (ingredientId, data) =>
+  http.post(`/admin/ingredients/${ingredientId}/sources`, data)
+export const adminUpdateIngredientSource = (ingredientId, linkId, data) =>
+  http.put(`/admin/ingredients/${ingredientId}/sources/${linkId}`, data)
+export const adminRemoveIngredientSource = (ingredientId, linkId) =>
+  http.delete(`/admin/ingredients/${ingredientId}/sources/${linkId}`)
+
+// 外部候选药品（openFDA）预览与显式导入（默认关闭）
+export const adminPreviewExternalDrugs = (keyword) =>
+  http.get('/admin/knowledge/external/preview', { params: { keyword } })
+export const adminImportExternalDrug = (data) => http.post('/admin/knowledge/external/import', data)
 
 export const adminListMedications = (params) => http.get('/admin/medications', { params })
 

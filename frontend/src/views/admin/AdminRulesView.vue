@@ -14,6 +14,16 @@
         </select>
       </div>
       <div class="field">
+        <label class="field__label" for="rule-source-status">来源核验状态</label>
+        <select id="rule-source-status" v-model="sourceStatus" class="input">
+          <option value="">全部</option>
+          <option value="VERIFIED">已核验</option>
+          <option value="PENDING">待核验</option>
+          <option value="REJECTED">已驳回</option>
+          <option value="UNVERIFIED">未关联核验</option>
+        </select>
+      </div>
+      <div class="field">
         <label class="field__label" for="rule-keyword">成分 / 过敏原 / 依据</label>
         <input id="rule-keyword" v-model.trim="keyword" class="input" type="search" placeholder="输入关键词" />
       </div>
@@ -49,7 +59,12 @@
             <span class="tag" :class="riskTagClass(rule.riskLevel)">{{ riskLabel(rule.riskLevel) }}</span>
           </span>
           <span class="admin-row__sub">{{ rule.matchBasis }}</span>
-          <span class="admin-row__sub">{{ rule.sourceName || '—' }}</span>
+          <span>
+            <span class="admin-row__sub">{{ rule.sourceName || '—' }}</span>
+            <span v-if="rule.sourceId" class="admin-row__sub">
+              {{ sourceVerifiedLabel(rule.sourceVerifiedStatus) }}
+            </span>
+          </span>
           <span>
             <span class="tag" :class="statusTagClass(rule.reviewStatus)">{{ statusLabel(rule.reviewStatus) }}</span>
           </span>
@@ -64,7 +79,7 @@
               <button class="btn btn--danger btn--xs" type="button" :disabled="busyId === rule.relationId"
                       @click="reject(rule)">驳回</button>
             </template>
-            <span v-else class="admin-row__sub">已处理</span>
+            <button class="btn btn--ghost btn--xs" type="button" @click="openHistory(rule)">历史</button>
           </span>
         </div>
       </div>
@@ -75,6 +90,63 @@
         <button class="btn btn--ghost btn--sm" :disabled="loading || page >= totalPages" @click="goPage(page + 1)">下一页</button>
       </div>
     </template>
+
+    <AdminDialog
+      v-model="historyOpen"
+      :title="`规则历史 · ${historyRule?.ingredientName || ''} → ${historyRule?.allergenName || ''}`"
+      eyebrow="Rule Audit Trail"
+      width="820px"
+    >
+      <p class="admin-note">
+        审核与回滚全部留痕；回滚只会恢复内容并重置为「待审核」，不会直接恢复为已通过，需重新审核后才会参与用户端筛查。
+      </p>
+      <div v-if="historyLoading" class="admin-empty">正在读取审核历史…</div>
+      <div v-else-if="historyError" class="admin-empty">{{ historyError }}</div>
+      <div v-else-if="!historyRows.length" class="admin-empty">暂无审核历史记录。</div>
+      <div v-else class="rule-history">
+        <article v-for="row in historyRows" :key="row.auditId" class="rule-history__item">
+          <header class="rule-history__head">
+            <span class="mono">#{{ row.auditId }}</span>
+            <span class="tag" :class="operationTagClass(row.operationType)">{{ operationLabel(row.operationType) }}</span>
+            <b>{{ row.operatorName || `管理员#${row.operatorUserId}` }}</b>
+            <span class="mono admin-row__sub">{{ formatDateTime(row.createdAt) }}</span>
+          </header>
+          <p v-if="row.changeReason" class="rule-history__reason">{{ row.changeReason }}</p>
+          <div v-if="diffItems(row).length" class="rule-history__diff">
+            <div v-for="item in diffItems(row)" :key="item.field" class="rule-diff-row">
+              <span class="rule-diff-row__field">{{ item.label }}</span>
+              <span class="rule-diff-row__old">{{ item.before }}</span>
+              <span class="rule-diff-row__arrow">→</span>
+              <span class="rule-diff-row__new">{{ item.after }}</span>
+            </div>
+          </div>
+          <p v-else class="admin-row__sub">本次操作未改变规则内容字段。</p>
+          <div class="rule-history__ops">
+            <button
+              v-if="canRestore(row, false)"
+              class="btn btn--ghost btn--xs"
+              type="button"
+              :disabled="historyBusyId === row.auditId"
+              @click="revertTo(row, false)"
+            >
+              恢复为此记录变更后版本
+            </button>
+            <button
+              v-if="canRestore(row, true)"
+              class="btn btn--ghost btn--xs"
+              type="button"
+              :disabled="historyBusyId === row.auditId"
+              @click="revertTo(row, true)"
+            >
+              恢复为变更前版本
+            </button>
+          </div>
+        </article>
+      </div>
+      <template #footer>
+        <button class="btn btn--ghost btn--sm" type="button" @click="historyOpen = false">关闭</button>
+      </template>
+    </AdminDialog>
 
     <AdminDialog v-model="createOpen" title="新建成分-过敏原规则" eyebrow="New Rule" width="720px">
       <div class="admin-form-grid">
@@ -141,7 +213,9 @@ import {
   adminListAllergens,
   adminListIngredients,
   adminListRules,
-  adminReviewRule
+  adminReviewRule,
+  adminRevertRule,
+  adminRuleHistory
 } from '../../api'
 import { formatDateTime, MATCH_TYPE_LABEL } from '../../utils/format'
 import { debounce } from '../../utils/debounce'
@@ -155,8 +229,9 @@ const total = ref(0)
 const page = ref(1)
 const pageSize = 20
 const reviewStatus = ref('PENDING')
+const sourceStatus = ref('')
 const keyword = ref('')
-const applied = ref({ reviewStatus: 'PENDING', keyword: '' })
+const applied = ref({ reviewStatus: 'PENDING', sourceStatus: '', keyword: '' })
 const loading = ref(false)
 const error = ref('')
 const busyId = ref(null)
@@ -168,6 +243,13 @@ const formError = ref('')
 const ingredientOptions = ref([])
 const allergenOptions = ref([])
 const form = reactive({ ingredientId: 0, allergenId: 0, matchType: 'DIRECT', riskLevel: 'HIGH', matchBasis: '' })
+
+const historyOpen = ref(false)
+const historyRule = ref(null)
+const historyRows = ref([])
+const historyLoading = ref(false)
+const historyError = ref('')
+const historyBusyId = ref(null)
 
 const STATUS_LABEL = { PENDING: '待审核', APPROVED: '已通过', REJECTED: '已驳回' }
 const RISK_LABEL = { HIGH: '高', MEDIUM: '中', LOW: '低', UNKNOWN: '未知' }
@@ -202,6 +284,7 @@ async function load() {
   try {
     const resp = await adminListRules({
       reviewStatus: applied.value.reviewStatus || undefined,
+      sourceStatus: applied.value.sourceStatus || undefined,
       keyword: applied.value.keyword || undefined,
       page: page.value,
       size: pageSize
@@ -219,7 +302,7 @@ async function load() {
 
 const debouncedApply = debounce(applyFilter, 300)
 
-watch([reviewStatus, keyword], ([, kw], [, oldKw]) => {
+watch([reviewStatus, sourceStatus, keyword], ([, , kw], [, , oldKw]) => {
   if (kw === oldKw || !kw) {
     debouncedApply.cancel()
     applyFilter()
@@ -231,12 +314,17 @@ watch([reviewStatus, keyword], ([, kw], [, oldKw]) => {
 function applyFilter() {
   debouncedApply.cancel()
   page.value = 1
-  applied.value = { reviewStatus: reviewStatus.value, keyword: keyword.value }
+  applied.value = {
+    reviewStatus: reviewStatus.value,
+    sourceStatus: sourceStatus.value,
+    keyword: keyword.value
+  }
   load()
 }
 
 function reset() {
   reviewStatus.value = ''
+  sourceStatus.value = ''
   keyword.value = ''
 }
 
@@ -341,5 +429,222 @@ async function review(rule, status, reason) {
   }
 }
 
+const SOURCE_VERIFIED_LABEL = {
+  VERIFIED: '来源已核验',
+  PENDING: '来源待核验',
+  REJECTED: '来源已驳回',
+  UNVERIFIED: '来源未关联核验'
+}
+const OPERATION_LABEL = {
+  INSERT: '新建',
+  UPDATE: '编辑',
+  REVIEW: '审核',
+  REVERT: '回滚',
+  DELETE: '删除'
+}
+const FIELD_LABEL = {
+  matchType: '匹配方式',
+  riskLevel: '风险级别',
+  matchBasis: '匹配依据',
+  sourceId: '来源 ID',
+  reviewStatus: '审核状态',
+  ingredientId: '成分 ID',
+  allergenId: '过敏原 ID'
+}
+
+function sourceVerifiedLabel(status) {
+  return SOURCE_VERIFIED_LABEL[status] || status || '—'
+}
+
+function operationLabel(type) {
+  return OPERATION_LABEL[type] || type || '—'
+}
+
+function operationTagClass(type) {
+  if (type === 'REVIEW') return 'tag--ok'
+  if (type === 'REVERT') return 'tag--mid'
+  if (type === 'DELETE') return 'tag--rejected'
+  return 'tag--pending'
+}
+
+function parseSnapshot(text) {
+  if (!text) return null
+  try {
+    const parsed = JSON.parse(text)
+    return parsed && typeof parsed === 'object' ? parsed : null
+  } catch {
+    return null
+  }
+}
+
+function contentOf(obj) {
+  if (!obj) return null
+  return {
+    matchType: obj.matchType ?? null,
+    riskLevel: obj.riskLevel ?? null,
+    matchBasis: obj.matchBasis ?? null,
+    sourceId: obj.sourceId ?? null
+  }
+}
+
+function valueText(field, value) {
+  if (value === null || value === undefined || value === '') return '（空）'
+  if (field === 'matchType') return matchTypeLabel(String(value))
+  if (field === 'riskLevel') return riskLabel(String(value))
+  if (field === 'reviewStatus') return statusLabel(String(value))
+  return String(value)
+}
+
+function diffItems(row) {
+  const before = parseSnapshot(row.beforeData)
+  const after = parseSnapshot(row.afterData)
+  if (!before && !after) return []
+  const items = []
+  for (const field of ['matchType', 'riskLevel', 'matchBasis', 'sourceId', 'reviewStatus']) {
+    const b = before?.[field] ?? null
+    const a = after?.[field] ?? null
+    if (b !== a) {
+      items.push({
+        field,
+        label: FIELD_LABEL[field] || field,
+        before: valueText(field, b),
+        after: valueText(field, a)
+      })
+    }
+  }
+  return items
+}
+
+function canRestore(row, useBefore) {
+  if (!historyRule.value) return false
+  const snapshot = parseSnapshot(useBefore ? row.beforeData : row.afterData)
+  const content = contentOf(snapshot)
+  if (!content) return false
+  const rule = historyRule.value
+  return (
+    content.matchType !== rule.matchType ||
+    content.riskLevel !== rule.riskLevel ||
+    content.matchBasis !== rule.matchBasis ||
+    content.sourceId !== rule.sourceId
+  )
+}
+
+async function loadHistory() {
+  if (!historyRule.value) return
+  historyLoading.value = true
+  historyError.value = ''
+  try {
+    historyRows.value = (await adminRuleHistory(historyRule.value.relationId)) || []
+  } catch (e) {
+    historyError.value = e?.response?.data?.message || '审核历史加载失败'
+    historyRows.value = []
+  } finally {
+    historyLoading.value = false
+  }
+}
+
+async function openHistory(rule) {
+  historyRule.value = rule
+  historyRows.value = []
+  historyOpen.value = true
+  await loadHistory()
+}
+
+async function revertTo(row, useBefore) {
+  try {
+    await ElMessageBox.confirm(
+      `将把规则内容恢复为审计记录 #${row.auditId} 的${useBefore ? '变更前' : '变更后'}版本，` +
+        '并重置为「待审核」；需重新审核通过后才会进入用户端筛查。确认继续？',
+      '回滚规则版本',
+      { type: 'warning', confirmButtonText: '回滚', cancelButtonText: '取消' }
+    )
+  } catch {
+    return
+  }
+  historyBusyId.value = row.auditId
+  try {
+    await adminRevertRule(historyRule.value.relationId, {
+      auditId: row.auditId,
+      useBefore,
+      changeReason: '管理端规则历史回滚'
+    })
+    ElMessage.success('已回滚并重置为待审核，请重新审核')
+    if (applied.value.reviewStatus && applied.value.reviewStatus !== 'PENDING') {
+      reviewStatus.value = 'PENDING'
+    } else {
+      await load()
+    }
+    await loadHistory()
+  } catch {
+    /* 错误提示由请求拦截器统一处理 */
+  } finally {
+    historyBusyId.value = null
+  }
+}
+
 onMounted(load)
 </script>
+
+<style scoped>
+.rule-history {
+  display: grid;
+  gap: 10px;
+  max-height: 52vh;
+  overflow-y: auto;
+}
+.rule-history__item {
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: var(--paper);
+}
+.rule-history__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+}
+.rule-history__reason {
+  margin: 6px 0 0;
+  font-size: 12.5px;
+  color: var(--ink-2);
+}
+.rule-history__diff {
+  display: grid;
+  gap: 4px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--line);
+}
+.rule-diff-row {
+  display: grid;
+  grid-template-columns: 82px minmax(0, 1fr) 18px minmax(0, 1fr);
+  gap: 6px;
+  align-items: baseline;
+  font-size: 12px;
+}
+.rule-diff-row__field {
+  color: var(--ink-3);
+}
+.rule-diff-row__old {
+  color: var(--ink-3);
+  text-decoration: line-through;
+  overflow-wrap: anywhere;
+}
+.rule-diff-row__new {
+  color: var(--ink);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.rule-diff-row__arrow {
+  color: var(--ink-3);
+  text-align: center;
+}
+.rule-history__ops {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+</style>

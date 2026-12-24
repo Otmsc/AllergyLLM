@@ -55,13 +55,13 @@ class RiskScreeningToolTest {
                                     List<ScreeningDetailView> details) {
         return new ScreeningView(null, 7L, "本人", 2L, 1L, "阿莫西林胶囊", "阿莫西林胶囊",
                 null, null, null, matchStatus, riskLevel, details.size(), summary, null,
-                details, List.of());
+                details, List.of(), "tester", "OWNER");
     }
 
     private ScreeningDetailView hit(String matchType) {
         return new ScreeningDetailView(1L, "阿莫西林", "主要成分", "青霉素类",
                 "既往皮疹", "结构同源", "药典规则", "HIT", matchType, "成分与过敏原在已审核规则中匹配",
-                "SEVERE", "CONFIRMED");
+                "SEVERE", "CONFIRMED", null, null, null);
     }
 
     @Test

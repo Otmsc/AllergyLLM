@@ -33,9 +33,10 @@ public class AdminConversationController {
     @GetMapping("/conversations")
     public ApiResponse<PageView<AdminConversationService.ConversationAuditView>> conversations(
             @RequestParam(required = false) String username,
+            @RequestParam(required = false) Long userId,
             @RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "20") int size) {
-        return ApiResponse.ok(conversationService.list(username, page, size));
+        return ApiResponse.ok(conversationService.list(username, userId, page, size));
     }
 
     @Operation(summary = "会话消息回读（含证据/工具调用/回答来源，仅管理员）")

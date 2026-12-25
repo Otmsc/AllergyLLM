@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  DEC-105 演示包网络配置（仅答辩演示）：
+  只对 101.37.241.65 这一个域名把服务器现有自签证书（res/raw/yaoanjian_cert.pem）列为受信任锚点；
+  其余域名保持系统默认校验。正式版换可信 CA 证书后移除本文件的 domain-config 即可。
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+    <domain-config cleartextTrafficPermitted="false">
+        <domain includeSubdomains="false">101.37.241.65</domain>
+        <trust-anchors>
+            <certificates src="system" />
+            <certificates src="@raw/yaoanjian_cert" />
+        </trust-anchors>
+    </domain-config>
+</network-security-config>

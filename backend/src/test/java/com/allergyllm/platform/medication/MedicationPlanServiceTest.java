@@ -13,6 +13,8 @@ import com.hnucm.allergy.medication.dto.MedicationPlanRequest;
 import com.hnucm.allergy.medication.dto.MedicationPlanView;
 import com.hnucm.allergy.medication.dto.PlanLogRequest;
 import com.hnucm.allergy.medication.dto.ReminderIcsView;
+import com.hnucm.allergy.medication.dto.ReminderPreferenceRequest;
+import com.hnucm.allergy.medication.dto.ReminderSlotView;
 import com.hnucm.allergy.medication.dto.TodayView;
 import com.hnucm.allergy.profile.ProfileService;
 import com.hnucm.allergy.profile.dto.ProfileView;
@@ -260,5 +262,53 @@ class MedicationPlanServiceTest {
         assertThat(ics.content()).contains("DTSTART;TZID=Asia/Shanghai:");
         assertThat(ics.content()).contains("不构成用药建议");
         assertThat(ics.content()).contains("END:VCALENDAR");
+    }
+
+    // ---------------- DEC-105：提醒排期与提醒偏好 ----------------
+
+    @Test
+    void reminderScheduleShouldListFutureSlotsOfActivePlansOnly() {
+        LocalDate today = LocalDate.now();
+        MedicationPlan active = plan(10L, "08:00,20:00", today.minusDays(1), null);
+        active.setReminderEnabled(1);
+        active.setAlarmEnabled(0);
+        MedicationPlan muted = plan(11L, "09:00", today.minusDays(1), null);
+        muted.setReminderEnabled(0);
+        when(planMapper.selectList(any())).thenReturn(List.of(active, muted));
+
+        List<ReminderSlotView> slots = planService.reminderSchedule(USER_ID, PROFILE_ID, 1);
+
+        // 今天 + 明天 共 2 天 × 2 个时间点，关闭提醒的计划不出现
+        assertThat(slots).hasSize(4);
+        assertThat(slots).extracting(ReminderSlotView::planId).containsOnly(10L);
+        assertThat(slots).extracting(ReminderSlotView::slotTime).containsOnly("08:00", "20:00");
+        assertThat(slots.get(0).at()).isBeforeOrEqualTo(slots.get(1).at());
+        assertThat(slots).allMatch(ReminderSlotView::reminderEnabled);
+        assertThat(slots).noneMatch(ReminderSlotView::alarmEnabled);
+    }
+
+    @Test
+    void reminderScheduleShouldClampDaysToOneWeek() {
+        when(planMapper.selectList(any())).thenReturn(List.of());
+        assertThat(planService.reminderSchedule(USER_ID, PROFILE_ID, 99)).isEmpty();
+        verify(profileService).requireAccess(USER_ID, PROFILE_ID, false);
+    }
+
+    @Test
+    void updateReminderPreferenceShouldPersistBothFlags() {
+        LocalDate today = LocalDate.now();
+        MedicationPlan plan = plan(10L, "08:00", today, null);
+        plan.setReminderEnabled(1);
+        plan.setAlarmEnabled(0);
+        when(planMapper.selectById(10L)).thenReturn(plan);
+
+        MedicationPlanView view = planService.updateReminderPreference(USER_ID, PROFILE_ID, 10L,
+                new ReminderPreferenceRequest(false, true));
+
+        assertThat(view.reminderEnabled()).isFalse();
+        assertThat(view.alarmEnabled()).isTrue();
+        assertThat(plan.getReminderEnabled()).isZero();
+        assertThat(plan.getAlarmEnabled()).isEqualTo(1);
+        verify(planMapper).updateById(plan);
     }
 }

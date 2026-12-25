@@ -37,8 +37,10 @@
   --fs-scale: 1.5;
 
   /* 字号 */
-  --t-display: clamp(3.15rem, 5.7vw, 4.95rem);
-  --t-h1: clamp(2.55rem, 3.6vw, 3.45rem);
+  /* DEC-105：模块最大标题（lede）缩小到 3/4 */
+  --t-display: clamp(2.3625rem, 4.275vw, 3.7125rem);
+  /* DEC-105：页面主标题（如「问药之前，先问清楚。」）缩小到 3/4 */
+  --t-h1: clamp(1.9125rem, 2.7vw, 2.5875rem);
   --t-h2: 1.95rem;
   --t-body: 1.40625rem;
   --t-sm: 1.21875rem;

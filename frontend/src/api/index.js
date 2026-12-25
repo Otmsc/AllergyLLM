@@ -129,6 +129,12 @@ export const undoPlanDose = (profileId, planId, date, slotTime) =>
   })
 export const getPlanAdherence = (profileId, days = 7) =>
   http.get(`/profiles/${profileId}/medication-plans/adherence`, { params: { days } })
+// DEC-105 用药提醒排期与提醒偏好（Web 系统通知 / 安卓本地通知共用）
+export const getReminderSchedule = (profileId, days = 7) =>
+  http.get(`/profiles/${profileId}/medication-plans/reminder-schedule`, { params: { days } })
+export const updatePlanReminderPreference = (profileId, planId, data) =>
+  http.put(`/profiles/${profileId}/medication-plans/${planId}/reminder-preference`, data)
+
 export const getPlanReminders = (profileId, days = 7) =>
   http.get(`/profiles/${profileId}/medication-plans/reminders.ics`, { params: { days } })
 export const getFollowUpSummary = (profileId) =>

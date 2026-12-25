@@ -20,6 +20,8 @@ public record MedicationPlanView(
         LocalDate endDate,
         String planStatus,
         String note,
+        boolean reminderEnabled,
+        boolean alarmEnabled,
         LocalDateTime createdAt,
         LocalDateTime updatedAt) {
 
@@ -28,6 +30,8 @@ public record MedicationPlanView(
                 plan.getDrugNameSnapshot(), plan.getDoseDesc(), plan.getFrequencyDesc(),
                 plan.getTimesPerDay(), splitTimes(plan.getScheduleTimes()), plan.getStartDate(),
                 plan.getEndDate(), plan.getPlanStatus(), plan.getNote(),
+                plan.getReminderEnabled() == null || plan.getReminderEnabled() != 0,
+                plan.getAlarmEnabled() != null && plan.getAlarmEnabled() != 0,
                 plan.getCreatedAt(), plan.getUpdatedAt());
     }
 

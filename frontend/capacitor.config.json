@@ -1,0 +1,13 @@
+{
+  "appId": "com.hnucm.allergy",
+  "appName": "安全用药平台",
+  "webDir": "dist-android",
+  "android": {
+    "allowMixedContent": false
+  },
+  "plugins": {
+    "CapacitorHttp": {
+      "enabled": true
+    }
+  }
+}

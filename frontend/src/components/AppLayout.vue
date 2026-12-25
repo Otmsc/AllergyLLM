@@ -216,8 +216,17 @@ import ToolDrawer from './ToolDrawer.vue'
 import { prefs, collapseNav, expandNav } from '../stores/prefs'
 import { session, setActiveProfile } from '../stores/session'
 import { auth } from '../stores/auth'
-import { listProfiles } from '../api'
+import { ElNotification } from 'element-plus'
+import { getReminderSchedule, listProfiles } from '../api'
 import { RELATION_LABEL } from '../utils/format'
+import {
+  createReminderEngine,
+  describeSlot,
+  notificationPermission,
+  showSystemNotification
+} from '../utils/medicationReminder'
+import { syncNativeReminders } from '../utils/nativeReminders'
+import { isNativePlatform } from '../utils/alarmBridge'
 
 const route = useRoute()
 const router = useRouter()
@@ -328,17 +337,75 @@ function onProfilesChanged() {
   loadProfiles()
 }
 
+// ---------------- DEC-105：用药提醒（Web 端系统通知 + 页内提示） ----------------
+// 只在用户端布局里运行：有激活档案时每 30s 拉一次未来提醒点，到点弹系统通知；
+// 浏览器未授权 / 不支持通知时降级为页内提示条。标签页关闭后不再提醒（由安卓端本地通知承担）。
+let reminderEngine = null
+
+function onReminderFire(slot) {
+  const title = `该吃药了 · ${slot.drugName}`
+  const body = describeSlot(slot)
+  const goPlans = () => router.push({ path: '/records', query: { tab: 'plans' } })
+  const system = showSystemNotification(slot, goPlans)
+  if (system) return
+  ElNotification({
+    title,
+    message: `${body}${notificationPermission() === 'denied' ? '（系统通知被拒绝，已改为页内提醒）' : ''}`,
+    type: 'warning',
+    duration: 0,
+    onClick: goPlans
+  })
+}
+
+function syncReminderEngine() {
+  const profileId = session.profileId
+  if (reminderEngine) {
+    reminderEngine.stop()
+    reminderEngine = null
+  }
+  if (!auth.user || !profileId) return
+  reminderEngine = createReminderEngine({
+    fetchSlots: () => getReminderSchedule(profileId, 7),
+    onFire: onReminderFire
+  })
+  reminderEngine.start()
+}
+
+// 安卓端：把未来 7 天提醒点排成系统本地通知（App 关闭后仍生效）；计划变更由事件触发重排
+async function syncNativeReminderSchedule() {
+  if (!isNativePlatform() || !auth.user || !session.profileId) return
+  try {
+    const slots = await getReminderSchedule(session.profileId, 7)
+    await syncNativeReminders(slots)
+  } catch {
+    /* 通知排程失败不打断主流程 */
+  }
+}
+
 onMounted(() => {
   loadProfiles()
+  syncReminderEngine()
+  syncNativeReminderSchedule()
+  window.addEventListener('medication-plans-changed', syncNativeReminderSchedule)
   window.addEventListener('profiles-changed', onProfilesChanged)
   document.addEventListener('click', onDocumentClick)
   document.addEventListener('keydown', onKeydown)
 })
 
 onBeforeUnmount(() => {
+  if (reminderEngine) {
+    reminderEngine.stop()
+    reminderEngine = null
+  }
   window.removeEventListener('profiles-changed', onProfilesChanged)
   document.removeEventListener('click', onDocumentClick)
   document.removeEventListener('keydown', onKeydown)
+  window.removeEventListener('medication-plans-changed', syncNativeReminderSchedule)
+})
+
+watch(() => session.profileId, () => {
+  syncReminderEngine()
+  syncNativeReminderSchedule()
 })
 
 watch(

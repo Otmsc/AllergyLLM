@@ -20,6 +20,8 @@ import com.hnucm.allergy.medication.dto.PlanLogRequest;
 import com.hnucm.allergy.medication.dto.PlanLogView;
 import com.hnucm.allergy.medication.dto.PlanSlotView;
 import com.hnucm.allergy.medication.dto.ReminderIcsView;
+import com.hnucm.allergy.medication.dto.ReminderPreferenceRequest;
+import com.hnucm.allergy.medication.dto.ReminderSlotView;
 import com.hnucm.allergy.medication.dto.TodayPlanView;
 import com.hnucm.allergy.medication.dto.TodayView;
 import com.hnucm.allergy.profile.ProfileService;
@@ -114,6 +116,9 @@ public class MedicationPlanService {
         applyFields(plan, request, true);
         plan.setProfileId(profileId);
         plan.setCreatedBy(userId);
+        // DEC-105：默认开启应用内提醒；手机闹钟由用户在保存后确认，默认未设置
+        plan.setReminderEnabled(1);
+        plan.setAlarmEnabled(0);
         LocalDateTime now = LocalDateTime.now();
         plan.setCreatedAt(now);
         plan.setUpdatedAt(now);
@@ -371,6 +376,62 @@ public class MedicationPlanService {
         int rate = due <= 0 ? 0 : (int) Math.round(totalTaken * 100.0 / due);
         return new AdherenceView(span, totalPlanned, totalTaken, totalSkipped, totalMissed, totalPending,
                 rate, items);
+    }
+
+    /**
+     * DEC-105：未来 N 天的用药提醒点（Web 系统通知 / 安卓本地通知共用）。
+     * 只包含开启提醒且状态为 ACTIVE 的计划；不包含任何剂量建议。
+     */
+    public List<ReminderSlotView> reminderSchedule(Long userId, Long profileId, int days) {
+        profileService.requireAccess(userId, profileId, false);
+        int span = Math.min(Math.max(days, 1), 7);
+        LocalDate today = LocalDate.now();
+        LocalDate until = today.plusDays(span);
+        List<MedicationPlan> plans = planMapper.selectList(Wrappers.<MedicationPlan>lambdaQuery()
+                .eq(MedicationPlan::getProfileId, profileId)
+                .eq(MedicationPlan::getPlanStatus, "ACTIVE")
+                .le(MedicationPlan::getStartDate, until)
+                .and(w -> w.isNull(MedicationPlan::getEndDate).or().ge(MedicationPlan::getEndDate, today))
+                .orderByAsc(MedicationPlan::getPlanId));
+        List<ReminderSlotView> slots = new ArrayList<>();
+        for (MedicationPlan plan : plans) {
+            if (plan.getReminderEnabled() != null && plan.getReminderEnabled() == 0) {
+                continue;
+            }
+            List<String> times = MedicationPlanView.splitTimes(plan.getScheduleTimes());
+            for (LocalDate day = today; !day.isAfter(until); day = day.plusDays(1)) {
+                if (day.isBefore(plan.getStartDate())
+                        || (plan.getEndDate() != null && day.isAfter(plan.getEndDate()))) {
+                    continue;
+                }
+                for (String slot : times) {
+                    LocalTime time = LocalTime.parse(slot, MINUTE_FORMAT);
+                    slots.add(new ReminderSlotView(plan.getPlanId(), plan.getDrugNameSnapshot(),
+                            plan.getDoseDesc(), slot, LocalDateTime.of(day, time),
+                            true, plan.getAlarmEnabled() != null && plan.getAlarmEnabled() != 0));
+                }
+            }
+        }
+        slots.sort(Comparator.comparing(ReminderSlotView::at));
+        return slots;
+    }
+
+    /** DEC-105：更新用药计划的提醒偏好（应用内提醒开关 / 是否已设手机闹钟）。 */
+    @Transactional
+    public MedicationPlanView updateReminderPreference(Long userId, Long profileId, Long planId,
+                                                       ReminderPreferenceRequest request) {
+        profileService.requireAccess(userId, profileId, true);
+        consentService.requireConsent(profileService.ownerUserId(profileId));
+        MedicationPlan plan = requirePlan(profileId, planId);
+        if (request.reminderEnabled() != null) {
+            plan.setReminderEnabled(request.reminderEnabled() ? 1 : 0);
+        }
+        if (request.alarmEnabled() != null) {
+            plan.setAlarmEnabled(request.alarmEnabled() ? 1 : 0);
+        }
+        plan.setUpdatedAt(LocalDateTime.now());
+        planMapper.updateById(plan);
+        return MedicationPlanView.from(plan);
     }
 
     /**

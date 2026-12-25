@@ -101,10 +101,16 @@
     <p class="login-bottom-legal">
       本产品为用药信息辅助工具，不提供诊断、处方与治疗建议，不替代医师或药师。
     </p>
+
+    <p class="login-android">
+      <a class="login-android__link" :href="androidApkUrl" download>下载安卓版（演示包）</a>
+      <span>安装时需允许“未知来源应用”；演示包已放行服务器自签证书，仅用于答辩演示</span>
+    </p>
   </section>
 </template>
 
 <script setup>
+const androidApkUrl = `${import.meta.env.BASE_URL || '/'}download/yaoanjian-demo.apk`
 import { reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
@@ -411,5 +417,31 @@ async function submit() {
   .login-bottom-legal {
     order: 4;
   }
+}
+
+.login-android {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin: 8px 0 0;
+  font-size: calc(12px * var(--fs-scale));
+  color: var(--ink-3);
+}
+
+.login-android__link {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 14px;
+  border: 1px solid var(--line-2);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--ink-2);
+  text-decoration: none;
+}
+
+.login-android__link:hover {
+  border-color: var(--red);
+  color: var(--red-deep);
 }
 </style>

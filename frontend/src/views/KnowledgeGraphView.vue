@@ -86,11 +86,11 @@
         <section class="kg-canvas" aria-label="药品成分过敏原知识图谱">
           <svg
             class="kg-svg"
-            :viewBox="`0 0 1890 ${layout.height}`"
+            :viewBox="`0 0 ${layout.width} ${layout.height}`"
             role="img"
             aria-label="药品、成分与过敏原关系图"
           >
-            <rect class="kg-bg" x="0" y="0" width="1890" :height="layout.height" />
+            <rect class="kg-bg" x="0" y="0" :width="layout.width" :height="layout.height" />
             <g>
               <g
                 v-for="item in layout.edges"
@@ -107,20 +107,20 @@
                 >
                   <rect
                     :x="-(labelWidth(item.edge) / 2)"
-                    y="-21"
+                    y="-23"
                     :width="labelWidth(item.edge)"
-                    height="42"
+                    height="46"
                     rx="3"
                   />
-                  <text x="0" y="8" text-anchor="middle">{{ edgeLabel(item.edge) }}</text>
+                  <text x="0" y="11" text-anchor="middle">{{ edgeLabel(item.edge) }}</text>
                 </g>
                 <g
                   v-else-if="item.edge.label === '辅料'"
                   class="kg-edge__label kg-edge__label--soft"
                   :transform="`translate(${item.lx} ${item.ly})`"
                 >
-                  <rect :x="-30" y="-18" width="60" height="36" rx="3" />
-                  <text x="0" y="8" text-anchor="middle">辅料</text>
+                  <rect x="-42" y="-23" width="84" height="46" rx="3" />
+                  <text x="0" y="11" text-anchor="middle">辅料</text>
                 </g>
               </g>
 
@@ -136,12 +136,12 @@
                 @keydown.enter.stop="selectNode(node)"
               >
                 <rect :width="layout.pos[node.id].w" :height="layout.pos[node.id].h" rx="3" />
-                <text class="kg-node__type" x="21" y="30">{{ typeLabel(node) }}</text>
-                <text class="kg-node__title" x="21" y="69">{{ truncate(node.label, 9) }}</text>
-                <text v-if="node.sublabel" class="kg-node__sub" x="21" y="102">
-                  {{ truncate(node.sublabel, 14) }}
+                <text class="kg-node__type" x="22" y="38">{{ typeLabel(node) }}</text>
+                <text class="kg-node__title" x="22" y="88">{{ truncate(node.label, 9) }}</text>
+                <text v-if="node.sublabel" class="kg-node__sub" x="22" y="128">
+                  {{ truncate(node.sublabel, 12) }}
                 </text>
-                <circle v-if="activeHitNodes.has(node.id)" class="kg-node__hit" :cx="layout.pos[node.id].w - 21" cy="21" r="7.5" />
+                <circle v-if="activeHitNodes.has(node.id)" class="kg-node__hit" :cx="layout.pos[node.id].w - 24" cy="24" r="7.5" />
               </g>
             </g>
           </svg>
@@ -374,11 +374,15 @@ const isAdmin = computed(() => auth.user?.roleCode === 'ADMIN')
 const RISK_LABEL = { HIGH: '高风险', MEDIUM: '中风险', LOW: '低风险', UNKNOWN: '未知' }
 const REVIEW_LABEL = { PENDING: '待审核', APPROVED: '已通过', REJECTED: '已驳回' }
 const MATCH_SHORT = { DIRECT: '直接匹配', CROSS_REACTIVITY: '交叉反应', RELATED: '相关', UNCERTAIN: '不确定' }
+// DEC-105：三列统一 408×148，布局按「实测文本宽度」计算列距与行距，避免字号 ×1.5 后拥挤
 const NODE_SIZES = {
-  DRUG: { w: 396, h: 138 },
-  INGREDIENT: { w: 378, h: 123 },
-  ALLERGEN: { w: 396, h: 138 }
+  DRUG: { w: 408, h: 148 },
+  INGREDIENT: { w: 408, h: 148 },
+  ALLERGEN: { w: 408, h: 148 }
 }
+// 与 CSS 保持一致：节点/连线标签字号 = 基础 px × --fs-scale(1.5)
+const KG_FS = { type: 18 * 1.5, title: 28 * 1.5, sub: 20 * 1.5, label: 21 * 1.5 }
+const KG_LAYOUT = { padX: 40, padY: 96, rowGap: 76, labelGap: 56, minWidth: 1360, minHeight: 860 }
 
 const loading = ref(false)
 const error = ref('')
@@ -532,16 +536,25 @@ const layout = computed(() => {
     INGREDIENT: g.nodes.filter((n) => n.type === 'INGREDIENT'),
     ALLERGEN: g.nodes.filter((n) => n.type === 'ALLERGEN')
   }
+  // DEC-105：列距不再写死——按连线标签的实际文本宽度留出「标签走廊」，保证标签不压节点
+  const labeled = g.edges.filter((e) => e.type === 'RULE' || e.label === '辅料')
+  const corridor = Math.max(240, ...labeled.map((e) => labelWidth(e))) + KG_LAYOUT.labelGap
+  const nodeW = NODE_SIZES.DRUG.w
+  const colX = {
+    DRUG: KG_LAYOUT.padX,
+    INGREDIENT: KG_LAYOUT.padX + nodeW + corridor,
+    ALLERGEN: KG_LAYOUT.padX + (nodeW + corridor) * 2
+  }
+  const width = Math.max(KG_LAYOUT.minWidth, colX.ALLERGEN + nodeW + KG_LAYOUT.padX)
   const maxCount = Math.max(1, groups.INGREDIENT.length, groups.ALLERGEN.length)
-  const gap = 51
-  const height = Math.max(900, maxCount * 192 + 225)
-  const colX = { DRUG: 60, INGREDIENT: 699, ALLERGEN: 1392 }
+  const rowStep = NODE_SIZES.DRUG.h + KG_LAYOUT.rowGap
+  const height = Math.max(KG_LAYOUT.minHeight, maxCount * rowStep + KG_LAYOUT.padY * 2)
   const pos = {}
   for (const type of ['DRUG', 'INGREDIENT', 'ALLERGEN']) {
     const list = groups[type]
     const { w, h } = NODE_SIZES[type]
     const count = list.length
-    const step = count <= 1 ? 0 : Math.min((h + gap), (height - 240 - h) / (count - 1))
+    const step = count <= 1 ? 0 : Math.min(rowStep, (height - KG_LAYOUT.padY * 2 - h) / (count - 1))
     const total = count <= 1 ? h : step * (count - 1) + h
     const startY = (height - total) / 2
     list.forEach((node, index) => {
@@ -573,14 +586,15 @@ const layout = computed(() => {
   for (const item of sortedLabels) {
     let ly = item.ly
     let guard = 0
-    while (guard < 12 && placed.some((p) => Math.abs(p.lx - item.lx) < 110 && Math.abs(p.ly - ly) < 36)) {
-      ly += 40
+    while (guard < 12 && placed.some((p) => Math.abs(p.lx - item.lx) < Math.max(110, labelWidth(item.edge) * 0.8)
+      && Math.abs(p.ly - ly) < 46)) {
+      ly += 52
       guard += 1
     }
     item.ly = ly
     placed.push({ lx: item.lx, ly })
   }
-  return { height, pos, edges, nodes: g.nodes.filter((n) => pos[n.id]) }
+  return { width, height, pos, edges, nodes: g.nodes.filter((n) => pos[n.id]) }
 })
 
 const focus = computed(() => {
@@ -652,9 +666,18 @@ function edgeLabel(edge) {
   return `${prefix}${RISK_LABEL[edge.riskLevel] || '未知'} · ${MATCH_SHORT[edge.matchType] || edge.matchType}`
 }
 
+function textPixelWidth(text, fontSize) {
+  let width = 0
+  for (const ch of String(text || '')) {
+    // 中日韩/全角字符按 1em，空格、·、数字等按 0.45em 估算
+    width += /[\u2E80-\u9FFF\uFF00-\uFFEF]/.test(ch) ? fontSize : fontSize * 0.45
+  }
+  return width
+}
+
 function labelWidth(edge) {
-  const text = edgeLabel(edge)
-  return Math.max(99, text.length * 30 + 36)
+  if (edge.label === '辅料') return 84
+  return Math.max(110, Math.ceil(textPixelWidth(edgeLabel(edge), KG_FS.label) + 40))
 }
 
 function riskLabel(level) {
@@ -1007,7 +1030,7 @@ onMounted(init)
 
 .kg-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.65fr) minmax(280px, 0.9fr);
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
   align-items: start;
 }
@@ -1022,7 +1045,7 @@ onMounted(init)
 
 .kg-svg {
   display: block;
-  width: 150%;
+  width: 100%;
   max-width: none;
   height: auto;
   touch-action: none;
@@ -1268,7 +1291,9 @@ onMounted(init)
 
 .kg-side {
   display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 14px;
+  align-items: start;
 }
 
 .kg-card {
@@ -1480,6 +1505,15 @@ onMounted(init)
 @media (max-width: 960px) {
   .kg-grid {
     grid-template-columns: 1fr;
+  }
+
+  .kg-side {
+    grid-template-columns: 1fr;
+  }
+
+  /* 窄屏不压缩图谱：在画布内横向滚动，保持字号可读 */
+  .kg-svg {
+    min-width: 1080px;
   }
 
   .kg-legend__note {

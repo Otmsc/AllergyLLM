@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">安全用药平台</string>
+    <string name="title_activity_main">安全用药平台</string>
+    <string name="package_name">com.hnucm.allergy</string>
+    <string name="custom_url_scheme">com.hnucm.allergy</string>
+</resources>

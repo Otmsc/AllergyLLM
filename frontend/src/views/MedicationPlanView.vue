@@ -26,6 +26,18 @@
       </div>
     </header>
 
+    <!-- DEC-105：网站端用药提醒采用系统通知，首次进入提示授权；被拒绝时提示会降级为页内提醒 -->
+    <div v-if="profileId && notifyPerm !== 'granted' && notifyPerm !== 'unsupported'" class="remind-banner">
+      <p>
+        <b>开启用药提醒</b>
+        <span v-if="notifyPerm === 'denied'">系统通知已被浏览器拒绝，当前只在页面内提醒；可在地址栏站点设置中重新允许。</span>
+        <span v-else>到点会用系统通知提醒你服药（页面打开时有效；关闭 App 后请用安卓端本地通知或导出日历）。</span>
+      </p>
+      <button class="btn btn--primary btn--sm" type="button" @click="enableNotifications">
+        开启系统通知
+      </button>
+    </div>
+
     <div v-if="profilesLoading" class="sheet">
       <div class="skeleton">
         <div class="skeleton__line"></div>
@@ -200,6 +212,18 @@
                 <template v-if="plan.note"> · {{ plan.note }}</template>
               </p>
             </div>
+            <div class="plan-manage-row__remind">
+              <button
+                class="remind-toggle"
+                :class="{ 'is-on': plan.reminderEnabled !== false }"
+                type="button"
+                :aria-pressed="plan.reminderEnabled !== false"
+                @click="toggleReminder(plan)"
+              >
+                <i aria-hidden="true"></i>{{ plan.reminderEnabled !== false ? '应用内提醒 开' : '应用内提醒 关' }}
+              </button>
+              <span v-if="plan.alarmEnabled" class="alarm-badge">闹钟已设</span>
+            </div>
             <div v-if="canEdit" class="plan-manage-row__ops">
               <button class="link-quiet" type="button" @click="openEdit(plan)">编辑</button>
               <button
@@ -308,6 +332,26 @@
         </button>
       </template>
     </el-dialog>
+
+    <!-- DEC-105：保存用药计划后询问是否设置手机闹钟（三选） -->
+    <div v-if="alarmPrompt.open" class="alarm-mask" role="dialog" aria-modal="true" aria-labelledby="alarm-title">
+      <div class="alarm-modal">
+        <h3 id="alarm-title">设置手机闹钟？</h3>
+        <p class="alarm-modal__desc">
+          已为「{{ alarmPrompt.drugName }}」设置 <b>{{ alarmPrompt.times.join('、') }}</b> 的用药安排。
+          是否一键写入手机闹钟？
+        </p>
+        <div class="alarm-modal__acts">
+          <button class="btn btn--primary btn--sm" type="button" @click="confirmAlarm">设为手机闹钟</button>
+          <button class="btn btn--ghost btn--sm" type="button" @click="skipAlarm">仅应用内提醒</button>
+          <button class="link-quiet" type="button" @click="neverAskAlarm">不再询问</button>
+        </div>
+        <p class="alarm-modal__hint">
+          网页端无法直接修改系统闹钟：会改为「导出日历提醒（.ics）」添加到手机日历；
+          在安卓 App 内点同一按钮会直接写入系统时钟。
+        </p>
+      </div>
+    </div>
   </div>
 </template>
 
@@ -325,9 +369,15 @@ import {
   logPlanDose,
   undoPlanDose,
   updateMedicationPlan,
-  updateMedicationPlanStatus
+  updateMedicationPlanStatus,
+  updatePlanReminderPreference
 } from '../api'
 import { session, setActiveProfile } from '../stores/session'
+import {
+  notificationPermission,
+  requestNotificationPermission
+} from '../utils/medicationReminder'
+import { isNativePlatform, setPhoneAlarms } from '../utils/alarmBridge'
 import {
   downloadTextFile,
   parseScheduleTimes,
@@ -401,6 +451,98 @@ const emptyForm = () => ({
   note: ''
 })
 const form = reactive(emptyForm())
+
+// ---------------- DEC-105：提醒 / 闹钟 ----------------
+const ALARM_DISMISS_KEY = 'allergy.alarmPromptDismissed'
+/** 计划变更后通知全局（安卓端据此重排本地通知） */
+function notifyPlansChanged() {
+  window.dispatchEvent(new Event('medication-plans-changed'))
+}
+const notifyPerm = ref(notificationPermission())
+const alarmPrompt = reactive({ open: false, drugName: '', times: [], planId: null })
+
+async function enableNotifications() {
+  const result = await requestNotificationPermission()
+  notifyPerm.value = result
+  if (result === 'granted') {
+    ElMessage.success('已开启用药提醒，到点会用系统通知提醒你')
+  } else if (result === 'denied') {
+    ElMessage.warning('系统通知未被允许，将只在页面内提醒')
+  } else {
+    ElMessage.info('当前环境不支持系统通知，将只在页面内提醒')
+  }
+}
+
+async function toggleReminder(plan) {
+  const next = plan.reminderEnabled === false
+  try {
+    await updatePlanReminderPreference(profileId.value, plan.planId, { reminderEnabled: next })
+    plan.reminderEnabled = next
+    ElMessage.success(next ? '已开启该计划的应用内提醒' : '已关闭该计划的应用内提醒')
+    notifyPlansChanged()
+  } catch {
+    /* 错误提示由拦截器统一处理 */
+  }
+}
+
+function askAlarmPrompt(drugName, times, planId) {
+  if (localStorage.getItem(ALARM_DISMISS_KEY) === '1') return
+  if (!times || !times.length) return
+  alarmPrompt.drugName = drugName
+  alarmPrompt.times = times
+  alarmPrompt.planId = planId || null
+  alarmPrompt.open = true
+}
+
+async function markAlarmEnabled() {
+  if (!alarmPrompt.planId || !profileId.value) return
+  try {
+    await updatePlanReminderPreference(profileId.value, alarmPrompt.planId, { alarmEnabled: true })
+    const target = plans.value.find((item) => item.planId === alarmPrompt.planId)
+    if (target) target.alarmEnabled = true
+  } catch {
+    /* 偏好写入失败不阻断主流程 */
+  }
+}
+
+async function confirmAlarm() {
+  const { drugName, times, planId } = { ...alarmPrompt }
+  alarmPrompt.open = false
+  // 安卓 App：一键写入系统时钟
+  const result = await setPhoneAlarms({ drugName, times })
+  if (result?.handled) {
+    await markAlarmEnabled()
+    ElMessage.success(
+      result.message
+        || (result.repeated === false
+          ? `已设置 ${result.count} 个单次闹钟（当前时钟应用不支持每天重复）`
+          : `已为 ${result.count} 个时间点设置手机闹钟`)
+    )
+    notifyPlansChanged()
+    return
+  }
+  // 网页端：浏览器不能改系统闹钟 → 降级为导出 .ics 添加到手机日历
+  if (isNativePlatform()) {
+    ElMessage.error(result?.error || '设置手机闹钟失败，可改用「导出日历提醒」')
+    return
+  }
+  try {
+    ElMessage.info('浏览器无法直接设置系统闹钟，已改为导出日历提醒，可添加到手机日历')
+    await exportReminders()
+  } catch {
+    /* 错误提示由拦截器统一处理 */
+  }
+}
+
+function skipAlarm() {
+  alarmPrompt.open = false
+}
+
+function neverAskAlarm() {
+  localStorage.setItem(ALARM_DISMISS_KEY, '1')
+  alarmPrompt.open = false
+  ElMessage.info('之后不再询问；需要时可重新点击「导出日历提醒」或使用安卓端')
+}
 
 const profileId = computed(() => session.profileId)
 const currentProfile = computed(
@@ -599,15 +741,20 @@ async function submitPlan() {
   saving.value = true
   formError.value = ''
   try {
+    let saved = null
     if (editing.value) {
-      await updateMedicationPlan(profileId.value, editing.value.planId, payload)
+      saved = await updateMedicationPlan(profileId.value, editing.value.planId, payload)
       ElMessage.success('用药计划已更新')
     } else {
-      await createMedicationPlan(profileId.value, payload)
+      saved = await createMedicationPlan(profileId.value, payload)
       ElMessage.success('用药计划已新增')
     }
     dialogOpen.value = false
     await loadAll()
+    notifyPlansChanged()
+    // DEC-105：保存后询问是否把这次的用药安排设为手机闹钟
+    const savedTimes = saved?.scheduleTimes || parsedTimes
+    askAlarmPrompt(payload.drugName, savedTimes, saved?.planId || editing.value?.planId || null)
   } catch (err) {
     formError.value = err?.response?.data?.message || '保存失败，请稍后重试'
   } finally {
@@ -620,6 +767,7 @@ async function changeStatus(plan, status) {
     await updateMedicationPlanStatus(profileId.value, plan.planId, status)
     ElMessage.success(status === 'ACTIVE' ? '计划已恢复' : '计划已停用')
     await loadAll()
+    notifyPlansChanged()
   } catch {
     /* 错误提示由拦截器统一处理 */
   }
@@ -639,6 +787,7 @@ async function removePlan(plan) {
     await deleteMedicationPlan(profileId.value, plan.planId)
     ElMessage.success('用药计划已删除')
     await loadAll()
+    notifyPlansChanged()
   } catch {
     /* 错误提示由拦截器统一处理 */
   }
@@ -890,6 +1039,126 @@ onMounted(reloadProfiles)
   display: flex;
   gap: 12px;
   align-items: center;
+}
+
+/* DEC-105：提醒开关与闹钟徽标 / 通知授权横幅 / 闹钟三选弹窗 */
+.plan-manage-row__remind {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.remind-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border: 1px solid var(--line-2);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--ink-3);
+  font-size: calc(12px * var(--fs-scale));
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.remind-toggle i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--line-2);
+}
+
+.remind-toggle.is-on {
+  border-color: var(--safe);
+  color: var(--safe);
+}
+
+.remind-toggle.is-on i {
+  background: var(--safe);
+}
+
+.alarm-badge {
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--amber-wash);
+  color: var(--amber);
+  font-size: calc(11.5px * var(--fs-scale));
+  white-space: nowrap;
+}
+
+.remind-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+  padding: 12px 16px;
+  border: 1px solid var(--line-2);
+  border-left: 3px solid var(--amber);
+  border-radius: 4px;
+  background: var(--amber-wash);
+}
+
+.remind-banner p {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  color: var(--ink-2);
+}
+
+.remind-banner span {
+  font-size: calc(12.5px * var(--fs-scale));
+  color: var(--ink-3);
+}
+
+.alarm-mask {
+  position: fixed;
+  inset: 0;
+  z-index: 3000;
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  background: rgba(25, 30, 27, 0.45);
+}
+
+.alarm-modal {
+  width: min(520px, 100%);
+  padding: 22px 24px;
+  border-radius: 8px;
+  background: var(--card);
+  box-shadow: 0 18px 48px rgba(25, 30, 27, 0.28);
+}
+
+.alarm-modal h3 {
+  margin: 0 0 10px;
+  font-family: var(--f-display);
+  font-size: calc(20px * var(--fs-scale));
+}
+
+.alarm-modal__desc {
+  margin: 0 0 16px;
+  color: var(--ink-2);
+  line-height: 1.6;
+}
+
+.alarm-modal__acts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.alarm-modal__hint {
+  margin: 14px 0 0;
+  padding-top: 10px;
+  border-top: 1px dashed var(--line);
+  color: var(--ink-3);
+  font-size: calc(12px * var(--fs-scale));
+  line-height: 1.6;
 }
 
 .plan-form {

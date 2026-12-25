@@ -8,6 +8,8 @@ import com.hnucm.allergy.medication.dto.MedicationPlanView;
 import com.hnucm.allergy.medication.dto.PlanLogRequest;
 import com.hnucm.allergy.medication.dto.PlanLogView;
 import com.hnucm.allergy.medication.dto.ReminderIcsView;
+import com.hnucm.allergy.medication.dto.ReminderPreferenceRequest;
+import com.hnucm.allergy.medication.dto.ReminderSlotView;
 import com.hnucm.allergy.medication.dto.TodayView;
 import com.hnucm.allergy.security.SecurityUtils;
 import io.swagger.v3.oas.annotations.Operation;
@@ -24,6 +26,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.time.LocalDate;
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/profiles/{profileId}/medication-plans")
@@ -33,6 +36,24 @@ public class MedicationPlanController {
 
     public MedicationPlanController(MedicationPlanService planService) {
         this.planService = planService;
+    }
+
+    @Operation(summary = "未来 N 天的用药提醒点（Web 系统通知 / 安卓本地通知共用）")
+    @GetMapping("/reminder-schedule")
+    public ApiResponse<List<ReminderSlotView>> reminderSchedule(
+            @PathVariable Long profileId,
+            @RequestParam(defaultValue = "7") int days) {
+        return ApiResponse.ok(planService.reminderSchedule(
+                SecurityUtils.currentUser().userId(), profileId, days));
+    }
+
+    @Operation(summary = "更新用药计划的提醒偏好（应用内提醒开关 / 是否已设手机闹钟）")
+    @PutMapping("/{planId}/reminder-preference")
+    public ApiResponse<MedicationPlanView> updateReminderPreference(
+            @PathVariable Long profileId, @PathVariable Long planId,
+            @RequestBody ReminderPreferenceRequest request) {
+        return ApiResponse.ok(planService.updateReminderPreference(
+                SecurityUtils.currentUser().userId(), profileId, planId, request));
     }
 
     @Operation(summary = "查询档案的用药计划列表")

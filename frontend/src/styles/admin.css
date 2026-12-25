@@ -5,7 +5,7 @@
 
 .admin-eyebrow {
   font-family: var(--f-mono);
-  font-size: 10px;
+  font-size: calc(10px * var(--fs-scale));
   letter-spacing: 0.16em;
   color: var(--ink-3);
   text-transform: uppercase;
@@ -56,7 +56,7 @@
   align-items: center;
   padding: 10px 14px;
   border-bottom: 1px dashed var(--line-2);
-  font-size: 13px;
+  font-size: calc(13px * var(--fs-scale));
 }
 
 .admin-row:last-child {
@@ -66,7 +66,7 @@
 .admin-row--head {
   background: var(--ink);
   color: var(--paper);
-  font-size: 11px;
+  font-size: calc(11px * var(--fs-scale));
   letter-spacing: 0.05em;
   border-bottom: 1px solid var(--ink);
 }
@@ -80,13 +80,13 @@
 .admin-row__sub {
   display: block;
   margin-top: 2px;
-  font-size: 11px;
+  font-size: calc(11px * var(--fs-scale));
   color: var(--ink-3);
 }
 
 .admin-row__mono {
   font-family: var(--f-mono);
-  font-size: 11px;
+  font-size: calc(11px * var(--fs-scale));
   color: var(--ink-2);
 }
 
@@ -100,7 +100,7 @@
   padding: 26px 16px;
   border: 1px dashed var(--line-2);
   color: var(--ink-3);
-  font-size: 13px;
+  font-size: calc(13px * var(--fs-scale));
   text-align: center;
 }
 
@@ -115,14 +115,14 @@
 
 .admin-pager__info {
   font-family: var(--f-mono);
-  font-size: 11px;
+  font-size: calc(11px * var(--fs-scale));
   color: var(--ink-2);
 }
 
 .admin-note {
   margin-top: 12px;
   font-family: var(--f-mono);
-  font-size: 10px;
+  font-size: calc(10px * var(--fs-scale));
   line-height: 1.7;
   color: var(--ink-3);
 }
@@ -168,7 +168,7 @@
 
 .stat-cell__label {
   font-family: var(--f-mono);
-  font-size: 10px;
+  font-size: calc(10px * var(--fs-scale));
   letter-spacing: 0.1em;
   color: var(--ink-3);
   text-transform: uppercase;
@@ -177,14 +177,14 @@
 .stat-cell__value {
   margin-top: 8px;
   font-family: var(--f-display);
-  font-size: 2rem;
+  font-size: calc(2rem * var(--fs-scale));
   font-weight: 600;
   line-height: 1;
 }
 
 .stat-cell__note {
   margin-top: 6px;
-  font-size: 11px;
+  font-size: calc(11px * var(--fs-scale));
   color: var(--ink-3);
 }
 
@@ -224,13 +224,13 @@
 
 .admin-link__title {
   font-family: var(--f-display);
-  font-size: 1.05rem;
+  font-size: calc(1.05rem * var(--fs-scale));
   font-weight: 600;
 }
 
 .admin-link__desc {
   margin-top: 6px;
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale));
   line-height: 1.7;
   color: var(--ink-3);
 }

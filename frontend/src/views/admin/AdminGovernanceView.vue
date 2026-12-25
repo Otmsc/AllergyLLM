@@ -1023,7 +1023,7 @@ onMounted(async () => {
 
 .gov-card__label {
   margin: 0 0 6px;
-  font-size: 11px;
+  font-size: calc(11px * var(--fs-scale));
   letter-spacing: 0.05em;
   color: var(--ink-3);
 }
@@ -1031,14 +1031,14 @@ onMounted(async () => {
 .gov-card__value {
   margin: 0 0 6px;
   font-family: var(--f-mono);
-  font-size: 1.55rem;
+  font-size: calc(1.55rem * var(--fs-scale));
   line-height: 1.1;
   color: var(--ink);
 }
 
 .gov-card__note {
   margin: 0;
-  font-size: 11.5px;
+  font-size: calc(11.5px * var(--fs-scale));
   line-height: 1.6;
   color: var(--ink-3);
 }
@@ -1058,7 +1058,7 @@ onMounted(async () => {
 
 .gov-section__head h2 {
   margin: 0;
-  font-size: 1.05rem;
+  font-size: calc(1.05rem * var(--fs-scale));
   font-weight: 600;
 }
 
@@ -1095,7 +1095,7 @@ onMounted(async () => {
   gap: 8px;
   padding: 9px 12px;
   border-bottom: 1px dashed var(--line);
-  font-size: 12.5px;
+  font-size: calc(12.5px * var(--fs-scale));
 }
 
 .gov-timeline__row:last-child {
@@ -1110,7 +1110,7 @@ onMounted(async () => {
   display: grid;
   gap: 4px;
   margin-bottom: 12px;
-  font-size: 12.5px;
+  font-size: calc(12.5px * var(--fs-scale));
   color: var(--ink-2);
 }
 
@@ -1122,7 +1122,7 @@ onMounted(async () => {
 
 .gov-json-cap {
   margin: 0 0 4px;
-  font-size: 10.5px;
+  font-size: calc(10.5px * var(--fs-scale));
   letter-spacing: 0.12em;
   color: var(--ink-3);
 }
@@ -1136,7 +1136,7 @@ onMounted(async () => {
   border-radius: 2px;
   background: var(--paper);
   font-family: var(--f-mono);
-  font-size: 11.5px;
+  font-size: calc(11.5px * var(--fs-scale));
   line-height: 1.55;
   white-space: pre-wrap;
   overflow-wrap: anywhere;

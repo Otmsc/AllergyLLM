@@ -86,6 +86,15 @@
         </div>
       </form>
 
+      <div class="assist-scan">
+        <router-link class="assist-scan__link" to="/scan">
+          <span aria-hidden="true">📷</span> 拍下药盒识药
+        </router-link>
+        <router-link class="assist-scan__link" :to="{ path: '/scan', query: { tab: 'symptom' } }">
+          <span aria-hidden="true">🩺</span> 描述过敏症状
+        </router-link>
+      </div>
+
       <p class="home__note mono">AI 回答不构成诊断或处方；严重过敏（呼吸困难、喉头水肿等）请立即就医。</p>
     </section>
 
@@ -141,6 +150,7 @@
                   <button class="msg__action mono" type="button" :disabled="!msg.content" @click="copyText(msg.content)">
                     复制
                   </button>
+                  <button class="msg__action mono" type="button" @click="openEvidence(msg)">证据与分析</button>
                   <button class="msg__action mono" type="button" @click="regenerate(msg)">重新生成</button>
                   <button v-if="msg.status === 'error'" class="msg__action msg__action--retry mono" type="button" @click="retry(msg)">
                     错误重试
@@ -241,6 +251,8 @@
         </ul>
       </div>
     </el-drawer>
+
+    <EvidenceDrawer v-model="evidenceOpen" :bundle="evidenceBundle" />
   </div>
 </template>
 
@@ -258,10 +270,12 @@ import { session } from '../stores/session'
 import { renderMarkdown } from '../utils/markdown'
 import RiskResultCard from '../components/assistant/RiskResultCard.vue'
 import EvidencePanel from '../components/assistant/EvidencePanel.vue'
+import EvidenceDrawer from '../components/EvidenceDrawer.vue'
 import ConfirmCard from '../components/assistant/ConfirmCard.vue'
 import SkeletonBlock from '../components/SkeletonBlock.vue'
 import { downloadConversationMarkdown } from '../utils/conversationExport'
 import { sanitizeWarning } from '../utils/warningText'
+import { buildAssistantEvidence } from '../utils/evidence'
 
 const DISCLAIMER =
   'AI 回答仅用于用药信息整理，不构成诊断或处方；风险判定以规则引擎结果和医生、药师意见为准。'
@@ -280,6 +294,8 @@ const loadingConversations = ref(false)
 const quick = ref(null)
 const scrollBox = ref(null)
 const composerInput = ref(null)
+const evidenceOpen = ref(false)
+const evidenceBundle = ref(null)
 let streamController = null
 let seq = 0
 
@@ -347,6 +363,11 @@ async function copyText(text) {
 }
 
 // ------------------------------------------------------------------ 消息模型
+
+function openEvidence(msg) {
+  evidenceBundle.value = buildAssistantEvidence(msg)
+  evidenceOpen.value = true
+}
 
 function newUserMessage(content) {
   return {
@@ -652,7 +673,7 @@ onMounted(() => {
   gap: 10px;
   margin-bottom: 20px;
   font-family: var(--f-mono);
-  font-size: 10.5px;
+  font-size: calc(10.5px * var(--fs-scale));
   letter-spacing: 0.18em;
   color: var(--ink-3);
   text-transform: uppercase;
@@ -683,7 +704,7 @@ onMounted(() => {
   border: 1px solid var(--line-2);
   border-radius: 2px;
   font-family: var(--f-mono);
-  font-size: 9.5px;
+  font-size: calc(9.5px * var(--fs-scale));
   letter-spacing: 0.08em;
   color: var(--ink-2);
   background: var(--paper);
@@ -719,7 +740,7 @@ onMounted(() => {
   border: 2px solid var(--safe);
   border-radius: 3px;
   font-family: var(--f-mono);
-  font-size: 18px;
+  font-size: calc(18px * var(--fs-scale));
   letter-spacing: 0.04em;
   color: var(--safe);
   background: #EDF4F0;
@@ -727,12 +748,12 @@ onMounted(() => {
 
 .home__hello {
   font-family: var(--f-display);
-  font-size: 22px;
+  font-size: calc(22px * var(--fs-scale));
   color: var(--ink);
 }
 
 .home__cap {
-  font-size: 9px;
+  font-size: calc(9px * var(--fs-scale));
   letter-spacing: 0.12em;
   color: var(--ink-3);
 }
@@ -750,7 +771,7 @@ onMounted(() => {
   border-radius: 2px;
   background: var(--card);
   color: var(--ink-2);
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale));
   text-align: left;
   cursor: pointer;
   transition: background var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease);
@@ -791,7 +812,7 @@ onMounted(() => {
   padding: 3px 7px;
   border: 1px solid var(--line-2);
   border-radius: 2px;
-  font-size: 9px;
+  font-size: calc(9px * var(--fs-scale));
   letter-spacing: 0.06em;
   color: var(--ink-3);
 }
@@ -808,12 +829,12 @@ onMounted(() => {
 }
 
 .entry__main b {
-  font-size: 13.5px;
+  font-size: calc(13.5px * var(--fs-scale));
   color: var(--ink);
 }
 
 .entry__main small {
-  font-size: 11px;
+  font-size: calc(11px * var(--fs-scale));
   color: var(--ink-3);
 }
 
@@ -830,7 +851,7 @@ onMounted(() => {
 
 .quick-form__label {
   display: block;
-  font-size: 9.5px;
+  font-size: calc(9.5px * var(--fs-scale));
   letter-spacing: 0.08em;
   color: var(--ink-3);
 }
@@ -850,7 +871,7 @@ onMounted(() => {
   background: var(--card);
   color: var(--ink);
   font: inherit;
-  font-size: 13px;
+  font-size: calc(13px * var(--fs-scale));
 }
 
 .quick-form input:focus {
@@ -859,10 +880,35 @@ onMounted(() => {
 }
 
 .home__note {
-  font-size: 9px;
+  font-size: calc(9px * var(--fs-scale));
   letter-spacing: 0.06em;
   color: var(--ink-3);
   line-height: 1.7;
+}
+
+/* DEC-104 拍照识药 / 症状分析入口 */
+.assist-scan {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+}
+.assist-scan__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border: 1px solid var(--line-2);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--ink-2);
+  font-size: calc(13px * var(--fs-scale));
+  text-decoration: none;
+}
+.assist-scan__link:hover {
+  border-color: var(--red);
+  color: var(--red-deep);
+  background: var(--red-wash);
 }
 
 /* ------------------------------ 对话 ------------------------------ */
@@ -898,20 +944,20 @@ onMounted(() => {
   border: 1.5px solid var(--safe);
   border-radius: 3px;
   font-family: var(--f-mono);
-  font-size: 11px;
+  font-size: calc(11px * var(--fs-scale));
   letter-spacing: 0.04em;
   color: var(--safe);
 }
 
 .chat__id b {
   display: block;
-  font-size: 13px;
+  font-size: calc(13px * var(--fs-scale));
   letter-spacing: 0.03em;
 }
 
 .chat__id p {
   margin-top: 2px;
-  font-size: 9.5px;
+  font-size: calc(9.5px * var(--fs-scale));
   letter-spacing: 0.1em;
   color: var(--ink-3);
 }
@@ -933,7 +979,7 @@ onMounted(() => {
 }
 
 .chat__loading {
-  font-size: 11px;
+  font-size: calc(11px * var(--fs-scale));
   color: var(--ink-3);
 }
 
@@ -971,7 +1017,7 @@ onMounted(() => {
 }
 
 .msg__cap {
-  font-size: 9px;
+  font-size: calc(9px * var(--fs-scale));
   letter-spacing: 0.1em;
   color: var(--ink-3);
   text-transform: uppercase;
@@ -986,7 +1032,7 @@ onMounted(() => {
   padding: 0;
   border: 0;
   background: none;
-  font-size: 10px;
+  font-size: calc(10px * var(--fs-scale));
   letter-spacing: 0.04em;
   color: var(--ink-3);
   cursor: pointer;
@@ -1007,7 +1053,7 @@ onMounted(() => {
 
 .msg__markdown {
   margin-top: 8px;
-  font-size: 13.5px;
+  font-size: calc(13.5px * var(--fs-scale));
   line-height: 1.85;
   color: var(--ink-2);
   word-break: break-word;
@@ -1039,12 +1085,12 @@ onMounted(() => {
   background: var(--paper);
   overflow-x: auto;
   font-family: var(--f-mono);
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale));
 }
 
 .msg__markdown :deep(code) {
   font-family: var(--f-mono);
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale));
   background: var(--paper-2);
   padding: 1px 4px;
   border-radius: 2px;
@@ -1056,7 +1102,7 @@ onMounted(() => {
 }
 
 .msg__text {
-  font-size: 13.5px;
+  font-size: calc(13.5px * var(--fs-scale));
   line-height: 1.85;
   color: var(--ink-2);
   white-space: pre-wrap;
@@ -1082,7 +1128,7 @@ onMounted(() => {
   padding: 8px 10px;
   border-left: 2px solid var(--amber);
   background: var(--amber-wash);
-  font-size: 11.5px;
+  font-size: calc(11.5px * var(--fs-scale));
   line-height: 1.7;
   color: #7C4E0C;
 }
@@ -1092,7 +1138,7 @@ onMounted(() => {
   padding-top: 8px;
   border-top: 1px dashed var(--line);
   font-family: var(--f-mono);
-  font-size: 9.5px;
+  font-size: calc(9.5px * var(--fs-scale));
   line-height: 1.7;
   color: var(--ink-3);
 }
@@ -1115,7 +1161,7 @@ onMounted(() => {
   background: var(--card);
   color: var(--ink);
   font: inherit;
-  font-size: 13.5px;
+  font-size: calc(13.5px * var(--fs-scale));
   line-height: 1.7;
 }
 
@@ -1136,12 +1182,12 @@ onMounted(() => {
 .composer__hint {
   flex: 1;
   min-width: 180px;
-  font-size: 9.5px;
+  font-size: calc(9.5px * var(--fs-scale));
   color: var(--ink-3);
 }
 
 .composer__count {
-  font-size: 9.5px;
+  font-size: calc(9.5px * var(--fs-scale));
   color: var(--ink-3);
 }
 
@@ -1155,7 +1201,7 @@ onMounted(() => {
 
 .history__empty {
   padding: 18px 4px;
-  font-size: 12.5px;
+  font-size: calc(12.5px * var(--fs-scale));
   line-height: 1.7;
   color: var(--ink-3);
 }
@@ -1166,7 +1212,7 @@ onMounted(() => {
   border: 1px solid var(--line);
   border-radius: 2px;
   background: var(--card);
-  font-size: 13px;
+  font-size: calc(13px * var(--fs-scale));
   color: var(--ink);
   margin: 10px 0;
 }
@@ -1206,7 +1252,7 @@ onMounted(() => {
 }
 
 .history__main b {
-  font-size: 12.5px;
+  font-size: calc(12.5px * var(--fs-scale));
   color: var(--ink);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1214,7 +1260,7 @@ onMounted(() => {
 }
 
 .history__main small {
-  font-size: 9.5px;
+  font-size: calc(9.5px * var(--fs-scale));
   color: var(--ink-3);
 }
 
@@ -1223,7 +1269,7 @@ onMounted(() => {
   padding: 2px 6px;
   border: 0;
   background: none;
-  font-size: 10px;
+  font-size: calc(10px * var(--fs-scale));
   color: var(--red-deep);
   cursor: pointer;
   text-decoration: underline;
@@ -1273,7 +1319,7 @@ onMounted(() => {
 
   .chat__actions .btn {
     padding: 4px 8px;
-    font-size: 11px;
+    font-size: calc(11px * var(--fs-scale));
   }
 }
 </style>

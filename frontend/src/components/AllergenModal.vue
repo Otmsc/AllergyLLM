@@ -377,7 +377,7 @@ async function save() {
 }
 
 .allergen-drawer__eyebrow {
-  font-size: 10px;
+  font-size: calc(10px * var(--fs-scale));
   letter-spacing: 0.14em;
   color: var(--ink-3);
   text-transform: uppercase;
@@ -385,7 +385,7 @@ async function save() {
 
 .allergen-drawer__head h2 {
   margin-top: 6px;
-  font-size: 1.375rem;
+  font-size: calc(1.375rem * var(--fs-scale));
 }
 
 .allergen-drawer__body {
@@ -399,7 +399,7 @@ async function save() {
 }
 
 .form-section .sec-head__title {
-  font-size: 1.0625rem;
+  font-size: calc(1.0625rem * var(--fs-scale));
 }
 
 .search-line {
@@ -428,7 +428,7 @@ async function save() {
   background: none;
   color: var(--ink);
   font: inherit;
-  font-size: 0.875rem;
+  font-size: calc(0.875rem * var(--fs-scale));
   outline: none;
 }
 
@@ -444,7 +444,7 @@ async function save() {
   background: var(--paper-deep);
   color: var(--ink-3);
   cursor: pointer;
-  font-size: 16px;
+  font-size: calc(16px * var(--fs-scale));
   line-height: 1;
 }
 
@@ -464,7 +464,7 @@ async function save() {
   padding: 7px 12px;
   border-bottom: 1px solid var(--rule);
   background: var(--paper-deep);
-  font-size: 10px;
+  font-size: calc(10px * var(--fs-scale));
   letter-spacing: 0.12em;
   color: var(--ink-3);
   text-transform: uppercase;
@@ -501,13 +501,13 @@ async function save() {
 }
 
 .allergen-opt__main strong {
-  font-size: 0.875rem;
+  font-size: calc(0.875rem * var(--fs-scale));
   font-weight: 500;
   color: var(--ink);
 }
 
 .allergen-opt__main small {
-  font-size: 11px;
+  font-size: calc(11px * var(--fs-scale));
   color: var(--ink-3);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -516,7 +516,7 @@ async function save() {
 
 .allergen-opt__mark {
   flex: none;
-  font-size: 10px;
+  font-size: calc(10px * var(--fs-scale));
   letter-spacing: 0.08em;
   color: var(--brand);
 }
@@ -535,7 +535,7 @@ async function save() {
   border-radius: var(--radius-2);
   background: var(--surface);
   color: var(--ink-2);
-  font-size: 0.75rem;
+  font-size: calc(0.75rem * var(--fs-scale));
   cursor: pointer;
 }
 
@@ -570,13 +570,13 @@ async function save() {
 }
 
 .sev-pick__label {
-  font-size: 0.8125rem;
+  font-size: calc(0.8125rem * var(--fs-scale));
   font-weight: 500;
   color: var(--ink);
 }
 
 .sev-pick__desc {
-  font-size: 9.5px;
+  font-size: calc(9.5px * var(--fs-scale));
   color: var(--ink-3);
   line-height: 1.4;
 }
@@ -618,14 +618,14 @@ async function save() {
 }
 
 .switch-row > span {
-  font-size: 0.8125rem;
+  font-size: calc(0.8125rem * var(--fs-scale));
   color: var(--ink-2);
 }
 
 .switch-row small {
   display: block;
   margin-top: 2px;
-  font-size: 11px;
+  font-size: calc(11px * var(--fs-scale));
   color: var(--ink-3);
 }
 

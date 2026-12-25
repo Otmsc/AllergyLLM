@@ -105,6 +105,7 @@
                 >
                   {{ ritualVisible ? '收起比对过程' : '查看比对过程' }}
                 </button>
+                <button class="btn btn--quiet" type="button" @click="openEvidence()">查看完整证据链</button>
                 <button class="btn btn--quiet" type="button" @click="openSources">说明书来源</button>
                 <router-link
                   v-if="screening.drugId"
@@ -147,7 +148,10 @@
       </template>
 
       <section id="hit-evidence" class="basis">
-        <h3>判定依据</h3>
+        <div class="basis__head">
+          <h3>判定依据</h3>
+          <button class="link-quiet" type="button" @click="openEvidence()">查看完整证据链 →</button>
+        </div>
         <div class="basis__scroll">
           <table>
             <thead>
@@ -165,14 +169,20 @@
                 <td>{{ row.ingredientName || '—' }}</td>
                 <td>{{ row.matchBasis || row.reason || '规则库未提供文字依据' }}</td>
                 <td class="src">{{ row.sourceTitle || '来源未记录' }}</td>
-                <td class="src mono">—</td>
+                <td class="src">
+                  <button v-if="row.relationId || row.detailId" class="link-quiet" type="button"
+                          @click="openEvidence(row.relationId, row.detailId)">查看证据</button>
+                  <span v-else class="mono">—</span>
+                </td>
               </tr>
               <tr v-if="!basisRows.length">
                 <td class="rid">—</td>
                 <td>成分比对</td>
                 <td>本次筛查没有返回可展开的判定明细，结论以上方规则引擎结果为准。</td>
                 <td class="src">规则引擎</td>
-                <td class="src mono">—</td>
+                <td class="src">
+                  <button class="link-quiet" type="button" @click="openEvidence()">查看证据</button>
+                </td>
               </tr>
             </tbody>
           </table>
@@ -215,7 +225,10 @@
             <p>{{ section.text }}</p>
           </div>
           <p class="ai__note">{{ advice.disclaimer }}</p>
-          <button class="btn btn--quiet btn--sm" type="button" @click="refreshAdvice">重新生成</button>
+          <div class="ai__acts">
+            <button class="btn btn--quiet btn--sm" type="button" @click="openAdviceEvidence">查看AI辅助依据</button>
+            <button class="btn btn--quiet btn--sm" type="button" @click="refreshAdvice">重新生成</button>
+          </div>
         </template>
       </div>
 
@@ -278,6 +291,8 @@
         知识库只收录来源文档的引用信息，不代替说明书原文；如需逐字原文，请查看药盒内说明书。
       </p>
     </el-dialog>
+
+    <EvidenceDrawer v-model="evidenceOpen" :bundle="evidenceBundle" :focus-relation-id="evidenceFocus" />
   </div>
 </template>
 
@@ -287,15 +302,18 @@ import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import BlisterBoard from '../components/BlisterBoard.vue'
 import ScanRitual from '../components/ScanRitual.vue'
+import EvidenceDrawer from '../components/EvidenceDrawer.vue'
 import {
   createScreening,
   generateScreeningAdvice,
   getDrug,
   getScreening,
+  getScreeningEvidence,
   getScreeningAdvice
 } from '../api'
 import { setSpectrum } from '../stores/session'
 import { resolveAssetUrl } from '../utils/assets'
+import { fromScreeningEvidence } from '../utils/evidence'
 import {
   INGREDIENT_ROLE_TEXT,
   RISK_META,
@@ -314,6 +332,11 @@ const adviceLoading = ref(false)
 const adviceError = ref('')
 const sourcesOpen = ref(false)
 const ritualVisible = ref(false)
+const evidenceOpen = ref(false)
+const evidenceBundle = ref(null)
+const evidenceFocus = ref(null)
+let evidenceCache = null
+let evidenceCacheId = null
 
 const baseMeta = computed(() => riskMeta(screening.value))
 const isNoHit = computed(() => isNoKnownMatch(screening.value))
@@ -680,6 +703,50 @@ async function load() {
   }
 }
 
+async function openEvidence(relationId = null, detailId = null) {
+  const id = Number(route.params.id)
+  if (!id) return
+  evidenceFocus.value = relationId
+  if (evidenceCache && evidenceCacheId === id) {
+    evidenceBundle.value = evidenceCache
+    evidenceOpen.value = true
+    return
+  }
+  evidenceOpen.value = true
+  evidenceBundle.value = null
+  try {
+    const data = await getScreeningEvidence(id)
+    const bundle = fromScreeningEvidence(data)
+    if (detailId) {
+      const item = bundle.items.find((it) => String(it.detailId) === String(detailId))
+      if (item && !relationId) evidenceFocus.value = item.relationId
+    }
+    evidenceCache = bundle
+    evidenceCacheId = id
+    evidenceBundle.value = bundle
+  } catch (e) {
+    evidenceOpen.value = false
+    ElMessage.error(e?.response?.data?.message || '证据加载失败，请稍后重试')
+  }
+}
+
+async function openAdviceEvidence() {
+  await openEvidence()
+  if (!evidenceBundle.value) return
+  const src = advice.value
+  evidenceBundle.value = {
+    ...evidenceBundle.value,
+    title: '筛查结论 + AI 辅助建议依据',
+    ai: {
+      answerSource: src?.fallbackUsed ? '本地模板（降级回答）' : 'AI 辅助生成（仅转述规则结果，不参与判定）',
+      toolCalls: [],
+      evidence: [],
+      nextStep: 'AI 辅助建议仅对上方规则引擎结果做通俗解释，不能改变风险等级；如与规则结论不一致，以规则引擎为准。',
+      note: src?.disclaimer || ''
+    }
+  }
+}
+
 async function loadAdvice(id) {
   adviceLoading.value = true
   adviceError.value = ''
@@ -716,13 +783,32 @@ onMounted(() => {
 </script>
 
 <style scoped>
+.basis__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+.basis__head h3 {
+  margin: 0 0 10px;
+}
+
+.ai__acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
 .eyebrow {
   display: flex;
   align-items: center;
   gap: 10px;
   margin-bottom: 18px;
   font-family: var(--f-mono);
-  font-size: 10.5px;
+  font-size: calc(10.5px * var(--fs-scale));
   letter-spacing: 0.18em;
   color: var(--ink-3);
   text-transform: uppercase;
@@ -756,7 +842,7 @@ onMounted(() => {
   flex-wrap: wrap;
   gap: 0 18px;
   font-family: var(--f-mono);
-  font-size: 11px;
+  font-size: calc(11px * var(--fs-scale));
   color: var(--ink-3);
   letter-spacing: 0.03em;
 }
@@ -772,14 +858,14 @@ onMounted(() => {
   gap: 2px;
   text-align: right;
   font-family: var(--f-mono);
-  font-size: 10px;
+  font-size: calc(10px * var(--fs-scale));
   color: var(--ink-3);
   line-height: 1.7;
 }
 
 .drughead__id strong {
   display: block;
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale));
   color: var(--ink);
   letter-spacing: 0.1em;
 }
@@ -814,7 +900,7 @@ onMounted(() => {
   gap: 14px;
   flex-wrap: wrap;
   font-family: var(--f-mono);
-  font-size: 9.5px;
+  font-size: calc(9.5px * var(--fs-scale));
   color: var(--ink-3);
 }
 
@@ -853,14 +939,14 @@ onMounted(() => {
   gap: 9px;
   margin: 0 0 8px;
   font-family: var(--f-mono);
-  font-size: 9.5px;
+  font-size: calc(9.5px * var(--fs-scale));
   letter-spacing: 0.14em;
   color: var(--ink-3);
 }
 
 .strip__cap b {
   font-family: var(--f-sans);
-  font-size: 12.5px;
+  font-size: calc(12.5px * var(--fs-scale));
   font-weight: 600;
   letter-spacing: 0.04em;
   color: var(--ink);
@@ -869,7 +955,7 @@ onMounted(() => {
 .strip__cap s {
   text-decoration: none;
   font-family: var(--f-mono);
-  font-size: 10px;
+  font-size: calc(10px * var(--fs-scale));
   color: var(--ink-3);
   letter-spacing: 0.06em;
 }
@@ -877,7 +963,7 @@ onMounted(() => {
 .strip__cap em {
   margin-left: auto;
   font-style: normal;
-  font-size: 10px;
+  font-size: calc(10px * var(--fs-scale));
   color: var(--ink-3);
   letter-spacing: 0.02em;
 }
@@ -897,7 +983,7 @@ onMounted(() => {
 .verdict__cap {
   margin-bottom: 16px;
   font-family: var(--f-mono);
-  font-size: 10px;
+  font-size: calc(10px * var(--fs-scale));
   letter-spacing: 0.18em;
   color: var(--ink-3);
 }
@@ -918,7 +1004,7 @@ onMounted(() => {
   border: 2.5px double currentColor;
   border-radius: 3px;
   font-family: var(--f-display);
-  font-size: 19px;
+  font-size: calc(19px * var(--fs-scale));
   letter-spacing: 0.16em;
   transform: rotate(-7deg);
   opacity: 0.93;
@@ -970,7 +1056,7 @@ onMounted(() => {
 .verdict__level {
   margin-bottom: 8px;
   font-family: var(--f-display);
-  font-size: 20px;
+  font-size: calc(20px * var(--fs-scale));
   line-height: 1.3;
   letter-spacing: 0.02em;
 }
@@ -979,13 +1065,13 @@ onMounted(() => {
   display: block;
   margin-bottom: 6px;
   font-family: var(--f-mono);
-  font-size: 10px;
+  font-size: calc(10px * var(--fs-scale));
   letter-spacing: 0.14em;
   color: var(--ink-3);
 }
 
 .verdict__sum {
-  font-size: 13.5px;
+  font-size: calc(13.5px * var(--fs-scale));
   color: var(--ink-2);
   line-height: 1.75;
 }
@@ -1001,7 +1087,7 @@ onMounted(() => {
   justify-content: space-between;
   gap: 10px;
   padding: 5px 0;
-  font-size: 12.5px;
+  font-size: calc(12.5px * var(--fs-scale));
 }
 
 .hitline b {
@@ -1011,7 +1097,7 @@ onMounted(() => {
 .hitline span {
   align-self: center;
   font-family: var(--f-mono);
-  font-size: 10px;
+  font-size: calc(10px * var(--fs-scale));
   color: var(--ink-3);
 }
 
@@ -1020,14 +1106,14 @@ onMounted(() => {
   padding: 8px 10px;
   border-left: 3px solid var(--red);
   background: var(--red-wash);
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale));
   line-height: 1.7;
   color: var(--red-deep);
 }
 
 .verdict__action {
   margin-top: 14px;
-  font-size: 12.5px;
+  font-size: calc(12.5px * var(--fs-scale));
   line-height: 1.7;
   color: var(--ink-2);
 }
@@ -1072,7 +1158,7 @@ onMounted(() => {
 .basis h3 {
   margin-bottom: 12px;
   font-family: var(--f-display);
-  font-size: 1.05rem;
+  font-size: calc(1.05rem * var(--fs-scale));
 }
 
 .basis__scroll {
@@ -1082,7 +1168,7 @@ onMounted(() => {
 .basis table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 12.5px;
+  font-size: calc(12.5px * var(--fs-scale));
 }
 
 .basis th {
@@ -1090,7 +1176,7 @@ onMounted(() => {
   border-bottom: 1px solid var(--line-2);
   text-align: left;
   font-family: var(--f-mono);
-  font-size: 9.5px;
+  font-size: calc(9.5px * var(--fs-scale));
   font-weight: 400;
   letter-spacing: 0.1em;
   color: var(--ink-3);
@@ -1111,19 +1197,19 @@ onMounted(() => {
 
 .basis .rid {
   font-family: var(--f-mono);
-  font-size: 10.5px;
+  font-size: calc(10.5px * var(--fs-scale));
   color: var(--ink-3);
   white-space: nowrap;
 }
 
 .basis .src {
   color: var(--ink-3);
-  font-size: 11.5px;
+  font-size: calc(11.5px * var(--fs-scale));
 }
 
 .basis__reason {
   max-width: 68ch;
-  font-size: 13px;
+  font-size: calc(13px * var(--fs-scale));
   line-height: 1.75;
   color: var(--ink-2);
 }
@@ -1138,13 +1224,13 @@ onMounted(() => {
 }
 
 .candidate-row__name {
-  font-size: 14px;
+  font-size: calc(14px * var(--fs-scale));
   font-weight: 500;
 }
 
 .candidate-row__meta {
   margin-top: 2px;
-  font-size: 10.5px;
+  font-size: calc(10.5px * var(--fs-scale));
   color: var(--ink-3);
 }
 
@@ -1167,17 +1253,17 @@ onMounted(() => {
 }
 
 .xa-node__cap {
-  font-size: 9.5px;
+  font-size: calc(9.5px * var(--fs-scale));
   letter-spacing: 0.1em;
   color: var(--ink-3);
 }
 
 .xa-node strong {
-  font-size: 14px;
+  font-size: calc(14px * var(--fs-scale));
 }
 
 .xa-node__sev {
-  font-size: 11.5px;
+  font-size: calc(11.5px * var(--fs-scale));
   color: var(--ink-3);
 }
 
@@ -1204,7 +1290,7 @@ onMounted(() => {
   background: var(--amber-wash);
   border: 1px solid rgba(169, 111, 22, 0.4);
   color: var(--amber);
-  font-size: 9px;
+  font-size: calc(9px * var(--fs-scale));
   letter-spacing: 0.08em;
   white-space: nowrap;
 }
@@ -1226,12 +1312,12 @@ onMounted(() => {
 }
 
 .ai__cap b {
-  font-size: 13px;
+  font-size: calc(13px * var(--fs-scale));
   letter-spacing: 0.04em;
 }
 
 .ai p {
-  font-size: 13.5px;
+  font-size: calc(13.5px * var(--fs-scale));
   line-height: 1.85;
   color: var(--ink-2);
 }
@@ -1243,7 +1329,7 @@ onMounted(() => {
 .ai__note {
   margin-top: 12px;
   font-family: var(--f-mono);
-  font-size: 10px;
+  font-size: calc(10px * var(--fs-scale));
   color: var(--ink-3);
   line-height: 1.7;
 }
@@ -1256,14 +1342,14 @@ onMounted(() => {
 
 .ai__part h4 {
   margin-bottom: 4px;
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale));
   font-weight: 600;
   letter-spacing: 0.06em;
   color: var(--ink);
 }
 
 .ai__part p {
-  font-size: 13.5px;
+  font-size: calc(13.5px * var(--fs-scale));
   line-height: 1.85;
   color: var(--ink-2);
 }
@@ -1288,7 +1374,7 @@ onMounted(() => {
   padding: 5px 10px;
   background: var(--ink);
   color: var(--paper);
-  font-size: 11px;
+  font-size: calc(11px * var(--fs-scale));
   letter-spacing: .03em;
 }
 .info-list {
@@ -1301,7 +1387,7 @@ onMounted(() => {
   gap: 16px;
   padding: 9px 0;
   border-bottom: 1px solid var(--line);
-  font-size: 12.5px;
+  font-size: calc(12.5px * var(--fs-scale));
   line-height: 1.7;
 }
 
@@ -1320,12 +1406,12 @@ onMounted(() => {
 }
 
 .source-item strong {
-  font-size: 13px;
+  font-size: calc(13px * var(--fs-scale));
 }
 
 .source-item p {
   margin-top: 2px;
-  font-size: 10.5px;
+  font-size: calc(10.5px * var(--fs-scale));
   color: var(--ink-3);
 }
 

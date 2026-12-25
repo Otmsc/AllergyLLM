@@ -39,7 +39,7 @@ function buildOption() {
       icon: 'rect',
       itemWidth: 10,
       itemHeight: 10,
-      textStyle: { color: '#4B554E', fontSize: 11 }
+      textStyle: { color: '#4B554E', fontSize: 17 }
     },
     series: [
       {
@@ -48,7 +48,7 @@ function buildOption() {
         center: ['50%', '44%'],
         avoidLabelOverlap: true,
         itemStyle: { borderColor: '#F2EFE6', borderWidth: 2 },
-        label: { color: '#191E1B', fontSize: 11, formatter: '{b}\n{c}' },
+        label: { color: '#191E1B', fontSize: 17, formatter: '{b}\n{c}' },
         labelLine: { length: 10, length2: 8 },
         data: props.items
           .filter((item) => Number(item.value) > 0)
@@ -98,13 +98,13 @@ onBeforeUnmount(() => {
 
 .stat-pie__title {
   font-family: var(--f-display);
-  font-size: 1rem;
+  font-size: calc(1rem * var(--fs-scale));
   font-weight: 600;
 }
 
 .stat-pie__sub {
   margin-top: 4px;
-  font-size: 11px;
+  font-size: calc(11px * var(--fs-scale));
   color: var(--ink-3);
 }
 
@@ -117,7 +117,7 @@ onBeforeUnmount(() => {
 .stat-pie__empty {
   padding: 48px 0;
   text-align: center;
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale));
   color: var(--ink-3);
 }
 

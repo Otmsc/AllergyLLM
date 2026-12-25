@@ -78,7 +78,7 @@ function onMask() {
 }
 
 .admin-modal__eyebrow {
-  font-size: 9.5px;
+  font-size: calc(9.5px * var(--fs-scale));
   letter-spacing: 0.14em;
   color: var(--ink-3);
   text-transform: uppercase;
@@ -86,7 +86,7 @@ function onMask() {
 
 .admin-modal__title {
   margin-top: 5px;
-  font-size: 1.25rem;
+  font-size: calc(1.25rem * var(--fs-scale));
 }
 
 .admin-modal__close {
@@ -97,7 +97,7 @@ function onMask() {
   border-radius: 2px;
   background: transparent;
   color: var(--ink-2);
-  font-size: 18px;
+  font-size: calc(18px * var(--fs-scale));
   line-height: 1;
   cursor: pointer;
 }

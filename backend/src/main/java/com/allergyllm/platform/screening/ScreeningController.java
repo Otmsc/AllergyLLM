@@ -2,6 +2,7 @@ package com.hnucm.allergy.screening;
 
 import com.hnucm.allergy.common.ApiResponse;
 import com.hnucm.allergy.common.PageView;
+import com.hnucm.allergy.screening.dto.ScreeningEvidenceView;
 import com.hnucm.allergy.screening.dto.ScreeningRequest;
 import com.hnucm.allergy.screening.dto.ScreeningView;
 import com.hnucm.allergy.security.SecurityUtils;
@@ -20,9 +21,11 @@ import org.springframework.web.bind.annotation.RestController;
 public class ScreeningController {
 
     private final ScreeningService screeningService;
+    private final ScreeningEvidenceService evidenceService;
 
-    public ScreeningController(ScreeningService screeningService) {
+    public ScreeningController(ScreeningService screeningService, ScreeningEvidenceService evidenceService) {
         this.screeningService = screeningService;
+        this.evidenceService = evidenceService;
     }
 
     @Operation(summary = "发起药物过敏风险筛查")
@@ -44,5 +47,11 @@ public class ScreeningController {
     @GetMapping("/{screeningId}")
     public ApiResponse<ScreeningView> get(@PathVariable Long screeningId) {
         return ApiResponse.ok(screeningService.get(SecurityUtils.currentUser().userId(), screeningId));
+    }
+
+    @Operation(summary = "获取筛查统一证据包（结论/规则链/来源原文/缺口）")
+    @GetMapping("/{screeningId}/evidence")
+    public ApiResponse<ScreeningEvidenceView> evidence(@PathVariable Long screeningId) {
+        return ApiResponse.ok(evidenceService.get(SecurityUtils.currentUser().userId(), screeningId));
     }
 }

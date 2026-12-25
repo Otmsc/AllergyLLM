@@ -42,7 +42,7 @@ defineEmits(['update:modelValue'])
   background: none;
   color: var(--ink-3);
   font-family: var(--f-sans);
-  font-size: 13.5px;
+  font-size: calc(13.5px * var(--fs-scale));
   letter-spacing: 0.02em;
   cursor: pointer;
   transition: color var(--dur-fast) var(--ease);
@@ -85,7 +85,7 @@ defineEmits(['update:modelValue'])
   .page-tabs__btn {
     height: 36px;
     padding: 0 12px;
-    font-size: 13px;
+    font-size: calc(13px * var(--fs-scale));
   }
 }
 </style>

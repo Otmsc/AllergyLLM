@@ -93,7 +93,7 @@ const ariaLabel = computed(() => {
 
 .spectrum__text {
   margin-left: 6px;
-  font-size: 10px;
+  font-size: calc(10px * var(--fs-scale));
   letter-spacing: 0.06em;
   color: var(--ink-3);
 }

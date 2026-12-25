@@ -704,7 +704,7 @@ onMounted(loadProfiles)
 
 .family-profile-card small {
   color: var(--ink-3);
-  font-size: 11px;
+  font-size: calc(11px * var(--fs-scale));
 }
 
 .family-join {
@@ -775,7 +775,7 @@ onMounted(loadProfiles)
   padding: 1px 6px;
   border: 1px dashed var(--line-2);
   border-radius: 2px;
-  font-size: 11px;
+  font-size: calc(11px * var(--fs-scale));
   color: var(--ink-3);
 }
 
@@ -791,7 +791,7 @@ onMounted(loadProfiles)
   width: auto;
   min-width: 92px;
   padding: 0 24px 0 8px;
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale));
   background-position: calc(100% - 13px) 11px, calc(100% - 8px) 11px;
 }
 
@@ -845,7 +845,7 @@ onMounted(loadProfiles)
   border-radius: 2px;
   background: var(--card);
   color: var(--ink-2);
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale));
   cursor: pointer;
 }
 
@@ -878,7 +878,7 @@ onMounted(loadProfiles)
 .activity-row__time {
   flex: none;
   width: 110px;
-  font-size: 11px;
+  font-size: calc(11px * var(--fs-scale));
   color: var(--ink-3);
   padding-top: 2px;
 }
@@ -893,12 +893,12 @@ onMounted(loadProfiles)
   align-items: center;
   gap: 6px;
   margin: 0 0 3px;
-  font-size: 12.5px;
+  font-size: calc(12.5px * var(--fs-scale));
 }
 
 .activity-row__summary {
   margin: 0;
-  font-size: 12.5px;
+  font-size: calc(12.5px * var(--fs-scale));
   line-height: 1.65;
   color: var(--ink-2);
   overflow-wrap: anywhere;
@@ -917,7 +917,7 @@ onMounted(loadProfiles)
 
 .ledger-pager__info {
   color: var(--ink-2);
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale));
 }
 
 .ledger-pager__jump {
@@ -926,7 +926,7 @@ onMounted(loadProfiles)
   gap: 7px;
   margin-left: 8px;
   color: var(--ink-2);
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale));
 }
 
 .ledger-pager__jump input {
@@ -937,7 +937,7 @@ onMounted(loadProfiles)
   border-radius: 2px;
   background: var(--paper);
   color: var(--ink);
-  font: 12px var(--f-mono);
+  font: calc(12px * var(--fs-scale)) var(--f-mono);
   text-align: center;
 }
 
@@ -958,7 +958,7 @@ onMounted(loadProfiles)
   padding-left: 18px;
   display: grid;
   gap: 6px;
-  font-size: 12.5px;
+  font-size: calc(12.5px * var(--fs-scale));
   line-height: 1.7;
   color: var(--ink-2);
 }

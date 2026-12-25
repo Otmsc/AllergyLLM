@@ -198,7 +198,7 @@ async function submit() {
   margin-top: 40px;
   padding-bottom: 8px;
   border-bottom: 1px solid var(--line);
-  font-size: 10px;
+  font-size: calc(10px * var(--fs-scale));
   letter-spacing: 0.16em;
   color: var(--ink-3);
   text-transform: uppercase;
@@ -253,13 +253,13 @@ async function submit() {
 }
 
 .fact__no {
-  font-size: 10px;
+  font-size: calc(10px * var(--fs-scale));
   letter-spacing: 0.1em;
   color: var(--ink-3);
 }
 
 .fact p {
-  font-size: 12.5px;
+  font-size: calc(12.5px * var(--fs-scale));
   line-height: 1.7;
   color: var(--ink-2);
 }
@@ -270,7 +270,7 @@ async function submit() {
   max-width: 620px;
   padding-top: 18px;
   font-family: var(--f-mono);
-  font-size: 10px;
+  font-size: calc(10px * var(--fs-scale));
   line-height: 1.7;
   color: var(--ink-3);
 }
@@ -294,14 +294,14 @@ async function submit() {
 }
 
 .login-sheet__eyebrow {
-  font-size: 9.5px;
+  font-size: calc(9.5px * var(--fs-scale));
   letter-spacing: 0.16em;
   color: var(--ink-3);
 }
 
 .login-sheet__head h2 {
   margin-top: 8px;
-  font-size: 1.5rem;
+  font-size: calc(1.5rem * var(--fs-scale));
   line-height: 1.35;
 }
 
@@ -329,7 +329,7 @@ async function submit() {
 
 .login-hint {
   margin-top: 8px;
-  font-size: 11.5px;
+  font-size: calc(11.5px * var(--fs-scale));
   line-height: 1.6;
   color: var(--ink-3);
 }
@@ -340,7 +340,7 @@ async function submit() {
   border: 0;
   background: none;
   color: var(--red);
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale));
   text-decoration: underline;
   text-underline-offset: 3px;
   cursor: pointer;
@@ -349,7 +349,7 @@ async function submit() {
 .login-legal {
   margin-top: 14px;
   font-family: var(--f-mono);
-  font-size: 9.5px;
+  font-size: calc(9.5px * var(--fs-scale));
   line-height: 1.6;
   color: var(--ink-3);
 }
@@ -380,7 +380,7 @@ async function submit() {
   }
 
   .login-title {
-    font-size: 2rem;
+    font-size: calc(2rem * var(--fs-scale));
   }
 
   .login-sheet {

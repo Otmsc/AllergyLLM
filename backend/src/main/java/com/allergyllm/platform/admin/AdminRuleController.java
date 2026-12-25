@@ -5,6 +5,8 @@ import com.hnucm.allergy.admin.dto.RuleCreateRequest;
 import com.hnucm.allergy.admin.dto.GovernanceViews;
 import com.hnucm.allergy.admin.dto.RuleRevertRequest;
 import com.hnucm.allergy.admin.dto.RuleReviewRequest;
+import com.hnucm.allergy.admin.dto.RuleEvidenceRequest;
+import com.hnucm.allergy.admin.dto.RuleAiPreReviewView;
 import com.hnucm.allergy.common.ApiResponse;
 import com.hnucm.allergy.common.PageView;
 import com.hnucm.allergy.security.SecurityUtils;
@@ -55,6 +57,34 @@ public class AdminRuleController {
                                              @Valid @RequestBody RuleReviewRequest request) {
         return ApiResponse.ok(knowledgeService.reviewRule(
                 SecurityUtils.currentUser().userId(), relationId, request));
+    }
+
+    @Operation(summary = "维护规则证据字段（证据等级/原文摘录/定位）")
+    @PutMapping("/{relationId}/evidence")
+    public ApiResponse<AdminRuleView> updateEvidence(@PathVariable Long relationId,
+                                                     @Valid @RequestBody RuleEvidenceRequest request) {
+        return ApiResponse.ok(knowledgeService.updateRuleEvidence(
+                SecurityUtils.currentUser().userId(), relationId, request));
+    }
+
+    @Operation(summary = "查看规则 AI 预审报告")
+    @GetMapping("/{relationId}/ai-pre-review")
+    public ApiResponse<RuleAiPreReviewView> aiPreReview(@PathVariable Long relationId) {
+        return ApiResponse.ok(knowledgeService.rulePreReview(relationId));
+    }
+
+    @Operation(summary = "重试规则 AI 预审")
+    @PostMapping("/{relationId}/ai-pre-review/retry")
+    public ApiResponse<RuleAiPreReviewView> retryAiPreReview(@PathVariable Long relationId) {
+        return ApiResponse.ok(knowledgeService.retryRulePreReview(
+                SecurityUtils.currentUser().userId(), relationId));
+    }
+
+    @Operation(summary = "批量提交存量规则 AI 预审（只出报告，不改规则状态）")
+    @PostMapping("/ai-pre-review/batch")
+    public ApiResponse<java.util.Map<String, Object>> batchAiPreReview() {
+        int queued = knowledgeService.enqueueAllRulePreReview(SecurityUtils.currentUser().userId());
+        return ApiResponse.ok(java.util.Map.of("queued", queued));
     }
 
     @Operation(summary = "规则审核历史（基于知识审计日志，含变更前后快照）")

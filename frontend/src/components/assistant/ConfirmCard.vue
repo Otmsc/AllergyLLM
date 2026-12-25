@@ -89,7 +89,7 @@ const writeError = computed(() => {
 }
 
 .confirm-card__cap {
-  font-size: 9px;
+  font-size: calc(9px * var(--fs-scale));
   letter-spacing: 0.12em;
   color: var(--safe);
 }
@@ -110,13 +110,13 @@ const writeError = computed(() => {
 .confirm-card__fields dt {
   flex: none;
   width: 72px;
-  font-size: 9px;
+  font-size: calc(9px * var(--fs-scale));
   letter-spacing: 0.08em;
   color: var(--ink-3);
 }
 
 .confirm-card__fields dd {
-  font-size: 12.5px;
+  font-size: calc(12.5px * var(--fs-scale));
   color: var(--ink);
   line-height: 1.6;
   word-break: break-all;
@@ -124,7 +124,7 @@ const writeError = computed(() => {
 
 .confirm-card__hint {
   margin-top: 10px;
-  font-size: 11.5px;
+  font-size: calc(11.5px * var(--fs-scale));
   line-height: 1.7;
   color: var(--ink-2);
 }
@@ -138,13 +138,13 @@ const writeError = computed(() => {
 }
 
 .confirm-card__note {
-  font-size: 9px;
+  font-size: calc(9px * var(--fs-scale));
   color: var(--ink-3);
 }
 
 .confirm-card__done-text {
   margin-top: 8px;
-  font-size: 12.5px;
+  font-size: calc(12.5px * var(--fs-scale));
   line-height: 1.75;
   color: var(--ink-2);
 }
@@ -152,7 +152,7 @@ const writeError = computed(() => {
 .confirm-card__link {
   display: inline-block;
   margin-top: 8px;
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale));
   color: var(--safe);
   text-decoration: underline;
 }
@@ -168,7 +168,7 @@ const writeError = computed(() => {
 
 .confirm-card__error-text {
   margin-top: 8px;
-  font-size: 12.5px;
+  font-size: calc(12.5px * var(--fs-scale));
   line-height: 1.75;
   color: var(--red-deep);
 }

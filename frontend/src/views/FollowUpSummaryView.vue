@@ -385,7 +385,7 @@ onMounted(load)
 
 .summary-head__cap {
   margin: 0 0 6px;
-  font-size: 10px;
+  font-size: calc(10px * var(--fs-scale));
   letter-spacing: 0.18em;
   color: var(--ink-3);
 }
@@ -393,7 +393,7 @@ onMounted(load)
 .summary-head h2 {
   margin: 0 0 6px;
   font-family: var(--f-display);
-  font-size: 1.55rem;
+  font-size: calc(1.55rem * var(--fs-scale));
 }
 
 .summary-head__stamp {
@@ -405,14 +405,14 @@ onMounted(load)
   border: 1px solid var(--red);
   border-radius: 2px;
   color: var(--red-deep);
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale));
   line-height: 1.4;
   transform: rotate(-2deg);
   white-space: nowrap;
 }
 
 .summary-head__stamp small {
-  font-size: 10px;
+  font-size: calc(10px * var(--fs-scale));
   letter-spacing: 0.08em;
 }
 
@@ -434,12 +434,12 @@ onMounted(load)
 }
 
 .summary-stat .num {
-  font-size: 1.45rem;
+  font-size: calc(1.45rem * var(--fs-scale));
   color: var(--ink);
 }
 
 .summary-stat small {
-  font-size: 11.5px;
+  font-size: calc(11.5px * var(--fs-scale));
   color: var(--ink-3);
 }
 
@@ -454,18 +454,18 @@ onMounted(load)
   margin: 0 0 10px;
   padding-bottom: 6px;
   border-bottom: 1px solid var(--line);
-  font-size: 1.02rem;
+  font-size: calc(1.02rem * var(--fs-scale));
   font-weight: 600;
 }
 
 .summary-sec h2 .mono {
   color: var(--ink-3);
-  font-size: 11px;
+  font-size: calc(11px * var(--fs-scale));
   letter-spacing: 0.08em;
 }
 
 .summary-empty {
-  font-size: 12.5px;
+  font-size: calc(12.5px * var(--fs-scale));
   color: var(--ink-3);
 }
 
@@ -476,7 +476,7 @@ onMounted(load)
 .summary-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 12.5px;
+  font-size: calc(12.5px * var(--fs-scale));
   line-height: 1.65;
 }
 
@@ -489,7 +489,7 @@ onMounted(load)
 }
 
 .summary-table th {
-  font-size: 11px;
+  font-size: calc(11px * var(--fs-scale));
   font-weight: 600;
   letter-spacing: 0.04em;
   color: var(--ink-3);
@@ -504,7 +504,7 @@ onMounted(load)
   margin-top: 22px;
   padding-top: 12px;
   border-top: 1px dashed var(--line-2);
-  font-size: 11.5px;
+  font-size: calc(11.5px * var(--fs-scale));
   line-height: 1.7;
   color: var(--ink-3);
 }

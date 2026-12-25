@@ -288,6 +288,9 @@ public class ScreeningService {
             detail.setRecordStatus(allergy == null ? null : allergy.getRecordStatus());
             detail.setMatchBasisSnapshot(rule.getMatchBasis());
             detail.setSourceTitleSnapshot(sourceTitle(source));
+            detail.setEvidenceLevelSnapshot(rule.getEvidenceLevel());
+            detail.setEvidenceQuoteSnapshot(rule.getEvidenceQuote());
+            detail.setEvidenceLocatorSnapshot(rule.getEvidenceLocator());
             detail.setMatchStatus("HIT");
             detail.setMatchType(rule.getMatchType());
             detail.setReason("成分与过敏原在已审核规则中匹配");

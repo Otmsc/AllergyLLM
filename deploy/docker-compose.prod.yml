@@ -47,8 +47,8 @@ services:
     build:
       context: ./backend
       args:
-        APP_VERSION: ${APP_VERSION:-0.11.22}
-    image: yaoanjian-backend:${APP_VERSION:-0.11.22}
+        APP_VERSION: ${APP_VERSION:-0.11.24}
+    image: yaoanjian-backend:${APP_VERSION:-0.11.24}
     environment:
       SPRING_PROFILES_ACTIVE: prod
       DB_URL: jdbc:mysql://mysql:3306/allergy_llm?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai
@@ -69,10 +69,24 @@ services:
       # 语义向量最低余弦相似度阈值；-1=按提供方自动（远程 0.30）。DEC-061 实测后固化为选定值
       RAG_VECTOR_MIN_SCORE: ${RAG_VECTOR_MIN_SCORE:--1}
       APP_CORS_ORIGINS: ${APP_CORS_ORIGINS:-https://101.37.241.65,http://101.37.241.65}
+      # DEC-104 拍照识药 OCR（宿主机 venv + RapidOCR / onnxruntime）
+      DRUG_OCR_ENABLED: ${DRUG_OCR_ENABLED:-true}
+      DRUG_OCR_COMMAND: ${DRUG_OCR_COMMAND:-}
+      DRUG_OCR_TIMEOUT_MS: ${DRUG_OCR_TIMEOUT_MS:-60000}
+      DRUG_RECOGNIZE_TEMP_DIR: /data/drug-scan
+      DRUG_LLM_VISION_ENABLED: ${DRUG_LLM_VISION_ENABLED:-false}
+      DRUG_LLM_VISION_MODEL: ${DRUG_LLM_VISION_MODEL:-}
       TZ: Asia/Shanghai
     volumes:
       - app_logs:/app/logs
       - rag_uploads:/app/data/rag/uploads
+      # DEC-104 拍照识药：backend 内没有 docker CLI/pip，由 `ocr` 作为常驻 exec 容器（python:3.11 + RapidOCR）
+      # 执行 docker exec yaoanjian-ocr python /opt/ocr/ocr_image_prod.py {file}；其数据目录挂载见 docker-compose.ocr.yml
+      - /var/run/docker.sock:/var/run/docker.sock
+      - /usr/bin/docker:/usr/bin/docker:ro
+      - /usr/libexec/docker/cli-plugins:/usr/libexec/docker/cli-plugins:ro
+      # 识别临时图片共享卷：backend 写入 /data/drug-scan，OCR 容器在相同路径读取
+      - ocr_scan:/data/drug-scan
     networks: [edge, data]
     depends_on:
       mysql:
@@ -89,7 +103,7 @@ services:
 
   nginx:
     build: ./frontend
-    image: yaoanjian-frontend:${APP_VERSION:-0.11.22}
+    image: yaoanjian-frontend:${APP_VERSION:-0.11.24}
     ports:
       - "127.0.0.1:8090:80"
     volumes:
@@ -107,11 +121,29 @@ services:
     mem_limit: 64m
     logging: *default-logging
 
+  # DEC-104 拍照识药 OCR 常驻容器：python:3.11 + RapidOCR（onnxruntime）。
+  # backend 通过挂载的 docker CLI/sock 执行 `docker exec yaoanjian-ocr python /opt/ocr/ocr_image_prod.py {file}`；
+  # 识别耗时约数秒，行内超时 DRUG_OCR_TIMEOUT_MS（默认 60s）。镜像需预先构建（见 deploy/ocr/Dockerfile）。
+  ocr:
+    image: yaoanjian-ocr:${OCR_IMAGE_TAG:-1}
+    container_name: yaoanjian-ocr
+    command: ["sleep", "infinity"]
+    volumes:
+      - ./ocr:/opt/ocr
+      - ocr_scan:/data/drug-scan
+    networks: [data]
+    # OCR 识别不需要外网：装好依赖后仅用于执行，保持最小权限
+    cap_drop: [ALL]
+    mem_limit: 700m
+    restart: unless-stopped
+    logging: *default-logging
+
 volumes:
   mysql_data:
   app_logs:
   nginx_logs:
   rag_uploads:
+  ocr_scan:
 
 networks:
   edge:

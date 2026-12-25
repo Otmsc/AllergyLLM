@@ -35,6 +35,21 @@ export const listDrugRegistry = (keyword, page = 1, size = 20) =>
   http.get('/drugs/registry', { params: { keyword, page, size } })
 export const getDrug = (drugId) => http.get(`/drugs/${drugId}`)
 
+// 拍照识药（DEC-104）：上传图片返回候选药品，确认后回写 chosenDrugId 供追溯
+export const recognizeDrug = (file) => {
+  const form = new FormData()
+  form.append('image', file)
+  return http.post('/drugs/recognize', form, {
+    headers: { 'Content-Type': 'multipart/form-data' },
+    timeout: 60000
+  })
+}
+export const confirmRecognizedDrug = (jobId, drugId) =>
+  http.post(`/drugs/recognize/${jobId}/confirm`, { drugId })
+
+// 过敏症状分析（DEC-104）：确定性分诊 + 可能过敏原/药物 + 就诊建议（非诊断）
+export const analyzeSymptom = (data) => http.post('/symptom-analysis', data, { timeout: 60000 })
+
 // 知识图谱公开查询：成分关联的过敏原（含审核状态），供药品详情页关系图使用
 export const listIngredientAllergens = (ingredientId, page = 1, size = 50) =>
   http.get(`/knowledge/ingredients/${ingredientId}/allergens`, { params: { page, size } })
@@ -49,6 +64,7 @@ export const getKnowledgeRelation = (relationId) => http.get(`/knowledge/relatio
 
 export const createScreening = (data) => http.post('/screenings', data)
 export const getScreening = (screeningId) => http.get(`/screenings/${screeningId}`)
+export const getScreeningEvidence = (screeningId) => http.get(`/screenings/${screeningId}/evidence`)
 export const listScreenings = (profileId, page = 1, size = 10) =>
   http.get('/screenings', { params: { profileId, page, size } })
 
@@ -149,6 +165,10 @@ export const adminCreateRule = (data) => http.post('/admin/rules', data)
 export const adminReviewRule = (relationId, data) => http.put(`/admin/rules/${relationId}/review`, data)
 export const adminRuleHistory = (relationId) => http.get(`/admin/rules/${relationId}/history`)
 export const adminRevertRule = (relationId, data) => http.post(`/admin/rules/${relationId}/revert`, data)
+export const adminUpdateRuleEvidence = (relationId, data) => http.put(`/admin/rules/${relationId}/evidence`, data)
+export const adminGetRulePreReview = (relationId) => http.get(`/admin/rules/${relationId}/ai-pre-review`)
+export const adminRetryRulePreReview = (relationId) => http.post(`/admin/rules/${relationId}/ai-pre-review/retry`)
+export const adminBatchRulePreReview = () => http.post('/admin/rules/ai-pre-review/batch')
 
 // 知识治理工作台（DEC-083 方案 6）
 export const adminGetGovernanceOverview = () => http.get('/admin/governance/overview')

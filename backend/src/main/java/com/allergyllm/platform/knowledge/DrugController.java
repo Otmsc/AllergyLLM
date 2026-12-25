@@ -4,21 +4,29 @@ import com.hnucm.allergy.common.ApiResponse;
 import com.hnucm.allergy.common.PageView;
 import com.hnucm.allergy.knowledge.dto.DrugDetailView;
 import com.hnucm.allergy.knowledge.dto.DrugSummaryView;
+import com.hnucm.allergy.knowledge.dto.DrugRecognizeView;
+import com.hnucm.allergy.security.SecurityUtils;
 import io.swagger.v3.oas.annotations.Operation;
+import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 
 @RestController
 @RequestMapping("/api/drugs")
 public class DrugController {
 
     private final DrugService drugService;
+    private final DrugRecognizeService recognizeService;
 
-    public DrugController(DrugService drugService) {
+    public DrugController(DrugService drugService, DrugRecognizeService recognizeService) {
         this.drugService = drugService;
+        this.recognizeService = recognizeService;
     }
 
     @Operation(summary = "按药品名称或别名搜索药品（仅本地库）")
@@ -46,5 +54,21 @@ public class DrugController {
     @GetMapping("/{drugId}")
     public ApiResponse<DrugDetailView> detail(@PathVariable Long drugId) {
         return ApiResponse.ok(drugService.detail(drugId));
+    }
+
+    @Operation(summary = "拍照识药：上传药品包装图片，返回候选药品（不做风险结论）")
+    @PostMapping(value = "/recognize", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ApiResponse<DrugRecognizeView> recognize(@RequestParam("image") MultipartFile image) {
+        return ApiResponse.ok(recognizeService.recognize(SecurityUtils.currentUser().userId(), image));
+    }
+
+    @Operation(summary = "拍照识药：用户确认候选药品（用于追溯识别药与确认药）")
+    @PostMapping("/recognize/{jobId}/confirm")
+    public ApiResponse<Void> confirm(@PathVariable Long jobId, @RequestBody RecognizeConfirmRequest request) {
+        recognizeService.confirm(SecurityUtils.currentUser().userId(), jobId, request.drugId());
+        return ApiResponse.ok(null);
+    }
+
+    public record RecognizeConfirmRequest(Long drugId) {
     }
 }

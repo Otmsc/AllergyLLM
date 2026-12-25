@@ -143,7 +143,7 @@ onMounted(() => {
 }
 
 .ai-stats__cap {
-  font-size: 9.5px;
+  font-size: calc(9.5px * var(--fs-scale));
   letter-spacing: 0.08em;
   color: var(--ink-3);
 }
@@ -156,14 +156,14 @@ onMounted(() => {
 }
 
 .ai-stats__policy {
-  font-size: 11px;
+  font-size: calc(11px * var(--fs-scale));
   color: var(--ink-3);
 }
 
 .ai-stats__days {
   width: 110px;
   padding: 4px 8px;
-  font-size: 11.5px;
+  font-size: calc(11.5px * var(--fs-scale));
 }
 
 .ai-stats__grid {
@@ -181,13 +181,13 @@ onMounted(() => {
 }
 
 .ai-stats__value {
-  font-size: 17px;
+  font-size: calc(17px * var(--fs-scale));
   font-weight: 600;
   color: var(--ink);
 }
 
 .ai-stats__label {
-  font-size: 10px;
+  font-size: calc(10px * var(--fs-scale));
   line-height: 1.5;
   color: var(--ink-3);
   word-break: break-word;
@@ -201,7 +201,7 @@ onMounted(() => {
 }
 
 .ai-stats__tool {
-  font-size: 10px;
+  font-size: calc(10px * var(--fs-scale));
   color: var(--ink-2);
 }
 </style>

@@ -1,0 +1,117 @@
+/* ==========================================================================
+   DEC-103 字体 ×1.5 的控件/布局承载适配
+   只放大字号与控件承载尺寸，不整体缩放页面宽度。
+   ========================================================================== */
+
+.btn {
+  height: auto;
+  min-height: 54px;
+  padding: 10px 22px;
+  line-height: 1.2;
+}
+
+.btn--sm {
+  height: auto;
+  min-height: 44px;
+  padding: 8px 16px;
+}
+
+.btn--xs {
+  height: auto;
+  min-height: 36px;
+  padding: 6px 12px;
+}
+
+.btn--quiet {
+  height: auto;
+  min-height: 48px;
+  padding: 0 4px;
+}
+
+.input,
+select.input,
+textarea.input {
+  height: auto;
+  min-height: 54px;
+  padding: 10px 14px;
+  line-height: 1.4;
+}
+
+textarea.input {
+  min-height: 120px;
+  padding: 12px 14px;
+}
+
+select.input {
+  padding-right: 40px;
+  background-position: calc(100% - 20px) center, calc(100% - 14px) center;
+}
+
+.admin-toolbar .input {
+  height: auto;
+  min-height: 50px;
+}
+
+.admin-toolbar {
+  padding: 16px 18px;
+  gap: 14px;
+}
+
+.admin-row {
+  padding: 12px 14px;
+  gap: 12px;
+}
+
+.admin-nav__right .btn--sm {
+  min-height: 44px;
+}
+
+/* 移动端底部标签图标 */
+@media (max-width: 767px) {
+  .tabbar__icon {
+    width: 32px;
+    height: 32px;
+  }
+}
+
+/* Element Plus 组件字号与承载尺寸 */
+:root {
+  --el-font-size-base: calc(14px * var(--fs-scale));
+  --el-font-size-small: calc(13px * var(--fs-scale));
+  --el-font-size-medium: calc(16px * var(--fs-scale));
+  --el-font-size-large: calc(18px * var(--fs-scale));
+}
+
+.el-dialog {
+  --el-dialog-padding-primary: 24px;
+}
+
+.el-dialog__title {
+  font-size: calc(18px * var(--fs-scale));
+}
+
+.el-dialog__body {
+  font-size: calc(14px * var(--fs-scale));
+  line-height: 1.7;
+}
+
+.el-message__content {
+  font-size: calc(14px * var(--fs-scale));
+}
+
+.el-message-box {
+  --el-messagebox-font-size: calc(18px * var(--fs-scale));
+  --el-messagebox-content-font-size: calc(14px * var(--fs-scale));
+}
+
+.el-collapse-item__header {
+  height: auto;
+  min-height: 52px;
+  line-height: 1.4;
+  font-size: calc(14px * var(--fs-scale));
+}
+
+.el-collapse-item__content {
+  font-size: calc(14px * var(--fs-scale));
+  line-height: 1.7;
+}

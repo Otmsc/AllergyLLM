@@ -53,5 +53,11 @@ public class ScreeningDetail {
 
     private Long sourceId;
 
+    private String evidenceLevelSnapshot;
+
+    private String evidenceQuoteSnapshot;
+
+    private String evidenceLocatorSnapshot;
+
     private LocalDateTime createdAt;
 }

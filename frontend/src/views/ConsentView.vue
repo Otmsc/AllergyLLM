@@ -218,7 +218,7 @@ function logout() {
   margin-top: 26px;
   padding-bottom: 6px;
   border-bottom: 1px solid var(--line);
-  font-size: 10px;
+  font-size: calc(10px * var(--fs-scale));
   letter-spacing: 0.14em;
   color: var(--ink-3);
   text-transform: uppercase;
@@ -233,7 +233,7 @@ function logout() {
 .consent-desc {
   margin-top: 16px;
   max-width: 68ch;
-  font-size: 0.9375rem;
+  font-size: calc(0.9375rem * var(--fs-scale));
   line-height: 1.85;
   color: var(--ink-2);
 }
@@ -265,19 +265,19 @@ function logout() {
 }
 
 .triple__no {
-  font-size: 9.5px;
+  font-size: calc(9.5px * var(--fs-scale));
   letter-spacing: 0.1em;
   color: var(--ink-3);
 }
 
 .triple__cell h3 {
   margin-top: 6px;
-  font-size: 1.0625rem;
+  font-size: calc(1.0625rem * var(--fs-scale));
 }
 
 .triple__cell p {
   margin-top: 6px;
-  font-size: 0.8125rem;
+  font-size: calc(0.8125rem * var(--fs-scale));
   line-height: 1.7;
   color: var(--ink-3);
 }
@@ -297,11 +297,11 @@ function logout() {
 }
 
 .policy__head h2 {
-  font-size: 1.125rem;
+  font-size: calc(1.125rem * var(--fs-scale));
 }
 
 .policy__head span {
-  font-size: 10px;
+  font-size: calc(10px * var(--fs-scale));
   letter-spacing: 0.06em;
   color: var(--ink-3);
 }
@@ -312,13 +312,13 @@ function logout() {
 }
 
 .policy__section h3 {
-  font-size: 0.9375rem;
+  font-size: calc(0.9375rem * var(--fs-scale));
 }
 
 .policy__section p {
   margin-top: 6px;
   max-width: 66ch;
-  font-size: 0.875rem;
+  font-size: calc(0.875rem * var(--fs-scale));
   line-height: 1.8;
   color: var(--ink-2);
 }
@@ -331,7 +331,7 @@ function logout() {
 
 .policy__list li {
   margin: 4px 0;
-  font-size: 0.875rem;
+  font-size: calc(0.875rem * var(--fs-scale));
   line-height: 1.8;
   color: var(--ink-2);
 }
@@ -363,7 +363,7 @@ function logout() {
 }
 
 .sign__line .mono {
-  font-size: 10px;
+  font-size: calc(10px * var(--fs-scale));
   letter-spacing: 0.08em;
   color: var(--ink-3);
 }
@@ -392,7 +392,7 @@ function logout() {
   max-width: 880px;
   margin: 22px auto 0;
   padding: 0 24px;
-  font-size: 0.6875rem;
+  font-size: calc(0.6875rem * var(--fs-scale));
   line-height: 1.7;
   color: var(--ink-3);
   text-align: center;

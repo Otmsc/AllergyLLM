@@ -86,11 +86,11 @@
         <section class="kg-canvas" aria-label="药品成分过敏原知识图谱">
           <svg
             class="kg-svg"
-            :viewBox="`0 0 1260 ${layout.height}`"
+            :viewBox="`0 0 1890 ${layout.height}`"
             role="img"
             aria-label="药品、成分与过敏原关系图"
           >
-            <rect class="kg-bg" x="0" y="0" width="1260" :height="layout.height" />
+            <rect class="kg-bg" x="0" y="0" width="1890" :height="layout.height" />
             <g>
               <g
                 v-for="item in layout.edges"
@@ -107,20 +107,20 @@
                 >
                   <rect
                     :x="-(labelWidth(item.edge) / 2)"
-                    y="-14"
+                    y="-21"
                     :width="labelWidth(item.edge)"
-                    height="28"
-                    rx="2"
+                    height="42"
+                    rx="3"
                   />
-                  <text x="0" y="5" text-anchor="middle">{{ edgeLabel(item.edge) }}</text>
+                  <text x="0" y="8" text-anchor="middle">{{ edgeLabel(item.edge) }}</text>
                 </g>
                 <g
                   v-else-if="item.edge.label === '辅料'"
                   class="kg-edge__label kg-edge__label--soft"
                   :transform="`translate(${item.lx} ${item.ly})`"
                 >
-                  <rect :x="-20" y="-12" width="40" height="24" rx="2" />
-                  <text x="0" y="5" text-anchor="middle">辅料</text>
+                  <rect :x="-30" y="-18" width="60" height="36" rx="3" />
+                  <text x="0" y="8" text-anchor="middle">辅料</text>
                 </g>
               </g>
 
@@ -136,12 +136,12 @@
                 @keydown.enter.stop="selectNode(node)"
               >
                 <rect :width="layout.pos[node.id].w" :height="layout.pos[node.id].h" rx="3" />
-                <text class="kg-node__type" x="14" y="20">{{ typeLabel(node) }}</text>
-                <text class="kg-node__title" x="14" y="46">{{ truncate(node.label, 9) }}</text>
-                <text v-if="node.sublabel" class="kg-node__sub" x="14" y="68">
+                <text class="kg-node__type" x="21" y="30">{{ typeLabel(node) }}</text>
+                <text class="kg-node__title" x="21" y="69">{{ truncate(node.label, 9) }}</text>
+                <text v-if="node.sublabel" class="kg-node__sub" x="21" y="102">
                   {{ truncate(node.sublabel, 14) }}
                 </text>
-                <circle v-if="activeHitNodes.has(node.id)" class="kg-node__hit" :cx="layout.pos[node.id].w - 14" cy="14" r="5" />
+                <circle v-if="activeHitNodes.has(node.id)" class="kg-node__hit" :cx="layout.pos[node.id].w - 21" cy="21" r="7.5" />
               </g>
             </g>
           </svg>
@@ -291,6 +291,17 @@
                   <p class="tiny">{{ matchTypeHint(detail.data.matchType) }}</p>
                 </div>
                 <div class="kg-detail__sec">
+                  <h3>证据等级与原文</h3>
+                  <p class="tiny">
+                    证据等级：{{ detail.data.evidenceLevel ? evidenceLevelLabel(detail.data.evidenceLevel) : '未标注' }}
+                    <template v-if="detail.data.evidenceLocator"> · 定位：{{ detail.data.evidenceLocator }}</template>
+                  </p>
+                  <p v-if="detail.data.evidenceQuote" class="kg-desc">“{{ detail.data.evidenceQuote }}”</p>
+                  <p v-else class="tiny">该规则尚未补录来源原文摘录。</p>
+                  <button class="btn btn--ghost btn--xs" type="button" style="margin-top: 8px"
+                          @click="openRelationEvidence">查看证据与分析 →</button>
+                </div>
+                <div class="kg-detail__sec">
                   <h3>来源证据</h3>
                   <div v-if="detail.data.source" class="kg-ev">
                     <b>{{ detail.data.source.sourceName }}</b>
@@ -334,6 +345,7 @@
         <router-link class="btn btn--primary btn--sm" to="/search">去查药</router-link>
       </div>
     </div>
+    <EvidenceDrawer v-model="evidenceOpen" :bundle="evidenceBundle" />
   </div>
 </template>
 
@@ -353,6 +365,8 @@ import { auth } from '../stores/auth'
 import { consent } from '../stores/consent'
 import { session } from '../stores/session'
 import { MATCH_TYPE_LABEL } from '../utils/format'
+import EvidenceDrawer from '../components/EvidenceDrawer.vue'
+import { evidenceLevelText, fromRelationEvidence } from '../utils/evidence'
 
 const route = useRoute()
 const isAdmin = computed(() => auth.user?.roleCode === 'ADMIN')
@@ -361,9 +375,9 @@ const RISK_LABEL = { HIGH: '高风险', MEDIUM: '中风险', LOW: '低风险', U
 const REVIEW_LABEL = { PENDING: '待审核', APPROVED: '已通过', REJECTED: '已驳回' }
 const MATCH_SHORT = { DIRECT: '直接匹配', CROSS_REACTIVITY: '交叉反应', RELATED: '相关', UNCERTAIN: '不确定' }
 const NODE_SIZES = {
-  DRUG: { w: 264, h: 92 },
-  INGREDIENT: { w: 252, h: 82 },
-  ALLERGEN: { w: 264, h: 92 }
+  DRUG: { w: 396, h: 138 },
+  INGREDIENT: { w: 378, h: 123 },
+  ALLERGEN: { w: 396, h: 138 }
 }
 
 const loading = ref(false)
@@ -383,6 +397,8 @@ const selected = ref(null)
 const detail = ref(null)
 const detailLoading = ref(false)
 const detailError = ref('')
+const evidenceOpen = ref(false)
+const evidenceBundle = ref(null)
 const activeAllergens = ref(new Set())
 // 当前档案中的过敏原名称，用于图谱过敏原节点不在图中时显示真实名称而非编号
 const profileAllergenNames = ref({})
@@ -517,15 +533,15 @@ const layout = computed(() => {
     ALLERGEN: g.nodes.filter((n) => n.type === 'ALLERGEN')
   }
   const maxCount = Math.max(1, groups.INGREDIENT.length, groups.ALLERGEN.length)
-  const gap = 34
-  const height = Math.max(600, maxCount * 128 + 150)
-  const colX = { DRUG: 40, INGREDIENT: 466, ALLERGEN: 928 }
+  const gap = 51
+  const height = Math.max(900, maxCount * 192 + 225)
+  const colX = { DRUG: 60, INGREDIENT: 699, ALLERGEN: 1392 }
   const pos = {}
   for (const type of ['DRUG', 'INGREDIENT', 'ALLERGEN']) {
     const list = groups[type]
     const { w, h } = NODE_SIZES[type]
     const count = list.length
-    const step = count <= 1 ? 0 : Math.min((h + gap), (height - 160 - h) / (count - 1))
+    const step = count <= 1 ? 0 : Math.min((h + gap), (height - 240 - h) / (count - 1))
     const total = count <= 1 ? h : step * (count - 1) + h
     const startY = (height - total) / 2
     list.forEach((node, index) => {
@@ -638,7 +654,7 @@ function edgeLabel(edge) {
 
 function labelWidth(edge) {
   const text = edgeLabel(edge)
-  return Math.max(66, text.length * 20 + 24)
+  return Math.max(99, text.length * 30 + 36)
 }
 
 function riskLabel(level) {
@@ -787,6 +803,16 @@ async function selectNode(node) {
   await loadDetail()
 }
 
+function evidenceLevelLabel(level) {
+  return evidenceLevelText(level)
+}
+
+function openRelationEvidence() {
+  if (!detail.value?.data) return
+  evidenceBundle.value = fromRelationEvidence(detail.value.data)
+  evidenceOpen.value = true
+}
+
 async function selectEdge(edge) {
   selected.value = {
     kind: 'edge',
@@ -904,7 +930,7 @@ onMounted(init)
 }
 
 .kg-drugs__cap {
-  font-size: 10px;
+  font-size: calc(10px * var(--fs-scale));
   letter-spacing: 0.12em;
   color: var(--ink-3);
   margin-right: 4px;
@@ -916,7 +942,7 @@ onMounted(init)
   border-radius: 2px;
   background: var(--card);
   color: var(--ink-2);
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale));
   cursor: pointer;
 }
 
@@ -970,7 +996,7 @@ onMounted(init)
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 12.5px;
+  font-size: calc(12.5px * var(--fs-scale));
   color: var(--ink-2);
   cursor: pointer;
 }
@@ -990,12 +1016,14 @@ onMounted(init)
   border: 1px solid var(--line-2);
   border-radius: 3px;
   background: var(--card);
-  overflow: hidden;
+  overflow-x: auto;
+  overflow-y: hidden;
 }
 
 .kg-svg {
   display: block;
-  width: 100%;
+  width: 150%;
+  max-width: none;
   height: auto;
   touch-action: none;
   user-select: none;
@@ -1006,7 +1034,7 @@ onMounted(init)
 }
 
 .kg-fixed-note {
-  font-size: 11px;
+  font-size: calc(11px * var(--fs-scale));
   color: var(--ink-3);
   letter-spacing: 0.08em;
 }
@@ -1095,7 +1123,7 @@ onMounted(init)
 
 .kg-edge__label text {
   font-family: var(--f-sans);
-  font-size: 21px;
+  font-size: calc(21px * var(--fs-scale));
   fill: var(--ink-2);
 }
 
@@ -1124,7 +1152,7 @@ onMounted(init)
 
 .kg-edge__label--soft text {
   fill: var(--ink-3);
-  font-size: 20px;
+  font-size: calc(20px * var(--fs-scale));
 }
 
 .kg-node {
@@ -1171,21 +1199,21 @@ onMounted(init)
 
 .kg-node__type {
   font-family: var(--f-mono);
-  font-size: 18px;
+  font-size: calc(18px * var(--fs-scale));
   letter-spacing: 0.1em;
   fill: var(--ink-3);
 }
 
 .kg-node__title {
   font-family: var(--f-sans);
-  font-size: 28px;
+  font-size: calc(28px * var(--fs-scale));
   font-weight: 600;
   fill: var(--ink);
 }
 
 .kg-node__sub {
   font-family: var(--f-sans);
-  font-size: 20px;
+  font-size: calc(20px * var(--fs-scale));
   fill: var(--ink-3);
 }
 
@@ -1200,7 +1228,7 @@ onMounted(init)
   gap: 8px 14px;
   padding: 9px 12px;
   border-top: 1px solid var(--line);
-  font-size: 11.5px;
+  font-size: calc(11.5px * var(--fs-scale));
   color: var(--ink-3);
 }
 
@@ -1252,7 +1280,7 @@ onMounted(init)
 
 .kg-card__cap {
   margin: 0 0 6px;
-  font-size: 10px;
+  font-size: calc(10px * var(--fs-scale));
   letter-spacing: 0.16em;
   color: var(--ink-3);
 }
@@ -1260,7 +1288,7 @@ onMounted(init)
 .kg-card h2 {
   margin: 0 0 6px;
   font-family: var(--f-display);
-  font-size: 1.08rem;
+  font-size: calc(1.08rem * var(--fs-scale));
 }
 
 .kg-chips {
@@ -1276,7 +1304,7 @@ onMounted(init)
   border-radius: 2px;
   background: var(--card);
   color: var(--ink-2);
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale));
   cursor: pointer;
 }
 
@@ -1321,13 +1349,13 @@ onMounted(init)
 }
 
 .kg-sim-row__tag {
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale));
   color: var(--ink-2);
 }
 
 .kg-sim-row small {
   flex-basis: 100%;
-  font-size: 11.5px;
+  font-size: calc(11.5px * var(--fs-scale));
   color: var(--ink-3);
 }
 
@@ -1346,7 +1374,7 @@ onMounted(init)
 .kg-detail__head h2 {
   flex-basis: 100%;
   margin: 0;
-  font-size: 1.12rem;
+  font-size: calc(1.12rem * var(--fs-scale));
 }
 
 .kg-meta {
@@ -1363,14 +1391,14 @@ onMounted(init)
 }
 
 .kg-meta dt {
-  font-size: 10.5px;
+  font-size: calc(10.5px * var(--fs-scale));
   letter-spacing: 0.04em;
   color: var(--ink-3);
 }
 
 .kg-meta dd {
   margin: 0;
-  font-size: 12.5px;
+  font-size: calc(12.5px * var(--fs-scale));
   color: var(--ink);
   overflow-wrap: anywhere;
 }
@@ -1383,14 +1411,14 @@ onMounted(init)
 
 .kg-detail__sec h3 {
   margin: 0 0 6px;
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale));
   font-weight: 600;
   color: var(--ink-2);
 }
 
 .kg-desc {
   margin: 8px 0;
-  font-size: 13px;
+  font-size: calc(13px * var(--fs-scale));
   line-height: 1.7;
   color: var(--ink);
 }
@@ -1407,7 +1435,7 @@ onMounted(init)
   gap: 2px;
   padding: 6px 0;
   border-bottom: 1px dashed var(--line);
-  font-size: 12.5px;
+  font-size: calc(12.5px * var(--fs-scale));
 }
 
 .kg-ev:last-child {
@@ -1416,7 +1444,7 @@ onMounted(init)
 
 .kg-ev small {
   color: var(--ink-3);
-  font-size: 11.5px;
+  font-size: calc(11.5px * var(--fs-scale));
   line-height: 1.55;
   overflow-wrap: anywhere;
 }
@@ -1444,7 +1472,7 @@ onMounted(init)
 
 .kg-disclaimer {
   margin: 12px 0 0;
-  font-size: 11.5px;
+  font-size: calc(11.5px * var(--fs-scale));
   line-height: 1.65;
   color: var(--ink-3);
 }

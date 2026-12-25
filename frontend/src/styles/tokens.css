@@ -33,13 +33,16 @@
   --f-sans: "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", system-ui, sans-serif;
   --f-mono: "IBM Plex Mono", "Consolas", "Courier New", monospace;
 
+  /* 字号缩放（DEC-103：整体字体 ×1.5） */
+  --fs-scale: 1.5;
+
   /* 字号 */
-  --t-display: clamp(2.1rem, 3.8vw, 3.3rem);
-  --t-h1: clamp(1.7rem, 2.4vw, 2.3rem);
-  --t-h2: 1.3rem;
-  --t-body: 0.9375rem;
-  --t-sm: 0.8125rem;
-  --t-meta: 0.75rem;
+  --t-display: clamp(3.15rem, 5.7vw, 4.95rem);
+  --t-h1: clamp(2.55rem, 3.6vw, 3.45rem);
+  --t-h2: 1.95rem;
+  --t-body: 1.40625rem;
+  --t-sm: 1.21875rem;
+  --t-meta: 1.125rem;
 
   /* 间距 */
   --s1: 4px;
@@ -59,8 +62,8 @@
   --dur-base: 240ms;
 
   /* 布局 */
-  --container: 1180px;
-  --container-wide: 1180px;
+  --container: 1320px;
+  --container-wide: 1320px;
   --reading: 720px;
   --rail: 300px;
 

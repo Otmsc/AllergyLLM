@@ -22,6 +22,14 @@
             />
             <button class="rxbar__go" type="submit" :disabled="!keyword.trim()">核对</button>
           </form>
+          <div class="scan-entry">
+            <router-link class="scan-entry__link" to="/scan">
+              <span aria-hidden="true">📷</span> 拍下药盒识药
+            </router-link>
+            <router-link class="scan-entry__link" :to="{ path: '/scan', query: { tab: 'symptom' } }">
+              <span aria-hidden="true">🩺</span> 出现过敏症状？
+            </router-link>
+          </div>
           <div v-if="suggestOpen && (suggestLoading || suggestions.length)" class="rx-suggest">
             <p v-if="suggestLoading && !suggestions.length" class="rx-suggest__hint mono">正在检索本地药库…</p>
             <button
@@ -318,7 +326,7 @@ onMounted(() => {
   gap: 10px;
   margin-bottom: 20px;
   font-family: var(--f-mono);
-  font-size: 10.5px;
+  font-size: calc(10.5px * var(--fs-scale));
   letter-spacing: 0.18em;
   color: var(--ink-3);
   text-transform: uppercase;
@@ -367,6 +375,32 @@ onMounted(() => {
   margin-top: 32px;
 }
 
+/* DEC-104 拍照识药 / 症状分析入口 */
+.scan-entry {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+}
+.scan-entry__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border: 1px solid var(--line-2);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--ink-2);
+  font-size: calc(13px * var(--fs-scale));
+  text-decoration: none;
+  transition: all var(--dur-fast) var(--ease);
+}
+.scan-entry__link:hover {
+  border-color: var(--red);
+  color: var(--red-deep);
+  background: var(--red-wash);
+}
+
 .rxbar {
   display: flex;
   align-items: stretch;
@@ -388,7 +422,7 @@ onMounted(() => {
 
 .rx-suggest__hint {
   padding: 10px 14px;
-  font-size: 11px;
+  font-size: calc(11px * var(--fs-scale));
   color: var(--ink-3);
 }
 
@@ -415,7 +449,7 @@ onMounted(() => {
 }
 
 .rx-suggest__name {
-  font-size: 13.5px;
+  font-size: calc(13.5px * var(--fs-scale));
   color: var(--ink);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -424,7 +458,7 @@ onMounted(() => {
 
 .rx-suggest__meta {
   flex: none;
-  font-size: 10px;
+  font-size: calc(10px * var(--fs-scale));
   color: var(--ink-3);
 }
 
@@ -436,7 +470,7 @@ onMounted(() => {
   border-right: 1.5px solid var(--ink);
   font-family: var(--f-display);
   font-style: italic;
-  font-size: 20px;
+  font-size: calc(20px * var(--fs-scale));
   letter-spacing: 0.02em;
   background: var(--paper);
 }
@@ -449,13 +483,13 @@ onMounted(() => {
   background: none;
   color: var(--ink);
   font-family: var(--f-sans);
-  font-size: 17px;
+  font-size: calc(17px * var(--fs-scale));
 }
 
 .rxbar input::placeholder {
   color: var(--ink-3);
   font-family: var(--f-mono);
-  font-size: 13px;
+  font-size: calc(13px * var(--fs-scale));
   letter-spacing: 0.02em;
 }
 
@@ -469,7 +503,7 @@ onMounted(() => {
   border: 0;
   background: var(--ink);
   color: var(--paper);
-  font-size: 14px;
+  font-size: calc(14px * var(--fs-scale));
   letter-spacing: 0.08em;
   cursor: pointer;
   transition: background 0.18s;
@@ -492,7 +526,7 @@ onMounted(() => {
 
 .recentq__cap {
   margin-bottom: 4px;
-  font-size: 9.5px;
+  font-size: calc(9.5px * var(--fs-scale));
   letter-spacing: 0.14em;
   color: var(--ink-3);
 }
@@ -519,7 +553,7 @@ onMounted(() => {
 }
 
 .recentq__kw {
-  font-size: 13.5px;
+  font-size: calc(13.5px * var(--fs-scale));
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -539,20 +573,20 @@ onMounted(() => {
 }
 
 .dossier__cap b {
-  font-size: 13.5px;
+  font-size: calc(13.5px * var(--fs-scale));
   font-weight: 600;
   letter-spacing: 0.04em;
 }
 
 .dossier__cap span {
   font-family: var(--f-mono);
-  font-size: 10px;
+  font-size: calc(10px * var(--fs-scale));
   color: var(--ink-3);
 }
 
 .dossier__empty {
   padding: 14px 0;
-  font-size: 12.5px;
+  font-size: calc(12.5px * var(--fs-scale));
   line-height: 1.75;
   color: var(--ink-3);
 }
@@ -579,12 +613,12 @@ onMounted(() => {
 
 .alg__no {
   font-family: var(--f-mono);
-  font-size: 9.5px;
+  font-size: calc(9.5px * var(--fs-scale));
   color: var(--ink-3);
 }
 
 .alg__nm {
-  font-size: 13.5px;
+  font-size: calc(13.5px * var(--fs-scale));
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -595,7 +629,7 @@ onMounted(() => {
   align-items: center;
   gap: 5px;
   font-family: var(--f-mono);
-  font-size: 9.5px;
+  font-size: calc(9.5px * var(--fs-scale));
   color: var(--ink-3);
 }
 
@@ -616,7 +650,7 @@ onMounted(() => {
 
 .dossier__stat b {
   font-family: var(--f-mono);
-  font-size: 19px;
+  font-size: calc(19px * var(--fs-scale));
   font-weight: 400;
   letter-spacing: -0.02em;
   line-height: 1.2;
@@ -627,7 +661,7 @@ onMounted(() => {
 }
 
 .dossier__stat span {
-  font-size: 10.5px;
+  font-size: calc(10.5px * var(--fs-scale));
   color: var(--ink-3);
 }
 
@@ -645,7 +679,7 @@ onMounted(() => {
 .recent__cap {
   margin-bottom: 8px;
   font-family: var(--f-mono);
-  font-size: 10px;
+  font-size: calc(10px * var(--fs-scale));
   letter-spacing: 0.18em;
   color: var(--ink-3);
 }
@@ -673,12 +707,12 @@ onMounted(() => {
 }
 
 .recent__d {
-  font-size: 11px;
+  font-size: calc(11px * var(--fs-scale));
   color: var(--ink-3);
 }
 
 .recent__n {
-  font-size: 14px;
+  font-size: calc(14px * var(--fs-scale));
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -705,12 +739,12 @@ onMounted(() => {
 
   .rxbar__mark {
     width: 44px;
-    font-size: 17px;
+    font-size: calc(17px * var(--fs-scale));
   }
 
   .rxbar input {
     padding: 13px 12px;
-    font-size: 15px;
+    font-size: calc(15px * var(--fs-scale));
   }
 
   .rxbar__go {

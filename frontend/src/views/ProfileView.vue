@@ -759,7 +759,7 @@ function formatMemberDate(value) {
   gap: 10px;
   margin-bottom: 20px;
   font-family: var(--f-mono);
-  font-size: 10.5px;
+  font-size: calc(10.5px * var(--fs-scale));
   letter-spacing: 0.18em;
   color: var(--ink-3);
   text-transform: uppercase;
@@ -793,7 +793,7 @@ function formatMemberDate(value) {
   flex-wrap: wrap;
   gap: 0 18px;
   font-family: var(--f-mono);
-  font-size: 11px;
+  font-size: calc(11px * var(--fs-scale));
   color: var(--ink-3);
 }
 
@@ -804,14 +804,14 @@ function formatMemberDate(value) {
   gap: 2px;
   text-align: right;
   font-family: var(--f-mono);
-  font-size: 10px;
+  font-size: calc(10px * var(--fs-scale));
   color: var(--ink-3);
   line-height: 1.7;
 }
 
 .fno strong {
   display: block;
-  font-size: 22px;
+  font-size: calc(22px * var(--fs-scale));
   font-weight: 400;
   letter-spacing: 0.02em;
   color: var(--ink);
@@ -821,18 +821,18 @@ function formatMemberDate(value) {
 .fno .btn {
   margin: 10px 0 4px;
   font-family: var(--f-sans);
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale));
 }
 
 .fno .link-quiet {
   font-family: var(--f-sans);
-  font-size: 11.5px;
+  font-size: calc(11.5px * var(--fs-scale));
 }
 
 .filehint {
   margin-top: 10px;
   font-family: var(--f-mono);
-  font-size: 10.5px;
+  font-size: calc(10.5px * var(--fs-scale));
   color: var(--ink-3);
 }
 
@@ -846,7 +846,7 @@ function formatMemberDate(value) {
 }
 
 .profiles__cap {
-  font-size: 9.5px;
+  font-size: calc(9.5px * var(--fs-scale));
   letter-spacing: 0.14em;
   color: var(--ink-3);
   margin-right: 4px;
@@ -861,12 +861,12 @@ function formatMemberDate(value) {
   border-radius: 2px;
   background: var(--card);
   color: var(--ink-2);
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale));
   cursor: pointer;
 }
 
 .profiles__opt small {
-  font-size: 9.5px;
+  font-size: calc(9.5px * var(--fs-scale));
   color: var(--ink-3);
 }
 
@@ -898,7 +898,7 @@ function formatMemberDate(value) {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  font-size: 12.5px;
+  font-size: calc(12.5px * var(--fs-scale));
   color: var(--ink-2);
 }
 
@@ -916,7 +916,7 @@ function formatMemberDate(value) {
 
 .invite-code {
   font-family: var(--f-mono);
-  font-size: 11px;
+  font-size: calc(11px * var(--fs-scale));
   word-break: break-all;
   resize: none;
 }
@@ -929,7 +929,7 @@ function formatMemberDate(value) {
   padding: 1px 7px;
   border: 1px dashed var(--line-2);
   border-radius: 2px;
-  font-size: 10.5px;
+  font-size: calc(10.5px * var(--fs-scale));
   color: var(--ink-2);
   background: var(--paper-2);
 }
@@ -949,7 +949,7 @@ function formatMemberDate(value) {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  font-size: 11.5px;
+  font-size: calc(11.5px * var(--fs-scale));
   color: var(--ink-3);
 }
 
@@ -990,7 +990,7 @@ function formatMemberDate(value) {
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
-  font-size: 13px;
+  font-size: calc(13px * var(--fs-scale));
 }
 
 .member-row__ops {
@@ -1021,12 +1021,12 @@ function formatMemberDate(value) {
 .allerg__no {
   padding-top: 3px;
   font-family: var(--f-mono);
-  font-size: 10px;
+  font-size: calc(10px * var(--fs-scale));
   color: var(--ink-3);
 }
 
 .allerg__nm {
-  font-size: 15px;
+  font-size: calc(15px * var(--fs-scale));
   line-height: 1.45;
   overflow-wrap: anywhere;
 }
@@ -1034,7 +1034,7 @@ function formatMemberDate(value) {
 .allerg__nm small {
   display: block;
   margin-top: 4px;
-  font-size: 11.5px;
+  font-size: calc(11.5px * var(--fs-scale));
   line-height: 1.6;
   color: var(--ink-3);
 }
@@ -1042,7 +1042,7 @@ function formatMemberDate(value) {
 .allerg__src {
   padding-top: 3px;
   font-family: var(--f-mono);
-  font-size: 10.5px;
+  font-size: calc(10.5px * var(--fs-scale));
   line-height: 1.7;
   color: var(--ink-3);
 }
@@ -1050,7 +1050,7 @@ function formatMemberDate(value) {
 .allerg__lv {
   padding-top: 2px;
   font-family: var(--f-mono);
-  font-size: 10.5px;
+  font-size: calc(10.5px * var(--fs-scale));
   line-height: 1.6;
   color: var(--ink-3);
 }
@@ -1059,7 +1059,7 @@ function formatMemberDate(value) {
   display: block;
   margin-bottom: 3px;
   font-family: var(--f-sans);
-  font-size: 12.5px;
+  font-size: calc(12.5px * var(--fs-scale));
   font-weight: 600;
   color: var(--ink);
 }
@@ -1077,7 +1077,7 @@ function formatMemberDate(value) {
 }
 
 .allerg__ops .link-quiet {
-  font-size: 11.5px;
+  font-size: calc(11.5px * var(--fs-scale));
 }
 
 .empty-ledger {
@@ -1085,13 +1085,13 @@ function formatMemberDate(value) {
 }
 
 .empty-ledger h3 {
-  font-size: 1.1rem;
+  font-size: calc(1.1rem * var(--fs-scale));
 }
 
 .empty-ledger p {
   margin: 8px 0 16px;
   max-width: 60ch;
-  font-size: 0.875rem;
+  font-size: calc(0.875rem * var(--fs-scale));
   line-height: 1.7;
   color: var(--ink-3);
 }
@@ -1110,12 +1110,12 @@ function formatMemberDate(value) {
 
 .notice b {
   font-family: var(--f-display);
-  font-size: 15px;
+  font-size: calc(15px * var(--fs-scale));
   white-space: nowrap;
 }
 
 .notice p {
-  font-size: 12.5px;
+  font-size: calc(12.5px * var(--fs-scale));
   line-height: 1.75;
   color: var(--ink-2);
 }
@@ -1130,7 +1130,7 @@ function formatMemberDate(value) {
 .changelog__cap {
   margin-bottom: 6px;
   font-family: var(--f-mono);
-  font-size: 9.5px;
+  font-size: calc(9.5px * var(--fs-scale));
   letter-spacing: 0.16em;
   color: var(--ink-3);
 }
@@ -1141,19 +1141,19 @@ function formatMemberDate(value) {
   gap: 16px;
   padding: 10px 0;
   border-bottom: 1px dotted var(--line-2);
-  font-size: 12.5px;
+  font-size: calc(12.5px * var(--fs-scale));
   line-height: 1.7;
   color: var(--ink-2);
 }
 
 .chg__v {
   font-family: var(--f-mono);
-  font-size: 10px;
+  font-size: calc(10px * var(--fs-scale));
   color: var(--ink-3);
 }
 
 .chg__d {
-  font-size: 10.5px;
+  font-size: calc(10.5px * var(--fs-scale));
   color: var(--ink-3);
 }
 
@@ -1181,7 +1181,7 @@ function formatMemberDate(value) {
 }
 
 .lower-head h2 {
-  font-size: 1.05rem;
+  font-size: calc(1.05rem * var(--fs-scale));
 }
 
 .recent-row {
@@ -1206,7 +1206,7 @@ function formatMemberDate(value) {
 }
 
 .recent-row__main strong {
-  font-size: 13.5px;
+  font-size: calc(13.5px * var(--fs-scale));
   font-weight: 500;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1214,7 +1214,7 @@ function formatMemberDate(value) {
 }
 
 .recent-row__main small {
-  font-size: 10px;
+  font-size: calc(10px * var(--fs-scale));
   color: var(--ink-3);
 }
 
@@ -1225,7 +1225,7 @@ function formatMemberDate(value) {
 
 .sealed__text {
   margin: 8px 0 14px;
-  font-size: 12.5px;
+  font-size: calc(12.5px * var(--fs-scale));
   line-height: 1.75;
   color: var(--ink-3);
 }

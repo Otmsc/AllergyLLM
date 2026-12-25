@@ -117,13 +117,13 @@ svg {
 }
 
 .tiny {
-  font-size: 0.75rem;
+  font-size: calc(0.75rem * var(--fs-scale));
   line-height: 1.55;
   color: var(--ink-3);
 }
 
 .hint {
-  font-size: 11.5px;
+  font-size: calc(11.5px * var(--fs-scale));
   line-height: 1.7;
   letter-spacing: 0.02em;
   color: var(--ink-3);
@@ -134,7 +134,7 @@ svg {
   padding-top: 14px;
   border-top: 1px solid var(--line);
   font-family: var(--f-mono);
-  font-size: 10px;
+  font-size: calc(10px * var(--fs-scale));
   line-height: 1.8;
   letter-spacing: 0.04em;
   color: var(--ink-3);
@@ -194,7 +194,7 @@ input[type="search"]::-webkit-search-decoration {
 
 .page-head__titles p {
   margin-top: 8px;
-  font-size: 0.875rem;
+  font-size: calc(0.875rem * var(--fs-scale));
   color: var(--ink-3);
 }
 
@@ -222,7 +222,7 @@ input[type="search"]::-webkit-search-decoration {
   padding: 8px 0;
   border-bottom: 1px solid var(--line);
   font-family: var(--f-mono);
-  font-size: 10px;
+  font-size: calc(10px * var(--fs-scale));
   letter-spacing: 0.1em;
   color: var(--ink-3);
   text-transform: uppercase;
@@ -284,20 +284,20 @@ input[type="search"]::-webkit-search-decoration {
 
 .sec-head__no {
   font-family: var(--f-mono);
-  font-size: 10px;
+  font-size: calc(10px * var(--fs-scale));
   letter-spacing: 0.1em;
   color: var(--ink-3);
 }
 
 .sec-head__title {
   font-family: var(--f-display);
-  font-size: 1.2rem;
+  font-size: calc(1.2rem * var(--fs-scale));
   font-weight: 600;
 }
 
 .sec-head__aside {
   font-family: var(--f-mono);
-  font-size: 10px;
+  font-size: calc(10px * var(--fs-scale));
   color: var(--ink-3);
 }
 
@@ -314,7 +314,7 @@ input[type="search"]::-webkit-search-decoration {
   background: transparent;
   color: var(--ink);
   font-family: var(--f-sans);
-  font-size: 13px;
+  font-size: calc(13px * var(--fs-scale));
   font-weight: 500;
   letter-spacing: 0.05em;
   line-height: 1;
@@ -357,7 +357,7 @@ input[type="search"]::-webkit-search-decoration {
   border-color: transparent;
   color: var(--ink-2);
   font-family: var(--f-mono);
-  font-size: 11px;
+  font-size: calc(11px * var(--fs-scale));
   letter-spacing: 0.04em;
 }
 
@@ -381,13 +381,13 @@ input[type="search"]::-webkit-search-decoration {
 .btn--sm {
   height: 34px;
   padding: 0 12px;
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale));
 }
 
 .btn--xs {
   height: 28px;
   padding: 0 9px;
-  font-size: 11px;
+  font-size: calc(11px * var(--fs-scale));
 }
 
 .btn--block {
@@ -405,7 +405,7 @@ input[type="search"]::-webkit-search-decoration {
   border: 0;
   background: none;
   color: var(--ink-2);
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale));
   text-decoration: underline;
   text-underline-offset: 3px;
   text-decoration-color: var(--line-2);
@@ -433,19 +433,19 @@ input[type="search"]::-webkit-search-decoration {
 }
 
 .field__label {
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale));
   font-weight: 500;
   letter-spacing: 0.04em;
   color: var(--ink-2);
 }
 
 .field__note {
-  font-size: 11.5px;
+  font-size: calc(11.5px * var(--fs-scale));
   color: var(--ink-3);
 }
 
 .field__error {
-  font-size: 11.5px;
+  font-size: calc(11.5px * var(--fs-scale));
   color: var(--red);
 }
 
@@ -460,7 +460,7 @@ textarea.input {
   background: var(--card);
   color: var(--ink);
   font-family: var(--f-sans);
-  font-size: 0.9375rem;
+  font-size: calc(0.9375rem * var(--fs-scale));
   transition: border-color var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease);
   appearance: none;
 }
@@ -495,7 +495,7 @@ select.input {
   display: flex;
   align-items: flex-start;
   gap: 10px;
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale));
   line-height: 1.7;
   color: var(--ink-2);
   cursor: pointer;
@@ -519,7 +519,7 @@ select.input {
   border-left: 3px solid var(--line-2);
   border-radius: 2px;
   background: var(--card);
-  font-size: 12.5px;
+  font-size: calc(12.5px * var(--fs-scale));
   line-height: 1.7;
   color: var(--ink-2);
 }
@@ -559,7 +559,7 @@ select.input {
   border: 1px solid;
   border-radius: 2px;
   font-family: var(--f-mono);
-  font-size: 9.5px;
+  font-size: calc(9.5px * var(--fs-scale));
   letter-spacing: 0.08em;
   white-space: nowrap;
 }
@@ -618,7 +618,7 @@ select.input {
   border-radius: 2px;
   background: var(--card);
   font-family: var(--f-sans);
-  font-size: 11.5px;
+  font-size: calc(11.5px * var(--fs-scale));
   font-weight: 600;
   letter-spacing: 0.04em;
   line-height: 1.35;
@@ -627,14 +627,14 @@ select.input {
 
 .stamp--lg {
   padding: 5px 12px;
-  font-size: 13px;
+  font-size: calc(13px * var(--fs-scale));
   letter-spacing: 0.1em;
 }
 
 .stamp--sm {
   padding: 1px 6px;
   border-width: 1px;
-  font-size: 9.5px;
+  font-size: calc(9.5px * var(--fs-scale));
   letter-spacing: 0.05em;
 }
 
@@ -671,7 +671,7 @@ select.input {
 
 .state__title {
   font-family: var(--f-display);
-  font-size: 1.2rem;
+  font-size: calc(1.2rem * var(--fs-scale));
   font-weight: 600;
 }
 
@@ -680,7 +680,7 @@ select.input {
   max-width: var(--reading);
   margin-left: auto;
   margin-right: auto;
-  font-size: 0.875rem;
+  font-size: calc(0.875rem * var(--fs-scale));
   line-height: 1.75;
   color: var(--ink-3);
 }
@@ -784,7 +784,7 @@ select.input {
   background: transparent;
   color: var(--ink);
   font-family: var(--f-display);
-  font-size: 17px;
+  font-size: calc(17px * var(--fs-scale));
   font-weight: 600;
   line-height: 1;
 }
@@ -797,14 +797,14 @@ select.input {
 
 .brand__name {
   font-family: var(--f-display);
-  font-size: 17px;
+  font-size: calc(17px * var(--fs-scale));
   font-weight: 600;
   letter-spacing: 0.08em;
 }
 
 .brand__en {
   font-family: var(--f-mono);
-  font-size: 9px;
+  font-size: calc(9px * var(--fs-scale));
   letter-spacing: 0.16em;
   color: var(--ink-3);
   text-transform: uppercase;
@@ -876,7 +876,7 @@ select.input {
   padding: 0 6px;
   border-radius: 2px;
   color: var(--ink-2);
-  font-size: 13.5px;
+  font-size: calc(13.5px * var(--fs-scale));
   letter-spacing: 0.02em;
   white-space: nowrap;
   scroll-snap-align: start;
@@ -891,7 +891,7 @@ select.input {
 
 .nav__link .num {
   font-family: var(--f-mono);
-  font-size: 10px;
+  font-size: calc(10px * var(--fs-scale));
   color: var(--ink-3);
 }
 
@@ -903,7 +903,7 @@ select.input {
 .nav__link.is-active {
   background: var(--ink);
   color: var(--paper);
-  font-size: 14.5px;
+  font-size: calc(14.5px * var(--fs-scale));
   font-weight: 600;
 }
 
@@ -937,7 +937,7 @@ select.input {
   background: var(--card);
   color: var(--ink-2);
   font-family: var(--f-sans);
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale));
   cursor: pointer;
 }
 
@@ -986,7 +986,7 @@ select.input {
   border-radius: 2px;
   background: var(--card);
   color: var(--ink-2);
-  font-size: 10.5px;
+  font-size: calc(10.5px * var(--fs-scale));
   font-family: var(--f-mono);
   letter-spacing: 0.08em;
   cursor: pointer;
@@ -1021,14 +1021,14 @@ select.input {
   gap: 10px;
   min-width: 0;
   font-family: var(--f-mono);
-  font-size: 10px;
+  font-size: calc(10px * var(--fs-scale));
   letter-spacing: 0.08em;
   color: var(--ink-3);
 }
 
 .spectrum-strip__label strong {
   font-family: var(--f-sans);
-  font-size: 11.5px;
+  font-size: calc(11.5px * var(--fs-scale));
   font-weight: 500;
   letter-spacing: 0.02em;
   color: var(--ink-2);
@@ -1073,14 +1073,14 @@ select.input {
 
 .drawer__title {
   font-family: var(--f-display);
-  font-size: 1.3rem;
+  font-size: calc(1.3rem * var(--fs-scale));
   font-weight: 600;
 }
 
 .drawer__sub {
   margin-top: 5px;
   font-family: var(--f-mono);
-  font-size: 9.5px;
+  font-size: calc(9.5px * var(--fs-scale));
   letter-spacing: 0.12em;
   color: var(--ink-3);
   text-transform: uppercase;
@@ -1104,7 +1104,7 @@ select.input {
 .drawer__group-title {
   margin-bottom: 4px;
   font-family: var(--f-mono);
-  font-size: 9.5px;
+  font-size: calc(9.5px * var(--fs-scale));
   letter-spacing: 0.14em;
   color: var(--ink-3);
   text-transform: uppercase;
@@ -1148,7 +1148,7 @@ select.input {
 
 .drawer__status {
   flex: none;
-  font-size: 10.5px;
+  font-size: calc(10.5px * var(--fs-scale));
   color: var(--ink-3);
 }
 
@@ -1162,14 +1162,14 @@ select.input {
 
 .drawer__row-title {
   display: block;
-  font-size: 13px;
+  font-size: calc(13px * var(--fs-scale));
   font-weight: 500;
 }
 
 .drawer__row-desc {
   display: block;
   margin-top: 2px;
-  font-size: 11.5px;
+  font-size: calc(11.5px * var(--fs-scale));
   line-height: 1.6;
   color: var(--ink-3);
 }
@@ -1247,11 +1247,11 @@ select.input {
   .brandmark {
     width: 28px;
     height: 28px;
-    font-size: 15px;
+    font-size: calc(15px * var(--fs-scale));
   }
 
   .brand__name {
-    font-size: 15px;
+    font-size: calc(15px * var(--fs-scale));
   }
 
   .nav__links,
@@ -1273,7 +1273,7 @@ select.input {
   }
 
   .main {
-    padding-bottom: calc(64px + env(safe-area-inset-bottom));
+    padding-bottom: calc(92px + env(safe-area-inset-bottom));
   }
 
   .page {
@@ -1317,11 +1317,11 @@ select.input {
     align-items: center;
     justify-content: center;
     gap: 3px;
-    height: 56px;
+    height: 78px;
     border: 0;
     background: none;
     color: var(--ink-3);
-    font-size: 10px;
+    font-size: calc(10px * var(--fs-scale));
     font-family: var(--f-mono);
     letter-spacing: 0.04em;
     text-decoration: none;
@@ -1354,7 +1354,7 @@ select.input {
 
 @media (max-width: 479px) {
   .reg {
-    font-size: 9px;
+    font-size: calc(9px * var(--fs-scale));
   }
 
   .btn {
@@ -1421,7 +1421,7 @@ select.input {
 
 .el-dialog__title {
   font-family: var(--f-display);
-  font-size: 1.25rem;
+  font-size: calc(1.25rem * var(--fs-scale));
   font-weight: 600;
   color: var(--ink);
 }
@@ -1469,14 +1469,14 @@ select.input {
 
 .el-message-box__title {
   font-family: var(--f-display);
-  font-size: 1.2rem;
+  font-size: calc(1.2rem * var(--fs-scale));
   font-weight: 600;
   color: var(--ink);
 }
 
 .el-message-box__content {
   color: var(--ink-2);
-  font-size: 13px;
+  font-size: calc(13px * var(--fs-scale));
   line-height: 1.7;
 }
 

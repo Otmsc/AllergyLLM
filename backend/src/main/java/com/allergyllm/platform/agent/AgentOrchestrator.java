@@ -9,6 +9,7 @@ import com.hnucm.allergy.agent.tool.MedicationDraftTool;
 import com.hnucm.allergy.agent.tool.ProfileAllergyTool;
 import com.hnucm.allergy.agent.tool.ReactionDraftTool;
 import com.hnucm.allergy.agent.tool.RiskScreeningTool;
+import com.hnucm.allergy.agent.tool.SymptomAnalysisTool;
 import com.hnucm.allergy.agent.websearch.WebSearchProvider;
 import com.hnucm.allergy.agent.websearch.WebSearchService;
 import com.hnucm.allergy.chat.ChatService;
@@ -118,6 +119,17 @@ public class AgentOrchestrator {
             "(我的|我有哪些|我档案|本人|自己的?)过敏原|过敏原(记录|清单|列表)");
     private static final Pattern REACTION_KW = Pattern.compile(
             "起了|出疹|皮疹|荨麻疹|红肿|瘙痒|红疹|起包|反应记录|过敏反应");
+    /**
+     * DEC-104 症状分析意图：用户描述「现在不舒服/过敏症状」时走 SYMPTOM_ANALYSIS 工具，
+     * 先确定性紧急分诊（呼吸困难等直接急救提示，不调用 LLM），再给可能过敏原与就诊建议。
+     * 与 REACTION_KW 的区别：后者是「记录反应」的草稿写入（需用户确认），本意图是只读分析。
+     */
+    private static final Pattern SYMPTOM_ANALYSIS_KW = Pattern.compile(
+            // 明确「现在难受 / 刚服药后」的个人症状语境（用户管理选择里点「描述过敏症状」时前端也会带上「我」）
+            "我.{0,8}(过敏了|过敏症状|不舒服|难受|发痒|很痒|瘙痒|起疹子|出疹子|起红点|呼吸困难|喘不上气|"
+                    + "喘不过气|喉咙发紧|喉头水肿|嘴唇肿|嘴唇发肿|舌头肿|全身起疹|全身瘙痒|头晕恶心|头晕呕吐)"
+                    + "|(吃完药|服药后|吃药后).{0,8}(不舒服|难受|起疹|瘙痒|肿|喘|呼吸困难)"
+                    + "|过敏症状|怎么回事啊|这是过敏吗|要去医院吗|需要就医吗|挂什么科|看什么科|去医院吗");
     private static final Pattern MEDICATION_KW = Pattern.compile(
             "用药记录|在服用|在吃|正在用|开始吃|每天|服药|记一下|帮我记|记录");
     private static final Pattern DRUG_INFO_KW = Pattern.compile(
@@ -349,6 +361,15 @@ public class AgentOrchestrator {
         }
 
         // 5. 意图路由（确定性规则）
+        // DEC-104：症状分析优先于反应记录草稿——用户只是描述症状时走只读分诊，不写草稿
+        if (SYMPTOM_ANALYSIS_KW.matcher(question).find() && !MEDICATION_KW.matcher(question).find()
+                && !question.matches("(?s).{0,20}(帮我记|记一下|记录一下).{0,20}")) {
+            Map<String, Object> args = new LinkedHashMap<>();
+            args.put("profileId", request.profileId());
+            args.put("symptomText", question);
+            return runTools(user, conversationId, question,
+                    List.of(new ToolCall(SymptomAnalysisTool.NAME, args)), injection);
+        }
         if (REACTION_KW.matcher(question).find()) {
             Map<String, Object> args = new LinkedHashMap<>();
             args.put("profileId", request.profileId());

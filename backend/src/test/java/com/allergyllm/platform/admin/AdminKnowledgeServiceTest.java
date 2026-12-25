@@ -34,6 +34,7 @@ import com.hnucm.allergy.knowledge.external.ExternalDrugFetcher;
 import com.hnucm.allergy.knowledge.external.FetchedDrug;
 import com.hnucm.allergy.mapper.AllergenAliasMapper;
 import com.hnucm.allergy.mapper.AllergenMapper;
+import com.hnucm.allergy.mapper.RuleAiPreReviewMapper;
 import com.hnucm.allergy.mapper.DrugAliasMapper;
 import com.hnucm.allergy.mapper.DrugIngredientMapper;
 import com.hnucm.allergy.mapper.DrugMapper;
@@ -82,6 +83,8 @@ class AdminKnowledgeServiceTest {
     @Mock(lenient = true) private ExternalDrugFetcher externalDrugFetcher;
     @Mock(lenient = true) private SysUserMapper userMapper;
     @Mock(lenient = true) private KnowledgeAuditLogMapper auditLogMapper;
+    @Mock(lenient = true) private RuleAiPreReviewMapper preReviewMapper;
+    @Mock(lenient = true) private RuleAiPreReviewService preReviewService;
 
     private AdminKnowledgeService service;
 
@@ -98,7 +101,8 @@ class AdminKnowledgeServiceTest {
                 drugIngredientMapper, ingredientAllergenMapper, knowledgeSourceMapper,
                 drugAliasMapper, ingredientAliasMapper, allergenAliasMapper,
                 drugSourceMapper, ingredientSourceMapper, drugIngestionService,
-                externalDrugFetcher, externalEnabled, userMapper, auditLogMapper, objectMapper);
+                externalDrugFetcher, externalEnabled, userMapper, auditLogMapper, objectMapper,
+                preReviewMapper, preReviewService);
     }
 
     private Ingredient ingredient(Long id, String name) {

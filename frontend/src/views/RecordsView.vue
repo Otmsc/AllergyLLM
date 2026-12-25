@@ -701,7 +701,7 @@ onMounted(loadAll)
   gap: 10px;
   margin-bottom: 20px;
   font-family: var(--f-mono);
-  font-size: 10.5px;
+  font-size: calc(10.5px * var(--fs-scale));
   letter-spacing: 0.18em;
   color: var(--ink-3);
   text-transform: uppercase;
@@ -741,11 +741,11 @@ onMounted(loadAll)
 }
 
 .block-title {
-  font-size: 1.0625rem;
+  font-size: calc(1.0625rem * var(--fs-scale));
 }
 
 .block-count {
-  font-size: 10px;
+  font-size: calc(10px * var(--fs-scale));
   color: var(--ink-3);
 }
 
@@ -766,7 +766,7 @@ onMounted(loadAll)
   padding: 4px 10px;
   border: none;
   background: var(--card);
-  font-size: 11.5px;
+  font-size: calc(11.5px * var(--fs-scale));
   color: var(--ink-3);
   cursor: pointer;
 }
@@ -783,7 +783,7 @@ onMounted(loadAll)
 .block-empty,
 .block-loading {
   padding: 14px 0;
-  font-size: 12.5px;
+  font-size: calc(12.5px * var(--fs-scale));
   line-height: 1.7;
   color: var(--ink-3);
 }
@@ -808,7 +808,7 @@ onMounted(loadAll)
 
 .rec-row__time {
   padding-top: 2px;
-  font-size: 11px;
+  font-size: calc(11px * var(--fs-scale));
   line-height: 1.6;
   color: var(--ink-3);
 }
@@ -826,7 +826,7 @@ onMounted(loadAll)
 }
 
 .rec-row__title b {
-  font-size: 14px;
+  font-size: calc(14px * var(--fs-scale));
   font-weight: 600;
   overflow-wrap: anywhere;
 }
@@ -836,14 +836,14 @@ onMounted(loadAll)
   flex-wrap: wrap;
   gap: 4px 14px;
   margin-top: 5px;
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale));
   line-height: 1.7;
   color: var(--ink-2);
 }
 
 .rec-row__desc {
   margin-top: 4px;
-  font-size: 12.5px;
+  font-size: calc(12.5px * var(--fs-scale));
   line-height: 1.7;
   color: var(--ink);
   overflow-wrap: anywhere;
@@ -851,7 +851,7 @@ onMounted(loadAll)
 
 .rec-row__note {
   margin-top: 4px;
-  font-size: 11.5px;
+  font-size: calc(11.5px * var(--fs-scale));
   line-height: 1.6;
   color: var(--ink-3);
 }
@@ -903,14 +903,14 @@ onMounted(loadAll)
 }
 
 .logline__d {
-  font-size: 11px;
+  font-size: calc(11px * var(--fs-scale));
   line-height: 1.6;
   color: var(--ink-3);
 }
 
 .logline__d small {
   display: block;
-  font-size: 10px;
+  font-size: calc(10px * var(--fs-scale));
   color: var(--ink-3);
   opacity: 0.8;
 }
@@ -927,7 +927,7 @@ onMounted(loadAll)
 }
 
 .logline__title b {
-  font-size: 14.5px;
+  font-size: calc(14.5px * var(--fs-scale));
   font-weight: 600;
   overflow-wrap: anywhere;
 }
@@ -936,7 +936,7 @@ onMounted(loadAll)
   display: block;
   margin-top: 5px;
   max-width: 56em;
-  font-size: 12.5px;
+  font-size: calc(12.5px * var(--fs-scale));
   line-height: 1.75;
   color: var(--ink-2);
 }
@@ -944,11 +944,11 @@ onMounted(loadAll)
 .logline__main .link-quiet {
   display: inline-block;
   margin-top: 6px;
-  font-size: 11.5px;
+  font-size: calc(11.5px * var(--fs-scale));
 }
 
 .logline__st {
-  font-size: 10px;
+  font-size: calc(10px * var(--fs-scale));
   line-height: 1.7;
   letter-spacing: 0.04em;
   color: var(--ink-3);
@@ -973,7 +973,7 @@ onMounted(loadAll)
   background: var(--card);
   color: var(--ink-2);
   font-family: var(--f-mono);
-  font-size: 11px;
+  font-size: calc(11px * var(--fs-scale));
   letter-spacing: 0.08em;
   cursor: pointer;
 }
@@ -987,7 +987,7 @@ onMounted(loadAll)
   margin-top: 16px;
   padding-top: 12px;
   border-top: 1px solid var(--line);
-  font-size: 10px;
+  font-size: calc(10px * var(--fs-scale));
   line-height: 1.7;
   color: var(--ink-3);
 }
@@ -1006,7 +1006,7 @@ onMounted(loadAll)
 }
 
 .side-cap {
-  font-size: 9.5px;
+  font-size: calc(9.5px * var(--fs-scale));
   letter-spacing: 0.16em;
   color: var(--ink-3);
   text-transform: uppercase;
@@ -1048,7 +1048,7 @@ onMounted(loadAll)
 }
 
 .stat strong {
-  font-size: 1.6rem;
+  font-size: calc(1.6rem * var(--fs-scale));
   font-weight: 400;
   line-height: 1.1;
   color: var(--ink);
@@ -1063,7 +1063,7 @@ onMounted(loadAll)
 }
 
 .stat span {
-  font-size: 10px;
+  font-size: calc(10px * var(--fs-scale));
   color: var(--ink-3);
 }
 
@@ -1105,7 +1105,7 @@ onMounted(loadAll)
   display: flex;
   justify-content: space-between;
   margin-top: 8px;
-  font-size: 9.5px;
+  font-size: calc(9.5px * var(--fs-scale));
   color: var(--ink-3);
 }
 
@@ -1131,7 +1131,7 @@ onMounted(loadAll)
 }
 
 .recent-row__main strong {
-  font-size: 12.5px;
+  font-size: calc(12.5px * var(--fs-scale));
   font-weight: 500;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1139,7 +1139,7 @@ onMounted(loadAll)
 }
 
 .recent-row__main small {
-  font-size: 10px;
+  font-size: calc(10px * var(--fs-scale));
   color: var(--ink-3);
 }
 

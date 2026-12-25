@@ -98,7 +98,7 @@ function layoutNodes() {
           show: true,
           position: 'bottom',
           distance: 5,
-          fontSize: 10,
+          fontSize: 15,
           color: '#4B554E',
           width: 86,
           overflow: 'truncate'
@@ -127,7 +127,7 @@ function buildOption() {
     tooltip: {
       trigger: 'item',
       confine: true,
-      textStyle: { fontSize: 12 },
+      textStyle: { fontSize: 18 },
       formatter(params) {
         if (params.dataType === 'edge') {
           const edge = params.data._edge
@@ -199,7 +199,7 @@ onBeforeUnmount(() => {
 
 .ing-graph__hint {
   padding: 14px 0;
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale));
   color: var(--ink-3);
 }
 
@@ -215,7 +215,7 @@ onBeforeUnmount(() => {
   flex-wrap: wrap;
   gap: 6px 16px;
   margin-top: 8px;
-  font-size: 10px;
+  font-size: calc(10px * var(--fs-scale));
   color: var(--ink-3);
   letter-spacing: 0.05em;
 }
@@ -238,14 +238,14 @@ onBeforeUnmount(() => {
   padding: 10px 12px;
   border-left: 3px solid var(--unknown);
   background: var(--unknown-wash);
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale));
   line-height: 1.7;
   color: var(--ink-2);
 }
 
 .ing-graph__note {
   margin: 10px 0 0;
-  font-size: 11px;
+  font-size: calc(11px * var(--fs-scale));
   line-height: 1.7;
   color: var(--ink-3);
 }

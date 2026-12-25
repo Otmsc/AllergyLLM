@@ -103,7 +103,7 @@ const ariaLabel = computed(() => {
 
 .gauge__label {
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: calc(10px * var(--fs-scale));
   letter-spacing: 0.06em;
   line-height: 1.3;
   color: var(--ink-3);
@@ -161,7 +161,7 @@ const ariaLabel = computed(() => {
 .gauge__note {
   margin-top: 8px;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: calc(11px * var(--fs-scale));
   letter-spacing: 0.02em;
   color: var(--ink-3);
 }
@@ -172,7 +172,7 @@ const ariaLabel = computed(() => {
   }
 
   .gauge__note {
-    font-size: 10px;
+    font-size: calc(10px * var(--fs-scale));
   }
 }
 </style>

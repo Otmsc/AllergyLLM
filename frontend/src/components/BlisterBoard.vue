@@ -242,7 +242,7 @@ onBeforeUnmount(() => {
 }
 
 .cell__nm {
-  font-size: 9.5px;
+  font-size: calc(9.5px * var(--fs-scale));
   line-height: 1.35;
   text-align: center;
   color: var(--ink-2);
@@ -251,7 +251,7 @@ onBeforeUnmount(() => {
 }
 
 .cell--excip .cell__nm {
-  font-size: 10px;
+  font-size: calc(10px * var(--fs-scale));
   letter-spacing: 0.02em;
 }
 
@@ -288,7 +288,7 @@ onBeforeUnmount(() => {
   top: 0;
   right: 0;
   font-family: var(--f-mono);
-  font-size: 8px;
+  font-size: calc(8px * var(--fs-scale));
   letter-spacing: 0.1em;
   padding: 1px 5px;
   background: var(--red);
@@ -309,7 +309,7 @@ onBeforeUnmount(() => {
   top: 0;
   right: 0;
   font-family: var(--f-mono);
-  font-size: 8px;
+  font-size: calc(8px * var(--fs-scale));
   letter-spacing: 0.1em;
   padding: 1px 5px;
   background: var(--amber);
@@ -343,7 +343,7 @@ onBeforeUnmount(() => {
   top: 0;
   right: 0;
   font-family: var(--f-mono);
-  font-size: 8px;
+  font-size: calc(8px * var(--fs-scale));
   letter-spacing: 0.06em;
   padding: 1px 4px;
   background: var(--unknown);
@@ -363,13 +363,13 @@ onBeforeUnmount(() => {
 }
 
 .gapcell b {
-  font-size: 13.5px;
+  font-size: calc(13.5px * var(--fs-scale));
   letter-spacing: 0.03em;
 }
 
 .gapcell span {
   font-family: var(--f-mono);
-  font-size: 10.5px;
+  font-size: calc(10.5px * var(--fs-scale));
   color: var(--ink-3);
   letter-spacing: 0.02em;
 }
@@ -377,7 +377,7 @@ onBeforeUnmount(() => {
 .gapcell em {
   margin-left: auto;
   font-style: normal;
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale));
   color: var(--red);
   font-weight: 600;
 }
@@ -389,7 +389,7 @@ onBeforeUnmount(() => {
   }
 
   .cell__nm {
-    font-size: 9px;
+    font-size: calc(9px * var(--fs-scale));
   }
 }
 

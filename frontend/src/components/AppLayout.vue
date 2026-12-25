@@ -235,6 +235,7 @@ const menu = [
     label: '查药',
     children: [
       { path: '/search', label: '药品信息', match: ['/search', '/common-drugs', '/drugs', '/candidates'] },
+      { path: '/scan', label: '拍照识药', match: ['/scan'] },
       { path: '/records', label: '用药记录', match: ['/records', '/result', '/plans', '/follow-up'] }
     ]
   },
@@ -356,7 +357,7 @@ watch(
 
 <style scoped>
 .shell {
-  --sidebar-w: 174px;
+  --sidebar-w: 248px;
   display: block;
   min-height: 100vh;
 }
@@ -380,8 +381,8 @@ watch(
   justify-content: space-between;
   gap: 4px;
   flex: none;
-  height: 60px;
-  padding: 0 6px 0 12px;
+  height: 84px;
+  padding: 0 8px 0 14px;
   border-bottom: 1px solid var(--line);
 }
 
@@ -391,13 +392,13 @@ watch(
 }
 
 .sidebar__head .brandmark {
-  width: 26px;
-  height: 26px;
-  font-size: 15px;
+  width: 38px;
+  height: 38px;
+  font-size: calc(15px * var(--fs-scale));
 }
 
 .sidebar__head .brand__name {
-  font-size: 14px;
+  font-size: calc(14px * var(--fs-scale));
   letter-spacing: 0.03em;
   white-space: nowrap;
 }
@@ -408,8 +409,8 @@ watch(
 
 .sidebar__collapse {
   flex: none;
-  width: 26px;
-  height: 32px;
+  width: 34px;
+  height: 46px;
 }
 
 .side-nav {
@@ -430,14 +431,14 @@ watch(
   align-items: center;
   gap: 10px;
   width: 100%;
-  height: 40px;
-  padding: 0 10px;
+  height: 56px;
+  padding: 0 12px;
   border: 0;
   border-radius: 2px;
   background: none;
   color: var(--ink-2);
   font-family: var(--f-sans);
-  font-size: 13.5px;
+  font-size: calc(13.5px * var(--fs-scale));
   letter-spacing: 0.02em;
   text-align: left;
   cursor: pointer;
@@ -496,7 +497,7 @@ watch(
   flex: none;
   width: 18px;
   font-family: var(--f-mono);
-  font-size: 9.5px;
+  font-size: calc(9.5px * var(--fs-scale));
   letter-spacing: 0.04em;
   color: var(--ink-3);
 }
@@ -519,7 +520,7 @@ watch(
 }
 
 .side-children {
-  margin: 2px 0 2px 18px;
+  margin: 2px 0 4px 18px;
   padding-left: 10px;
   border-left: 1px solid var(--line);
 }
@@ -528,11 +529,11 @@ watch(
   display: flex;
   align-items: center;
   gap: 8px;
-  height: 34px;
-  padding: 0 9px;
+  height: 48px;
+  padding: 0 11px;
   border-radius: 2px;
   color: var(--ink-2);
-  font-size: 13px;
+  font-size: calc(13px * var(--fs-scale));
   text-decoration: none;
   transition: color var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease);
 }
@@ -581,7 +582,7 @@ watch(
 .sidebar__cap {
   margin: 0 0 6px 2px;
   font-family: var(--f-mono);
-  font-size: 9px;
+  font-size: calc(9px * var(--fs-scale));
   letter-spacing: 0.12em;
   color: var(--ink-3);
 }
@@ -596,14 +597,14 @@ watch(
   justify-content: space-between;
   gap: 7px;
   width: 100%;
-  height: 34px;
-  padding: 0 10px;
+  height: 48px;
+  padding: 0 12px;
   border: 1px solid var(--line-2);
   border-radius: 2px;
   background: var(--card);
   color: var(--ink-2);
   font-family: var(--f-sans);
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale));
   cursor: pointer;
 }
 
@@ -639,14 +640,14 @@ watch(
   justify-content: center;
   gap: 4px;
   flex: 1;
-  height: 30px;
-  padding: 0 4px;
+  height: 44px;
+  padding: 0 6px;
   border: 1px solid var(--line-2);
   border-radius: 2px;
   background: none;
   color: var(--ink-2);
   font-family: var(--f-mono);
-  font-size: 10px;
+  font-size: calc(10px * var(--fs-scale));
   letter-spacing: 0.02em;
   cursor: pointer;
   text-decoration: none;
@@ -708,7 +709,7 @@ watch(
   padding: 6px 8px 8px;
   border-bottom: 1px solid var(--line);
   font-family: var(--f-mono);
-  font-size: 9.5px;
+  font-size: calc(9.5px * var(--fs-scale));
   letter-spacing: 0.12em;
   color: var(--ink-3);
   text-transform: uppercase;
@@ -727,7 +728,7 @@ watch(
   border-radius: 1px;
   background: none;
   color: var(--ink-2);
-  font-size: 12.5px;
+  font-size: calc(12.5px * var(--fs-scale));
   text-align: left;
   cursor: pointer;
 }
@@ -745,13 +746,13 @@ watch(
 }
 
 .profile-pop__row small {
-  font-size: 9.5px;
+  font-size: calc(9.5px * var(--fs-scale));
   color: var(--ink-3);
 }
 
 .profile-pop__empty {
   padding: 14px 8px;
-  font-size: 11.5px;
+  font-size: calc(11.5px * var(--fs-scale));
   color: var(--ink-3);
 }
 
@@ -759,7 +760,7 @@ watch(
   display: block;
   padding: 10px 8px 4px;
   font-family: var(--f-mono);
-  font-size: 10.5px;
+  font-size: calc(10.5px * var(--fs-scale));
   color: var(--red);
 }
 
@@ -787,7 +788,7 @@ watch(
   height: 22px;
   border: 1px solid currentColor;
   border-radius: 2px;
-  font-size: 10px;
+  font-size: calc(10px * var(--fs-scale));
   font-family: var(--f-display);
   line-height: 1;
 }
@@ -848,11 +849,11 @@ watch(
   .mobile-brand .brandmark {
     width: 28px;
     height: 28px;
-    font-size: 15px;
+    font-size: calc(15px * var(--fs-scale));
   }
 
   .mobile-brand .brand__name {
-    font-size: 15px;
+    font-size: calc(15px * var(--fs-scale));
   }
 
   .nav-restore {

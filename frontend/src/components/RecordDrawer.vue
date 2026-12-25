@@ -379,7 +379,7 @@ async function save() {
 }
 
 .record-drawer__eyebrow {
-  font-size: 10px;
+  font-size: calc(10px * var(--fs-scale));
   letter-spacing: 0.14em;
   color: var(--ink-3);
   text-transform: uppercase;
@@ -387,7 +387,7 @@ async function save() {
 
 .record-drawer__head h2 {
   margin-top: 6px;
-  font-size: 1.375rem;
+  font-size: calc(1.375rem * var(--fs-scale));
 }
 
 .record-drawer__body {
@@ -434,13 +434,13 @@ async function save() {
 }
 
 .sev-pick__label {
-  font-size: 0.8125rem;
+  font-size: calc(0.8125rem * var(--fs-scale));
   font-weight: 500;
   color: var(--ink);
 }
 
 .sev-pick__desc {
-  font-size: 9.5px;
+  font-size: calc(9.5px * var(--fs-scale));
   color: var(--ink-3);
   line-height: 1.4;
 }

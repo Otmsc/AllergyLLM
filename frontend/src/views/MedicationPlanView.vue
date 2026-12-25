@@ -729,13 +729,13 @@ onMounted(reloadProfiles)
 }
 
 .plan-stat .num {
-  font-size: 1.55rem;
+  font-size: calc(1.55rem * var(--fs-scale));
   line-height: 1.1;
   color: var(--ink);
 }
 
 .plan-stat small {
-  font-size: 11.5px;
+  font-size: calc(11.5px * var(--fs-scale));
   color: var(--ink-3);
   letter-spacing: 0.04em;
 }
@@ -763,7 +763,7 @@ onMounted(reloadProfiles)
 
 .plan-card__head h3 {
   margin: 0 0 4px;
-  font-size: 1.05rem;
+  font-size: calc(1.05rem * var(--fs-scale));
   font-weight: 600;
 }
 
@@ -788,7 +788,7 @@ onMounted(reloadProfiles)
 }
 
 .slot-row__note {
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale));
   color: var(--ink-3);
 }
 
@@ -811,7 +811,7 @@ onMounted(reloadProfiles)
   flex-direction: column;
   align-items: center;
   gap: 4px;
-  font-size: 11px;
+  font-size: calc(11px * var(--fs-scale));
   color: var(--ink-3);
 }
 

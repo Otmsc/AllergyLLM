@@ -189,10 +189,10 @@ onMounted(load)
 
 <style scoped>
 .detail-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 22px; }
-.back-link { background: none; border: none; padding: 0; cursor: pointer; color: var(--ink-2); font-size: 13px; text-decoration: underline; text-underline-offset: 3px; }
+.back-link { background: none; border: none; padding: 0; cursor: pointer; color: var(--ink-2); font-size: calc(13px * var(--fs-scale)); text-decoration: underline; text-underline-offset: 3px; }
 .back-link:hover { color: var(--red-deep); }
 
-.ledger-hint { padding: 14px 16px; border: 1px dashed var(--line-2); color: var(--ink-2); font-size: 14px; }
+.ledger-hint { padding: 14px 16px; border: 1px dashed var(--line-2); color: var(--ink-2); font-size: calc(14px * var(--fs-scale)); }
 .ledger-hint--err { border-color: var(--red); color: var(--red-deep); }
 
 .detail-grid { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 34px; align-items: start; }
@@ -200,36 +200,36 @@ onMounted(load)
 .detail-side { position: sticky; top: 88px; }
 .drug-photo { border: 1px solid var(--line); border-radius: 2px; overflow: hidden; background: var(--paper); }
 .drug-photo img { display: block; width: 100%; height: auto; }
-.drug-photo__cap { display: block; padding: 6px 10px; background: var(--ink); color: var(--paper); font-size: 11px; letter-spacing: .03em; }
-.img-src { margin: 8px 0 0; color: var(--ink-3); font-size: 11px; line-height: 1.6; }
+.drug-photo__cap { display: block; padding: 6px 10px; background: var(--ink); color: var(--paper); font-size: calc(11px * var(--fs-scale)); letter-spacing: .03em; }
+.img-src { margin: 8px 0 0; color: var(--ink-3); font-size: calc(11px * var(--fs-scale)); line-height: 1.6; }
 
 .side-meta { margin-top: 14px; border-top: 1px solid var(--line); }
-.side-meta__row { display: flex; justify-content: space-between; gap: 12px; margin: 0; padding: 8px 0; border-bottom: 1px dashed var(--line-2); font-size: 13px; }
+.side-meta__row { display: flex; justify-content: space-between; gap: 12px; margin: 0; padding: 8px 0; border-bottom: 1px dashed var(--line-2); font-size: calc(13px * var(--fs-scale)); }
 .side-meta__row span { color: var(--ink-3); }
 .side-meta__row b { font-weight: 600; color: var(--ink); text-align: right; }
 
-.detail-title { margin: 0; font-family: var(--f-display); font-size: 30px; letter-spacing: .02em; color: var(--ink); }
-.detail-sub { margin: 8px 0 0; color: var(--ink-3); font-size: 12px; }
+.detail-title { margin: 0; font-family: var(--f-display); font-size: calc(30px * var(--fs-scale)); letter-spacing: .02em; color: var(--ink); }
+.detail-sub { margin: 8px 0 0; color: var(--ink-3); font-size: calc(12px * var(--fs-scale)); }
 
-.block-title { margin: 30px 0 6px; font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); }
+.block-title { margin: 30px 0 6px; font-size: calc(13px * var(--fs-scale)); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); }
 .block-title::after { content: ""; display: block; height: 1px; background: var(--line); margin-top: 8px; }
 
 .info-list { margin: 4px 0 0; }
-.api-note { margin: 10px 0 12px; padding: 9px 12px; border-left: 3px solid var(--amber); background: var(--amber-wash); color: var(--ink-2); font-size: 12px; line-height: 1.7; }
-.source-line { margin: 0 0 4px; font-size: 13px; line-height: 1.7; color: var(--ink-2); }
+.api-note { margin: 10px 0 12px; padding: 9px 12px; border-left: 3px solid var(--amber); background: var(--amber-wash); color: var(--ink-2); font-size: calc(12px * var(--fs-scale)); line-height: 1.7; }
+.source-line { margin: 0 0 4px; font-size: calc(13px * var(--fs-scale)); line-height: 1.7; color: var(--ink-2); }
 .source-line:last-child { margin-bottom: 0; }
-.info-row { display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 13px; line-height: 1.75; }
+.info-row { display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: calc(13px * var(--fs-scale)); line-height: 1.75; }
 .info-row dt { color: var(--ink-3); }
 .info-row dd { margin: 0; color: var(--ink-2); min-height: 1em; }
 .info-row dd.multiline { white-space: pre-wrap; }
 
-.footer-note { margin-top: 26px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--ink-3); font-size: 12px; line-height: 1.8; }
+.footer-note { margin-top: 26px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--ink-3); font-size: calc(12px * var(--fs-scale)); line-height: 1.8; }
 
 @media (max-width: 860px) {
   .detail-grid { grid-template-columns: 1fr; gap: 22px; }
   .detail-side { position: static; }
   .drug-photo { max-width: 320px; }
-  .detail-title { font-size: 24px; }
+  .detail-title { font-size: calc(24px * var(--fs-scale)); }
   .info-row { grid-template-columns: 100px minmax(0, 1fr); gap: 12px; }
 }
 </style>

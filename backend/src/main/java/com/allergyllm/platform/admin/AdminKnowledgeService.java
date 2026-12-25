@@ -23,6 +23,8 @@ import com.hnucm.allergy.admin.dto.IngredientUpsertRequest;
 import com.hnucm.allergy.admin.dto.RuleCreateRequest;
 import com.hnucm.allergy.admin.dto.RuleReviewRequest;
 import com.hnucm.allergy.admin.dto.RuleRevertRequest;
+import com.hnucm.allergy.admin.dto.RuleEvidenceRequest;
+import com.hnucm.allergy.admin.dto.RuleAiPreReviewView;
 import com.hnucm.allergy.admin.dto.SourceLinkRequest;
 import com.hnucm.allergy.admin.dto.SourceLinkView;
 import com.hnucm.allergy.admin.dto.SourceUpsertRequest;
@@ -39,6 +41,7 @@ import com.hnucm.allergy.knowledge.DrugSource;
 import com.hnucm.allergy.knowledge.Ingredient;
 import com.hnucm.allergy.knowledge.IngredientAllergen;
 import com.hnucm.allergy.knowledge.KnowledgeSource;
+import com.hnucm.allergy.knowledge.RuleAiPreReview;
 import com.hnucm.allergy.kg.IngredientSource;
 import com.hnucm.allergy.knowledge.external.ExternalDrugFetcher;
 import com.hnucm.allergy.knowledge.external.FetchedDrug;
@@ -52,6 +55,7 @@ import com.hnucm.allergy.mapper.IngredientAliasMapper;
 import com.hnucm.allergy.mapper.IngredientAllergenMapper;
 import com.hnucm.allergy.mapper.IngredientMapper;
 import com.hnucm.allergy.mapper.IngredientSourceMapper;
+import com.hnucm.allergy.mapper.RuleAiPreReviewMapper;
 import com.hnucm.allergy.mapper.KnowledgeAuditLogMapper;
 import com.hnucm.allergy.mapper.KnowledgeSourceMapper;
 import com.hnucm.allergy.mapper.SysUserMapper;
@@ -120,6 +124,8 @@ public class AdminKnowledgeService {
     private final SysUserMapper userMapper;
     private final KnowledgeAuditLogMapper auditLogMapper;
     private final ObjectMapper objectMapper;
+    private final RuleAiPreReviewMapper preReviewMapper;
+    private final RuleAiPreReviewService preReviewService;
 
     public AdminKnowledgeService(DrugMapper drugMapper, IngredientMapper ingredientMapper,
                                  AllergenMapper allergenMapper, DrugIngredientMapper drugIngredientMapper,
@@ -135,7 +141,9 @@ public class AdminKnowledgeService {
                                  @Value("${app.knowledge.external-drug.enabled:false}")
                                  boolean externalDrugImportEnabled,
                                  SysUserMapper userMapper,
-                                 KnowledgeAuditLogMapper auditLogMapper, ObjectMapper objectMapper) {
+                                 KnowledgeAuditLogMapper auditLogMapper, ObjectMapper objectMapper,
+                                 RuleAiPreReviewMapper preReviewMapper,
+                                 RuleAiPreReviewService preReviewService) {
         this.drugMapper = drugMapper;
         this.ingredientMapper = ingredientMapper;
         this.allergenMapper = allergenMapper;
@@ -153,6 +161,8 @@ public class AdminKnowledgeService {
         this.userMapper = userMapper;
         this.auditLogMapper = auditLogMapper;
         this.objectMapper = objectMapper;
+        this.preReviewMapper = preReviewMapper;
+        this.preReviewService = preReviewService;
     }
 
     // ------------------------------ 药品 --------------------------------------
@@ -664,10 +674,14 @@ public class AdminKnowledgeService {
         rule.setRiskLevel(riskLevel);
         rule.setMatchBasis(request.matchBasis().trim());
         rule.setSourceId(request.sourceId());
+        rule.setEvidenceLevel(normalizeEvidenceLevel(request.evidenceLevel()));
+        rule.setEvidenceQuote(trimToNull(request.evidenceQuote()));
+        rule.setEvidenceLocator(trimToNull(request.evidenceLocator()));
         rule.setReviewStatus("PENDING");
         ingredientAllergenMapper.insert(rule);
 
         audit(operatorUserId, "RULE", rule.getRelationId(), "INSERT", null, rule, "新建待审核规则");
+        preReviewService.enqueue(rule.getRelationId(), operatorUserId);
         IngredientAllergen saved = ingredientAllergenMapper.selectById(rule.getRelationId());
         return loadRuleViews(List.of(saved == null ? rule : saved)).get(0);
     }
@@ -688,6 +702,21 @@ public class AdminKnowledgeService {
         }
         if (!"PENDING".equals(rule.getReviewStatus())) {
             throw new BizException(ErrorCode.VALIDATION, "仅待审核规则可以审核，当前状态为 " + rule.getReviewStatus());
+        }
+        try {
+            preReviewService.assertCanHumanReview(operatorUserId, relationId,
+                    Boolean.TRUE.equals(request.forceReview()), request.changeReason());
+        } catch (IllegalStateException ex) {
+            String code = ex.getMessage();
+            String msg;
+            if ("AI_PRE_REVIEW_FAILED".equals(code)) {
+                msg = "AI 预审失败，如需继续人工审核请勾选「强制人工审核」并填写原因";
+            } else if ("AI_PRE_REVIEW_FORCE_REASON_REQUIRED".equals(code)) {
+                msg = "AI 预审失败时强制人工审核必须填写原因";
+            } else {
+                msg = "AI 预审尚未完成，暂不能人工审核，请等待预审报告生成";
+            }
+            throw new BizException(ErrorCode.VALIDATION, msg);
         }
         String beforeJson = toJson(rule);
         rule.setReviewStatus(target);
@@ -732,6 +761,9 @@ public class AdminKnowledgeService {
             throw new BizException(ErrorCode.VALIDATION, "历史版本缺少匹配依据，无法回滚");
         }
         Long sourceId = node.hasNonNull("sourceId") ? node.get("sourceId").asLong() : null;
+        String evidenceLevel = normalizeEvidenceLevel(jsonText(node, "evidenceLevel"));
+        String evidenceQuote = trimToNull(jsonText(node, "evidenceQuote"));
+        String evidenceLocator = trimToNull(jsonText(node, "evidenceLocator"));
         if (sourceId != null) {
             KnowledgeSource source = knowledgeSourceMapper.selectById(sourceId);
             if (source == null) {
@@ -749,7 +781,10 @@ public class AdminKnowledgeService {
             }
         }
         if (matchType.equals(rule.getMatchType()) && riskLevel.equals(rule.getRiskLevel())
-                && matchBasis.trim().equals(rule.getMatchBasis()) && Objects.equals(sourceId, rule.getSourceId())) {
+                && matchBasis.trim().equals(rule.getMatchBasis()) && Objects.equals(sourceId, rule.getSourceId())
+                && Objects.equals(evidenceLevel, rule.getEvidenceLevel())
+                && Objects.equals(evidenceQuote, rule.getEvidenceQuote())
+                && Objects.equals(evidenceLocator, rule.getEvidenceLocator())) {
             throw new BizException(ErrorCode.VALIDATION, "目标版本与当前规则内容一致，无需回滚");
         }
         if (ingredientAllergenMapper.selectCount(Wrappers.<IngredientAllergen>lambdaQuery()
@@ -765,6 +800,9 @@ public class AdminKnowledgeService {
         rule.setRiskLevel(riskLevel);
         rule.setMatchBasis(matchBasis.trim());
         rule.setSourceId(sourceId);
+        rule.setEvidenceLevel(evidenceLevel);
+        rule.setEvidenceQuote(evidenceQuote);
+        rule.setEvidenceLocator(evidenceLocator);
         rule.setReviewStatus("PENDING");
         rule.setReviewedBy(null);
         rule.setReviewedAt(null);
@@ -776,6 +814,9 @@ public class AdminKnowledgeService {
                         .set("risk_level", riskLevel)
                         .set("match_basis", matchBasis.trim())
                         .set("source_id", sourceId)
+                        .set("evidence_level", evidenceLevel)
+                        .set("evidence_quote", evidenceQuote)
+                        .set("evidence_locator", evidenceLocator)
                         .set("review_status", "PENDING")
                         .set("reviewed_by", null)
                         .set("reviewed_at", null)
@@ -789,6 +830,7 @@ public class AdminKnowledgeService {
             reason = reason.substring(0, 500);
         }
         auditJson(operatorUserId, "RULE", relationId, "REVERT", beforeJson, rule, reason);
+        preReviewService.enqueue(relationId, operatorUserId);
         IngredientAllergen saved = ingredientAllergenMapper.selectById(relationId);
         return loadRuleViews(List.of(saved == null ? rule : saved)).get(0);
     }
@@ -796,6 +838,74 @@ public class AdminKnowledgeService {
     private static String jsonText(JsonNode node, String field) {
         JsonNode value = node == null ? null : node.get(field);
         return value == null || value.isNull() ? null : value.asText();
+    }
+
+    /** 维护规则证据字段（DEC-103）：写审计并触发 AI 预审重新评估。 */
+    @Transactional
+    public AdminRuleView updateRuleEvidence(Long operatorUserId, Long relationId, RuleEvidenceRequest request) {
+        IngredientAllergen rule = ingredientAllergenMapper.selectById(relationId);
+        if (rule == null) {
+            throw new BizException(ErrorCode.NOT_FOUND, "规则不存在");
+        }
+        String beforeJson = toJson(rule);
+        LocalDateTime now = LocalDateTime.now();
+        String level = normalizeEvidenceLevel(request.evidenceLevel());
+        String quote = trimToNull(request.evidenceQuote());
+        String locator = trimToNull(request.evidenceLocator());
+        if (Objects.equals(level, rule.getEvidenceLevel())
+                && Objects.equals(quote, rule.getEvidenceQuote())
+                && Objects.equals(locator, rule.getEvidenceLocator())) {
+            throw new BizException(ErrorCode.VALIDATION, "证据信息未发生变化");
+        }
+        ingredientAllergenMapper.update(null,
+                new com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper<IngredientAllergen>()
+                        .eq("relation_id", relationId)
+                        .set("evidence_level", level)
+                        .set("evidence_quote", quote)
+                        .set("evidence_locator", locator)
+                        .set("updated_at", now));
+        rule.setEvidenceLevel(level);
+        rule.setEvidenceQuote(quote);
+        rule.setEvidenceLocator(locator);
+        rule.setUpdatedAt(now);
+        auditJson(operatorUserId, "RULE", relationId, "EVIDENCE_UPDATE", beforeJson, rule, "补充/更新规则证据");
+        preReviewService.enqueue(relationId, operatorUserId);
+        IngredientAllergen saved = ingredientAllergenMapper.selectById(relationId);
+        return loadRuleViews(List.of(saved == null ? rule : saved)).get(0);
+    }
+
+    public RuleAiPreReviewView rulePreReview(Long relationId) {
+        IngredientAllergen rule = ingredientAllergenMapper.selectById(relationId);
+        if (rule == null) {
+            throw new BizException(ErrorCode.NOT_FOUND, "规则不存在");
+        }
+        return preReviewService.getView(relationId);
+    }
+
+    public int enqueueAllRulePreReview(Long operatorUserId) {
+        return preReviewService.enqueueAll(operatorUserId);
+    }
+
+    public RuleAiPreReviewView retryRulePreReview(Long operatorUserId, Long relationId) {
+        IngredientAllergen rule = ingredientAllergenMapper.selectById(relationId);
+        if (rule == null) {
+            throw new BizException(ErrorCode.NOT_FOUND, "规则不存在");
+        }
+        preReviewService.retry(relationId, operatorUserId);
+        RuleAiPreReview rec = preReviewService.findExisting(relationId);
+        return rec == null ? null : preReviewService.toView(rec);
+    }
+
+    private String normalizeEvidenceLevel(String raw) {
+        String value = trimToNull(raw);
+        if (value == null) {
+            return null;
+        }
+        value = value.toUpperCase(Locale.ROOT);
+        if (!Set.of("A", "B", "C", "D").contains(value)) {
+            throw new BizException(ErrorCode.VALIDATION, "evidenceLevel 只能是 A、B、C、D 或留空");
+        }
+        return value;
     }
 
     private List<AdminRuleView> loadRuleViews(List<IngredientAllergen> rules) {
@@ -839,8 +949,18 @@ public class AdminKnowledgeService {
             }
         }
 
+        Map<Long, RuleAiPreReview> preReviewByRelation = new java.util.HashMap<>();
+        if (preReviewMapper != null) {
+            List<RuleAiPreReview> reviews = preReviewMapper.selectList(
+                    Wrappers.<RuleAiPreReview>lambdaQuery().in(RuleAiPreReview::getRelationId,
+                            rules.stream().map(IngredientAllergen::getRelationId).toList()));
+            for (RuleAiPreReview r : reviews) {
+                preReviewByRelation.put(r.getRelationId(), r);
+            }
+        }
         List<AdminRuleView> views = new ArrayList<>();
         for (IngredientAllergen rule : rules) {
+            RuleAiPreReview ai = preReviewByRelation.get(rule.getRelationId());
             Ingredient ingredient = ingredientById.get(rule.getIngredientId());
             Allergen allergen = allergenById.get(rule.getAllergenId());
             KnowledgeSource source = rule.getSourceId() == null ? null : sourceById.get(rule.getSourceId());
@@ -855,7 +975,13 @@ public class AdminKnowledgeService {
                     rule.getReviewedAt(), rule.getCreatedAt(),
                     rule.getSourceId() == null ? "UNVERIFIED"
                             : sourceVerifiedByPair.getOrDefault(rule.getIngredientId() + "|" + rule.getSourceId(),
-                            "UNVERIFIED")));
+                            "UNVERIFIED"),
+                    rule.getEvidenceLevel(), rule.getEvidenceQuote(), rule.getEvidenceLocator(),
+                    ai == null ? null : ai.getAiStatus(),
+                    ai == null ? null : ai.getDecision(),
+                    ai == null ? null : ai.getConfidence(),
+                    ai == null ? null : ai.getSummary(),
+                    ai == null ? null : ai.getUpdatedAt()));
         }
         return views;
     }

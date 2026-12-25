@@ -106,7 +106,7 @@ function statusClass(item) {
   padding: 1px 6px;
   border: 1px solid var(--line-2);
   border-radius: 2px;
-  font-size: 9px;
+  font-size: calc(9px * var(--fs-scale));
   color: var(--ink-3);
 }
 
@@ -119,7 +119,7 @@ function statusClass(item) {
 }
 
 .evidence__main b {
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale));
   color: var(--ink);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -127,13 +127,13 @@ function statusClass(item) {
 }
 
 .evidence__main small {
-  font-size: 10.5px;
+  font-size: calc(10.5px * var(--fs-scale));
   color: var(--ink-3);
 }
 
 .evidence__status {
   flex: none;
-  font-size: 9px;
+  font-size: calc(9px * var(--fs-scale));
   letter-spacing: 0.06em;
   padding: 1px 6px;
   border-radius: 2px;
@@ -169,14 +169,14 @@ function statusClass(item) {
 }
 
 .evidence__meta dt {
-  font-size: 9px;
+  font-size: calc(9px * var(--fs-scale));
   letter-spacing: 0.08em;
   color: var(--ink-3);
 }
 
 .evidence__meta dd {
   margin-top: 2px;
-  font-size: 11.5px;
+  font-size: calc(11.5px * var(--fs-scale));
   color: var(--ink-2);
 }
 
@@ -187,7 +187,7 @@ function statusClass(item) {
 
 .evidence__snippet {
   margin-top: 8px;
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale));
   line-height: 1.75;
   color: var(--ink-2);
   white-space: pre-wrap;

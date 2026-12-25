@@ -139,7 +139,7 @@ function matchTypeLabel(type) {
 }
 
 .risk-card__cap {
-  font-size: 9px;
+  font-size: calc(9px * var(--fs-scale));
   letter-spacing: 0.12em;
   color: var(--ink-3);
 }
@@ -147,13 +147,13 @@ function matchTypeLabel(type) {
 .risk-card__drug {
   margin-top: 4px;
   font-family: var(--f-display);
-  font-size: 18px;
+  font-size: calc(18px * var(--fs-scale));
   color: var(--ink);
 }
 
 .risk-card__time {
   margin-top: 3px;
-  font-size: 9.5px;
+  font-size: calc(9.5px * var(--fs-scale));
   color: var(--ink-3);
 }
 
@@ -162,7 +162,7 @@ function matchTypeLabel(type) {
   padding: 4px 8px;
   border: 1px solid currentColor;
   border-radius: 2px;
-  font-size: 10px;
+  font-size: calc(10px * var(--fs-scale));
   letter-spacing: 0.06em;
   white-space: nowrap;
 }
@@ -183,13 +183,13 @@ function matchTypeLabel(type) {
 }
 
 .risk-card__key {
-  font-size: 9.5px;
+  font-size: calc(9.5px * var(--fs-scale));
   letter-spacing: 0.08em;
   color: var(--ink-3);
 }
 
 .risk-card__level {
-  font-size: 13px;
+  font-size: calc(13px * var(--fs-scale));
   font-weight: 600;
 }
 
@@ -200,7 +200,7 @@ function matchTypeLabel(type) {
 
 .risk-card__summary {
   margin-top: 8px;
-  font-size: 12.5px;
+  font-size: calc(12.5px * var(--fs-scale));
   line-height: 1.75;
   color: var(--ink-2);
 }
@@ -228,7 +228,7 @@ function matchTypeLabel(type) {
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
-  font-size: 13px;
+  font-size: calc(13px * var(--fs-scale));
 }
 
 .risk-card__pair b {
@@ -243,13 +243,13 @@ function matchTypeLabel(type) {
   padding: 1px 6px;
   border: 1px solid var(--line-2);
   border-radius: 2px;
-  font-size: 9px;
+  font-size: calc(9px * var(--fs-scale));
   color: var(--ink-3);
 }
 
 .risk-card__basis {
   margin-top: 5px;
-  font-size: 11px;
+  font-size: calc(11px * var(--fs-scale));
   line-height: 1.6;
   color: var(--ink-3);
 }
@@ -259,14 +259,14 @@ function matchTypeLabel(type) {
   padding: 8px 10px;
   border-left: 2px solid var(--amber);
   background: var(--amber-wash);
-  font-size: 11.5px;
+  font-size: calc(11.5px * var(--fs-scale));
   line-height: 1.7;
   color: #7C4E0C;
 }
 
 .risk-card__next {
   margin-top: 10px;
-  font-size: 12.5px;
+  font-size: calc(12.5px * var(--fs-scale));
   line-height: 1.75;
   color: var(--ink-2);
 }
@@ -275,7 +275,7 @@ function matchTypeLabel(type) {
   margin-top: 10px;
   padding-top: 8px;
   border-top: 1px dashed var(--line);
-  font-size: 9px;
+  font-size: calc(9px * var(--fs-scale));
   letter-spacing: 0.06em;
   color: var(--ink-3);
 }

@@ -303,7 +303,7 @@ onMounted(() => {
   gap: 10px;
   margin-bottom: 18px;
   font-family: var(--f-mono);
-  font-size: 10.5px;
+  font-size: calc(10.5px * var(--fs-scale));
   letter-spacing: 0.18em;
   color: var(--ink-3);
   text-transform: uppercase;
@@ -338,13 +338,13 @@ onMounted(() => {
   background: none;
   color: var(--ink);
   font: inherit;
-  font-size: 15px;
+  font-size: calc(15px * var(--fs-scale));
   outline: none;
 }
 
 .cand-search__line input::placeholder {
   font-family: var(--f-mono);
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale));
   color: var(--ink-3);
 }
 
@@ -355,7 +355,7 @@ onMounted(() => {
   border: 0;
   background: none;
   color: var(--ink-3);
-  font-size: 16px;
+  font-size: calc(16px * var(--fs-scale));
   line-height: 1;
   cursor: pointer;
 }
@@ -375,13 +375,13 @@ onMounted(() => {
 
 .cand-head__meta {
   margin-top: 6px;
-  font-size: 10.5px;
+  font-size: calc(10.5px * var(--fs-scale));
   letter-spacing: 0.03em;
   color: var(--ink-3);
 }
 
 .cand-head__sort {
-  font-size: 9.5px;
+  font-size: calc(9.5px * var(--fs-scale));
   letter-spacing: 0.08em;
   color: var(--ink-3);
 }
@@ -404,7 +404,7 @@ onMounted(() => {
 
 .index-cap {
   padding: 0 6px 8px;
-  font-size: 9.5px;
+  font-size: calc(9.5px * var(--fs-scale));
   letter-spacing: 0.12em;
   color: var(--ink-3);
   text-transform: uppercase;
@@ -423,7 +423,7 @@ onMounted(() => {
   border-radius: 1px;
   background: none;
   color: var(--ink-2);
-  font-size: 12.5px;
+  font-size: calc(12.5px * var(--fs-scale));
   text-align: left;
   cursor: pointer;
   transition: background 0.14s, color 0.14s;
@@ -443,7 +443,7 @@ onMounted(() => {
 
 .index-opt small {
   font-family: var(--f-mono);
-  font-size: 9.5px;
+  font-size: calc(9.5px * var(--fs-scale));
   color: var(--ink-3);
 }
 
@@ -487,18 +487,18 @@ onMounted(() => {
 }
 
 .cand-row__title strong {
-  font-size: 15px;
+  font-size: calc(15px * var(--fs-scale));
   font-weight: 600;
   color: var(--ink);
 }
 
 .cand-row__title small {
-  font-size: 10.5px;
+  font-size: calc(10.5px * var(--fs-scale));
   color: var(--ink-3);
 }
 
 .cand-row__meta {
-  font-size: 10.5px;
+  font-size: calc(10.5px * var(--fs-scale));
   letter-spacing: 0.02em;
   color: var(--ink-3);
   line-height: 1.55;
@@ -514,7 +514,7 @@ onMounted(() => {
 
 .cand-row__pick {
   font-family: var(--f-mono);
-  font-size: 11px;
+  font-size: calc(11px * var(--fs-scale));
   letter-spacing: 0.1em;
   color: var(--ink-3);
   white-space: nowrap;
@@ -527,7 +527,7 @@ onMounted(() => {
 .section-foot {
   margin-top: 12px;
   padding: 0 2px;
-  font-size: 10px;
+  font-size: calc(10px * var(--fs-scale));
   line-height: 1.7;
   color: var(--ink-3);
 }
@@ -583,7 +583,7 @@ onMounted(() => {
   }
 
   .cand-row__title strong {
-    font-size: 14.5px;
+    font-size: calc(14.5px * var(--fs-scale));
   }
 }
 </style>

@@ -912,7 +912,7 @@ onMounted(load)
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 10px;
+  font-size: calc(10px * var(--fs-scale));
   color: var(--ink-3);
   background: var(--paper-2);
 }
@@ -935,7 +935,7 @@ onMounted(load)
 }
 
 .admin-drug-preview__empty {
-  font-size: 11px;
+  font-size: calc(11px * var(--fs-scale));
   color: var(--ink-3);
 }
 </style>

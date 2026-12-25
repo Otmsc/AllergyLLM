@@ -56,6 +56,7 @@ const routes = [
     children: [
       { path: 'profile', name: 'profile', component: () => import('../views/ProfileView.vue') },
       { path: 'search', name: 'search', component: () => import('../views/SearchView.vue') },
+      { path: 'scan', name: 'scan', component: () => import('../views/ScanView.vue') },
       { path: 'assistant', name: 'assistant', component: () => import('../views/AssistantView.vue') },
       { path: 'drugs/:id', name: 'drug-detail', component: () => import('../views/DrugDetailView.vue') },
       { path: 'candidates', name: 'candidates', component: () => import('../views/CandidatesView.vue') },

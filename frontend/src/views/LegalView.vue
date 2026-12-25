@@ -114,7 +114,7 @@ function goBack() {
 }
 
 .legal-nav__link {
-  font-size: 0.8125rem;
+  font-size: calc(0.8125rem * var(--fs-scale));
   color: var(--ink-3);
   text-decoration: none;
   padding-bottom: 2px;
@@ -133,7 +133,7 @@ function goBack() {
 
 .legal-body {
   margin-top: 22px;
-  font-size: 0.9375rem;
+  font-size: calc(0.9375rem * var(--fs-scale));
   line-height: 1.9;
   color: var(--ink-2);
   word-break: break-word;
@@ -147,7 +147,7 @@ function goBack() {
 }
 
 .legal-body :deep(h2) {
-  font-size: 1.125rem;
+  font-size: calc(1.125rem * var(--fs-scale));
   color: var(--ink);
   margin: 26px 0 10px;
   padding-bottom: 6px;
@@ -155,7 +155,7 @@ function goBack() {
 }
 
 .legal-body :deep(h3) {
-  font-size: 1rem;
+  font-size: calc(1rem * var(--fs-scale));
   color: var(--ink);
   margin: 18px 0 8px;
 }
@@ -189,7 +189,7 @@ function goBack() {
   width: 100%;
   border-collapse: collapse;
   margin: 12px 0 16px;
-  font-size: 0.8125rem;
+  font-size: calc(0.8125rem * var(--fs-scale));
 }
 
 .legal-body :deep(th),
@@ -216,7 +216,7 @@ function goBack() {
   max-width: 880px;
   margin: 22px auto 0;
   padding: 0 24px;
-  font-size: 0.6875rem;
+  font-size: calc(0.6875rem * var(--fs-scale));
   line-height: 1.7;
   color: var(--ink-3);
   text-align: center;

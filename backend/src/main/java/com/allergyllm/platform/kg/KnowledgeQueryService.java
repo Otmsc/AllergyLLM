@@ -611,7 +611,8 @@ public class KnowledgeQueryService {
                     allergen == null ? "未记录过敏原" : allergen.getStandardName(), rule.getMatchType(),
                     rule.getRiskLevel(), rule.getMatchBasis(), rule.getReviewStatus(), formal,
                     source == null ? null : evidence(source, "RULE", rule.getRelationId(),
-                            formal ? "VERIFIED" : "PENDING", formal));
+                            formal ? "VERIFIED" : "PENDING", formal),
+                    rule.getEvidenceLevel(), rule.getEvidenceQuote(), rule.getEvidenceLocator());
         }).toList();
     }
 

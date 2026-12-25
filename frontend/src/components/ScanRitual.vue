@@ -135,7 +135,7 @@ onBeforeUnmount(() => {
   position: absolute;
   top: 12px;
   left: 16px;
-  font-size: 10px;
+  font-size: calc(10px * var(--fs-scale));
   letter-spacing: 0.12em;
   color: var(--ink-3);
   text-transform: uppercase;
@@ -249,7 +249,7 @@ onBeforeUnmount(() => {
 }
 
 .target__cap {
-  font-size: 10px;
+  font-size: calc(10px * var(--fs-scale));
   letter-spacing: 0.08em;
   color: var(--ink-3);
   text-transform: uppercase;
@@ -257,13 +257,13 @@ onBeforeUnmount(() => {
 
 .target strong {
   font-family: var(--font-display);
-  font-size: 0.875rem;
+  font-size: calc(0.875rem * var(--fs-scale));
   font-weight: 600;
   color: var(--ink);
 }
 
 .target__hint {
-  font-size: 10px;
+  font-size: calc(10px * var(--fs-scale));
   color: var(--interactive);
 }
 
@@ -295,7 +295,7 @@ onBeforeUnmount(() => {
   align-items: center;
   gap: 8px;
   min-width: 0;
-  font-size: 0.75rem;
+  font-size: calc(0.75rem * var(--fs-scale));
   color: var(--ink-3);
 }
 
@@ -309,7 +309,7 @@ onBeforeUnmount(() => {
 
 .ritual__note {
   margin-left: 6px;
-  font-size: 0.6875rem;
+  font-size: calc(0.6875rem * var(--fs-scale));
   color: var(--ink-4);
   white-space: nowrap;
   overflow: hidden;
@@ -320,7 +320,7 @@ onBeforeUnmount(() => {
   flex: none;
   padding: 1px 6px;
   border: 1px solid var(--rule-strong);
-  font-size: 10px;
+  font-size: calc(10px * var(--fs-scale));
   color: var(--ink-3);
   user-select: none;
 }

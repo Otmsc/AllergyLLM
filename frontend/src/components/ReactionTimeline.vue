@@ -110,25 +110,25 @@ function sourceLabel(item) {
 }
 
 .rtimeline__time {
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale));
   color: var(--ink-3);
 }
 
 .rtimeline__confirmed {
-  font-size: 10px;
+  font-size: calc(10px * var(--fs-scale));
   color: var(--safe);
   letter-spacing: 0.05em;
 }
 
 .rtimeline__drug {
   margin: 6px 0 0;
-  font-size: 14px;
+  font-size: calc(14px * var(--fs-scale));
   color: var(--ink);
 }
 
 .rtimeline__desc {
   margin: 4px 0 0;
-  font-size: 13px;
+  font-size: calc(13px * var(--fs-scale));
   line-height: 1.7;
   color: var(--ink-2);
 }
@@ -138,7 +138,7 @@ function sourceLabel(item) {
   flex-wrap: wrap;
   gap: 6px 16px;
   margin: 4px 0 0;
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale));
   color: var(--ink-3);
 }
 
@@ -153,7 +153,7 @@ function sourceLabel(item) {
   border: none;
   padding: 0;
   cursor: pointer;
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale));
   color: var(--ink-3);
   text-decoration: underline;
   text-underline-offset: 3px;

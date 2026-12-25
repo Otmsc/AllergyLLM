@@ -71,7 +71,7 @@ const menu = [
   width: 100%;
   max-width: var(--container);
   margin: 0 auto;
-  min-height: 56px;
+  min-height: 78px;
   padding: 0 24px;
 }
 
@@ -85,18 +85,18 @@ const menu = [
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  height: 34px;
-  padding: 0 12px;
+  height: 48px;
+  padding: 0 16px;
   border: 1px solid transparent;
   border-radius: 2px;
-  font-size: 13.5px;
+  font-size: calc(13.5px * var(--fs-scale));
   color: var(--ink-2);
   transition: color var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease),
     border-color var(--dur-fast) var(--ease);
 }
 
 .admin-nav__link .num {
-  font-size: 9px;
+  font-size: calc(9px * var(--fs-scale));
   color: var(--ink-3);
 }
 
@@ -111,7 +111,7 @@ const menu = [
   border-color: transparent;
   background: var(--paper-2);
   color: var(--ink);
-  font-size: 14.5px;
+  font-size: calc(14.5px * var(--fs-scale));
   font-weight: 600;
 }
 
@@ -138,7 +138,7 @@ const menu = [
 }
 
 .admin-nav__user {
-  font-size: 10.5px;
+  font-size: calc(10.5px * var(--fs-scale));
   letter-spacing: 0.04em;
   color: var(--ink-3);
 }

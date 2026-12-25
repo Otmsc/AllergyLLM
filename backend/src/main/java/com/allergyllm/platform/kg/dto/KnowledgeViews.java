@@ -23,6 +23,14 @@ public final class KnowledgeViews {
                                Long linkedEntityId, String verifiedStatus, boolean formal) {
     }
 
+    /** 规则证据包（供前端证据抽屉展示：来源元数据 + 证据等级/原文/定位）。 */
+    public record RuleEvidenceItem(Long relationId, Long ingredientId, String ingredientName,
+                                   Long allergenId, String allergenName, String matchType,
+                                   String riskLevel, String matchBasis, String reviewStatus,
+                                   boolean formal, String evidenceLevel, String evidenceQuote,
+                                   String evidenceLocator, EvidenceItem source) {
+    }
+
     public record InstructionItem(Long instructionId, String sectionCode, String sectionTitle,
                                   String content, String labelVersion, String reviewStatus,
                                   boolean formal, EvidenceItem source) {
@@ -37,7 +45,8 @@ public final class KnowledgeViews {
     public record RelationItem(Long relationId, Long ingredientId, String ingredientName,
                                Long allergenId, String allergenName, String matchType,
                                String riskLevel, String matchBasis, String reviewStatus,
-                               boolean formal, EvidenceItem source) {
+                               boolean formal, EvidenceItem source, String evidenceLevel,
+                               String evidenceQuote, String evidenceLocator) {
     }
 
     public record PathItem(RelationItem relation, EvidenceItem source, boolean formal) {

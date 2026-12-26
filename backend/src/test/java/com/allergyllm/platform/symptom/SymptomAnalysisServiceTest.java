@@ -258,6 +258,55 @@ class SymptomAnalysisServiceTest {
     }
 
     @Test
+    void 归一化题目_是否类与多选题自动补齐否定选项() throws Exception {
+        String json = """
+                {"action":"CLARIFY","questions":[
+                  {"text":"这些红点是什么时候出现的？","multi":false,"options":[{"label":"服药后 30 分钟内"},{"label":"1 小时后"}]},
+                  {"text":"身体其他部位有没有类似红点？","multi":false,"options":[{"label":"只有脸上有"},{"label":"手臂也有"},{"label":"不知道"}]},
+                  {"text":"现在还有哪些伴随表现？","multi":true,"options":[{"label":"有点痒"},{"label":"嘴唇肿"}]}
+                ]}""";
+        JsonNode root = objectMapper.readTree(json);
+
+        List<SymptomClarifyView.Question> questions = service.normalizeQuestions(root, 1);
+
+        assertThat(questions).hasSize(3);
+        // 「多久出现」不是是否类题，只补 unknown，不补「没有」
+        assertThat(questions.get(0).options()).extracting(SymptomClarifyView.Option::id)
+                .containsExactly("q1_o1", "q1_o2", "unknown");
+        // 是否类单题：代码补「没有」，放在 unknown 之前
+        assertThat(questions.get(1).options()).extracting(SymptomClarifyView.Option::id)
+                .containsExactly("q1_o1", "q1_o2", "none", "unknown");
+        assertThat(questions.get(1).options()).filteredOn(o -> o.id().equals("none"))
+                .extracting(SymptomClarifyView.Option::label).containsExactly("没有");
+        // 多选题：代码补「以上都没有」
+        assertThat(questions.get(2).options()).extracting(SymptomClarifyView.Option::id)
+                .containsExactly("q1_o1", "q1_o2", "none", "unknown");
+        assertThat(questions.get(2).options()).filteredOn(o -> o.id().equals("none"))
+                .extracting(SymptomClarifyView.Option::label).containsExactly("以上都没有");
+    }
+
+    @Test
+    void 归一化题目_模型给出的没有类选项归一为none不重复补() throws Exception {
+        String json = """
+                {"action":"CLARIFY","questions":[
+                  {"text":"除了脸上，其他部位还有红点吗？","multi":false,"options":[
+                    {"label":"只有脸上有"},{"label":"没有其他症状"},{"label":"不知道 / 说不清"}]},
+                  {"text":"身体还有其他不适吗？","multi":true,"options":[
+                    {"id":"none","label":"以上都没有"},{"label":"有点痒"},{"id":"unknown","label":"不知道 / 说不清"}]}
+                ]}""";
+        JsonNode root = objectMapper.readTree(json);
+
+        List<SymptomClarifyView.Question> questions = service.normalizeQuestions(root, 1);
+
+        assertThat(questions).hasSize(2);
+        assertThat(questions.get(0).options()).filteredOn(o -> o.id().equals("none"))
+                .extracting(SymptomClarifyView.Option::label).containsExactly("没有其他症状");
+        assertThat(questions.get(1).options()).filteredOn(o -> o.id().equals("none")).hasSize(1);
+        assertThat(questions.get(1).options()).extracting(SymptomClarifyView.Option::id)
+                .containsExactly("q1_o1", "none", "unknown");
+    }
+
+    @Test
     void 归一化题目_空选项与重复题被丢弃() throws Exception {
         String json = """
                 {"action":"CLARIFY","questions":[

@@ -242,6 +242,8 @@ public class AgentOrchestrator {
             model = FALLBACK_MODEL;
             fallback = true;
         }
+        // DEC-107：隐藏模型思考过程（<think> 标签/未闭合段），只保留给用户的最终回答
+        answer = stripReasoning(answer);
         if (!fallback) {
             answer = applyGeneralGuards(answer, prepared);
         }
@@ -1239,6 +1241,20 @@ public class AgentOrchestrator {
         return value == null ? "" : value;
     }
 
+    /**
+     * DEC-107：剥离模型思考过程。支持 <think>/<thinking> 成对块、流式截断的未闭合块与漏出的闭合标签；
+     * 不依赖模型自觉，避免思考内容与回答同时展示（或重叠）。
+     */
+    static String stripReasoning(String text) {
+        if (text == null || text.isEmpty()) {
+            return text;
+        }
+        String out = text.replaceAll("(?is)<think(?:ing)?>.*?</think(?:ing)?>", "")
+                .replaceAll("(?is)<think(?:ing)?>.*$", "")
+                .replaceAll("(?i)</think(?:ing)?>", "");
+        return out.stripLeading();
+    }
+
     private void persist(Prepared prepared, String answer, String warning,
                          String provider, String model, boolean fallback, String answerSource) {
         AiConversationMessage userMessage = new AiConversationMessage();
@@ -1303,6 +1319,8 @@ public class AgentOrchestrator {
         if (!finished.compareAndSet(false, true)) {
             return;
         }
+        // DEC-107：最终回答与落库文本剥离思考过程（流式期间前端也做了隐藏）
+        answer = stripReasoning(answer);
         // 通用知识防护追加的声明补发 delta，保证流式文本与落库文本一致
         String safe = applySafetyIntercepts(answer);
         if (!safe.equals(answer)) {

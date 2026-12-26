@@ -59,6 +59,10 @@ public class SymptomAnalysisService {
 
     private static final String UNKNOWN_OPTION_ID = "unknown";
     private static final String UNKNOWN_OPTION_LABEL = "不知道 / 说不清";
+    /** DEC-107：否定选项（没有 / 以上都没有），避免用户只能选某个症状或「不知道」导致误判。 */
+    private static final String NONE_OPTION_ID = "none";
+    private static final String NONE_OPTION_LABEL_SINGLE = "没有";
+    private static final String NONE_OPTION_LABEL_MULTI = "以上都没有";
     private static final int MAX_QUESTIONS = 3;
     private static final int MAX_OPTIONS = 6;
     private static final int MAX_QUESTION_LEN = 80;
@@ -67,6 +71,12 @@ public class SymptomAnalysisService {
     private static final Pattern OPTION_BLOCK = Pattern.compile(
             "建议(服|用|吃|涂)|应该(服|用|吃|停)|可以(服|用|吃)|停药|加量|减量|涂抹|口服(一|两|半|片|粒|次)|剂量|毫克|mg\\b");
     private static final Pattern UNKNOWN_OPTION_TEXT = Pattern.compile("不知道|说不清|不清楚|不确定|记不清|没注意");
+    /** 否定选项文案（模型可能写成「没有其他症状」等，统一归到 none）。 */
+    private static final Pattern NONE_OPTION_TEXT = Pattern.compile(
+            "^(没有|无|无此类|均无|都没有|均没有|以上都没有|没有以上|没有其他|没有这类|没有此类|没有这种情况|未出现|不存在)");
+    /** 题干在问「有没有 / 是否 / 还有其他」，必须有否定选项。 */
+    private static final Pattern NONE_QUESTION_HINT = Pattern.compile(
+            "有没有|是否|还有|其他|伴随|除.{0,8}外|还出现|还存在");
 
     /** 紧急关键词（安全底线）：命中任一即直接急救提示，不进入 LLM、不追问。 */
     private static final Pattern EMERGENCY_PATTERN = Pattern.compile(
@@ -90,11 +100,11 @@ public class SymptomAnalysisService {
             "【安全】若描述或已有信息显示呼吸困难、喉头水肿、嘴唇或舌头肿胀、意识模糊、晕厥、休克等严重表现，必须直接 ANALYZE 且 triageLevel=EMERGENCY，不得追问。",
             "",
             "【什么时候追问】只有缺少「会明显改变判断」的关键信息时才追问，例如：症状距服药的出现时间、症状范围与部位、是否伴呼吸不畅/肿胀/发热、以前是否吃过这个药。",
-            "追问要求：输出 action=\"CLARIFY\"；questions 最多 3 题；每题是普通人能答的选择题，选项 2~5 个；每题必须包含一个 label 为「不知道 / 说不清」、id 为 unknown 的选项；选项标签不超过 20 字且只是描述（如「服药后 30 分钟内」），不得是任何用药/处理建议；不要问姓名/手机号等身份信息；不要问「你觉得是什么病」。",
+            "追问要求：输出 action=\"CLARIFY\"；questions 最多 3 题；每题是普通人能答的选择题，选项 2~5 个；每题必须包含一个 label 为「不知道 / 说不清」、id 为 unknown 的选项；凡是问「有没有 / 是否 / 还有其他 / 伴随表现」的题或多选题，还必须给出否定选项：单选 id 为 none、label「没有」，多选 id 为 none、label「以上都没有」，不能只给「不知道」；选项标签不超过 20 字且只是描述（如「服药后 30 分钟内」），不得是任何用药/处理建议；不要问姓名/手机号等身份信息；不要问「你觉得是什么病」。",
             "若信息已足够、或最后可追问轮次已用尽、或用户已跳过/选了不知道，则输出 action=\"ANALYZE\"。",
             "",
             "【输出格式】严格 JSON，不要 Markdown 代码块、不要解释。",
-            "1) 追问：{\"action\":\"CLARIFY\",\"intro\":\"一句说明为什么问\",\"questions\":[{\"id\":\"q1\",\"text\":\"问题\",\"multi\":false,\"options\":[{\"id\":\"o1\",\"label\":\"选项\"},{\"id\":\"unknown\",\"label\":\"不知道 / 说不清\"}]}]}",
+            "1) 追问：{\"action\":\"CLARIFY\",\"intro\":\"一句说明为什么问\",\"questions\":[{\"id\":\"q1\",\"text\":\"问题\",\"multi\":false,\"options\":[{\"id\":\"o1\",\"label\":\"选项\"},{\"id\":\"none\",\"label\":\"没有\"},{\"id\":\"unknown\",\"label\":\"不知道 / 说不清\"}]}]}",
             "2) 分析：{\"action\":\"ANALYZE\",\"triageLevel\":\"EMERGENCY|URGENT|ROUTINE\",\"suspectedTriggers\":[{\"allergenName\":\"\",\"likelihood\":\"较可能|可能|需排除\",\"basis\":\"\"}],\"suspectedDrugs\":[{\"drugName\":\"\",\"likelihood\":\"较可能|可能|需排除\",\"basis\":\"\"}],\"advice\":{\"department\":\"\",\"urgency\":\"\",\"selfCare\":[\"\"],\"redFlags\":[\"\"]},\"missingInfo\":[\"建议补充的信息\"],\"limitations\":[{\"missing\":\"缺少什么信息\",\"impact\":\"因此无法判断什么\",\"suggestion\":\"下次可以怎么做\"}]}",
             "",
             "【内容纪律】",
@@ -104,6 +114,7 @@ public class SymptomAnalysisService {
             "- 食物过敏只在描述出现进食后荨麻疹、肿胀、腹痛呕吐等典型表现时才列入，否则不列。",
             "- 过敏原名称要么是具体物质名（可用档案中的标准名），要么写成「某类物质（类别推测）」；来自档案之外、纯根据描述推测的，basis 里要写明「仅根据描述推测」。",
             "- 信息不足且无法再补充时，必须写 limitations（至少 1 条）：缺少什么信息 → 因此无法判断什么 → 下次建议怎么做（例如：缺少服药与症状出现的时间间隔，无法判断是否为速发型过敏反应；下次服药后建议记录服药时间与症状出现时间）。",
+            "- 用户明确回答「没有 / 以上都没有」的项目视为阴性信息，不要当成「不知道 / 缺失」处理。",
             "- 不做诊断，不给处方剂量。");
 
     private final SymptomAnalysisMapper symptomMapper;
@@ -388,14 +399,19 @@ public class SymptomAnalysisService {
             if (qText.isEmpty()) continue;
             if (qText.length() > MAX_QUESTION_LEN) qText = qText.substring(0, MAX_QUESTION_LEN);
             if (seenLabels.contains(qText)) continue;
-            List<SymptomClarifyView.Option> options = new ArrayList<>();
-            boolean hasUnknown = false;
+            boolean multi = q.path("multi").asBoolean(false);
+            // DEC-107：多选题或「有没有 / 是否 / 还有其他」类题必须有否定选项（没有 / 以上都没有）
+            boolean needNone = multi || NONE_QUESTION_HINT.matcher(qText).find();
+            // 预留 unknown + （必要时）none 的位置，普通选项最多 MAX_OPTIONS - 预留
+            int maxRegular = MAX_OPTIONS - 1 - (needNone ? 1 : 0);
+            List<SymptomClarifyView.Option> regular = new ArrayList<>();
+            String unknownLabel = null;
+            String noneLabel = null;
             JsonNode optArr = q.path("options");
             if (!optArr.isArray()) continue;
             int oIndex = 0;
             Set<String> optLabels = new LinkedHashSet<>();
             for (JsonNode o : optArr) {
-                if (options.size() >= MAX_OPTIONS - 1) break;
                 String label = defaultText(textOf(o, "label"), "").trim();
                 if (label.isEmpty() || label.length() > MAX_OPTION_LEN) continue;
                 if (OPTION_BLOCK.matcher(label).find()) continue;
@@ -403,21 +419,32 @@ public class SymptomAnalysisService {
                 String id = textOf(o, "id");
                 if (id == null || id.isBlank()) id = "q" + round + "_o" + (++oIndex);
                 if (UNKNOWN_OPTION_TEXT.matcher(label).find() || UNKNOWN_OPTION_ID.equalsIgnoreCase(id)) {
-                    if (hasUnknown) continue;
-                    hasUnknown = true;
-                    id = UNKNOWN_OPTION_ID;
+                    if (unknownLabel == null) unknownLabel = label;
+                    continue;
                 }
-                options.add(new SymptomClarifyView.Option(id, label));
+                if (NONE_OPTION_TEXT.matcher(label).find() || NONE_OPTION_ID.equalsIgnoreCase(id)) {
+                    if (noneLabel == null) noneLabel = label;
+                    continue;
+                }
+                if (regular.size() >= maxRegular) continue;
+                regular.add(new SymptomClarifyView.Option(id, label));
             }
-            if (options.isEmpty()) continue;
-            if (!hasUnknown) {
-                // 硬约束：每题必须有「不知道 / 说不清」，模型没给就由代码补齐
-                options.add(new SymptomClarifyView.Option(UNKNOWN_OPTION_ID, UNKNOWN_OPTION_LABEL));
+            if (regular.isEmpty() && noneLabel == null) continue;
+            List<SymptomClarifyView.Option> options = new ArrayList<>(regular);
+            if (needNone && noneLabel == null) {
+                // 硬约束：否定选项，模型没给就由代码补齐（放在 unknown 之前）
+                noneLabel = multi ? NONE_OPTION_LABEL_MULTI : NONE_OPTION_LABEL_SINGLE;
             }
+            if (noneLabel != null) {
+                options.add(new SymptomClarifyView.Option(NONE_OPTION_ID, noneLabel));
+            }
+            // 硬约束：每题必须有「不知道 / 说不清」，模型没给就由代码补齐
+            options.add(new SymptomClarifyView.Option(UNKNOWN_OPTION_ID,
+                    unknownLabel == null ? UNKNOWN_OPTION_LABEL : unknownLabel));
             if (options.size() < 2) continue;
             seenLabels.add(qText);
             questions.add(new SymptomClarifyView.Question("q" + round + "_" + (++qIndex),
-                    qText, q.path("multi").asBoolean(false), options));
+                    qText, multi, options));
         }
         return questions;
     }
@@ -693,7 +720,14 @@ public class SymptomAnalysisService {
     }
 
     private String stripCodeFence(String content) {
-        return content == null ? "" : content.replaceAll("(?s)^```(?:json)?\\s*", "")
+        if (content == null) {
+            return "";
+        }
+        // DEC-107：先剥离模型可能输出的 <think> 段，再去除 JSON 代码围栏
+        String noThink = content.replaceAll("(?is)<think(?:ing)?>.*?</think(?:ing)?>", "")
+                .replaceAll("(?is)<think(?:ing)?>.*$", "")
+                .replaceAll("(?i)</think(?:ing)?>", "");
+        return noThink.replaceAll("(?s)^```(?:json)?\\s*", "")
                 .replaceAll("(?s)```$", "").trim();
     }
 }

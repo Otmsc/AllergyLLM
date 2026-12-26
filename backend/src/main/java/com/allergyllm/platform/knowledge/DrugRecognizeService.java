@@ -1,6 +1,7 @@
 package com.hnucm.allergy.knowledge;
 
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.hnucm.allergy.common.BizException;
@@ -197,6 +198,55 @@ public class DrugRecognizeService {
         job.setChosenDrugId(drugId);
         job.setUpdatedAt(LocalDateTime.now());
         jobMapper.updateById(job);
+    }
+
+    /**
+     * DEC-107：历史识别记录（当前用户最近 N 条有候选药品的识别作业）。
+     * 只返回候选与确认药品，不返回原图（原图识别后即删），供识药页回看与一键还原。
+     */
+    public List<DrugRecognizeView.HistoryItem> history(Long userId, int limit) {
+        int size = Math.min(Math.max(limit, 1), 20);
+        final String sqlLimit = "LIMIT " + size;
+        List<DrugImageJob> jobs = jobMapper.selectList(Wrappers.<DrugImageJob>lambdaQuery()
+                .eq(DrugImageJob::getUserId, userId)
+                .eq(DrugImageJob::getStatus, STATUS_DONE)
+                .orderByDesc(DrugImageJob::getJobId)
+                .last(sqlLimit));
+        List<DrugRecognizeView.HistoryItem> items = new ArrayList<>();
+        if (jobs == null) {
+            return items;
+        }
+        for (DrugImageJob job : jobs) {
+            if (job.getCandidatesJson() == null || job.getCandidatesJson().isBlank()) {
+                continue;
+            }
+            List<DrugRecognizeView.Candidate> candidates;
+            try {
+                candidates = objectMapper.readValue(job.getCandidatesJson(),
+                        new TypeReference<List<DrugRecognizeView.Candidate>>() { });
+            } catch (Exception ex) {
+                log.debug("历史识药候选解析失败 job={}: {}", job.getJobId(), ex.getMessage());
+                continue;
+            }
+            if (candidates == null || candidates.isEmpty()) {
+                continue;
+            }
+            String chosenName = null;
+            if (job.getChosenDrugId() != null) {
+                Long chosenId = job.getChosenDrugId();
+                chosenName = candidates.stream()
+                        .filter(c -> chosenId.equals(c.drugId()))
+                        .map(DrugRecognizeView.Candidate::genericName)
+                        .findFirst().orElse(null);
+                if (chosenName == null) {
+                    Drug chosen = drugMapper.selectById(chosenId);
+                    chosenName = chosen == null ? null : chosen.getGenericName();
+                }
+            }
+            items.add(new DrugRecognizeView.HistoryItem(job.getJobId(), job.getStatus(), job.getProvider(),
+                    job.getCreatedAt(), job.getChosenDrugId(), chosenName, candidates.size(), candidates));
+        }
+        return items;
     }
 
     /** 候选匹配：以 OCR 文本命中的药品名/别名/批准文号为线索，按命中长度与精确度排序。 */

@@ -82,6 +82,26 @@ class SymptomClarifyServiceTest {
     }
 
     @Test
+    void 选择没有作为阴性回答记录并与多选其他项互斥() {
+        List<SymptomClarifyView.Question> qs = List.of(
+                new SymptomClarifyView.Question("q1_1", "还有其他不适吗？", true, List.of(
+                        new SymptomClarifyView.Option("o1", "有点痒"),
+                        new SymptomClarifyView.Option("none", "以上都没有"),
+                        new SymptomClarifyView.Option("unknown", "不知道 / 说不清"))));
+        // 只选「以上都没有」
+        List<SymptomClarifyService.PriorQaJson> onlyNone = service.mapAnswers(qs, List.of(
+                new SymptomClarifyService.Answer("q1_1", "none")));
+        assertThat(onlyNone).hasSize(1);
+        assertThat(onlyNone.get(0).answer()).isEqualTo("以上都没有");
+        // 异常同时提交 none 与其他项 → 只保留否定项
+        List<SymptomClarifyService.PriorQaJson> mixed = service.mapAnswers(qs, List.of(
+                new SymptomClarifyService.Answer("q1_1", "o1"),
+                new SymptomClarifyService.Answer("q1_1", "none")));
+        assertThat(mixed).hasSize(1);
+        assertThat(mixed.get(0).answer()).isEqualTo("以上都没有");
+    }
+
+    @Test
     void 解析前端clarifyJSON并对非法内容容错() {
         SymptomClarifyService.ClarifyAnswer answer = service.parseAnswer(
                 "{\"clarifyId\":12,\"answers\":[{\"questionId\":\"q1_1\",\"optionId\":\"q1_o1\"}]}");

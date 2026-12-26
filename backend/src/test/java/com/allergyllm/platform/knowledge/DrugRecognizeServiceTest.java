@@ -119,4 +119,44 @@ class DrugRecognizeServiceTest {
         assertThat(view.candidates()).isEmpty();
         assertThat(view.warning()).contains("未配置图片识别能力");
     }
+
+    @Test
+    void 历史识别记录返回候选并带出已确认药品名称() throws Exception {
+        Drug d = drug(100L, "阿莫西林胶囊", "阿莫仙", "阿莫西林胶囊(阿莫仙)", null);
+        DrugRecognizeView.Candidate c1 = DrugRecognizeView.Candidate.from(d, 60, "阿莫西林胶囊");
+        ObjectMapper om = new ObjectMapper();
+        DrugImageJob job = new DrugImageJob();
+        job.setJobId(9L);
+        job.setUserId(7L);
+        job.setStatus("DONE");
+        job.setProvider("OCR");
+        job.setChosenDrugId(100L);
+        job.setCreatedAt(java.time.LocalDateTime.now());
+        job.setCandidatesJson(om.writeValueAsString(List.of(c1)));
+        when(jobMapper.selectList(any())).thenReturn(List.of(job));
+
+        List<DrugRecognizeView.HistoryItem> history = service.history(7L, 5);
+
+        assertThat(history).hasSize(1);
+        assertThat(history.get(0).jobId()).isEqualTo(9L);
+        assertThat(history.get(0).chosenDrugName()).isEqualTo("阿莫西林胶囊");
+        assertThat(history.get(0).candidateCount()).isEqualTo(1);
+        assertThat(history.get(0).candidates()).extracting(DrugRecognizeView.Candidate::drugId)
+                .containsExactly(100L);
+    }
+
+    @Test
+    void 历史识别记录跳过无候选的作业() throws Exception {
+        DrugImageJob empty = new DrugImageJob();
+        empty.setJobId(8L);
+        empty.setStatus("DONE");
+        empty.setCandidatesJson("[]");
+        DrugImageJob broken = new DrugImageJob();
+        broken.setJobId(9L);
+        broken.setStatus("DONE");
+        broken.setCandidatesJson("not-json");
+        when(jobMapper.selectList(any())).thenReturn(List.of(empty, broken));
+
+        assertThat(service.history(7L, 5)).isEmpty();
+    }
 }

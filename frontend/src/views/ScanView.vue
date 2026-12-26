@@ -2,36 +2,42 @@
   <div class="page scan">
     <h1 class="scan__title">拍下药盒，<em>认对药名</em>再比对你的过敏原</h1>
 
-    <!-- 第一步：选图 -->
-    <section v-if="step === 'pick'" class="sheet scan__card">
-      <p class="scan__lead">对准药品包装正面拍照或选择图片，系统识别药名后由你确认，再查看药品信息或按档案比对。</p>
-      <label class="scan__upload" :class="{ 'is-busy': recognizing }">
-        <input
-          ref="fileInput"
-          class="scan__file"
-          type="file"
-          accept="image/jpeg,image/png,image/webp"
-          capture="environment"
-          :disabled="recognizing"
-          @change="onPickFile"
-        />
-        <span class="scan__upload-icon" aria-hidden="true">📷</span>
-        <span class="scan__upload-text">{{ recognizing ? '正在识别药品包装…' : '拍照 / 选择药品图片' }}</span>
-        <span class="scan__upload-hint">支持 JPG / PNG / WebP，建议不超过 5MB；识别后原图即删除</span>
-      </label>
-      <p v-if="recognizeError" class="scan__error" role="alert">{{ recognizeError }}</p>
-      <div class="scan__hint">
-        识别结果只是候选，<b>必须由你确认药名</b>后才会进行过敏原比对或症状分析；没有识别到你手里的药时可直接手动搜索。
-      </div>
+    <!-- 任意阶段都可重新上传：输入框常驻页面，不因切换步骤消失 -->
+    <input
+      ref="fileInput"
+      class="scan__file"
+      type="file"
+      accept="image/jpeg,image/png,image/webp"
+      capture="environment"
+      :disabled="recognizing"
+      @change="onPickFile"
+    />
+
+    <p v-if="recognizeError && step !== 'failed'" class="scan__error" role="alert">{{ recognizeError }}</p>
+
+    <!-- 识别中 -->
+    <section v-if="recognizing" class="sheet scan__card scan__busy" role="status">
+      <span class="scan__upload-icon" aria-hidden="true">📷</span>
+      <p class="scan__busy-text">正在识别药品包装…</p>
     </section>
 
-    <!-- 第二步：确认候选 -->
+    <!-- 选图 -->
+    <section v-else-if="step === 'pick'" class="sheet scan__card">
+      <button class="scan__upload" type="button" @click="openPicker">
+        <span class="scan__upload-icon" aria-hidden="true">📷</span>
+        <span class="scan__upload-text">拍照 / 选择药品图片</span>
+      </button>
+    </section>
+
+    <!-- 确认候选 -->
     <section v-else-if="step === 'confirm'" class="sheet scan__card">
       <div class="scan__step-head">
         <h2>识别到 {{ candidates.length }} 个候选药品</h2>
-        <button class="btn btn--quiet btn--sm" type="button" @click="resetRecognize">重新拍照</button>
+        <div class="scan__step-acts">
+          <button class="btn btn--quiet btn--sm" type="button" @click="openPicker">重新上传</button>
+          <button class="btn btn--quiet btn--sm" type="button" @click="manualSearch">手动搜索</button>
+        </div>
       </div>
-      <p v-if="result.warning" class="scan__warn" role="status">{{ result.warning }}</p>
 
       <div class="scan__candidates">
         <article v-for="item in candidates" :key="item.drugId" class="scan-cand">
@@ -49,7 +55,6 @@
                 {{ item.dosageForm || '剂型未记录' }} · {{ item.strength || '规格未记录' }}
                 <template v-if="item.manufacturer"> · {{ item.manufacturer }}</template>
               </p>
-              <p class="scan-cand__hit mono">识别依据：命中「{{ item.hitTerm }}」</p>
             </div>
             <div class="scan-cand__acts">
               <button class="btn btn--primary btn--sm" type="button" @click="goDrugDetail(item)">
@@ -69,7 +74,7 @@
             </div>
           </div>
 
-          <!-- DEC-106：吃了这个药之后出现症状 → 自动拼提示词交给 AI 助手（由助手按需追问后分析） -->
+          <!-- 吃了这个药之后出现症状 → 自动拼提示词交给 AI 助手（由助手按需追问后分析） -->
           <div v-if="symptomFor && symptomFor.drugId === item.drugId" class="symptom-panel">
             <label class="symptom-panel__label" for="scan-symptom">
               服用了「{{ item.genericName }}」之后，出现了什么症状？
@@ -107,9 +112,6 @@
               </button>
               <button class="link-quiet" type="button" @click="closeSymptom">收起</button>
             </div>
-            <p class="scan__hint">
-              AI 助手可能先问 1–2 轮选择题（每题都可选「不知道 / 说不清」，也能跳过），再结合这个药与你的过敏档案给出分诊与就诊建议；不构成诊断。
-            </p>
           </div>
         </article>
       </div>
@@ -118,10 +120,6 @@
         <summary>查看识别到的文字</summary>
         <pre>{{ result.ocrText }}</pre>
       </details>
-
-      <p class="scan__hint">
-        以上都不是？<button class="link-quiet" type="button" @click="manualSearch">手动搜索药品名称</button>
-      </p>
     </section>
 
     <!-- 识别失败 -->
@@ -129,46 +127,149 @@
       <h2 class="state__title">未能识别出药品</h2>
       <p class="state__text">{{ recognizeError || result.warning || '请换一张更清晰的包装正面照片，或手动搜索药品名称。' }}</p>
       <div class="state__actions">
-        <button class="btn btn--primary btn--sm" type="button" @click="resetRecognize">重新拍照</button>
+        <button class="btn btn--primary btn--sm" type="button" @click="openPicker">重新上传</button>
         <button class="btn btn--ghost btn--sm" type="button" @click="manualSearch">手动搜索</button>
       </div>
+    </section>
+
+    <!-- 历史识别记录（DEC-107）：点击任一条可还原候选，继续查看或比对 -->
+    <section v-if="history.length" class="sheet scan__card scan-history">
+      <div class="scan__step-head">
+        <h2>历史识别记录</h2>
+      </div>
+      <ul class="scan-history__list">
+        <li v-for="item in history" :key="item.jobId">
+          <button class="scan-history__item" type="button" @click="restoreHistory(item)">
+            <span class="scan-history__time mono">{{ formatTime(item.createdAt) }}</span>
+            <span class="scan-history__names">{{ historyNames(item) }}</span>
+            <span v-if="item.chosenDrugName" class="scan-history__chosen">已确认：{{ item.chosenDrugName }}</span>
+            <span class="scan-history__count mono">{{ item.candidateCount }} 个候选</span>
+          </button>
+        </li>
+      </ul>
     </section>
   </div>
 </template>
 
 <script setup>
-import { reactive, ref } from 'vue'
+import { onMounted, reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { recognizeDrug, confirmRecognizedDrug } from '../api'
+import { confirmRecognizedDrug, getRecognizeHistory, recognizeDrug } from '../api'
 import { resolveAssetUrl } from '../utils/assets'
+import { auth } from '../stores/auth'
 import { composeDrugSymptomPrompt, saveAssistantDraft } from '../utils/symptomPrompt'
 
 const router = useRouter()
 
-// ---------- 拍照识药 ----------
+// ---------- 状态 ----------
 const step = ref('pick') // pick | confirm | failed
 const recognizing = ref(false)
 const recognizeError = ref('')
 const result = reactive({ jobId: null, candidates: [], warning: '', ocrText: '', provider: '' })
 const candidates = ref([])
 const fileInput = ref(null)
+const history = ref([])
+
+// ---------- DEC-107：保留上次识别结果（切换页面/刷新回来不丢失） ----------
+function lastResultKey() {
+  const uid = auth.user?.userId ?? auth.user?.id ?? 'guest'
+  return `allergy.scan.lastResult.${uid}`
+}
+
+function saveLastResult() {
+  try {
+    localStorage.setItem(lastResultKey(), JSON.stringify({
+      jobId: result.jobId,
+      candidates: result.candidates,
+      warning: result.warning,
+      ocrText: result.ocrText,
+      provider: result.provider,
+      savedAt: Date.now()
+    }))
+  } catch {
+    /* 本地存储不可用不影响识药 */
+  }
+}
+
+function restoreLastResult() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(lastResultKey()) || 'null')
+    if (!raw || !Array.isArray(raw.candidates) || !raw.candidates.length) return false
+    result.jobId = raw.jobId ?? null
+    result.candidates = raw.candidates
+    result.warning = raw.warning || ''
+    result.ocrText = raw.ocrText || ''
+    result.provider = raw.provider || ''
+    candidates.value = raw.candidates
+    step.value = 'confirm'
+    return true
+  } catch {
+    return false
+  }
+}
+
+// ---------- DEC-107：历史识别记录 ----------
+async function loadHistory() {
+  try {
+    const res = await getRecognizeHistory(5)
+    const list = Array.isArray(res) ? res : (Array.isArray(res?.items) ? res.items : [])
+    history.value = list
+  } catch {
+    /* 历史加载失败不影响识药 */
+  }
+}
+
+function historyNames(item) {
+  const names = (item.candidates || []).slice(0, 2).map((c) => c.genericName).join('、')
+  return item.candidateCount > 2 ? `${names} 等 ${item.candidateCount} 个` : names
+}
+
+function formatTime(value) {
+  if (!value) return ''
+  const date = new Date(String(value).replace(' ', 'T'))
+  if (Number.isNaN(date.getTime())) return String(value).slice(0, 16)
+  const pad = (n) => String(n).padStart(2, '0')
+  return `${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}`
+}
+
+function restoreHistory(item) {
+  if (!item?.candidates?.length) return
+  result.jobId = item.jobId
+  result.candidates = item.candidates
+  result.warning = ''
+  result.ocrText = ''
+  result.provider = item.provider || ''
+  candidates.value = item.candidates
+  recognizeError.value = ''
+  closeSymptom()
+  step.value = 'confirm'
+  saveLastResult()
+}
+
+// ---------- 选图与识别 ----------
+function openPicker() {
+  if (recognizing.value) return
+  if (fileInput.value) {
+    fileInput.value.value = ''
+    fileInput.value.click()
+  }
+}
 
 function onPickFile(event) {
   const file = event.target.files?.[0]
   if (!file) return
   if (!/^image\/(jpeg|png|webp)$/.test(file.type)) {
     recognizeError.value = '仅支持 JPG / PNG / WebP 格式的图片'
+    if (fileInput.value) fileInput.value.value = ''
     return
   }
   if (file.size > 5 * 1024 * 1024) {
     recognizeError.value = '图片过大，请压缩到 5MB 以内'
+    if (fileInput.value) fileInput.value.value = ''
     return
   }
   recognizing.value = true
   recognizeError.value = ''
-  result.candidates = []
-  result.warning = ''
-  result.ocrText = ''
   closeSymptom()
   recognizeDrug(file)
     .then((res) => {
@@ -185,6 +286,8 @@ function onPickFile(event) {
         recognizeError.value = data.warning || ''
       } else {
         step.value = 'confirm'
+        saveLastResult()
+        loadHistory()
       }
     })
     .catch((err) => {
@@ -195,16 +298,6 @@ function onPickFile(event) {
       recognizing.value = false
       if (fileInput.value) fileInput.value.value = ''
     })
-}
-
-function resetRecognize() {
-  step.value = 'pick'
-  candidates.value = []
-  result.jobId = null
-  result.warning = ''
-  result.ocrText = ''
-  recognizeError.value = ''
-  closeSymptom()
 }
 
 /** 用户确认药品：先回写 chosenDrugId（识别药 ≠ 确认药的追溯），再跳转。 */
@@ -271,6 +364,11 @@ async function askAssistant(item) {
   saveAssistantDraft({ text, drugId: item.drugId, drugName: item.genericName })
   router.push('/assistant')
 }
+
+onMounted(() => {
+  restoreLastResult()
+  loadHistory()
+})
 </script>
 
 <style scoped>
@@ -289,11 +387,16 @@ async function askAssistant(item) {
   margin-bottom: 18px;
   padding: 22px 24px;
 }
-.scan__lead {
-  color: var(--ink-2);
-  margin: 0 0 16px;
+.scan__file {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  overflow: hidden;
+  pointer-events: none;
 }
 .scan__upload {
+  width: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -302,6 +405,8 @@ async function askAssistant(item) {
   border: 2px dashed var(--line-2);
   border-radius: 10px;
   background: var(--paper-2);
+  color: inherit;
+  font-family: inherit;
   cursor: pointer;
   transition: border-color var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease);
 }
@@ -309,16 +414,17 @@ async function askAssistant(item) {
   border-color: var(--red);
   background: var(--red-wash);
 }
-.scan__upload.is-busy {
-  opacity: 0.7;
-  cursor: progress;
+.scan__busy {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 40px 16px;
 }
-.scan__file {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  opacity: 0;
-  overflow: hidden;
+.scan__busy-text {
+  margin: 0;
+  color: var(--ink-2);
+  font-weight: 600;
 }
 .scan__upload-icon {
   font-size: calc(28px * var(--fs-scale));
@@ -327,31 +433,13 @@ async function askAssistant(item) {
   font-size: calc(16px * var(--fs-scale));
   font-weight: 600;
 }
-.scan__upload-hint {
-  font-size: calc(12px * var(--fs-scale));
-  color: var(--ink-3);
-  text-align: center;
-}
 .scan__error {
-  margin: 14px 0 0;
+  margin: 0 0 14px;
   padding: 10px 14px;
   border-left: 3px solid var(--red);
   background: var(--red-wash);
   color: var(--red-deep);
   border-radius: 4px;
-}
-.scan__warn {
-  margin: 0 0 14px;
-  padding: 10px 14px;
-  border-left: 3px solid var(--amber);
-  background: var(--amber-wash);
-  color: var(--ink-2);
-  border-radius: 4px;
-}
-.scan__hint {
-  margin: 14px 0 0;
-  color: var(--ink-3);
-  font-size: calc(12.5px * var(--fs-scale));
 }
 .scan__step-head {
   display: flex;
@@ -359,11 +447,17 @@ async function askAssistant(item) {
   justify-content: space-between;
   gap: 12px;
   margin-bottom: 12px;
+  flex-wrap: wrap;
 }
 .scan__step-head h2 {
   margin: 0;
   font-size: var(--t-h2);
   font-family: var(--f-display);
+}
+.scan__step-acts {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
 }
 .scan__candidates {
   display: flex;
@@ -404,8 +498,7 @@ async function askAssistant(item) {
   font-weight: 700;
   font-size: calc(16px * var(--fs-scale));
 }
-.scan-cand__meta,
-.scan-cand__hit {
+.scan-cand__meta {
   margin: 0;
   color: var(--ink-3);
   font-size: calc(12px * var(--fs-scale));
@@ -501,6 +594,61 @@ async function askAssistant(item) {
   max-height: 180px;
   overflow: auto;
 }
+
+/* DEC-107：历史识别记录 */
+.scan-history__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.scan-history__item {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--ink-2);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color var(--dur-fast) var(--ease);
+}
+.scan-history__item:hover {
+  border-color: var(--red);
+}
+.scan-history__time {
+  color: var(--ink-3);
+  font-size: calc(11.5px * var(--fs-scale));
+  flex-shrink: 0;
+}
+.scan-history__names {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+  color: var(--ink);
+  word-break: break-all;
+}
+.scan-history__chosen {
+  padding: 2px 8px;
+  border: 1px solid var(--safe);
+  border-radius: 999px;
+  color: var(--safe);
+  font-size: calc(11.5px * var(--fs-scale));
+  white-space: nowrap;
+}
+.scan-history__count {
+  color: var(--ink-3);
+  font-size: calc(11.5px * var(--fs-scale));
+  flex-shrink: 0;
+}
+
 @media (max-width: 640px) {
   .scan-cand__row {
     flex-wrap: wrap;

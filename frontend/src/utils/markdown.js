@@ -2,11 +2,23 @@ import { marked } from 'marked'
 import DOMPurify from 'dompurify'
 
 /**
+ * DEC-107：隐藏模型思考过程，只保留给用户的回答。
+ * 支持 <think>/<thinking> 成对块、流式中尚未闭合的块（其后的内容先不展示）与漏出的闭合标签。
+ */
+export function stripReasoning(text) {
+  let out = String(text || '')
+  out = out.replace(/<think(?:ing)?>[\s\S]*?<\/think(?:ing)?>/gi, '')
+  out = out.replace(/<think(?:ing)?>[\s\S]*$/i, '')
+  out = out.replace(/<\/think(?:ing)?>/gi, '')
+  return out.replace(/^\s+/, '')
+}
+
+/**
  * AI 回答 Markdown 渲染：marked 解析 + DOMPurify 消毒，
- * 防止模型输出中的脚本/事件属性注入（XSS 防护）。
+ * 防止模型输出中的脚本/事件属性注入（XSS 防护）；渲染前先剥离思考过程。
  */
 export function renderMarkdown(text) {
-  const source = String(text || '')
+  const source = stripReasoning(text)
   const html = marked.parse(source, { async: false, breaks: true })
   return DOMPurify.sanitize(html, {
     ALLOWED_TAGS: ['p', 'br', 'strong', 'em', 'b', 'i', 'ul', 'ol', 'li', 'code', 'pre', 'blockquote', 'h3', 'h4', 'a', 'span'],

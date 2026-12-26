@@ -10,11 +10,12 @@ vi.mock('vue-router', () => ({
 
 vi.mock('../api', () => ({
   recognizeDrug: vi.fn(),
-  confirmRecognizedDrug: vi.fn()
+  confirmRecognizedDrug: vi.fn(),
+  getRecognizeHistory: vi.fn()
 }))
 
 import ScanView from './ScanView.vue'
-import { recognizeDrug, confirmRecognizedDrug } from '../api'
+import { recognizeDrug, confirmRecognizedDrug, getRecognizeHistory } from '../api'
 
 const stubs = { 'router-link': { template: '<a><slot /></a>' } }
 
@@ -44,6 +45,8 @@ async function pickFile(wrapper) {
 beforeEach(() => {
   vi.clearAllMocks()
   sessionStorage.clear()
+  localStorage.clear()
+  getRecognizeHistory.mockResolvedValue([])
 })
 
 describe('ScanView 拍照识药', () => {
@@ -60,6 +63,11 @@ describe('ScanView 拍照识药', () => {
     expect(text).toContain('服后不舒服？描述症状')
     // 旧的独立「过敏症状分析」页签已下线
     expect(text).not.toContain('过敏症状分析')
+    // DEC-107：模板不再堆叠解释性提示
+    expect(text).not.toContain('识别结果只是候选')
+    expect(text).not.toContain('识别依据')
+    expect(text).not.toContain('AI 助手可能先问')
+    expect(wrapper.text()).toContain('重新上传')
   })
 
   it('查看药品信息：回写确认并跳药品详情', async () => {
@@ -105,6 +113,42 @@ describe('ScanView 拍照识药', () => {
     expect(draft.text).toBe('我服用了「阿莫西林胶囊」（0.25g*24粒 胶囊剂）之后，出现了：皮疹 / 红点，有点痒')
     expect(draft.drugId).toBe(100)
     expect(pushMock).toHaveBeenCalledWith('/assistant')
+  })
+
+  it('DEC-107：切换页面回来仍保留上次识别结果，且可重新上传', async () => {
+    recognizeDrug.mockResolvedValue(recognized)
+    const first = mount(ScanView, { global: { stubs } })
+    await pickFile(first)
+    expect(first.text()).toContain('识别到 1 个候选药品')
+    first.unmount()
+
+    const second = mount(ScanView, { global: { stubs } })
+    await flushPromises()
+    expect(second.text()).toContain('识别到 1 个候选药品')
+    expect(second.text()).toContain('阿莫西林胶囊')
+    const reupload = second.findAll('button').find((b) => b.text() === '重新上传')
+    expect(reupload).toBeTruthy()
+    expect(second.find('input[type=file]').exists()).toBe(true)
+  })
+
+  it('DEC-107：展示历史识别记录并可点击还原候选', async () => {
+    getRecognizeHistory.mockResolvedValue([
+      {
+        jobId: 21, status: 'DONE', provider: 'OCR', createdAt: '2026-12-26 12:00:00',
+        chosenDrugId: 100, chosenDrugName: '阿莫西林胶囊', candidateCount: 1,
+        candidates: recognized.candidates
+      }
+    ])
+    const wrapper = mount(ScanView, { global: { stubs } })
+    await flushPromises()
+    expect(wrapper.text()).toContain('历史识别记录')
+    expect(wrapper.text()).toContain('已确认：阿莫西林胶囊')
+    expect(wrapper.text()).toContain('1 个候选')
+
+    await wrapper.find('.scan-history__item').trigger('click')
+    await flushPromises()
+    expect(wrapper.text()).toContain('识别到 1 个候选药品')
+    expect(wrapper.text()).toContain('查看药品信息')
   })
 
   it('识别失败时显示失败态并可重新拍照', async () => {

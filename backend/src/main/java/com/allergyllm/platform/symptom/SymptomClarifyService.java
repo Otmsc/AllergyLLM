@@ -133,25 +133,37 @@ public class SymptomClarifyService {
         for (SymptomClarifyView.Question q : questions) {
             byId.put(q.id(), q);
         }
-        Map<String, List<String>> picked = new LinkedHashMap<>();
+        Map<String, List<String>> pickedIds = new LinkedHashMap<>();
         for (Answer answer : answers) {
             if (answer == null || answer.questionId() == null || answer.optionId() == null) continue;
             SymptomClarifyView.Question q = byId.get(answer.questionId());
             if (q == null) continue;
-            String label = q.options().stream()
-                    .filter(o -> o.id().equals(answer.optionId()))
-                    .map(SymptomClarifyView.Option::label)
-                    .findFirst().orElse(null);
-            if (label == null) continue;
-            List<String> labels = picked.computeIfAbsent(q.id(), k -> new ArrayList<>());
-            if (!q.multi() && !labels.isEmpty()) {
+            boolean exists = q.options().stream().anyMatch(o -> o.id().equals(answer.optionId()));
+            if (!exists) continue;
+            List<String> ids = pickedIds.computeIfAbsent(q.id(), k -> new ArrayList<>());
+            if (!q.multi() && !ids.isEmpty()) {
                 continue; // 单选题只取第一个有效答案
             }
-            if (!labels.contains(label)) labels.add(label);
+            if (!ids.contains(answer.optionId())) ids.add(answer.optionId());
         }
-        for (Map.Entry<String, List<String>> entry : picked.entrySet()) {
+        for (Map.Entry<String, List<String>> entry : pickedIds.entrySet()) {
             SymptomClarifyView.Question q = byId.get(entry.getKey());
-            result.add(new PriorQaJson(q.text(), String.join("、", entry.getValue())));
+            List<String> ids = entry.getValue();
+            // DEC-107：「不知道 / 没有」与具体症状互斥；若异常同时提交，只保留先出现的特殊选项
+            String special = ids.stream().filter(id -> "unknown".equals(id) || "none".equals(id)).findFirst().orElse(null);
+            if (special != null) {
+                ids = List.of(special);
+            }
+            List<String> labels = new ArrayList<>();
+            for (String id : ids) {
+                q.options().stream()
+                        .filter(o -> o.id().equals(id))
+                        .map(SymptomClarifyView.Option::label)
+                        .findFirst().ifPresent(labels::add);
+            }
+            if (!labels.isEmpty()) {
+                result.add(new PriorQaJson(q.text(), String.join("、", labels)));
+            }
         }
         return result;
     }

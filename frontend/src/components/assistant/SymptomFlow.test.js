@@ -25,6 +25,7 @@ const clarify = () => ({
       options: [
         { id: 'a1', label: '有点痒' },
         { id: 'a2', label: '嘴唇肿' },
+        { id: 'none', label: '以上都没有' },
         { id: 'unknown', label: '不知道 / 说不清' }
       ]
     }
@@ -75,6 +76,32 @@ describe('ClarifyCard', () => {
     await pick(wrapper, '不知道 / 说不清').trigger('click')
     await submit().trigger('click')
     expect(wrapper.emitted('submit')[0][0]).toEqual([{ questionId: 'q1_1', optionId: 'unknown' }])
+  })
+
+  it('DEC-107：「以上都没有」与具体症状互斥，单独选没有也能提交', async () => {
+    const submitBtn = (w) => w.findAll('button').find((b) => b.text() === '提交并继续分析')
+    const lastUnknown = (w) => w.findAll('button').filter((b) => b.text() === '不知道 / 说不清').pop()
+
+    // 先选症状，再选「以上都没有」→ 清空具体症状
+    const first = mount(ClarifyCard, { props: { clarify: clarify() } })
+    await pick(first, '有点痒').trigger('click')
+    await pick(first, '以上都没有').trigger('click')
+    await submitBtn(first).trigger('click')
+    expect(first.emitted('submit')[0][0]).toEqual([{ questionId: 'q1_2', optionId: 'none' }])
+
+    // 选「以上都没有」后再选具体症状 → 清空「没有」
+    const second = mount(ClarifyCard, { props: { clarify: clarify() } })
+    await pick(second, '以上都没有').trigger('click')
+    await pick(second, '嘴唇肿').trigger('click')
+    await submitBtn(second).trigger('click')
+    expect(second.emitted('submit')[0][0]).toEqual([{ questionId: 'q1_2', optionId: 'a2' }])
+
+    // 多选里「不知道」同样与具体选项互斥
+    const third = mount(ClarifyCard, { props: { clarify: clarify() } })
+    await pick(third, '有点痒').trigger('click')
+    await lastUnknown(third).trigger('click')
+    await submitBtn(third).trigger('click')
+    expect(third.emitted('submit')[0][0]).toEqual([{ questionId: 'q1_2', optionId: 'unknown' }])
   })
 
   it('点击跳过直接抛出 skip', async () => {

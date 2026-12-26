@@ -16,7 +16,7 @@
           v-for="o in q.options"
           :key="o.id"
           class="clarify__opt"
-          :class="{ 'is-on': isSelected(q.id, o.id), 'is-unknown': o.id === 'unknown' }"
+          :class="{ 'is-on': isSelected(q.id, o.id), 'is-unknown': o.id === 'unknown', 'is-none': o.id === 'none' }"
           type="button"
           :disabled="disabled"
           :aria-pressed="isSelected(q.id, o.id)"
@@ -65,10 +65,16 @@ function isSelected(questionId, optionId) {
 function toggle(question, option) {
   if (props.disabled) return
   const current = selected[question.id] || []
+  // DEC-107：「不知道」「没有 / 以上都没有」与具体选项互斥
+  const isSpecial = option.id === 'unknown' || option.id === 'none'
   if (question.multi) {
-    selected[question.id] = current.includes(option.id)
-      ? current.filter((id) => id !== option.id)
-      : [...current, option.id]
+    if (current.includes(option.id)) {
+      selected[question.id] = current.filter((id) => id !== option.id)
+    } else if (isSpecial) {
+      selected[question.id] = [option.id]
+    } else {
+      selected[question.id] = [...current.filter((id) => id !== 'unknown' && id !== 'none'), option.id]
+    }
   } else {
     selected[question.id] = current.includes(option.id) ? [] : [option.id]
   }
@@ -168,6 +174,11 @@ function submit() {
 
 .clarify__opt.is-unknown {
   border-style: dashed;
+}
+
+.clarify__opt.is-none {
+  background: var(--card);
+  border-style: solid;
 }
 
 .clarify__opt.is-unknown.is-on {

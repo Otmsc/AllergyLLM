@@ -1036,6 +1036,16 @@ class AgentOrchestratorTest {
     }
 
     @Test
+    void stripReasoningRemovesThinkBlocksAndKeepsAnswer() {
+        // DEC-107：模型输出的 <think> 思考过程必须被剥离，不与最终回答一起展示
+        assertThat(AgentOrchestrator.stripReasoning("<think>先分析症状，再组织语言。</think>\n\n建议尽快到皮肤科就诊。"))
+                .isEqualTo("建议尽快到皮肤科就诊。");
+        assertThat(AgentOrchestrator.stripReasoning("<thinking>未闭合的思考")).isEmpty();
+        assertThat(AgentOrchestrator.stripReasoning("普通回答</think>后续")).isEqualTo("普通回答后续");
+        assertThat(AgentOrchestrator.stripReasoning("正常回答")).isEqualTo("正常回答");
+    }
+
+    @Test
     void bareDrugNameWithoutClarificationStaysDrugLookup() {
         // 无追问上下文时裸药名仍走普通药品查询，不误触发筛查
         drugEntity("阿莫西林胶囊");

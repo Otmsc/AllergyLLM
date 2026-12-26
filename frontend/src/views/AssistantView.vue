@@ -277,7 +277,7 @@ import {
   listAiMessages
 } from '../api/ai'
 import { session } from '../stores/session'
-import { renderMarkdown } from '../utils/markdown'
+import { renderMarkdown, stripReasoning } from '../utils/markdown'
 import RiskResultCard from '../components/assistant/RiskResultCard.vue'
 import EvidencePanel from '../components/assistant/EvidencePanel.vue'
 import EvidenceDrawer from '../components/EvidenceDrawer.vue'
@@ -418,7 +418,7 @@ function newAssistantMessage() {
 
 function fillAssistantMessage(msg, data, finalStatus) {
   msg.status = finalStatus
-  if (data.answer != null) msg.content = data.answer
+  if (data.answer != null) msg.content = stripReasoning(data.answer)
   msg.provider = data.provider || ''
   msg.model = data.model || ''
   msg.fallback = Boolean(data.fallback)
@@ -453,7 +453,7 @@ function toHistoryMessage(message) {
   return {
     id: `h${message.messageId}`,
     role: 'assistant',
-    content: message.content,
+    content: stripReasoning(message.content),
     time,
     status: 'done',
     provider: message.llmProvider || '',

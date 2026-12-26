@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { renderMarkdown, renderLegalMarkdown, splitParagraphs } from './markdown'
+import { renderMarkdown, renderLegalMarkdown, splitParagraphs, stripReasoning } from './markdown'
 
 describe('markdown 渲染', () => {
   it('渲染加粗与列表', () => {
@@ -23,6 +23,21 @@ describe('markdown 渲染', () => {
   it('空输入返回空字符串', () => {
     expect(renderMarkdown(null)).toBe('')
     expect(renderMarkdown('')).toBe('')
+  })
+
+  it('DEC-107：隐藏 <think> 思考过程，只渲染最终回答', () => {
+    const raw = '<think>先分析症状，再组织语言。\n用户可能对青霉素过敏。</think>\n\n建议尽快到皮肤科就诊。'
+    expect(stripReasoning(raw)).toBe('建议尽快到皮肤科就诊。')
+    const html = renderMarkdown(raw)
+    expect(html).not.toContain('先分析症状')
+    expect(html).not.toContain('青霉素过敏')
+    expect(html).toContain('建议尽快到皮肤科就诊')
+  })
+
+  it('DEC-107：流式未闭合的思考块后续内容先隐藏', () => {
+    expect(stripReasoning('正在思考…<think>还没想完，暂时不应展示')).toBe('正在思考…')
+    expect(stripReasoning('正常内容</think>继续')).toBe('正常内容继续')
+    expect(stripReasoning('普通回答没有思考标签')).toBe('普通回答没有思考标签')
   })
 })
 

@@ -47,6 +47,10 @@ export const recognizeDrug = (file) => {
 export const confirmRecognizedDrug = (jobId, drugId) =>
   http.post(`/drugs/recognize/${jobId}/confirm`, { drugId })
 
+// DEC-107：历史识别记录（最近 N 条有候选药品的识别作业）
+export const getRecognizeHistory = (limit = 5) =>
+  http.get('/drugs/recognize/history', { params: { limit } })
+
 // 过敏症状分析（DEC-104）：确定性分诊 + 可能过敏原/药物 + 就诊建议（非诊断）
 export const analyzeSymptom = (data) => http.post('/symptom-analysis', data, { timeout: 60000 })
 

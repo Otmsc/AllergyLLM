@@ -69,6 +69,13 @@ public class DrugController {
         return ApiResponse.ok(null);
     }
 
+    @Operation(summary = "拍照识药：历史识别记录（最近 N 条有候选药品的作业，供回看与还原）")
+    @GetMapping("/recognize/history")
+    public ApiResponse<java.util.List<DrugRecognizeView.HistoryItem>> recognizeHistory(
+            @RequestParam(defaultValue = "5") int limit) {
+        return ApiResponse.ok(recognizeService.history(SecurityUtils.currentUser().userId(), limit));
+    }
+
     public record RecognizeConfirmRequest(Long drugId) {
     }
 }

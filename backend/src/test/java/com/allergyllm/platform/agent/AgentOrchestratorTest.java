@@ -8,6 +8,8 @@ import com.hnucm.allergy.agent.tool.KnowledgeSearchTool;
 import com.hnucm.allergy.agent.tool.MedicationDraftTool;
 import com.hnucm.allergy.agent.tool.ReactionDraftTool;
 import com.hnucm.allergy.agent.tool.RiskScreeningTool;
+import com.hnucm.allergy.agent.tool.SymptomAnalysisTool;
+import com.hnucm.allergy.symptom.dto.SymptomAnalysisView;
 import com.hnucm.allergy.agent.websearch.WebSearchProvider;
 import com.hnucm.allergy.agent.websearch.WebSearchService;
 import com.hnucm.allergy.common.BizException;
@@ -649,6 +651,55 @@ class AgentOrchestratorTest {
                 .containsExactly(KnowledgeSearchTool.NAME);
         verify(toolRegistry, never()).call(
                 eq(com.hnucm.allergy.agent.tool.ProfileAllergyTool.NAME), any(), any());
+    }
+
+    @Test
+    void drugSymptomQuestionRoutesToSymptomAnalysis() {
+        // DEC-106：从拍照识药跳转而来的「我服用了X之后，出现了…」必须进症状分析/追问，而不是药品查询
+        String question = "我服用了「阿莫西林胶囊」（0.25g*24粒 胶囊剂）之后，出现了：脸上起红豆，有点痒";
+        when(entityRecognizer.recognize(question)).thenReturn(List.of());
+        when(toolRegistry.call(eq(SymptomAnalysisTool.NAME), any(), any()))
+                .thenReturn(ToolResult.ok(SymptomAnalysisTool.NAME, Map.of("triageLevel", "ROUTINE")));
+
+        AgentViews.AgentReplyView reply = orchestrator.chat(user, request(question, null, 7L, 100L));
+
+        assertThat(reply.toolCalls()).extracting(AgentViews.ToolCallView::toolName)
+                .contains(SymptomAnalysisTool.NAME)
+                .doesNotContain(DrugLookupTool.NAME);
+    }
+
+    @Test
+    void symptomAnalysisWithLimitationsAppendsGapNoticeToAnswer() {
+        // DEC-106：信息不足且无法补充时，回答正文必须如实说明「缺少什么 → 影响 → 建议」
+        String question = "我服用了「阿莫西林胶囊」之后，出现了：脸上起红豆";
+        when(entityRecognizer.recognize(question)).thenReturn(List.of());
+        SymptomAnalysisView analysis = new SymptomAnalysisView(1L, "ROUTINE",
+                "未出现呼吸困难、喉头水肿、意识模糊等紧急表现，按非紧急处理",
+                List.of(), List.of(), new SymptomAnalysisView.Advice("皮肤科", "数日内就诊",
+                List.of("观察皮疹变化"), List.of("呼吸困难")), List.of("症状出现时间"),
+                List.of(new SymptomAnalysisView.Limitation("服药与症状出现的时间间隔",
+                        "无法判断是否为速发型过敏反应", "下次服药后记录服药时间与症状出现时间")),
+                "不构成诊断或处方", true);
+        Map<String, Object> data = new LinkedHashMap<>();
+        data.put("analysis", analysis);
+        data.put("triageLevel", "ROUTINE");
+        when(toolRegistry.call(eq(SymptomAnalysisTool.NAME), any(), any()))
+                .thenReturn(ToolResult.ok(SymptomAnalysisTool.NAME, data));
+        when(llmService.available()).thenReturn(true);
+        when(llmService.chat(anyList())).thenReturn(new LlmReply(
+                "根据现有信息，可能是药物相关的皮疹。", "stop", "deepseek-chat"));
+
+        AgentViews.AgentReplyView reply = orchestrator.chat(user, request(question, null, 7L, 100L));
+
+        assertThat(reply.answer())
+                .contains("【信息不足说明】")
+                .contains("缺少：服药与症状出现的时间间隔")
+                .contains("影响：无法判断是否为速发型过敏反应")
+                .contains("建议：下次服药后记录服药时间与症状出现时间");
+        // 工具视图携带结构化分析，供前端渲染症状结果卡
+        assertThat(reply.toolCalls())
+                .filteredOn(t -> t.toolName().equals(SymptomAnalysisTool.NAME))
+                .allMatch(t -> t.data() != null && t.data().containsKey("analysis"));
     }
 
     @Test

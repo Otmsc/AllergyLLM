@@ -26,8 +26,8 @@
             <router-link class="scan-entry__link" to="/scan">
               <span aria-hidden="true">📷</span> 拍下药盒识药
             </router-link>
-            <router-link class="scan-entry__link" :to="{ path: '/scan', query: { tab: 'symptom' } }">
-              <span aria-hidden="true">🩺</span> 出现过敏症状？
+            <router-link class="scan-entry__link" to="/assistant">
+              <span aria-hidden="true">🩺</span> 出现过敏症状？问 AI 助手
             </router-link>
           </div>
           <div v-if="suggestOpen && (suggestLoading || suggestions.length)" class="rx-suggest">

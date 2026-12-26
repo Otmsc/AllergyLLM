@@ -1,5 +1,7 @@
 package com.hnucm.allergy.conversation.dto;
 
+import com.hnucm.allergy.symptom.dto.SymptomClarifyView;
+
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -46,6 +48,6 @@ public final class ConversationViews {
                               RiskDetailsView riskDetails, List<EvidenceView> evidence,
                               String warning, String evidenceStatus, String llmProvider,
                               String llmModel, boolean fallback, String answerSource,
-                              LocalDateTime createdAt) {
+                              SymptomClarifyView clarify, LocalDateTime createdAt) {
     }
 }

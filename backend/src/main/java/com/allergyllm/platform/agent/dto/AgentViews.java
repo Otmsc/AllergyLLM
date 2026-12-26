@@ -1,6 +1,7 @@
 package com.hnucm.allergy.agent.dto;
 
 import com.hnucm.allergy.conversation.dto.ConversationViews;
+import com.hnucm.allergy.symptom.dto.SymptomClarifyView;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
@@ -26,7 +27,21 @@ public final class AgentViews {
             Integer topK,
 
             Long profileId,
-            Long drugId) {
+            Long drugId,
+
+            /** DEC-106：回答上一轮症状追问卡片（clarifyId + 所选选项）；answers 为空表示「跳过，直接分析」。 */
+            ClarifyAnswerRequest clarify) {
+
+        /** 兼容旧调用：不带追问回答。 */
+        public AgentChatRequest(String message, Long conversationId, Integer topK, Long profileId, Long drugId) {
+            this(message, conversationId, topK, profileId, drugId, null);
+        }
+    }
+
+    public record ClarifyAnswerRequest(Long clarifyId, List<ClarifyAnswerItem> answers) {
+    }
+
+    public record ClarifyAnswerItem(String questionId, String optionId) {
     }
 
     public record ToolCallView(String toolName, String status, long durationMs,
@@ -48,6 +63,6 @@ public final class AgentViews {
                                  String warning, Long conversationId, String provider, String model,
                                  boolean fallback, boolean insufficientEvidence,
                                  boolean needClarification, List<ToolCallView> toolCalls,
-                                 String answerSource) {
+                                 String answerSource, SymptomClarifyView clarify) {
     }
 }

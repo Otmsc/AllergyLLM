@@ -183,7 +183,9 @@ public class ConversationService {
                         }),
                 message.getWarning(), message.getEvidenceStatus(), message.getLlmProvider(),
                 message.getLlmModel(), message.getFallback() != null && message.getFallback() == 1,
-                message.getAnswerSource(), message.getCreatedAt());
+                message.getAnswerSource(),
+                readValue(message.getClarifyJson(), com.hnucm.allergy.symptom.dto.SymptomClarifyView.class),
+                message.getCreatedAt());
     }
 
     private <T> List<T> readList(String json, TypeReference<List<T>> type) {

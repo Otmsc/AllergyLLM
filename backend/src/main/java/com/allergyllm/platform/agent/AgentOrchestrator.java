@@ -10,6 +10,8 @@ import com.hnucm.allergy.agent.tool.ProfileAllergyTool;
 import com.hnucm.allergy.agent.tool.ReactionDraftTool;
 import com.hnucm.allergy.agent.tool.RiskScreeningTool;
 import com.hnucm.allergy.agent.tool.SymptomAnalysisTool;
+import com.hnucm.allergy.symptom.dto.SymptomAnalysisView;
+import com.hnucm.allergy.symptom.dto.SymptomClarifyView;
 import com.hnucm.allergy.agent.websearch.WebSearchProvider;
 import com.hnucm.allergy.agent.websearch.WebSearchService;
 import com.hnucm.allergy.chat.ChatService;
@@ -124,6 +126,16 @@ public class AgentOrchestrator {
      * 先确定性紧急分诊（呼吸困难等直接急救提示，不调用 LLM），再给可能过敏原与就诊建议。
      * 与 REACTION_KW 的区别：后者是「记录反应」的草稿写入（需用户确认），本意图是只读分析。
      */
+    /**
+     * DEC-106：拍照识药跳转拼出的「我服用了「X」…之后，出现了：…」表述走症状分析/追问；
+     * 注意只认「服用了…之后/以后」这种正式句，避免劫持「我吃了X后起了皮疹」这类记录反应草稿的请求。
+     */
+    private static final Pattern SYMPTOM_AFTER_DRUG_KW = Pattern.compile(
+            "(我)?服用了?.{0,40}(之后|以后).{0,16}"
+                    + "(出现|起了|长了|开始|发|觉得|感觉|有点|不舒服|难受|痒|痛|肿|疹|红|晕|吐|泻|喘|麻)");
+    /** 拍照识药确认后跳转（带 drugId）时，只要句中像症状描述就进入症状分析与追问 */
+    private static final Pattern SYMPTOM_WORD_KW = Pattern.compile(
+            "疹|红点|红豆|红疹|痒|肿|痛|晕|吐|泻|恶心|呼吸|喘|闷|不舒服|难受|过敏|发热|发烧|心慌|麻|起包|风团");
     private static final Pattern SYMPTOM_ANALYSIS_KW = Pattern.compile(
             // 明确「现在难受 / 刚服药后」的个人症状语境（用户管理选择里点「描述过敏症状」时前端也会带上「我」）
             "我.{0,8}(过敏了|过敏症状|不舒服|难受|发痒|很痒|瘙痒|起疹子|出疹子|起红点|呼吸困难|喘不上气|"
@@ -235,6 +247,7 @@ public class AgentOrchestrator {
         }
         answer = applySafetyIntercepts(answer);
         answer = applyRiskAuthority(answer, prepared.riskResult());
+        answer = appendSymptomGapNotice(answer, prepared);
         String answerSource = resolveAnswerSource(prepared, fallback);
         String warning = buildWarning(prepared, fallback);
         persist(prepared, answer, warning, provider, model, fallback, answerSource);
@@ -242,7 +255,7 @@ public class AgentOrchestrator {
                 prepared.riskResult(), prepared.riskDetails(), prepared.evidence(), warning,
                 prepared.conversationId(), provider, model, fallback,
                 prepared.insufficient(), prepared.needClarification(), prepared.toolCalls(),
-                answerSource);
+                answerSource, prepared.clarify());
     }
 
     // ------------------------------------------------------------------ 流式
@@ -309,6 +322,20 @@ public class AgentOrchestrator {
         Long conversationId = resolveConversation(user.userId(), request.conversationId(), question);
         boolean injection = INJECTION.matcher(question).find();
 
+        // 0. DEC-106：本轮是在回答症状追问卡片 → 直接走症状工具（带 clarifyId 与所选选项）
+        if (request.clarify() != null && request.clarify().clarifyId() != null) {
+            String clarifyJson = toJsonQuietly(request.clarify());
+            if (clarifyJson != null) {
+                Map<String, Object> args = new LinkedHashMap<>();
+                args.put("profileId", request.profileId());
+                args.put("symptomText", question);
+                args.put("drugId", request.drugId());
+                args.put("clarifyJson", clarifyJson);
+                return runTools(user, conversationId, question,
+                        List.of(new ToolCall(SymptomAnalysisTool.NAME, args)), injection);
+            }
+        }
+
         // 1. 紧急短路：必须先给紧急提示，不再执行普通工具链
         if (EMERGENCY.matcher(question).find()) {
             String answer = "检测到可能的严重过敏或急症表现：请立即停药并拨打 120 或前往急诊，"
@@ -362,11 +389,18 @@ public class AgentOrchestrator {
 
         // 5. 意图路由（确定性规则）
         // DEC-104：症状分析优先于反应记录草稿——用户只是描述症状时走只读分诊，不写草稿
-        if (SYMPTOM_ANALYSIS_KW.matcher(question).find() && !MEDICATION_KW.matcher(question).find()
+        boolean symptomIntent = SYMPTOM_ANALYSIS_KW.matcher(question).find()
+                || SYMPTOM_AFTER_DRUG_KW.matcher(question).find()
+                || (request.drugId() != null && SYMPTOM_WORD_KW.matcher(question).find());
+        if (symptomIntent && !MEDICATION_KW.matcher(question).find()
                 && !question.matches("(?s).{0,20}(帮我记|记一下|记录一下).{0,20}")) {
             Map<String, Object> args = new LinkedHashMap<>();
             args.put("profileId", request.profileId());
             args.put("symptomText", question);
+            // DEC-106：带上拍照识别后确认的药品（request.drugId 或本轮/前文识别到的药名实体）
+            args.put("drugId", request.drugId() != null ? request.drugId()
+                    : (drugEntity == null ? null : drugEntity.id()));
+            args.put("drugName", drugEntity == null ? null : drugEntity.name());
             return runTools(user, conversationId, question,
                     List.of(new ToolCall(SymptomAnalysisTool.NAME, args)), injection);
         }
@@ -550,6 +584,15 @@ public class AgentOrchestrator {
             }
         }
 
+        // DEC-106：症状工具返回追问卡片 → 直接回卡片（不调用总结 LLM，不伪造结论）
+        SymptomClarifyView clarifyView = extractClarify(results.get(SymptomAnalysisTool.NAME));
+        if (clarifyView != null) {
+            String intro = clarifyView.intro() == null || clarifyView.intro().isBlank()
+                    ? "为了判断是否与这个药有关，先确认几个问题（不记得可以选「不知道」）"
+                    : clarifyView.intro();
+            return Prepared.directWithClarify(conversationId, question, intro, calls, clarifyView, injection);
+        }
+
         ConversationViews.RiskResultView riskResult = buildRiskResult(results);
         ConversationViews.RiskDetailsView riskDetails = buildRiskDetails(results);
         List<ConversationViews.EvidenceView> evidence = buildEvidence(results);
@@ -597,7 +640,7 @@ public class AgentOrchestrator {
         List<LlmTurn> messages = buildMessages(conversationId, question, results, general, web);
         return new Prepared(conversationId, question, null, calls, citations, relatedDrugs,
                 riskResult, riskDetails, evidence, insufficient, false, injection, messages, results,
-                general, external);
+                general, external, null);
     }
 
     private CallOutcome callTool(AuthUser user, Long conversationId, ToolCall call) {
@@ -647,8 +690,9 @@ public class AgentOrchestrator {
         }
         long elapsed = System.currentTimeMillis() - start;
         auditService.record(user.userId(), conversationId, call.name(), call.args(), status, error, elapsed);
-        // 草稿类工具成功时携带结构化 data（前端确认卡片直接展示待保存内容）
-        Map<String, Object> toolData = result.success() && isDraftTool(call.name())
+        // 草稿类工具成功时携带结构化 data（前端确认卡片直接展示待保存内容）；DEC-106：症状分析结果也回传结构化 data
+        Map<String, Object> toolData = result.success() && (isDraftTool(call.name())
+                || SymptomAnalysisTool.NAME.equals(call.name()))
                 ? result.data() : Map.of();
         return new CallOutcome(result, new AgentViews.ToolCallView(call.name(), status, elapsed,
                 error, toolData), timedOut);
@@ -1144,6 +1188,57 @@ public class AgentOrchestrator {
         return conversationId;
     }
 
+    /**
+     * DEC-106：信息不足且无法再补充时，回答正文必须如实说明「缺少什么 → 影响什么判断 → 下次怎么做」。
+     * 不依赖总结 LLM 自觉：只要症状分析结果带 limitations，就由代码追加固定段落（已包含则不再重复）。
+     */
+    private String appendSymptomGapNotice(String answer, Prepared prepared) {
+        if (prepared == null || prepared.results() == null) {
+            return answer;
+        }
+        ToolResult symptom = prepared.results().get(SymptomAnalysisTool.NAME);
+        if (symptom == null || !symptom.success() || symptom.data() == null) {
+            return answer;
+        }
+        Object raw = symptom.data().get("analysis");
+        SymptomAnalysisView view;
+        if (raw instanceof SymptomAnalysisView v) {
+            view = v;
+        } else if (raw != null) {
+            try {
+                view = objectMapper.convertValue(raw, SymptomAnalysisView.class);
+            } catch (Exception ex) {
+                return answer;
+            }
+        } else {
+            return answer;
+        }
+        if (view.limitations() == null || view.limitations().isEmpty()) {
+            return answer;
+        }
+        String base = answer == null ? "" : answer;
+        if (base.contains("信息不足说明") || base.contains("无法准确判断")) {
+            return answer;
+        }
+        StringBuilder sb = new StringBuilder(base);
+        sb.append("\n\n【信息不足说明】\n");
+        for (SymptomAnalysisView.Limitation item : view.limitations()) {
+            sb.append("- 缺少：").append(nullToEmpty(item.missing()));
+            if (item.impact() != null && !item.impact().isBlank()) {
+                sb.append("；影响：").append(item.impact());
+            }
+            if (item.suggestion() != null && !item.suggestion().isBlank()) {
+                sb.append("；建议：").append(item.suggestion());
+            }
+            sb.append("\n");
+        }
+        return sb.toString().trim();
+    }
+
+    private static String nullToEmpty(String value) {
+        return value == null ? "" : value;
+    }
+
     private void persist(Prepared prepared, String answer, String warning,
                          String provider, String model, boolean fallback, String answerSource) {
         AiConversationMessage userMessage = new AiConversationMessage();
@@ -1170,6 +1265,9 @@ public class AgentOrchestrator {
         assistantMessage.setLlmModel(model);
         assistantMessage.setFallback(fallback ? 1 : 0);
         assistantMessage.setAnswerSource(answerSource);
+        if (prepared.clarify() != null) {
+            assistantMessage.setClarifyJson(conversationService.writeJson(prepared.clarify()));
+        }
         assistantMessage.setTokenCount(answer.length());
         conversationService.append(prepared.conversationId(), assistantMessage);
     }
@@ -1216,7 +1314,8 @@ public class AgentOrchestrator {
         if (guarded.length() > safe.length() && guarded.startsWith(safe)) {
             send(emitter, "delta", Map.of("text", guarded.substring(safe.length())));
         }
-        String finalAnswer = applyRiskAuthority(guarded, prepared.riskResult());
+        String finalAnswer = appendSymptomGapNotice(
+                applyRiskAuthority(guarded, prepared.riskResult()), prepared);
         String answerSource = resolveAnswerSource(prepared, fallback);
         String warning = buildWarning(prepared, fallback);
         persist(prepared, finalAnswer, warning, provider, model, fallback, answerSource);
@@ -1224,7 +1323,7 @@ public class AgentOrchestrator {
                 prepared.citations(), prepared.relatedDrugs(), prepared.riskResult(),
                 prepared.riskDetails(), prepared.evidence(), warning,
                 prepared.conversationId(), provider, model, fallback, prepared.insufficient(),
-                prepared.needClarification(), prepared.toolCalls(), answerSource);
+                prepared.needClarification(), prepared.toolCalls(), answerSource, prepared.clarify());
         send(emitter, "done", view);
         sleep(800);
         emitter.complete();
@@ -1338,7 +1437,8 @@ public class AgentOrchestrator {
                             List<ConversationViews.EvidenceView> evidence,
                             boolean insufficient, boolean needClarification, boolean injection,
                             List<LlmTurn> messages, Map<String, ToolResult> results,
-                            boolean generalMode, boolean externalAugmented) {
+                            boolean generalMode, boolean externalAugmented,
+                            SymptomClarifyView clarify) {
 
         static Prepared direct(Long conversationId, String question, String answer,
                                boolean needClarification, List<AgentViews.ToolCallView> toolCalls,
@@ -1350,7 +1450,41 @@ public class AgentOrchestrator {
                                boolean insufficient, boolean injection) {
             return new Prepared(conversationId, question, answer, toolCalls, citations,
                     relatedDrugs, riskResult, riskDetails, evidence, insufficient,
-                    needClarification, injection, List.of(), Map.of(), false, false);
+                    needClarification, injection, List.of(), Map.of(), false, false, null);
+        }
+
+        /** DEC-106：带追问卡片的直接回答（不调用总结 LLM）。 */
+        static Prepared directWithClarify(Long conversationId, String question, String answer,
+                                          List<AgentViews.ToolCallView> toolCalls,
+                                          SymptomClarifyView clarify, boolean injection) {
+            return new Prepared(conversationId, question, answer, toolCalls, List.of(), List.of(),
+                    null, null, List.of(), false, true, injection, List.of(), Map.of(), false,
+                    false, clarify);
+        }
+    }
+
+    /** 从症状工具结果中提取追问卡片（无则返回 null）。 */
+    private SymptomClarifyView extractClarify(ToolResult result) {
+        if (result == null || !result.success() || result.data() == null) {
+            return null;
+        }
+        Object raw = result.data().get("clarify");
+        if (raw == null) {
+            return null;
+        }
+        try {
+            return objectMapper.convertValue(raw, SymptomClarifyView.class);
+        } catch (Exception ex) {
+            log.warn("追问卡片解析失败: {}", ex.getMessage());
+            return null;
+        }
+    }
+
+    private String toJsonQuietly(Object value) {
+        try {
+            return objectMapper.writeValueAsString(value);
+        } catch (Exception ex) {
+            return null;
         }
     }
 }

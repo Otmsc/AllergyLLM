@@ -45,6 +45,9 @@ public class AiConversationMessage {
     /** 回答来源：RULE_ENGINE / KNOWLEDGE_BASE / LLM_GENERAL / LOCAL_TEMPLATE / EXTERNAL_AUGMENTED。 */
     private String answerSource;
 
+    /** DEC-106：症状追问卡片（问题组 + 轮次），JSON */
+    private String clarifyJson;
+
     private Integer tokenCount;
 
     private Integer recordStatus;

@@ -90,9 +90,7 @@
         <router-link class="assist-scan__link" to="/scan">
           <span aria-hidden="true">📷</span> 拍下药盒识药
         </router-link>
-        <router-link class="assist-scan__link" :to="{ path: '/scan', query: { tab: 'symptom' } }">
-          <span aria-hidden="true">🩺</span> 描述过敏症状
-        </router-link>
+        <span class="assist-scan__hint">服药后不舒服？先拍药盒识别药品，再描述症状交给 AI 助手分析</span>
       </div>
 
       <p class="home__note mono">AI 回答不构成诊断或处方；严重过敏（呼吸困难、喉头水肿等）请立即就医。</p>
@@ -179,6 +177,18 @@
 
             <!-- 用户确认交互（待确认写入 / 写入结果） -->
             <ConfirmCard :tool-calls="msg.toolCalls" :busy="confirming" @confirm="confirmWrite(msg)" />
+
+            <!-- DEC-106：症状追问卡片（模型按需出的选项题，含「不知道」与跳过） -->
+            <ClarifyCard
+              v-if="msg.clarify"
+              :clarify="msg.clarify"
+              :disabled="streaming"
+              @submit="submitClarify(msg, $event)"
+              @skip="skipClarify(msg)"
+            />
+
+            <!-- DEC-106：用药后症状分析结果（分诊 / 线索 / 信息不足说明 / 建议 / 红线） -->
+            <SymptomResultCard :analysis="symptomAnalysis(msg)" />
 
             <p v-if="msg.warning" class="msg__note">{{ msg.warning }}</p>
           </article>
@@ -272,7 +282,10 @@ import RiskResultCard from '../components/assistant/RiskResultCard.vue'
 import EvidencePanel from '../components/assistant/EvidencePanel.vue'
 import EvidenceDrawer from '../components/EvidenceDrawer.vue'
 import ConfirmCard from '../components/assistant/ConfirmCard.vue'
+import ClarifyCard from '../components/assistant/ClarifyCard.vue'
+import SymptomResultCard from '../components/assistant/SymptomResultCard.vue'
 import SkeletonBlock from '../components/SkeletonBlock.vue'
+import { takeAssistantDraft } from '../utils/symptomPrompt'
 import { downloadConversationMarkdown } from '../utils/conversationExport'
 import { sanitizeWarning } from '../utils/warningText'
 import { buildAssistantEvidence } from '../utils/evidence'
@@ -369,13 +382,15 @@ function openEvidence(msg) {
   evidenceOpen.value = true
 }
 
-function newUserMessage(content) {
+function newUserMessage(content, extra = {}) {
   return {
     id: ++seq,
     role: 'user',
     content,
     time: now(),
-    status: 'done'
+    status: 'done',
+    // 这条是「针对追问的回答」：重新生成时不能只重发答案文本
+    clarifyAnswer: Boolean(extra.clarify)
   }
 }
 
@@ -396,6 +411,7 @@ function newAssistantMessage() {
     riskResult: null,
     warning: '',
     toolCalls: [],
+    clarify: null,
     error: ''
   })
 }
@@ -413,6 +429,7 @@ function fillAssistantMessage(msg, data, finalStatus) {
   msg.riskResult = data.riskResult || null
   msg.warning = sanitizeWarning(data.warning)
   msg.toolCalls = data.toolCalls || []
+  msg.clarify = data.clarify || null
   msg.time = now()
 }
 
@@ -449,13 +466,14 @@ function toHistoryMessage(message) {
     riskResult: message.riskResult || null,
     warning: sanitizeWarning(message.warning),
     toolCalls: [],
+    clarify: message.clarify || null,
     error: ''
   }
 }
 
 // ------------------------------------------------------------------ 发送与流式
 
-function send(text) {
+function send(text, extra = {}) {
   const content = String(text ?? draft.value).trim()
   if (!content || streaming.value) return
   if (content.length > 500) {
@@ -465,7 +483,7 @@ function send(text) {
   quick.value = null
   if (mode.value !== 'chat') mode.value = 'chat'
 
-  messages.value.push(newUserMessage(content))
+  messages.value.push(newUserMessage(content, extra))
   const assistant = newAssistantMessage()
   messages.value.push(assistant)
   draft.value = ''
@@ -477,7 +495,10 @@ function send(text) {
       message: content,
       conversationId: conversationId.value,
       profileId: session.profileId || null,
-      topK: 5
+      topK: 5,
+      // DEC-106：拍照识药确认的药品；回答追问时携带 clarifyId + 所选选项
+      drugId: extra.drugId ?? null,
+      clarify: extra.clarify ?? null
     },
     {
       onMeta: (meta) => {
@@ -526,8 +547,47 @@ function regenerate(aiMessage) {
   if (index < 1) return
   const previous = messages.value[index - 1]
   if (!previous || previous.role !== 'user') return
+  if (previous.clarifyAnswer) {
+    ElMessage.info('这是对追问的回答，如需重新分析请重新描述症状。')
+    return
+  }
   messages.value.splice(index, 1)
   send(previous.content)
+}
+
+// ------------------------------------------------------------------ DEC-106 症状追问
+
+/** 从工具结果里取症状分析结构（后端 SymptomAnalysisTool 返回的 data.analysis） */
+function symptomAnalysis(msg) {
+  const call = (msg.toolCalls || []).find(
+    (item) => item.toolName === 'SYMPTOM_ANALYSIS' && item.status === 'SUCCESS'
+  )
+  return call?.data?.analysis || null
+}
+
+/** 用户点选追问题目后提交：拼成一条可读的用户消息，并携带结构化答案 */
+function submitClarify(msg, answers) {
+  const questions = msg.clarify?.questions || []
+  const labels = []
+  for (const answer of answers) {
+    const q = questions.find((item) => item.id === answer.questionId)
+    const opt = q?.options?.find((item) => item.id === answer.optionId)
+    if (q && opt) labels.push(`${q.text} ${opt.label}`)
+  }
+  const clarifyId = msg.clarify?.clarifyId
+  msg.clarify = null
+  if (!clarifyId) return
+  send(`补充情况：${labels.join('；')}`.slice(0, 500), {
+    clarify: { clarifyId, answers }
+  })
+}
+
+/** 用户跳过追问：answers 为空数组，后端强制直接分析并把缺口写进「信息不足说明」 */
+function skipClarify(msg) {
+  const clarifyId = msg.clarify?.clarifyId
+  msg.clarify = null
+  if (!clarifyId) return
+  send('跳过补充，直接分析', { clarify: { clarifyId, answers: [] } })
 }
 
 function retry(aiMessage) {
@@ -663,6 +723,12 @@ function submitQuick() {
 
 onMounted(() => {
   scrollToBottom()
+  // DEC-106：从拍照识药页「服后不舒服？描述症状」跳转而来 → 新建会话并自动发出
+  const pendingDraft = takeAssistantDraft()
+  if (pendingDraft?.text) {
+    mode.value = 'chat'
+    send(pendingDraft.text, { drugId: pendingDraft.drugId ?? null })
+  }
 })
 </script>
 
@@ -904,6 +970,11 @@ onMounted(() => {
   color: var(--ink-2);
   font-size: calc(13px * var(--fs-scale));
   text-decoration: none;
+}
+.assist-scan__hint {
+  align-self: center;
+  color: var(--ink-3);
+  font-size: calc(12px * var(--fs-scale));
 }
 .assist-scan__link:hover {
   border-color: var(--red);

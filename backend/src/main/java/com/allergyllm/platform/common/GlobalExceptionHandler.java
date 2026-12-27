@@ -4,6 +4,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.FieldError;
+import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -52,6 +53,17 @@ public class GlobalExceptionHandler {
         // DEC-078：未知路径（含已下线接口）应 404，而非被 catch-all 映射为 500
         return ResponseEntity.status(ErrorCode.NOT_FOUND.status())
                 .body(ApiResponse.error(ErrorCode.NOT_FOUND.code(), "资源不存在"));
+    }
+
+    /**
+     * DEC-109：请求方法不支持（如用 GET 探测只支持 POST 的接口）属于客户端 405，
+     * 不应被 catch-all 当作未处理异常返回 500（曾导致启动探测日志误报系统内部错误）。
+     */
+    @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
+    public ResponseEntity<ApiResponse<Void>> handleMethodNotSupported(
+            HttpRequestMethodNotSupportedException ex) {
+        return ResponseEntity.status(405)
+                .body(ApiResponse.error(40500, "请求方法不支持"));
     }
 
     @ExceptionHandler(Exception.class)

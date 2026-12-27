@@ -16,9 +16,10 @@ export const backendWait = {
   intervalMs: 1500,
   probe: async () => {
     try {
-      // 任何后端 HTTP 响应（含 401/405）都说明已监听；Vite 代理连不上时返回 500 纯文本
-      const res = await probeClient.get('/auth/login', { validateStatus: () => true })
-      return !(res.status >= 500 && typeof res.data !== 'object')
+      // DEC-109：使用专用轻量健康接口探测（不再 GET 只支持 POST 的 /auth/login，
+      // 避免后端返回 405/500 日志噪音与误判）；2xx/4xx 均说明后端已监听
+      const res = await probeClient.get('/health', { validateStatus: () => true })
+      return res.status >= 200 && res.status < 500
     } catch {
       return false
     }

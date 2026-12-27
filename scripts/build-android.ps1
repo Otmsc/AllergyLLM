@@ -21,10 +21,17 @@ $env:ANDROID_SDK_ROOT = $SdkHome
 Push-Location $frontend
 try {
   # 1) 安卓版 Web 产物：根路径（本地 https://localhost 加载）+ 绝对 API 地址
+  # 构建前暂移 public/download（内含上一版 APK），避免把安装包嵌套打进 APK 资源
+  $downloadDir = Join-Path $frontend 'public\download'
+  $downloadBak = Join-Path $frontend '.download-bak'
+  $hasDownload = Test-Path $downloadDir
+  if ($hasDownload) { Move-Item $downloadDir $downloadBak -Force }
   $env:VITE_BASE = '/'
   $env:VITE_API_BASE = $ApiBase
   npx vite build --outDir dist-android
-  if ($LASTEXITCODE -ne 0) { throw 'vite build 失败' }
+  $buildCode = $LASTEXITCODE
+  if ($hasDownload) { Move-Item $downloadBak $downloadDir -Force }
+  if ($buildCode -ne 0) { throw 'vite build 失败' }
 
   # 2) 同步 Web 产物与 Capacitor 插件到 android 工程
   npx cap sync android

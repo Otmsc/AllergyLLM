@@ -54,7 +54,7 @@ public class SecurityConfig {
                         // SSE 异步完成 dispatch 不携带 JWT（鉴权已在原始 REQUEST 完成），
                         // 放行 ASYNC/ERROR 避免响应已提交后抛 AccessDenied（BUG-055）
                         .dispatcherTypeMatchers(DispatcherType.ASYNC, DispatcherType.ERROR).permitAll()
-                        .requestMatchers("/api/auth/**", "/v3/api-docs/**", "/swagger-ui/**",
+                        .requestMatchers("/api/auth/**", "/api/health", "/v3/api-docs/**", "/swagger-ui/**",
                                 "/swagger-ui.html", "/error", "/actuator/health").permitAll()
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")
                         .anyRequest().authenticated())

@@ -18,6 +18,14 @@ describe('SSE 数据块解析（handleChunk）', () => {
     expect(onDelta).toHaveBeenCalledWith('你好')
   })
 
+  it('DEC-108：解析 reasoning 思考事件', () => {
+    const onReasoning = vi.fn()
+    const onDelta = vi.fn()
+    handleChunk('event:reasoning\ndata:{"text":"先想想…"}\n\n', { onReasoning, onDelta })
+    expect(onReasoning).toHaveBeenCalledWith('先想想…')
+    expect(onDelta).not.toHaveBeenCalled()
+  })
+
   it('解析 done 完整结构化结果', () => {
     const onDone = vi.fn()
     handleChunk('event:done\ndata:{"answer":"回答","riskResult":{"riskLevel":"HIGH"}}\n\n', { onDone })

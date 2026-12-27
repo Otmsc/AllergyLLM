@@ -185,6 +185,7 @@ public class ConversationService {
                 message.getLlmModel(), message.getFallback() != null && message.getFallback() == 1,
                 message.getAnswerSource(),
                 readValue(message.getClarifyJson(), com.hnucm.allergy.symptom.dto.SymptomClarifyView.class),
+                message.getReasoningContent(),
                 message.getCreatedAt());
     }
 

@@ -92,6 +92,12 @@ public class LlmService {
             }
 
             @Override
+            public void onReasoning(String text) {
+                firstDeltaAt.compareAndSet(-1, System.nanoTime());
+                sink.onReasoning(text);
+            }
+
+            @Override
             public void onFinish(String finishReason) {
                 try {
                     long first = firstDeltaAt.get();

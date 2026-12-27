@@ -252,12 +252,12 @@ public class AgentOrchestrator {
         answer = appendSymptomGapNotice(answer, prepared);
         String answerSource = resolveAnswerSource(prepared, fallback);
         String warning = buildWarning(prepared, fallback);
-        persist(prepared, answer, warning, provider, model, fallback, answerSource);
+        persist(prepared, answer, warning, provider, model, fallback, answerSource, null);
         return new AgentViews.AgentReplyView(answer, prepared.citations(), prepared.relatedDrugs(),
                 prepared.riskResult(), prepared.riskDetails(), prepared.evidence(), warning,
                 prepared.conversationId(), provider, model, fallback,
                 prepared.insufficient(), prepared.needClarification(), prepared.toolCalls(),
-                answerSource, prepared.clarify());
+                answerSource, prepared.clarify(), null);
     }
 
     // ------------------------------------------------------------------ 流式
@@ -267,6 +267,7 @@ public class AgentOrchestrator {
         SseEmitter emitter = new SseEmitter(180_000L);
         AtomicBoolean finished = new AtomicBoolean(false);
         StringBuilder buffer = new StringBuilder();
+        StringBuilder reasoningBuffer = new StringBuilder();
         Map<SseEmitter, StreamHandle> handles = new ConcurrentHashMap<>();
 
         emitter.onCompletion(() -> cancel(handles.remove(emitter)));
@@ -293,8 +294,14 @@ public class AgentOrchestrator {
                 send(emitter, "delta", Map.of("text", text));
             }
             @Override
+            public void onReasoning(String text) {
+                // DEC-108：思考过程单独用 reasoning 事件下发，前端先展开展示，回答开始时收起
+                reasoningBuffer.append(text);
+                send(emitter, "reasoning", Map.of("text", text));
+            }
+            @Override
             public void onFinish(String finishReason) {
-                finishStream(emitter, finished, prepared, buffer.toString(),
+                finishStream(emitter, finished, prepared, buffer.toString(), reasoningBuffer.toString(),
                         llmService.providerName(), llmService.model(), false);
             }
             @Override
@@ -1256,7 +1263,8 @@ public class AgentOrchestrator {
     }
 
     private void persist(Prepared prepared, String answer, String warning,
-                         String provider, String model, boolean fallback, String answerSource) {
+                         String provider, String model, boolean fallback, String answerSource,
+                         String reasoning) {
         AiConversationMessage userMessage = new AiConversationMessage();
         userMessage.setRole("USER");
         userMessage.setContent(prepared.question());
@@ -1267,6 +1275,7 @@ public class AgentOrchestrator {
         AiConversationMessage assistantMessage = new AiConversationMessage();
         assistantMessage.setRole("ASSISTANT");
         assistantMessage.setContent(answer);
+        assistantMessage.setReasoningContent(reasoning);
         assistantMessage.setCitationsJson(conversationService.writeJson(prepared.citations()));
         assistantMessage.setRelatedDrugsJson(conversationService.writeJson(prepared.relatedDrugs()));
         assistantMessage.setRiskResultJson(prepared.riskResult() == null ? null
@@ -1311,16 +1320,19 @@ public class AgentOrchestrator {
             }
             sleep(20);
         }
-        finishStream(emitter, finished, prepared, answer, provider, model, fallback);
+        finishStream(emitter, finished, prepared, answer, null, provider, model, fallback);
     }
 
     private void finishStream(SseEmitter emitter, AtomicBoolean finished, Prepared prepared,
-                              String answer, String provider, String model, boolean fallback) {
+                              String answer, String reasoning, String provider, String model,
+                              boolean fallback) {
         if (!finished.compareAndSet(false, true)) {
             return;
         }
-        // DEC-107：最终回答与落库文本剥离思考过程（流式期间前端也做了隐藏）
+        // DEC-107：最终回答与落库文本剥离思考过程（标签内思考不走 content；此处兜底标签）
         answer = stripReasoning(answer);
+        String safeReasoning = reasoning == null || reasoning.isBlank()
+                ? null : stripReasoning(reasoning).trim();
         // 通用知识防护追加的声明补发 delta，保证流式文本与落库文本一致
         String safe = applySafetyIntercepts(answer);
         if (!safe.equals(answer)) {
@@ -1336,12 +1348,13 @@ public class AgentOrchestrator {
                 applyRiskAuthority(guarded, prepared.riskResult()), prepared);
         String answerSource = resolveAnswerSource(prepared, fallback);
         String warning = buildWarning(prepared, fallback);
-        persist(prepared, finalAnswer, warning, provider, model, fallback, answerSource);
+        persist(prepared, finalAnswer, warning, provider, model, fallback, answerSource, safeReasoning);
         AgentViews.AgentReplyView view = new AgentViews.AgentReplyView(finalAnswer,
                 prepared.citations(), prepared.relatedDrugs(), prepared.riskResult(),
                 prepared.riskDetails(), prepared.evidence(), warning,
                 prepared.conversationId(), provider, model, fallback, prepared.insufficient(),
-                prepared.needClarification(), prepared.toolCalls(), answerSource, prepared.clarify());
+                prepared.needClarification(), prepared.toolCalls(), answerSource, prepared.clarify(),
+                safeReasoning);
         send(emitter, "done", view);
         sleep(800);
         emitter.complete();

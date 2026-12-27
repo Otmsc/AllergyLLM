@@ -48,6 +48,7 @@ public final class ConversationViews {
                               RiskDetailsView riskDetails, List<EvidenceView> evidence,
                               String warning, String evidenceStatus, String llmProvider,
                               String llmModel, boolean fallback, String answerSource,
-                              SymptomClarifyView clarify, LocalDateTime createdAt) {
+                              SymptomClarifyView clarify, String reasoning,
+                              LocalDateTime createdAt) {
     }
 }

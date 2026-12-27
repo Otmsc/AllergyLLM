@@ -51,6 +51,8 @@ app:
     temperature: 0.3
     max-tokens: ${LLM_MAX_TOKENS:1024}
     stream-read-timeout-ms: ${LLM_STREAM_READ_TIMEOUT_MS:30000}
+    # DEC-108：流式对话请求思考过程（DeepSeek 兼容 thinking.type=enabled），失败时可置 false
+    thinking-enabled: ${LLM_THINKING_ENABLED:true}
     # DEC-069 成本估算单价（元/百万 token）：仅用于管理端估算展示，非账单实扣
     price-prompt-per-m: ${LLM_PRICE_PROMPT_PER_M:2.0}
     price-completion-per-m: ${LLM_PRICE_COMPLETION_PER_M:3.0}

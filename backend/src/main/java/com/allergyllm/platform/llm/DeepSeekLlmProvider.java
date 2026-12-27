@@ -153,10 +153,20 @@ public class DeepSeekLlmProvider implements LlmProvider {
                     }
                 }
                 JsonNode choice = root.path("choices").path(0);
-                String delta = choice.path("delta").path("content").asText(null);
+                JsonNode deltaNode = choice.path("delta");
+                // DEC-108：思考模式先返回 reasoning_content，最终回答在 content
+                String reasoning = deltaNode.path("reasoning_content").asText(null);
+                String delta = deltaNode.path("content").asText(null);
+                boolean delivered = false;
+                if (reasoning != null && !reasoning.isEmpty()) {
+                    sink.onReasoning(reasoning);
+                    delivered = true;
+                }
                 if (delta != null && !delta.isEmpty()) {
                     sink.onDelta(delta);
-                } else {
+                    delivered = true;
+                }
+                if (!delivered) {
                     missedDeltas++;
                 }
                 if (finishReason == null && choice.path("finish_reason").isTextual()) {
@@ -255,6 +265,10 @@ public class DeepSeekLlmProvider implements LlmProvider {
         if (stream) {
             // DEC-069：要求流式接口在末帧返回 usage，用于 token 统计
             body.put("stream_options", Map.of("include_usage", true));
+            // DEC-108：思考模式（DeepSeek V3.2 兼容）；非流式 JSON 分析不开启
+            if (properties.isThinkingEnabled()) {
+                body.put("thinking", Map.of("type", "enabled"));
+            }
         }
         body.put("messages", list);
         return body;

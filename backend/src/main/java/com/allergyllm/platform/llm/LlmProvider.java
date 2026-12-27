@@ -32,6 +32,10 @@ public interface LlmProvider {
 
         void onDelta(String text);
 
+        /** DEC-108：模型思考过程（reasoning_content）；不支持的模型不会回调。 */
+        default void onReasoning(String text) {
+        }
+
         void onFinish(String finishReason);
 
         void onError(LlmException exception);

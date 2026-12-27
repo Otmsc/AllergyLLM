@@ -29,6 +29,12 @@ public class LlmProperties {
     private int maxTokens = 1024;
     /** 流式读取等待数据行的最长时间，防止半开连接挂死。 */
     private int streamReadTimeoutMs = 30000;
+
+    /**
+     * DEC-108：流式对话是否向模型请求思考过程（DeepSeek 兼容 thinking: {type: enabled}）；
+     * 仅用于流式（AI 助手），非流式 JSON 分析不开启，避免额外耗时。
+     */
+    private boolean thinkingEnabled = true;
     /** DEC-069 成本估算单价（元/百万 token）：仅用于管理端估算展示，非账单实扣。 */
     private double pricePromptPerM = 2.0;
     private double priceCompletionPerM = 3.0;

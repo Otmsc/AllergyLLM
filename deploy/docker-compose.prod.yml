@@ -47,8 +47,8 @@ services:
     build:
       context: ./backend
       args:
-        APP_VERSION: ${APP_VERSION:-0.12.2}
-    image: yaoanjian-backend:${APP_VERSION:-0.12.2}
+        APP_VERSION: ${APP_VERSION:-0.12.3}
+    image: yaoanjian-backend:${APP_VERSION:-0.12.3}
     environment:
       SPRING_PROFILES_ACTIVE: prod
       DB_URL: jdbc:mysql://mysql:3306/allergy_llm?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai
@@ -58,6 +58,7 @@ services:
       LLM_API_KEY: ${LLM_API_KEY}
       LLM_BASE_URL: ${LLM_BASE_URL:-https://api.deepseek.com/v1}
       LLM_MODEL: ${LLM_MODEL:-deepseek-chat}
+      LLM_THINKING_ENABLED: ${LLM_THINKING_ENABLED:-true}
       WEB_SEARCH_API_KEY: ${WEB_SEARCH_API_KEY:-}
       AGENT_TOOL_TIMEOUT_MS: ${AGENT_TOOL_TIMEOUT_MS:-8000}
       # 外部候选药品（openFDA）仅管理端显式预览/导入，默认关闭（DEC-080）
@@ -103,7 +104,7 @@ services:
 
   nginx:
     build: ./frontend
-    image: yaoanjian-frontend:${APP_VERSION:-0.12.2}
+    image: yaoanjian-frontend:${APP_VERSION:-0.12.3}
     ports:
       - "127.0.0.1:8090:80"
     volumes:

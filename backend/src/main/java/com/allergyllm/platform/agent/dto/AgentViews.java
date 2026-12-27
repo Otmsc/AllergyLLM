@@ -63,6 +63,7 @@ public final class AgentViews {
                                  String warning, Long conversationId, String provider, String model,
                                  boolean fallback, boolean insufficientEvidence,
                                  boolean needClarification, List<ToolCallView> toolCalls,
-                                 String answerSource, SymptomClarifyView clarify) {
+                                 String answerSource, SymptomClarifyView clarify,
+                                 String reasoning) {
     }
 }

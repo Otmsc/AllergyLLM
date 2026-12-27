@@ -20,6 +20,9 @@ public class AiConversationMessage {
 
     private String content;
 
+    /** DEC-108：模型思考过程（reasoning_content），前端默认收起、可点击展开 */
+    private String reasoningContent;
+
     private String citationsJson;
 
     private String relatedDrugsJson;

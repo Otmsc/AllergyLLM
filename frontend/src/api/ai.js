@@ -40,7 +40,7 @@ function readToken() {
  * 返回 { abort } 用于停止；事件经 callbacks 回调。
  *
  * @param {Object} payload 同 agentChat
- * @param {Object} callbacks { onMeta, onDelta, onDone, onError }
+ * @param {Object} callbacks { onMeta, onReasoning, onDelta, onDone, onError }
  * @returns {{ abort: Function }}
  */
 export function agentChatStream(payload, callbacks) {
@@ -157,8 +157,9 @@ export function handleChunk(raw, callbacks) {
   } catch {
     /* 非 JSON 数据按纯文本处理 */
   }
-  const { onMeta, onDelta, onDone, onError } = callbacks
+  const { onMeta, onReasoning, onDelta, onDone, onError } = callbacks
   if (event === 'meta') onMeta?.(data)
+  else if (event === 'reasoning') onReasoning?.(typeof data === 'object' ? data.text : data)
   else if (event === 'delta') onDelta?.(typeof data === 'object' ? data.text : data)
   else if (event === 'done') onDone?.(data)
   else if (event === 'error') onError?.(new Error(typeof data === 'object' ? data.message : data))

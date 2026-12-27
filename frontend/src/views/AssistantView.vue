@@ -157,6 +157,25 @@
               </div>
             </div>
 
+            <!-- DEC-108：思考过程（思考中展开；开始回答 / 完成后自动收起，可点击展开查看） -->
+            <div
+              v-if="msg.reasoning"
+              class="think"
+              :class="{ 'is-open': msg.reasoningOpen, 'is-live': msg.status === 'streaming' && !msg.content }"
+            >
+              <button
+                class="think__toggle"
+                type="button"
+                :aria-expanded="msg.reasoningOpen"
+                @click="msg.reasoningOpen = !msg.reasoningOpen"
+              >
+                <span class="think__icon" aria-hidden="true"></span>
+                <span>{{ thinkLabel(msg) }}</span>
+                <span class="think__chev" aria-hidden="true">{{ msg.reasoningOpen ? '▾' : '▸' }}</span>
+              </button>
+              <div v-show="msg.reasoningOpen" class="think__body">{{ msg.reasoning }}</div>
+            </div>
+
             <!-- Markdown 渲染（DOMPurify 消毒） -->
             <div class="msg__markdown" v-html="renderMarkdown(msg.content)" />
             <span v-if="msg.status === 'streaming'" class="msg__caret" aria-hidden="true"></span>
@@ -165,9 +184,6 @@
               {{ msg.error || '回答失败，请点击「错误重试」或重新生成。' }}
             </p>
             <p v-if="msg.status === 'stopped'" class="msg__warn">已停止生成。</p>
-            <p v-if="msg.fallback" class="msg__warn">
-              当前以本地知识模式回答，具体原因见下方说明。
-            </p>
 
             <!-- 风险结果卡片（数据只来自后端规则引擎） -->
             <RiskResultCard :details="msg.riskDetails" :result="msg.riskResult" :time="msg.time" />
@@ -359,6 +375,12 @@ function providerLabel(msg) {
   return '回复'
 }
 
+/** DEC-108：思考面板标题——思考中显示进行态，其余显示展开/收起文案 */
+function thinkLabel(msg) {
+  if (msg.status === 'streaming' && !msg.content) return '正在思考…'
+  return msg.reasoningOpen ? '收起思考过程' : '查看思考过程'
+}
+
 async function scrollToBottom() {
   await nextTick()
   const box = scrollBox.value
@@ -412,6 +434,8 @@ function newAssistantMessage() {
     warning: '',
     toolCalls: [],
     clarify: null,
+    reasoning: '',
+    reasoningOpen: true,
     error: ''
   })
 }
@@ -419,6 +443,8 @@ function newAssistantMessage() {
 function fillAssistantMessage(msg, data, finalStatus) {
   msg.status = finalStatus
   if (data.answer != null) msg.content = stripReasoning(data.answer)
+  if (data.reasoning) msg.reasoning = data.reasoning
+  msg.reasoningOpen = false
   msg.provider = data.provider || ''
   msg.model = data.model || ''
   msg.fallback = Boolean(data.fallback)
@@ -467,6 +493,8 @@ function toHistoryMessage(message) {
     warning: sanitizeWarning(message.warning),
     toolCalls: [],
     clarify: message.clarify || null,
+    reasoning: message.reasoning || '',
+    reasoningOpen: false,
     error: ''
   }
 }
@@ -507,8 +535,16 @@ function send(text, extra = {}) {
         }
         if (meta.answerSource) assistant.answerSource = meta.answerSource
       },
+      onReasoning: (text) => {
+        if (!text) return
+        assistant.reasoning += text
+        if (assistant.status === 'streaming' && !assistant.content) assistant.reasoningOpen = true
+        scrollToBottom()
+      },
       onDelta: (delta) => {
         if (delta) {
+          // DEC-108：开始输出回答时自动收起思考过程，用户仍可点击展开
+          if (!assistant.content && assistant.reasoning) assistant.reasoningOpen = false
           assistant.content += delta
           scrollToBottom()
         }
@@ -1120,6 +1156,68 @@ onMounted(() => {
 
 .msg__action--retry {
   color: var(--safe);
+}
+
+.think {
+  margin-top: 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--paper-2);
+  overflow: hidden;
+}
+
+.think__toggle {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  border: 0;
+  background: transparent;
+  color: var(--ink-3);
+  font-family: inherit;
+  font-size: calc(11.5px * var(--fs-scale));
+  cursor: pointer;
+  text-align: left;
+}
+
+.think__toggle:hover {
+  color: var(--ink-2);
+}
+
+.think__icon {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--line-2);
+  flex-shrink: 0;
+}
+
+.think.is-live .think__icon {
+  background: var(--red);
+  animation: thinkPulse 1s ease-in-out infinite;
+}
+
+.think__chev {
+  margin-left: auto;
+}
+
+.think__body {
+  max-height: 250px;
+  overflow: auto;
+  margin: 0 10px;
+  padding: 8px 0 10px;
+  border-top: 1px dashed var(--line);
+  color: var(--ink-3);
+  font-size: calc(12px * var(--fs-scale));
+  line-height: 1.7;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+@keyframes thinkPulse {
+  0%, 100% { opacity: 0.3; }
+  50% { opacity: 1; }
 }
 
 .msg__markdown {

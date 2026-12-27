@@ -159,6 +159,77 @@ class DeepSeekLlmProviderTest {
     }
 
     @Test
+    void streamDeliversReasoningBeforeAnswerAndRequestsThinking() {
+        ssePayload = "data: {\"choices\":[{\"delta\":{\"reasoning_content\":\"先分析\"},\"finish_reason\":null}]}\n\n"
+                + "data: {\"choices\":[{\"delta\":{\"reasoning_content\":\"再回答\"},\"finish_reason\":null}]}\n\n"
+                + "data: {\"choices\":[{\"delta\":{\"content\":\"最终回答\"},\"finish_reason\":null}]}\n\n"
+                + "data: {\"choices\":[{\"delta\":{},\"finish_reason\":\"stop\"}]}\n\n"
+                + "data: [DONE]\n\n";
+        DeepSeekLlmProvider provider = provider(properties(3000));
+        List<String> reasonings = new ArrayList<>();
+        List<String> deltas = new ArrayList<>();
+        List<String> finishes = new ArrayList<>();
+        List<LlmException> errors = new ArrayList<>();
+
+        provider.stream(List.of(LlmTurn.user("问题")), new LlmProvider.StreamSink() {
+            @Override
+            public void onDelta(String text) {
+                deltas.add(text);
+            }
+
+            @Override
+            public void onReasoning(String text) {
+                reasonings.add(text);
+            }
+
+            @Override
+            public void onFinish(String finishReason) {
+                finishes.add(finishReason);
+            }
+
+            @Override
+            public void onError(LlmException exception) {
+                errors.add(exception);
+            }
+        });
+
+        await(() -> !finishes.isEmpty() || !errors.isEmpty(), 3000);
+        assertThat(String.join("", reasonings)).isEqualTo("先分析再回答");
+        assertThat(String.join("", deltas)).isEqualTo("最终回答");
+        assertThat(finishes).containsExactly("stop");
+        assertThat(errors).isEmpty();
+        assertThat(requestBodies.get(0)).contains("\"thinking\"").contains("\"enabled\"");
+    }
+
+    @Test
+    void streamOmitsThinkingWhenDisabled() {
+        LlmProperties properties = properties(3000);
+        properties.setThinkingEnabled(false);
+        ssePayload = "data: {\"choices\":[{\"delta\":{\"content\":\"好\"},\"finish_reason\":null}]}\n\n"
+                + "data: {\"choices\":[{\"delta\":{},\"finish_reason\":\"stop\"}]}\n\n"
+                + "data: [DONE]\n\n";
+        DeepSeekLlmProvider provider = provider(properties);
+        List<String> finishes = new ArrayList<>();
+        provider.stream(List.of(LlmTurn.user("问题")), new LlmProvider.StreamSink() {
+            @Override
+            public void onDelta(String text) {
+            }
+
+            @Override
+            public void onFinish(String finishReason) {
+                finishes.add(finishReason);
+            }
+
+            @Override
+            public void onError(LlmException exception) {
+            }
+        });
+
+        await(() -> !finishes.isEmpty(), 3000);
+        assertThat(requestBodies.get(0)).doesNotContain("\"thinking\"");
+    }
+
+    @Test
     void streamMapsHttpError() {
         responseStatus = 429;
         responseBody = "{\"error\":{\"message\":\"rate limited\"}}";

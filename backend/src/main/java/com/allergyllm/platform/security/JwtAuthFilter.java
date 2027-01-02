@@ -1,7 +1,7 @@
-package com.hnucm.allergy.security;
+package com.allergyllm.platform.security;
 
-import com.hnucm.allergy.mapper.SysUserMapper;
-import com.hnucm.allergy.user.SysUser;
+import com.allergyllm.platform.mapper.SysUserMapper;
+import com.allergyllm.platform.user.SysUser;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;

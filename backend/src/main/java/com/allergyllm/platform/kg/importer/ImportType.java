@@ -1,7 +1,7 @@
-package com.hnucm.allergy.kg.importer;
+package com.allergyllm.platform.kg.importer;
 
-import com.hnucm.allergy.common.BizException;
-import com.hnucm.allergy.common.ErrorCode;
+import com.allergyllm.platform.common.BizException;
+import com.allergyllm.platform.common.ErrorCode;
 
 import java.util.Locale;
 

@@ -1,11 +1,11 @@
-package com.hnucm.allergy.user;
+package com.allergyllm.platform.user;
 
-import com.hnucm.allergy.common.BizException;
-import com.hnucm.allergy.common.ErrorCode;
-import com.hnucm.allergy.mapper.SysUserMapper;
-import com.hnucm.allergy.security.JwtUtil;
-import com.hnucm.allergy.user.dto.LoginRequest;
-import com.hnucm.allergy.user.dto.RegisterRequest;
+import com.allergyllm.platform.common.BizException;
+import com.allergyllm.platform.common.ErrorCode;
+import com.allergyllm.platform.mapper.SysUserMapper;
+import com.allergyllm.platform.security.JwtUtil;
+import com.allergyllm.platform.user.dto.LoginRequest;
+import com.allergyllm.platform.user.dto.RegisterRequest;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -33,7 +33,7 @@ class AuthServiceTest {
     void setUp() {
         authService = new AuthService(userMapper, passwordEncoder,
                 new JwtUtil("0123456789abcdef0123456789abcdef", 2),
-                new com.hnucm.allergy.security.RateLimitService());
+                new com.allergyllm.platform.security.RateLimitService());
     }
 
     @Test

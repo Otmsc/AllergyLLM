@@ -1,9 +1,9 @@
-package com.hnucm.allergy.rag.document;
+package com.allergyllm.platform.rag.document;
 
-import com.hnucm.allergy.knowledge.Drug;
-import com.hnucm.allergy.rag.dto.RagViews;
-import com.hnucm.allergy.rag.query.EntityRecognizer;
-import com.hnucm.allergy.rag.query.KnowledgeDictionary;
+import com.allergyllm.platform.knowledge.Drug;
+import com.allergyllm.platform.rag.dto.RagViews;
+import com.allergyllm.platform.rag.query.EntityRecognizer;
+import com.allergyllm.platform.rag.query.KnowledgeDictionary;
 import org.springframework.stereotype.Component;
 
 import java.util.LinkedHashSet;

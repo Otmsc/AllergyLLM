@@ -1,6 +1,6 @@
-package com.hnucm.allergy.rag.document;
+package com.allergyllm.platform.rag.document;
 
-import com.hnucm.allergy.rag.RagProperties;
+import com.allergyllm.platform.rag.RagProperties;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.pdmodel.PDPage;
 import org.apache.pdfbox.pdmodel.PDPageContentStream;

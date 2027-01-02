@@ -1,14 +1,14 @@
-package com.hnucm.allergy.admin;
+package com.allergyllm.platform.admin;
 
-import com.hnucm.allergy.agent.AdminConversationController;
-import com.hnucm.allergy.agent.AdminConversationService;
-import com.hnucm.allergy.agent.AiAuditCleanupService;
-import com.hnucm.allergy.agent.AiStatsService;
-import com.hnucm.allergy.common.PageView;
-import com.hnucm.allergy.mapper.SysUserMapper;
-import com.hnucm.allergy.security.JwtAuthFilter;
-import com.hnucm.allergy.security.JwtUtil;
-import com.hnucm.allergy.security.SecurityConfig;
+import com.allergyllm.platform.agent.AdminConversationController;
+import com.allergyllm.platform.agent.AdminConversationService;
+import com.allergyllm.platform.agent.AiAuditCleanupService;
+import com.allergyllm.platform.agent.AiStatsService;
+import com.allergyllm.platform.common.PageView;
+import com.allergyllm.platform.mapper.SysUserMapper;
+import com.allergyllm.platform.security.JwtAuthFilter;
+import com.allergyllm.platform.security.JwtUtil;
+import com.allergyllm.platform.security.SecurityConfig;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
@@ -34,7 +34,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @WebMvcTest(controllers = AdminConversationController.class)
 @ContextConfiguration(classes = {AdminConversationController.class, SecurityConfig.class,
         JwtAuthFilter.class, JwtUtil.class,
-        com.hnucm.allergy.security.RateLimitFilter.class, com.hnucm.allergy.security.RateLimitService.class})
+        com.allergyllm.platform.security.RateLimitFilter.class, com.allergyllm.platform.security.RateLimitService.class})
 @TestPropertySource(properties = {
         "app.jwt.secret=test-secret-key-with-at-least-32-characters-2026",
         "app.jwt.expire-hours=2"

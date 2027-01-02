@@ -1,4 +1,4 @@
-package com.hnucm.allergy.llm;
+package com.allergyllm.platform.llm;
 
 public record LlmTurn(String role, String content) {
 

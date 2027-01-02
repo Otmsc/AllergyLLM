@@ -1,6 +1,6 @@
-package com.hnucm.allergy.rag.query;
+package com.allergyllm.platform.rag.query;
 
-import com.hnucm.allergy.rag.dto.RagViews;
+import com.allergyllm.platform.rag.dto.RagViews;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -36,7 +36,7 @@ class DrugEntityGuardTest {
 
     private KnowledgeDictionary.DictTerm term(String type, Long id, String name, String canonical) {
         return new KnowledgeDictionary.DictTerm(type, id, name, canonical,
-                com.hnucm.allergy.rag.support.TextNormalizer.matchKey(canonical), "EXACT_NAME", 1.0);
+                com.allergyllm.platform.rag.support.TextNormalizer.matchKey(canonical), "EXACT_NAME", 1.0);
     }
 
     private RagViews.DocumentHit doc(String title, String drugNames, String snippet) {

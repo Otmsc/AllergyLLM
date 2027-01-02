@@ -1,7 +1,7 @@
-package com.hnucm.allergy.mapper;
+package com.allergyllm.platform.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
-import com.hnucm.allergy.agent.websearch.AiWebSearchUsage;
+import com.allergyllm.platform.agent.websearch.AiWebSearchUsage;
 import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;

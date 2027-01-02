@@ -1,8 +1,8 @@
-package com.hnucm.allergy.agent.websearch;
+package com.allergyllm.platform.agent.websearch;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.hnucm.allergy.agent.websearch.WebSearchProvider.WebResult;
-import com.hnucm.allergy.agent.websearch.WebSearchProvider.WebSearchException;
+import com.allergyllm.platform.agent.websearch.WebSearchProvider.WebResult;
+import com.allergyllm.platform.agent.websearch.WebSearchProvider.WebSearchException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 

@@ -1,4 +1,4 @@
-package com.hnucm.allergy.llm;
+package com.allergyllm.platform.llm;
 
 /**
  * LLM 用量归属上下文（DEC-069）。调用方在发起请求的线程上 set，

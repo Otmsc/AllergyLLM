@@ -1,8 +1,8 @@
-package com.hnucm.allergy.symptom;
+package com.allergyllm.platform.symptom;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.hnucm.allergy.mapper.AgentPendingClarifyMapper;
-import com.hnucm.allergy.symptom.dto.SymptomClarifyView;
+import com.allergyllm.platform.mapper.AgentPendingClarifyMapper;
+import com.allergyllm.platform.symptom.dto.SymptomClarifyView;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

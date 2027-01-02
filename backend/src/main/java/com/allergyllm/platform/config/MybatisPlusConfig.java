@@ -1,4 +1,4 @@
-package com.hnucm.allergy.config;
+package com.allergyllm.platform.config;
 
 import com.baomidou.mybatisplus.annotation.DbType;
 import com.baomidou.mybatisplus.extension.plugins.MybatisPlusInterceptor;

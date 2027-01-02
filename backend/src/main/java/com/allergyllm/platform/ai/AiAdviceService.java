@@ -1,12 +1,12 @@
-package com.hnucm.allergy.ai;
+package com.allergyllm.platform.ai;
 
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.hnucm.allergy.ai.dto.AiAdviceView;
-import com.hnucm.allergy.mapper.AiAdviceRecordMapper;
-import com.hnucm.allergy.screening.ScreeningService;
-import com.hnucm.allergy.screening.dto.ScreeningView;
+import com.allergyllm.platform.ai.dto.AiAdviceView;
+import com.allergyllm.platform.mapper.AiAdviceRecordMapper;
+import com.allergyllm.platform.screening.ScreeningService;
+import com.allergyllm.platform.screening.dto.ScreeningView;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;

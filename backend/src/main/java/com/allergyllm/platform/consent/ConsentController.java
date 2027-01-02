@@ -1,7 +1,7 @@
-package com.hnucm.allergy.consent;
+package com.allergyllm.platform.consent;
 
-import com.hnucm.allergy.common.ApiResponse;
-import com.hnucm.allergy.security.SecurityUtils;
+import com.allergyllm.platform.common.ApiResponse;
+import com.allergyllm.platform.security.SecurityUtils;
 import io.swagger.v3.oas.annotations.Operation;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;

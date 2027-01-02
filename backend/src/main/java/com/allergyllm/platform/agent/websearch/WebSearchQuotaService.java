@@ -1,6 +1,6 @@
-package com.hnucm.allergy.agent.websearch;
+package com.allergyllm.platform.agent.websearch;
 
-import com.hnucm.allergy.mapper.AiWebSearchUsageMapper;
+import com.allergyllm.platform.mapper.AiWebSearchUsageMapper;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;

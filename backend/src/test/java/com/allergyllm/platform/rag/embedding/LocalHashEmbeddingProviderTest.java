@@ -1,6 +1,6 @@
-package com.hnucm.allergy.rag.embedding;
+package com.allergyllm.platform.rag.embedding;
 
-import com.hnucm.allergy.rag.retrieval.ChineseTokenizer;
+import com.allergyllm.platform.rag.retrieval.ChineseTokenizer;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;

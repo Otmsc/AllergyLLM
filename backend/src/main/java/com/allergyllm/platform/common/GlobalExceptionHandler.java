@@ -1,4 +1,4 @@
-package com.hnucm.allergy.common;
+package com.allergyllm.platform.common;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

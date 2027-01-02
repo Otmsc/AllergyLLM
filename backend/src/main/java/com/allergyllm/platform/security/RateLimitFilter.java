@@ -1,4 +1,4 @@
-package com.hnucm.allergy.security;
+package com.allergyllm.platform.security;
 
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;

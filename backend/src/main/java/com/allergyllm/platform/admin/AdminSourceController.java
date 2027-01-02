@@ -1,10 +1,10 @@
-package com.hnucm.allergy.admin;
+package com.allergyllm.platform.admin;
 
-import com.hnucm.allergy.admin.dto.SourceUpsertRequest;
-import com.hnucm.allergy.admin.dto.SourceView;
-import com.hnucm.allergy.common.ApiResponse;
-import com.hnucm.allergy.common.PageView;
-import com.hnucm.allergy.security.SecurityUtils;
+import com.allergyllm.platform.admin.dto.SourceUpsertRequest;
+import com.allergyllm.platform.admin.dto.SourceView;
+import com.allergyllm.platform.common.ApiResponse;
+import com.allergyllm.platform.common.PageView;
+import com.allergyllm.platform.security.SecurityUtils;
 import io.swagger.v3.oas.annotations.Operation;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.DeleteMapping;

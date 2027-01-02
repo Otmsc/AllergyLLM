@@ -1,4 +1,4 @@
-package com.hnucm.allergy.screening.dto;
+package com.allergyllm.platform.screening.dto;
 
 import java.time.LocalDateTime;
 import java.util.List;

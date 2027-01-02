@@ -1,4 +1,4 @@
-package com.hnucm.allergy.security;
+package com.allergyllm.platform.security;
 
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;

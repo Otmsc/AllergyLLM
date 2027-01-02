@@ -1,9 +1,9 @@
-package com.hnucm.allergy.symptom;
+package com.allergyllm.platform.symptom;
 
-import com.hnucm.allergy.common.ApiResponse;
-import com.hnucm.allergy.security.SecurityUtils;
-import com.hnucm.allergy.symptom.dto.SymptomAnalysisView;
-import com.hnucm.allergy.symptom.dto.SymptomRequest;
+import com.allergyllm.platform.common.ApiResponse;
+import com.allergyllm.platform.security.SecurityUtils;
+import com.allergyllm.platform.symptom.dto.SymptomAnalysisView;
+import com.allergyllm.platform.symptom.dto.SymptomRequest;
 import io.swagger.v3.oas.annotations.Operation;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.PostMapping;

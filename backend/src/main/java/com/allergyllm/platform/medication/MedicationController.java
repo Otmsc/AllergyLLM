@@ -1,10 +1,10 @@
-package com.hnucm.allergy.medication;
+package com.allergyllm.platform.medication;
 
-import com.hnucm.allergy.common.ApiResponse;
-import com.hnucm.allergy.common.PageView;
-import com.hnucm.allergy.medication.dto.MedicationRequest;
-import com.hnucm.allergy.medication.dto.MedicationView;
-import com.hnucm.allergy.security.SecurityUtils;
+import com.allergyllm.platform.common.ApiResponse;
+import com.allergyllm.platform.common.PageView;
+import com.allergyllm.platform.medication.dto.MedicationRequest;
+import com.allergyllm.platform.medication.dto.MedicationView;
+import com.allergyllm.platform.security.SecurityUtils;
 import io.swagger.v3.oas.annotations.Operation;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.DeleteMapping;

@@ -1,7 +1,7 @@
-package com.hnucm.allergy.mapper;
+package com.allergyllm.platform.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
-import com.hnucm.allergy.kg.KnowledgeReaction;
+import com.allergyllm.platform.kg.KnowledgeReaction;
 import org.apache.ibatis.annotations.Mapper;
 
 @Mapper

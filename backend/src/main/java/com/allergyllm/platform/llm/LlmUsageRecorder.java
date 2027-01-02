@@ -1,6 +1,6 @@
-package com.hnucm.allergy.llm;
+package com.allergyllm.platform.llm;
 
-import com.hnucm.allergy.mapper.AiLlmUsageMapper;
+import com.allergyllm.platform.mapper.AiLlmUsageMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;

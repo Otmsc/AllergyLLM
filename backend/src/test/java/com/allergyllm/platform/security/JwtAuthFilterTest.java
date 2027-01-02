@@ -1,7 +1,7 @@
-package com.hnucm.allergy.security;
+package com.allergyllm.platform.security;
 
-import com.hnucm.allergy.mapper.SysUserMapper;
-import com.hnucm.allergy.user.SysUser;
+import com.allergyllm.platform.mapper.SysUserMapper;
+import com.allergyllm.platform.user.SysUser;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockFilterChain;

@@ -1,6 +1,6 @@
-package com.hnucm.allergy.rag.embedding;
+package com.allergyllm.platform.rag.embedding;
 
-import com.hnucm.allergy.rag.retrieval.ChineseTokenizer;
+import com.allergyllm.platform.rag.retrieval.ChineseTokenizer;
 import org.springframework.stereotype.Component;
 
 import java.util.HashMap;

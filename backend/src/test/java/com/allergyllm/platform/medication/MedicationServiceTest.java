@@ -1,14 +1,14 @@
-package com.hnucm.allergy.medication;
+package com.allergyllm.platform.medication;
 
-import com.hnucm.allergy.common.BizException;
-import com.hnucm.allergy.common.ErrorCode;
-import com.hnucm.allergy.mapper.AdverseReactionMapper;
-import com.hnucm.allergy.mapper.DrugMapper;
-import com.hnucm.allergy.mapper.MedicationRecordMapper;
-import com.hnucm.allergy.medication.dto.MedicationRequest;
-import com.hnucm.allergy.medication.dto.ReactionRequest;
-import com.hnucm.allergy.medication.dto.ReactionView;
-import com.hnucm.allergy.profile.ProfileService;
+import com.allergyllm.platform.common.BizException;
+import com.allergyllm.platform.common.ErrorCode;
+import com.allergyllm.platform.mapper.AdverseReactionMapper;
+import com.allergyllm.platform.mapper.DrugMapper;
+import com.allergyllm.platform.mapper.MedicationRecordMapper;
+import com.allergyllm.platform.medication.dto.MedicationRequest;
+import com.allergyllm.platform.medication.dto.ReactionRequest;
+import com.allergyllm.platform.medication.dto.ReactionView;
+import com.allergyllm.platform.profile.ProfileService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -38,9 +38,9 @@ class MedicationServiceTest {
     @Mock
     private DrugMapper drugMapper;
     @Mock
-    private com.hnucm.allergy.consent.ConsentService consentService;
+    private com.allergyllm.platform.consent.ConsentService consentService;
     @Mock
-    private com.hnucm.allergy.family.FamilyActivityService activityService;
+    private com.allergyllm.platform.family.FamilyActivityService activityService;
 
     private MedicationService medicationService;
 

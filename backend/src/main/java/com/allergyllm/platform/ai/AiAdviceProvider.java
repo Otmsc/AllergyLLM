@@ -1,4 +1,4 @@
-package com.hnucm.allergy.ai;
+package com.allergyllm.platform.ai;
 
 /**
  * AI 建议提供方抽象。外部模型与本地规则模板实现同一接口，便于降级与替换。

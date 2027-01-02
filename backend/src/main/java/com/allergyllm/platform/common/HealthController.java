@@ -1,4 +1,4 @@
-package com.hnucm.allergy.common;
+package com.allergyllm.platform.common;
 
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;

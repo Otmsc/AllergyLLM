@@ -1,7 +1,7 @@
-package com.hnucm.allergy.rag.query;
+package com.allergyllm.platform.rag.query;
 
-import com.hnucm.allergy.common.BizException;
-import com.hnucm.allergy.rag.RagProperties;
+import com.allergyllm.platform.common.BizException;
+import com.allergyllm.platform.rag.RagProperties;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 

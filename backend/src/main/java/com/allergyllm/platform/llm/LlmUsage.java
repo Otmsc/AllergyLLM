@@ -1,4 +1,4 @@
-package com.hnucm.allergy.llm;
+package com.allergyllm.platform.llm;
 
 /**
  * 单次大模型调用的 token 用量（DEC-069 阶段四）。

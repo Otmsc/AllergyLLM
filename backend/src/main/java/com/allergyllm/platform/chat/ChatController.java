@@ -1,8 +1,8 @@
-package com.hnucm.allergy.chat;
+package com.allergyllm.platform.chat;
 
-import com.hnucm.allergy.chat.dto.ChatViews;
-import com.hnucm.allergy.common.ApiResponse;
-import com.hnucm.allergy.security.SecurityUtils;
+import com.allergyllm.platform.chat.dto.ChatViews;
+import com.allergyllm.platform.common.ApiResponse;
+import com.allergyllm.platform.security.SecurityUtils;
 import io.swagger.v3.oas.annotations.Operation;
 import jakarta.validation.Valid;
 import org.springframework.http.MediaType;

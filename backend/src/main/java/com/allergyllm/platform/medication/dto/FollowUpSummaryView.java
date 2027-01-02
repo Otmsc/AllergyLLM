@@ -1,4 +1,4 @@
-package com.hnucm.allergy.medication.dto;
+package com.allergyllm.platform.medication.dto;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;

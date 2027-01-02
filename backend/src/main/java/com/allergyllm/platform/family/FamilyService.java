@@ -1,22 +1,22 @@
-package com.hnucm.allergy.family;
+package com.allergyllm.platform.family;
 
 import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
-import com.hnucm.allergy.common.BizException;
-import com.hnucm.allergy.common.ErrorCode;
-import com.hnucm.allergy.family.dto.AcceptInvitationRequest;
-import com.hnucm.allergy.family.dto.FamilyMemberView;
-import com.hnucm.allergy.family.dto.InvitationRequest;
-import com.hnucm.allergy.family.dto.InvitationView;
-import com.hnucm.allergy.mapper.FamilyInvitationMapper;
-import com.hnucm.allergy.mapper.ProfileAccessMapper;
-import com.hnucm.allergy.mapper.SysUserMapper;
-import com.hnucm.allergy.mapper.UserProfileMapper;
-import com.hnucm.allergy.profile.ProfileAccess;
-import com.hnucm.allergy.profile.ProfileService;
-import com.hnucm.allergy.profile.UserProfile;
-import com.hnucm.allergy.user.SysUser;
+import com.allergyllm.platform.common.BizException;
+import com.allergyllm.platform.common.ErrorCode;
+import com.allergyllm.platform.family.dto.AcceptInvitationRequest;
+import com.allergyllm.platform.family.dto.FamilyMemberView;
+import com.allergyllm.platform.family.dto.InvitationRequest;
+import com.allergyllm.platform.family.dto.InvitationView;
+import com.allergyllm.platform.mapper.FamilyInvitationMapper;
+import com.allergyllm.platform.mapper.ProfileAccessMapper;
+import com.allergyllm.platform.mapper.SysUserMapper;
+import com.allergyllm.platform.mapper.UserProfileMapper;
+import com.allergyllm.platform.profile.ProfileAccess;
+import com.allergyllm.platform.profile.ProfileService;
+import com.allergyllm.platform.profile.UserProfile;
+import com.allergyllm.platform.user.SysUser;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 

@@ -1,11 +1,11 @@
-package com.hnucm.allergy.symptom;
+package com.allergyllm.platform.symptom;
 
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.hnucm.allergy.agent.AgentPendingClarify;
-import com.hnucm.allergy.mapper.AgentPendingClarifyMapper;
-import com.hnucm.allergy.symptom.dto.SymptomClarifyView;
+import com.allergyllm.platform.agent.AgentPendingClarify;
+import com.allergyllm.platform.mapper.AgentPendingClarifyMapper;
+import com.allergyllm.platform.symptom.dto.SymptomClarifyView;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;

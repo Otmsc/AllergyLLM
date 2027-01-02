@@ -1,4 +1,4 @@
-package com.hnucm.allergy.config;
+package com.allergyllm.platform.config;
 
 import org.springframework.boot.web.client.RestTemplateBuilder;
 import org.springframework.context.annotation.Bean;

@@ -1,10 +1,10 @@
-package com.hnucm.allergy.agent;
+package com.allergyllm.platform.agent;
 
-import com.hnucm.allergy.profile.ProfileService;
-import com.hnucm.allergy.profile.dto.ProfileView;
-import com.hnucm.allergy.rag.dto.RagViews;
-import com.hnucm.allergy.rag.query.EntityRecognizer;
-import com.hnucm.allergy.security.AuthUser;
+import com.allergyllm.platform.profile.ProfileService;
+import com.allergyllm.platform.profile.dto.ProfileView;
+import com.allergyllm.platform.rag.dto.RagViews;
+import com.allergyllm.platform.rag.query.EntityRecognizer;
+import com.allergyllm.platform.security.AuthUser;
 import org.springframework.stereotype.Component;
 
 import java.util.Comparator;

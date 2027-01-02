@@ -1,4 +1,4 @@
-package com.hnucm.allergy.agent.websearch;
+package com.allergyllm.platform.agent.websearch;
 
 import org.springframework.stereotype.Component;
 import org.springframework.beans.factory.annotation.Autowired;

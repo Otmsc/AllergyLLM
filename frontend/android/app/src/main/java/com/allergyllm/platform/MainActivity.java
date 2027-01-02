@@ -1,4 +1,4 @@
-package com.hnucm.allergy;
+package com.allergyllm.platform;
 
 import android.os.Bundle;
 
@@ -16,7 +16,7 @@ import javax.net.ssl.X509TrustManager;
 /**
  * 安全用药平台安卓端入口。
  * <p>
- * DEC-105 演示包（仅答辩演示）：服务器当前使用自签名 IP 证书（CN=101.37.241.65、无 SAN），
+ * DEC-105 演示包（仅验收演示）：服务器当前使用自签名 IP 证书（CN=101.37.241.65、无 SAN），
  * Android 无法通过系统 CA 校验。演示包在原生网络层只对 101.37.241.65 放行 TLS 校验，
  * 使内嵌页面通过 CapacitorHttp 原生请求访问 API；页面与静态资源全部打包在 APK 本地加载。
  * <p>

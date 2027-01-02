@@ -1,7 +1,7 @@
-package com.hnucm.allergy.agent.dto;
+package com.allergyllm.platform.agent.dto;
 
-import com.hnucm.allergy.conversation.dto.ConversationViews;
-import com.hnucm.allergy.symptom.dto.SymptomClarifyView;
+import com.allergyllm.platform.conversation.dto.ConversationViews;
+import com.allergyllm.platform.symptom.dto.SymptomClarifyView;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;

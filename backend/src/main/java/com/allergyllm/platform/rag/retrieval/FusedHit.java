@@ -1,4 +1,4 @@
-package com.hnucm.allergy.rag.retrieval;
+package com.allergyllm.platform.rag.retrieval;
 
 import java.util.List;
 

@@ -1,4 +1,4 @@
-package com.hnucm.allergy.llm;
+package com.allergyllm.platform.llm;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sun.net.httpserver.HttpServer;

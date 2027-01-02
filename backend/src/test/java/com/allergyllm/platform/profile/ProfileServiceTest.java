@@ -1,17 +1,17 @@
-package com.hnucm.allergy.profile;
+package com.allergyllm.platform.profile;
 
 import com.baomidou.mybatisplus.core.MybatisConfiguration;
 import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
-import com.hnucm.allergy.common.BizException;
-import com.hnucm.allergy.common.ErrorCode;
-import com.hnucm.allergy.mapper.AllergenMapper;
-import com.hnucm.allergy.mapper.ProfileAccessMapper;
-import com.hnucm.allergy.mapper.ProfileAllergyMapper;
-import com.hnucm.allergy.mapper.ScreeningDetailMapper;
-import com.hnucm.allergy.mapper.UserProfileMapper;
-import com.hnucm.allergy.allergen.Allergen;
-import com.hnucm.allergy.profile.dto.AllergyRequest;
-import com.hnucm.allergy.screening.ScreeningDetail;
+import com.allergyllm.platform.common.BizException;
+import com.allergyllm.platform.common.ErrorCode;
+import com.allergyllm.platform.mapper.AllergenMapper;
+import com.allergyllm.platform.mapper.ProfileAccessMapper;
+import com.allergyllm.platform.mapper.ProfileAllergyMapper;
+import com.allergyllm.platform.mapper.ScreeningDetailMapper;
+import com.allergyllm.platform.mapper.UserProfileMapper;
+import com.allergyllm.platform.allergen.Allergen;
+import com.allergyllm.platform.profile.dto.AllergyRequest;
+import com.allergyllm.platform.screening.ScreeningDetail;
 import org.apache.ibatis.builder.MapperBuilderAssistant;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -48,9 +48,9 @@ class ProfileServiceTest {
     @Mock
     private ScreeningDetailMapper screeningDetailMapper;
     @Mock
-    private com.hnucm.allergy.consent.ConsentService consentService;
+    private com.allergyllm.platform.consent.ConsentService consentService;
     @Mock
-    private com.hnucm.allergy.family.FamilyActivityService activityService;
+    private com.allergyllm.platform.family.FamilyActivityService activityService;
 
     private ProfileService profileService;
 

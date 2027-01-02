@@ -1,4 +1,4 @@
-package com.hnucm.allergy.profile.dto;
+package com.allergyllm.platform.profile.dto;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;

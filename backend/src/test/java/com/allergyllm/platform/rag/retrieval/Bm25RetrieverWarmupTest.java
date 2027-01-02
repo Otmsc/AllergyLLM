@@ -1,14 +1,14 @@
-package com.hnucm.allergy.rag.retrieval;
+package com.allergyllm.platform.rag.retrieval;
 
 import com.baomidou.mybatisplus.core.MybatisConfiguration;
 import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
-import com.hnucm.allergy.knowledge.KnowledgeSource;
-import com.hnucm.allergy.mapper.KnowledgeSourceMapper;
-import com.hnucm.allergy.mapper.RagChunkMapper;
-import com.hnucm.allergy.mapper.RagDocumentMapper;
-import com.hnucm.allergy.rag.RagChunk;
-import com.hnucm.allergy.rag.RagDocument;
-import com.hnucm.allergy.rag.RagProperties;
+import com.allergyllm.platform.knowledge.KnowledgeSource;
+import com.allergyllm.platform.mapper.KnowledgeSourceMapper;
+import com.allergyllm.platform.mapper.RagChunkMapper;
+import com.allergyllm.platform.mapper.RagDocumentMapper;
+import com.allergyllm.platform.rag.RagChunk;
+import com.allergyllm.platform.rag.RagDocument;
+import com.allergyllm.platform.rag.RagProperties;
 import org.apache.ibatis.builder.MapperBuilderAssistant;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;

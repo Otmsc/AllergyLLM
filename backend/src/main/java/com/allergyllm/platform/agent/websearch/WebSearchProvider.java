@@ -1,4 +1,4 @@
-package com.hnucm.allergy.agent.websearch;
+package com.allergyllm.platform.agent.websearch;
 
 import java.util.List;
 

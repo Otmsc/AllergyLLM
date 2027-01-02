@@ -1,6 +1,6 @@
-package com.hnucm.allergy.conversation.dto;
+package com.allergyllm.platform.conversation.dto;
 
-import com.hnucm.allergy.symptom.dto.SymptomClarifyView;
+import com.allergyllm.platform.symptom.dto.SymptomClarifyView;
 
 import java.time.LocalDateTime;
 import java.util.List;

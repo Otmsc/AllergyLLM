@@ -152,4 +152,4 @@ management:
 
 logging:
   level:
-    com.hnucm.allergy: INFO
+    com.allergyllm.platform: INFO

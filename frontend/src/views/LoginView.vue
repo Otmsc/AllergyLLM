@@ -104,7 +104,7 @@
 
     <p class="login-android">
       <a class="login-android__link" :href="androidApkUrl" download>下载安卓版（演示包）</a>
-      <span>安装时需允许“未知来源应用”；演示包已放行服务器自签证书，仅用于答辩演示</span>
+      <span>安装时需允许“未知来源应用”；演示包已放行服务器自签证书，仅用于功能演示</span>
     </p>
   </section>
 </template>

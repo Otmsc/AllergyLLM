@@ -1,6 +1,6 @@
-package com.hnucm.allergy.agent;
+package com.allergyllm.platform.agent;
 
-import com.hnucm.allergy.security.AuthUser;
+import com.allergyllm.platform.security.AuthUser;
 
 import java.util.List;
 

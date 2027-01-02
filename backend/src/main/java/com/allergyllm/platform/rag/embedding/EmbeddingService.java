@@ -1,8 +1,8 @@
-package com.hnucm.allergy.rag.embedding;
+package com.allergyllm.platform.rag.embedding;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.hnucm.allergy.rag.RagProperties;
+import com.allergyllm.platform.rag.RagProperties;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;

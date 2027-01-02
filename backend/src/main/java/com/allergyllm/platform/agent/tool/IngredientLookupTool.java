@@ -1,12 +1,12 @@
-package com.hnucm.allergy.agent.tool;
+package com.allergyllm.platform.agent.tool;
 
-import com.hnucm.allergy.agent.AgentSupport;
-import com.hnucm.allergy.agent.AgentTool;
-import com.hnucm.allergy.agent.ToolParamSpec;
-import com.hnucm.allergy.agent.ToolRequest;
-import com.hnucm.allergy.agent.ToolResult;
-import com.hnucm.allergy.kg.KnowledgeQueryService;
-import com.hnucm.allergy.kg.dto.KnowledgeViews;
+import com.allergyllm.platform.agent.AgentSupport;
+import com.allergyllm.platform.agent.AgentTool;
+import com.allergyllm.platform.agent.ToolParamSpec;
+import com.allergyllm.platform.agent.ToolRequest;
+import com.allergyllm.platform.agent.ToolResult;
+import com.allergyllm.platform.kg.KnowledgeQueryService;
+import com.allergyllm.platform.kg.dto.KnowledgeViews;
 import org.springframework.stereotype.Component;
 
 import java.util.LinkedHashMap;

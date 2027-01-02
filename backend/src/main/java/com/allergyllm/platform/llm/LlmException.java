@@ -1,4 +1,4 @@
-package com.hnucm.allergy.llm;
+package com.allergyllm.platform.llm;
 
 /**
  * 大模型调用失败。区分 timeout / unauthorized / http / network，便于服务层给出明确降级原因。

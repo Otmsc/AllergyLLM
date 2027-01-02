@@ -1,14 +1,14 @@
-package com.hnucm.allergy.rag;
+package com.allergyllm.platform.rag;
 
-import com.hnucm.allergy.common.ApiResponse;
-import com.hnucm.allergy.common.BizException;
-import com.hnucm.allergy.common.ErrorCode;
-import com.hnucm.allergy.common.PageView;
-import com.hnucm.allergy.rag.document.RagDocumentService;
-import com.hnucm.allergy.rag.document.RagSeedService;
-import com.hnucm.allergy.rag.dto.RagReviewRequest;
-import com.hnucm.allergy.rag.dto.RagViews;
-import com.hnucm.allergy.security.SecurityUtils;
+import com.allergyllm.platform.common.ApiResponse;
+import com.allergyllm.platform.common.BizException;
+import com.allergyllm.platform.common.ErrorCode;
+import com.allergyllm.platform.common.PageView;
+import com.allergyllm.platform.rag.document.RagDocumentService;
+import com.allergyllm.platform.rag.document.RagSeedService;
+import com.allergyllm.platform.rag.dto.RagReviewRequest;
+import com.allergyllm.platform.rag.dto.RagViews;
+import com.allergyllm.platform.security.SecurityUtils;
 import io.swagger.v3.oas.annotations.Operation;
 import jakarta.validation.Valid;
 import org.springframework.http.MediaType;

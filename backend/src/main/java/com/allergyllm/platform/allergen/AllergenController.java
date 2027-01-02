@@ -1,8 +1,8 @@
-package com.hnucm.allergy.allergen;
+package com.allergyllm.platform.allergen;
 
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
-import com.hnucm.allergy.common.ApiResponse;
-import com.hnucm.allergy.mapper.AllergenMapper;
+import com.allergyllm.platform.common.ApiResponse;
+import com.allergyllm.platform.mapper.AllergenMapper;
 import io.swagger.v3.oas.annotations.Operation;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;

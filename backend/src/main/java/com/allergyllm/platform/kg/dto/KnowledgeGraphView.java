@@ -1,4 +1,4 @@
-package com.hnucm.allergy.kg.dto;
+package com.allergyllm.platform.kg.dto;
 
 import java.util.List;
 

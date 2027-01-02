@@ -1,7 +1,7 @@
-package com.hnucm.allergy.rag;
+package com.allergyllm.platform.rag;
 
-import com.hnucm.allergy.rag.retrieval.Bm25Retriever;
-import com.hnucm.allergy.rag.retrieval.VectorRetriever;
+import com.allergyllm.platform.rag.retrieval.Bm25Retriever;
+import com.allergyllm.platform.rag.retrieval.VectorRetriever;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;

@@ -1,13 +1,13 @@
-package com.hnucm.allergy.family;
+package com.allergyllm.platform.family;
 
-import com.hnucm.allergy.common.ApiResponse;
-import com.hnucm.allergy.common.PageView;
-import com.hnucm.allergy.family.dto.AcceptInvitationRequest;
-import com.hnucm.allergy.family.dto.FamilyActivityView;
-import com.hnucm.allergy.family.dto.FamilyMemberView;
-import com.hnucm.allergy.family.dto.InvitationRequest;
-import com.hnucm.allergy.family.dto.InvitationView;
-import com.hnucm.allergy.security.SecurityUtils;
+import com.allergyllm.platform.common.ApiResponse;
+import com.allergyllm.platform.common.PageView;
+import com.allergyllm.platform.family.dto.AcceptInvitationRequest;
+import com.allergyllm.platform.family.dto.FamilyActivityView;
+import com.allergyllm.platform.family.dto.FamilyMemberView;
+import com.allergyllm.platform.family.dto.InvitationRequest;
+import com.allergyllm.platform.family.dto.InvitationView;
+import com.allergyllm.platform.security.SecurityUtils;
 import io.swagger.v3.oas.annotations.Operation;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -28,10 +28,10 @@ public class FamilyController {
 
     private final FamilyService familyService;
     private final FamilyActivityService activityService;
-    private final com.hnucm.allergy.profile.ProfileService profileService;
+    private final com.allergyllm.platform.profile.ProfileService profileService;
 
     public FamilyController(FamilyService familyService, FamilyActivityService activityService,
-                            com.hnucm.allergy.profile.ProfileService profileService) {
+                            com.allergyllm.platform.profile.ProfileService profileService) {
         this.familyService = familyService;
         this.activityService = activityService;
         this.profileService = profileService;

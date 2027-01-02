@@ -1,7 +1,7 @@
-package com.hnucm.allergy.rag.embedding;
+package com.allergyllm.platform.rag.embedding;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import com.hnucm.allergy.rag.RagProperties;
+import com.allergyllm.platform.rag.RagProperties;
 import org.springframework.http.MediaType;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.stereotype.Component;

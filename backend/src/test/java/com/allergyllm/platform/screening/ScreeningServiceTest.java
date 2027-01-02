@@ -1,29 +1,29 @@
-package com.hnucm.allergy.screening;
+package com.allergyllm.platform.screening;
 
 import com.baomidou.mybatisplus.core.conditions.Wrapper;
-import com.hnucm.allergy.allergen.Allergen;
-import com.hnucm.allergy.common.BizException;
-import com.hnucm.allergy.common.ErrorCode;
-import com.hnucm.allergy.knowledge.Drug;
-import com.hnucm.allergy.knowledge.Ingredient;
-import com.hnucm.allergy.knowledge.IngredientAllergen;
-import com.hnucm.allergy.knowledge.KnowledgeSource;
-import com.hnucm.allergy.mapper.AllergenMapper;
-import com.hnucm.allergy.mapper.DrugAliasMapper;
-import com.hnucm.allergy.mapper.DrugIngredientMapper;
-import com.hnucm.allergy.mapper.DrugMapper;
-import com.hnucm.allergy.mapper.IngredientAllergenMapper;
-import com.hnucm.allergy.mapper.IngredientMapper;
-import com.hnucm.allergy.mapper.KnowledgeSourceMapper;
-import com.hnucm.allergy.mapper.ProfileAllergyMapper;
-import com.hnucm.allergy.mapper.ScreeningDetailMapper;
-import com.hnucm.allergy.mapper.ScreeningRecordMapper;
-import com.hnucm.allergy.mapper.SysUserMapper;
-import com.hnucm.allergy.profile.ProfileAllergy;
-import com.hnucm.allergy.profile.ProfileService;
-import com.hnucm.allergy.profile.dto.ProfileView;
-import com.hnucm.allergy.screening.dto.ScreeningRequest;
-import com.hnucm.allergy.screening.dto.ScreeningView;
+import com.allergyllm.platform.allergen.Allergen;
+import com.allergyllm.platform.common.BizException;
+import com.allergyllm.platform.common.ErrorCode;
+import com.allergyllm.platform.knowledge.Drug;
+import com.allergyllm.platform.knowledge.Ingredient;
+import com.allergyllm.platform.knowledge.IngredientAllergen;
+import com.allergyllm.platform.knowledge.KnowledgeSource;
+import com.allergyllm.platform.mapper.AllergenMapper;
+import com.allergyllm.platform.mapper.DrugAliasMapper;
+import com.allergyllm.platform.mapper.DrugIngredientMapper;
+import com.allergyllm.platform.mapper.DrugMapper;
+import com.allergyllm.platform.mapper.IngredientAllergenMapper;
+import com.allergyllm.platform.mapper.IngredientMapper;
+import com.allergyllm.platform.mapper.KnowledgeSourceMapper;
+import com.allergyllm.platform.mapper.ProfileAllergyMapper;
+import com.allergyllm.platform.mapper.ScreeningDetailMapper;
+import com.allergyllm.platform.mapper.ScreeningRecordMapper;
+import com.allergyllm.platform.mapper.SysUserMapper;
+import com.allergyllm.platform.profile.ProfileAllergy;
+import com.allergyllm.platform.profile.ProfileService;
+import com.allergyllm.platform.profile.dto.ProfileView;
+import com.allergyllm.platform.screening.dto.ScreeningRequest;
+import com.allergyllm.platform.screening.dto.ScreeningView;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -72,7 +72,7 @@ class ScreeningServiceTest {
     @Mock(lenient = true)
     private SysUserMapper userMapper;
     @Mock(lenient = true)
-    private com.hnucm.allergy.family.FamilyActivityService activityService;
+    private com.allergyllm.platform.family.FamilyActivityService activityService;
 
     private ScreeningService screeningService;
 
@@ -258,8 +258,8 @@ class ScreeningServiceTest {
         return ingredient;
     }
 
-    private com.hnucm.allergy.knowledge.DrugIngredient link(Long drugId, Long ingredientId, String role) {
-        com.hnucm.allergy.knowledge.DrugIngredient link = new com.hnucm.allergy.knowledge.DrugIngredient();
+    private com.allergyllm.platform.knowledge.DrugIngredient link(Long drugId, Long ingredientId, String role) {
+        com.allergyllm.platform.knowledge.DrugIngredient link = new com.allergyllm.platform.knowledge.DrugIngredient();
         link.setDrugIngredientId(drugId * 100 + ingredientId);
         link.setDrugId(drugId);
         link.setIngredientId(ingredientId);

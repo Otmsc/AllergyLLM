@@ -1,12 +1,12 @@
-package com.hnucm.allergy.agent;
+package com.allergyllm.platform.agent;
 
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
-import com.hnucm.allergy.conversation.AiConversationMessage;
-import com.hnucm.allergy.llm.AiLlmUsage;
-import com.hnucm.allergy.llm.LlmProperties;
-import com.hnucm.allergy.mapper.AiConversationMessageMapper;
-import com.hnucm.allergy.mapper.AiLlmUsageMapper;
-import com.hnucm.allergy.mapper.AiToolCallLogMapper;
+import com.allergyllm.platform.conversation.AiConversationMessage;
+import com.allergyllm.platform.llm.AiLlmUsage;
+import com.allergyllm.platform.llm.LlmProperties;
+import com.allergyllm.platform.mapper.AiConversationMessageMapper;
+import com.allergyllm.platform.mapper.AiLlmUsageMapper;
+import com.allergyllm.platform.mapper.AiToolCallLogMapper;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;

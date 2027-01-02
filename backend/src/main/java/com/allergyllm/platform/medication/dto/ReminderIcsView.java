@@ -1,4 +1,4 @@
-package com.hnucm.allergy.medication.dto;
+package com.allergyllm.platform.medication.dto;
 
 public record ReminderIcsView(
         String filename,

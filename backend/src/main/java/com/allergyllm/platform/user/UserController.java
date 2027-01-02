@@ -1,8 +1,8 @@
-package com.hnucm.allergy.user;
+package com.allergyllm.platform.user;
 
-import com.hnucm.allergy.common.ApiResponse;
-import com.hnucm.allergy.security.SecurityUtils;
-import com.hnucm.allergy.user.dto.UserView;
+import com.allergyllm.platform.common.ApiResponse;
+import com.allergyllm.platform.security.SecurityUtils;
+import com.allergyllm.platform.user.dto.UserView;
 import io.swagger.v3.oas.annotations.Operation;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;

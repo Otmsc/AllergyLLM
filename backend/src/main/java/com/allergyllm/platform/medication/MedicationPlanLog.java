@@ -1,4 +1,4 @@
-package com.hnucm.allergy.medication;
+package com.allergyllm.platform.medication;
 
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;

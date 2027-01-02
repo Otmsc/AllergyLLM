@@ -1,15 +1,15 @@
-package com.hnucm.allergy.knowledge;
+package com.allergyllm.platform.knowledge;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.hnucm.allergy.common.PageView;
-import com.hnucm.allergy.knowledge.dto.DrugSummaryView;
-import com.hnucm.allergy.mapper.DrugAliasMapper;
-import com.hnucm.allergy.mapper.DrugIngredientMapper;
-import com.hnucm.allergy.mapper.DrugMapper;
-import com.hnucm.allergy.mapper.DrugSourceMapper;
-import com.hnucm.allergy.mapper.IngredientMapper;
-import com.hnucm.allergy.mapper.KnowledgeSourceMapper;
+import com.allergyllm.platform.common.PageView;
+import com.allergyllm.platform.knowledge.dto.DrugSummaryView;
+import com.allergyllm.platform.mapper.DrugAliasMapper;
+import com.allergyllm.platform.mapper.DrugIngredientMapper;
+import com.allergyllm.platform.mapper.DrugMapper;
+import com.allergyllm.platform.mapper.DrugSourceMapper;
+import com.allergyllm.platform.mapper.IngredientMapper;
+import com.allergyllm.platform.mapper.KnowledgeSourceMapper;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;

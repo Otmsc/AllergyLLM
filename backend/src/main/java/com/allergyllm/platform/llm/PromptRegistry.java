@@ -1,4 +1,4 @@
-package com.hnucm.allergy.llm;
+package com.allergyllm.platform.llm;
 
 import lombok.Data;
 import org.springframework.boot.context.properties.ConfigurationProperties;

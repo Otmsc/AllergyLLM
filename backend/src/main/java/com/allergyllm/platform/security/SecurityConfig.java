@@ -1,8 +1,8 @@
-package com.hnucm.allergy.security;
+package com.allergyllm.platform.security;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.hnucm.allergy.common.ApiResponse;
-import com.hnucm.allergy.common.ErrorCode;
+import com.allergyllm.platform.common.ApiResponse;
+import com.allergyllm.platform.common.ErrorCode;
 import jakarta.servlet.DispatcherType;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;

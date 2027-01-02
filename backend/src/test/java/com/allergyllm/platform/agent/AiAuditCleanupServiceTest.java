@@ -1,14 +1,14 @@
-package com.hnucm.allergy.agent;
+package com.allergyllm.platform.agent;
 
 import com.baomidou.mybatisplus.core.MybatisConfiguration;
 import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
-import com.hnucm.allergy.conversation.AiConversation;
-import com.hnucm.allergy.conversation.AiConversationMessage;
-import com.hnucm.allergy.llm.AiLlmUsage;
-import com.hnucm.allergy.mapper.AiConversationMapper;
-import com.hnucm.allergy.mapper.AiConversationMessageMapper;
-import com.hnucm.allergy.mapper.AiLlmUsageMapper;
-import com.hnucm.allergy.mapper.AiToolCallLogMapper;
+import com.allergyllm.platform.conversation.AiConversation;
+import com.allergyllm.platform.conversation.AiConversationMessage;
+import com.allergyllm.platform.llm.AiLlmUsage;
+import com.allergyllm.platform.mapper.AiConversationMapper;
+import com.allergyllm.platform.mapper.AiConversationMessageMapper;
+import com.allergyllm.platform.mapper.AiLlmUsageMapper;
+import com.allergyllm.platform.mapper.AiToolCallLogMapper;
 import org.apache.ibatis.builder.MapperBuilderAssistant;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;

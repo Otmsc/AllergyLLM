@@ -1,6 +1,6 @@
-package com.hnucm.allergy.screening.dto;
+package com.allergyllm.platform.screening.dto;
 
-import com.hnucm.allergy.screening.ScreeningDetail;
+import com.allergyllm.platform.screening.ScreeningDetail;
 
 public record ScreeningDetailView(Long detailId, String ingredientName, String ingredientRole,
                                   String allergenName, String allergyRecord, String matchBasis,

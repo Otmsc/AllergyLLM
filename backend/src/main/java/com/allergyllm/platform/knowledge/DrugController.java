@@ -1,11 +1,11 @@
-package com.hnucm.allergy.knowledge;
+package com.allergyllm.platform.knowledge;
 
-import com.hnucm.allergy.common.ApiResponse;
-import com.hnucm.allergy.common.PageView;
-import com.hnucm.allergy.knowledge.dto.DrugDetailView;
-import com.hnucm.allergy.knowledge.dto.DrugSummaryView;
-import com.hnucm.allergy.knowledge.dto.DrugRecognizeView;
-import com.hnucm.allergy.security.SecurityUtils;
+import com.allergyllm.platform.common.ApiResponse;
+import com.allergyllm.platform.common.PageView;
+import com.allergyllm.platform.knowledge.dto.DrugDetailView;
+import com.allergyllm.platform.knowledge.dto.DrugSummaryView;
+import com.allergyllm.platform.knowledge.dto.DrugRecognizeView;
+import com.allergyllm.platform.security.SecurityUtils;
 import io.swagger.v3.oas.annotations.Operation;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.GetMapping;

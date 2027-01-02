@@ -1,4 +1,4 @@
-package com.hnucm.allergy.rag.dto;
+package com.allergyllm.platform.rag.dto;
 
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;

@@ -1,6 +1,6 @@
-package com.hnucm.allergy.knowledge.dto;
+package com.allergyllm.platform.knowledge.dto;
 
-import com.hnucm.allergy.knowledge.Drug;
+import com.allergyllm.platform.knowledge.Drug;
 
 public record DrugSummaryView(Long drugId, String genericName, String brandName, String manufacturer,
                               String dosageForm, String strength, String imageUrl, String labelVersion) {

@@ -1,10 +1,10 @@
-package com.hnucm.allergy.agent;
+package com.allergyllm.platform.agent;
 
-import com.hnucm.allergy.agent.dto.AgentViews;
-import com.hnucm.allergy.common.ApiResponse;
-import com.hnucm.allergy.common.PageView;
-import com.hnucm.allergy.conversation.ConversationService;
-import com.hnucm.allergy.security.SecurityUtils;
+import com.allergyllm.platform.agent.dto.AgentViews;
+import com.allergyllm.platform.common.ApiResponse;
+import com.allergyllm.platform.common.PageView;
+import com.allergyllm.platform.conversation.ConversationService;
+import com.allergyllm.platform.security.SecurityUtils;
 import io.swagger.v3.oas.annotations.Operation;
 import jakarta.validation.Valid;
 import org.springframework.http.MediaType;

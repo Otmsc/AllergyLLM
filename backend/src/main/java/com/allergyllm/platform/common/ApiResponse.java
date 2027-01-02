@@ -1,4 +1,4 @@
-package com.hnucm.allergy.common;
+package com.allergyllm.platform.common;
 
 public record ApiResponse<T>(int code, String message, T data) {
 

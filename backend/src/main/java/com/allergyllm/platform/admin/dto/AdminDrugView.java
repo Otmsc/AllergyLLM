@@ -1,7 +1,7 @@
-package com.hnucm.allergy.admin.dto;
+package com.allergyllm.platform.admin.dto;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
-import com.hnucm.allergy.knowledge.Drug;
+import com.allergyllm.platform.knowledge.Drug;
 
 import java.time.LocalDateTime;
 import java.util.List;

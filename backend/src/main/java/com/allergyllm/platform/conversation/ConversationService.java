@@ -1,17 +1,17 @@
-package com.hnucm.allergy.conversation;
+package com.allergyllm.platform.conversation;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.hnucm.allergy.common.BizException;
-import com.hnucm.allergy.common.ErrorCode;
-import com.hnucm.allergy.common.PageView;
-import com.hnucm.allergy.conversation.dto.ConversationViews;
-import com.hnucm.allergy.llm.LlmTurn;
-import com.hnucm.allergy.mapper.AiConversationMapper;
-import com.hnucm.allergy.mapper.AiConversationMessageMapper;
+import com.allergyllm.platform.common.BizException;
+import com.allergyllm.platform.common.ErrorCode;
+import com.allergyllm.platform.common.PageView;
+import com.allergyllm.platform.conversation.dto.ConversationViews;
+import com.allergyllm.platform.llm.LlmTurn;
+import com.allergyllm.platform.mapper.AiConversationMapper;
+import com.allergyllm.platform.mapper.AiConversationMessageMapper;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -184,7 +184,7 @@ public class ConversationService {
                 message.getWarning(), message.getEvidenceStatus(), message.getLlmProvider(),
                 message.getLlmModel(), message.getFallback() != null && message.getFallback() == 1,
                 message.getAnswerSource(),
-                readValue(message.getClarifyJson(), com.hnucm.allergy.symptom.dto.SymptomClarifyView.class),
+                readValue(message.getClarifyJson(), com.allergyllm.platform.symptom.dto.SymptomClarifyView.class),
                 message.getReasoningContent(),
                 message.getCreatedAt());
     }

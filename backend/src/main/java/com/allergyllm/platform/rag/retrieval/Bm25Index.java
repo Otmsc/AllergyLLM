@@ -1,4 +1,4 @@
-package com.hnucm.allergy.rag.retrieval;
+package com.allergyllm.platform.rag.retrieval;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -9,7 +9,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * 纯 Java BM25 索引，数据量在课程项目规模内（万级分段以下）足够。
+ * 纯 Java BM25 索引，数据量在万级分段规模内足够。
  * k1=1.2、b=0.75 为通用默认值，可通过配置覆盖。
  */
 public class Bm25Index {

@@ -1,14 +1,14 @@
-package com.hnucm.allergy.kg;
+package com.allergyllm.platform.kg;
 
-import com.hnucm.allergy.common.ApiResponse;
-import com.hnucm.allergy.kg.dto.KnowledgeGraphView;
-import com.hnucm.allergy.screening.ScreeningService;
-import com.hnucm.allergy.common.BizException;
-import com.hnucm.allergy.common.ErrorCode;
-import com.hnucm.allergy.common.PageView;
-import com.hnucm.allergy.kg.dto.KnowledgeViews;
-import com.hnucm.allergy.security.AuthUser;
-import com.hnucm.allergy.security.SecurityUtils;
+import com.allergyllm.platform.common.ApiResponse;
+import com.allergyllm.platform.kg.dto.KnowledgeGraphView;
+import com.allergyllm.platform.screening.ScreeningService;
+import com.allergyllm.platform.common.BizException;
+import com.allergyllm.platform.common.ErrorCode;
+import com.allergyllm.platform.common.PageView;
+import com.allergyllm.platform.kg.dto.KnowledgeViews;
+import com.allergyllm.platform.security.AuthUser;
+import com.allergyllm.platform.security.SecurityUtils;
 import io.swagger.v3.oas.annotations.Operation;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;

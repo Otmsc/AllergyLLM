@@ -1,4 +1,4 @@
-package com.hnucm.allergy.config;
+package com.allergyllm.platform.config;
 
 import io.swagger.v3.oas.models.Components;
 import io.swagger.v3.oas.models.OpenAPI;

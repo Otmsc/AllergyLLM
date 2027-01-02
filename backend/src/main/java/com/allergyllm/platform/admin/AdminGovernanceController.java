@@ -1,8 +1,8 @@
-package com.hnucm.allergy.admin;
+package com.allergyllm.platform.admin;
 
-import com.hnucm.allergy.admin.dto.GovernanceViews;
-import com.hnucm.allergy.common.ApiResponse;
-import com.hnucm.allergy.common.PageView;
+import com.allergyllm.platform.admin.dto.GovernanceViews;
+import com.allergyllm.platform.common.ApiResponse;
+import com.allergyllm.platform.common.PageView;
 import io.swagger.v3.oas.annotations.Operation;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.MediaType;

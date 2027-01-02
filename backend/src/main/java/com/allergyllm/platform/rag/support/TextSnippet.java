@@ -1,4 +1,4 @@
-package com.hnucm.allergy.rag.support;
+package com.allergyllm.platform.rag.support;
 
 import java.util.List;
 

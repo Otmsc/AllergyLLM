@@ -1,6 +1,6 @@
-package com.hnucm.allergy.admin.dto;
+package com.allergyllm.platform.admin.dto;
 
-import com.hnucm.allergy.user.SysUser;
+import com.allergyllm.platform.user.SysUser;
 
 import java.time.LocalDateTime;
 

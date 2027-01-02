@@ -1,4 +1,4 @@
-package com.hnucm.allergy.rag.retrieval;
+package com.allergyllm.platform.rag.retrieval;
 
 import java.time.LocalDate;
 import java.util.List;

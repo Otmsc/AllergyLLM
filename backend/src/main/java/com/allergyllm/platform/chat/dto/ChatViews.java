@@ -1,6 +1,6 @@
-package com.hnucm.allergy.chat.dto;
+package com.allergyllm.platform.chat.dto;
 
-import com.hnucm.allergy.conversation.dto.ConversationViews;
+import com.allergyllm.platform.conversation.dto.ConversationViews;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;

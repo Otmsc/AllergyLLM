@@ -1,4 +1,4 @@
-package com.hnucm.allergy.rag.document;
+package com.allergyllm.platform.rag.document;
 
 import org.apache.poi.xwpf.usermodel.XWPFDocument;
 import org.apache.poi.xwpf.usermodel.XWPFParagraph;

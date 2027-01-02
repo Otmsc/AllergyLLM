@@ -1,13 +1,13 @@
-package com.hnucm.allergy.family;
+package com.allergyllm.platform.family;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.hnucm.allergy.common.PageView;
-import com.hnucm.allergy.family.dto.FamilyActivityView;
-import com.hnucm.allergy.mapper.FamilyActionLogMapper;
-import com.hnucm.allergy.mapper.SysUserMapper;
-import com.hnucm.allergy.user.SysUser;
+import com.allergyllm.platform.common.PageView;
+import com.allergyllm.platform.family.dto.FamilyActivityView;
+import com.allergyllm.platform.mapper.FamilyActionLogMapper;
+import com.allergyllm.platform.mapper.SysUserMapper;
+import com.allergyllm.platform.user.SysUser;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;

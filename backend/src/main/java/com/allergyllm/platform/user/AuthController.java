@@ -1,10 +1,10 @@
-package com.hnucm.allergy.user;
+package com.allergyllm.platform.user;
 
-import com.hnucm.allergy.common.ApiResponse;
-import com.hnucm.allergy.user.dto.LoginRequest;
-import com.hnucm.allergy.user.dto.LoginResponse;
-import com.hnucm.allergy.user.dto.RegisterRequest;
-import com.hnucm.allergy.user.dto.UserView;
+import com.allergyllm.platform.common.ApiResponse;
+import com.allergyllm.platform.user.dto.LoginRequest;
+import com.allergyllm.platform.user.dto.LoginResponse;
+import com.allergyllm.platform.user.dto.RegisterRequest;
+import com.allergyllm.platform.user.dto.UserView;
 import io.swagger.v3.oas.annotations.Operation;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.PostMapping;

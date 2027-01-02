@@ -1,11 +1,11 @@
-package com.hnucm.allergy.knowledge;
+package com.allergyllm.platform.knowledge;
 
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
-import com.hnucm.allergy.knowledge.external.ExternalDrugFetcher;
-import com.hnucm.allergy.knowledge.external.FetchedDrug;
-import com.hnucm.allergy.mapper.DrugIngredientMapper;
-import com.hnucm.allergy.mapper.DrugMapper;
-import com.hnucm.allergy.mapper.IngredientMapper;
+import com.allergyllm.platform.knowledge.external.ExternalDrugFetcher;
+import com.allergyllm.platform.knowledge.external.FetchedDrug;
+import com.allergyllm.platform.mapper.DrugIngredientMapper;
+import com.allergyllm.platform.mapper.DrugMapper;
+import com.allergyllm.platform.mapper.IngredientMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;

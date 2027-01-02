@@ -1,7 +1,7 @@
-package com.hnucm.allergy.rag.embedding;
+package com.allergyllm.platform.rag.embedding;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.hnucm.allergy.rag.RagProperties;
+import com.allergyllm.platform.rag.RagProperties;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

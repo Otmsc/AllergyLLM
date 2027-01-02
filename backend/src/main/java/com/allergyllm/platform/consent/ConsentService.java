@@ -1,9 +1,9 @@
-package com.hnucm.allergy.consent;
+package com.allergyllm.platform.consent;
 
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
-import com.hnucm.allergy.common.BizException;
-import com.hnucm.allergy.common.ErrorCode;
-import com.hnucm.allergy.mapper.UserConsentMapper;
+import com.allergyllm.platform.common.BizException;
+import com.allergyllm.platform.common.ErrorCode;
+import com.allergyllm.platform.mapper.UserConsentMapper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 

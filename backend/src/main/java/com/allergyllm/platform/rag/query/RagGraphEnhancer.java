@@ -1,9 +1,9 @@
-package com.hnucm.allergy.rag.query;
+package com.allergyllm.platform.rag.query;
 
-import com.hnucm.allergy.knowledge.Drug;
-import com.hnucm.allergy.kg.KnowledgeQueryService;
-import com.hnucm.allergy.kg.dto.KnowledgeViews;
-import com.hnucm.allergy.rag.dto.RagViews;
+import com.allergyllm.platform.knowledge.Drug;
+import com.allergyllm.platform.kg.KnowledgeQueryService;
+import com.allergyllm.platform.kg.dto.KnowledgeViews;
+import com.allergyllm.platform.rag.dto.RagViews;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;

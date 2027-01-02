@@ -1,11 +1,11 @@
-package com.hnucm.allergy.conversation;
+package com.allergyllm.platform.conversation;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.hnucm.allergy.common.BizException;
-import com.hnucm.allergy.common.ErrorCode;
-import com.hnucm.allergy.llm.LlmTurn;
-import com.hnucm.allergy.mapper.AiConversationMapper;
-import com.hnucm.allergy.mapper.AiConversationMessageMapper;
+import com.allergyllm.platform.common.BizException;
+import com.allergyllm.platform.common.ErrorCode;
+import com.allergyllm.platform.llm.LlmTurn;
+import com.allergyllm.platform.mapper.AiConversationMapper;
+import com.allergyllm.platform.mapper.AiConversationMessageMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

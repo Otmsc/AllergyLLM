@@ -1,4 +1,4 @@
-package com.hnucm.allergy.symptom.dto;
+package com.allergyllm.platform.symptom.dto;
 
 import java.util.List;
 

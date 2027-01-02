@@ -1,4 +1,4 @@
-package com.hnucm.allergy.security;
+package com.allergyllm.platform.security;
 
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;

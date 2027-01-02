@@ -1,52 +1,52 @@
-package com.hnucm.allergy.admin;
+package com.allergyllm.platform.admin;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.hnucm.allergy.admin.dto.AdminDrugView;
-import com.hnucm.allergy.admin.dto.AdminRuleView;
-import com.hnucm.allergy.common.PageView;
-import com.hnucm.allergy.admin.dto.DrugIngredientAddRequest;
-import com.hnucm.allergy.admin.dto.DrugUpsertRequest;
-import com.hnucm.allergy.admin.dto.RuleCreateRequest;
-import com.hnucm.allergy.admin.dto.RuleReviewRequest;
-import com.hnucm.allergy.admin.dto.RuleRevertRequest;
-import com.hnucm.allergy.admin.dto.SourceLinkRequest;
-import com.hnucm.allergy.admin.dto.ExternalImportRequest;
-import com.hnucm.allergy.admin.dto.ExternalPreviewView;
-import com.hnucm.allergy.admin.dto.SourceUpsertRequest;
-import com.hnucm.allergy.admin.dto.SourceView;
-import com.hnucm.allergy.allergen.Allergen;
-import com.hnucm.allergy.knowledge.DrugAlias;
-import com.hnucm.allergy.rag.IngredientAlias;
-import com.hnucm.allergy.rag.AllergenAlias;
-import com.hnucm.allergy.common.BizException;
-import com.hnucm.allergy.common.ErrorCode;
-import com.hnucm.allergy.knowledge.Drug;
-import com.hnucm.allergy.knowledge.Ingredient;
-import com.hnucm.allergy.knowledge.IngredientAllergen;
-import com.hnucm.allergy.kg.IngredientSource;
-import com.hnucm.allergy.knowledge.KnowledgeSource;
-import com.hnucm.allergy.knowledge.DrugIngestionService;
-import com.hnucm.allergy.knowledge.external.ExternalDrugFetcher;
-import com.hnucm.allergy.knowledge.external.FetchedDrug;
-import com.hnucm.allergy.mapper.AllergenAliasMapper;
-import com.hnucm.allergy.mapper.AllergenMapper;
-import com.hnucm.allergy.mapper.RuleAiPreReviewMapper;
-import com.hnucm.allergy.mapper.DrugAliasMapper;
-import com.hnucm.allergy.mapper.DrugIngredientMapper;
-import com.hnucm.allergy.mapper.DrugMapper;
-import com.hnucm.allergy.mapper.DrugSourceMapper;
-import com.hnucm.allergy.mapper.IngredientAliasMapper;
-import com.hnucm.allergy.mapper.IngredientAllergenMapper;
-import com.hnucm.allergy.mapper.IngredientMapper;
-import com.hnucm.allergy.mapper.IngredientSourceMapper;
-import com.hnucm.allergy.mapper.KnowledgeAuditLogMapper;
-import com.hnucm.allergy.mapper.KnowledgeSourceMapper;
-import com.hnucm.allergy.mapper.SysUserMapper;
-import com.hnucm.allergy.user.SysUser;
+import com.allergyllm.platform.admin.dto.AdminDrugView;
+import com.allergyllm.platform.admin.dto.AdminRuleView;
+import com.allergyllm.platform.common.PageView;
+import com.allergyllm.platform.admin.dto.DrugIngredientAddRequest;
+import com.allergyllm.platform.admin.dto.DrugUpsertRequest;
+import com.allergyllm.platform.admin.dto.RuleCreateRequest;
+import com.allergyllm.platform.admin.dto.RuleReviewRequest;
+import com.allergyllm.platform.admin.dto.RuleRevertRequest;
+import com.allergyllm.platform.admin.dto.SourceLinkRequest;
+import com.allergyllm.platform.admin.dto.ExternalImportRequest;
+import com.allergyllm.platform.admin.dto.ExternalPreviewView;
+import com.allergyllm.platform.admin.dto.SourceUpsertRequest;
+import com.allergyllm.platform.admin.dto.SourceView;
+import com.allergyllm.platform.allergen.Allergen;
+import com.allergyllm.platform.knowledge.DrugAlias;
+import com.allergyllm.platform.rag.IngredientAlias;
+import com.allergyllm.platform.rag.AllergenAlias;
+import com.allergyllm.platform.common.BizException;
+import com.allergyllm.platform.common.ErrorCode;
+import com.allergyllm.platform.knowledge.Drug;
+import com.allergyllm.platform.knowledge.Ingredient;
+import com.allergyllm.platform.knowledge.IngredientAllergen;
+import com.allergyllm.platform.kg.IngredientSource;
+import com.allergyllm.platform.knowledge.KnowledgeSource;
+import com.allergyllm.platform.knowledge.DrugIngestionService;
+import com.allergyllm.platform.knowledge.external.ExternalDrugFetcher;
+import com.allergyllm.platform.knowledge.external.FetchedDrug;
+import com.allergyllm.platform.mapper.AllergenAliasMapper;
+import com.allergyllm.platform.mapper.AllergenMapper;
+import com.allergyllm.platform.mapper.RuleAiPreReviewMapper;
+import com.allergyllm.platform.mapper.DrugAliasMapper;
+import com.allergyllm.platform.mapper.DrugIngredientMapper;
+import com.allergyllm.platform.mapper.DrugMapper;
+import com.allergyllm.platform.mapper.DrugSourceMapper;
+import com.allergyllm.platform.mapper.IngredientAliasMapper;
+import com.allergyllm.platform.mapper.IngredientAllergenMapper;
+import com.allergyllm.platform.mapper.IngredientMapper;
+import com.allergyllm.platform.mapper.IngredientSourceMapper;
+import com.allergyllm.platform.mapper.KnowledgeAuditLogMapper;
+import com.allergyllm.platform.mapper.KnowledgeSourceMapper;
+import com.allergyllm.platform.mapper.SysUserMapper;
+import com.allergyllm.platform.user.SysUser;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -158,7 +158,7 @@ class AdminKnowledgeServiceTest {
                 .isInstanceOf(BizException.class)
                 .extracting(ex -> ((BizException) ex).getErrorCode())
                 .isEqualTo(ErrorCode.CONFLICT);
-        verify(drugIngredientMapper, never()).insert(any(com.hnucm.allergy.knowledge.DrugIngredient.class));
+        verify(drugIngredientMapper, never()).insert(any(com.allergyllm.platform.knowledge.DrugIngredient.class));
     }
 
     @Test
@@ -258,11 +258,11 @@ class AdminKnowledgeServiceTest {
         when(ingredientMapper.selectCount(any())).thenReturn(1L);
 
         assertThatThrownBy(() -> service.createIngredient(9L,
-                new com.hnucm.allergy.admin.dto.IngredientUpsertRequest("青霉素", "Penicillin", "ACTIVE", null, 1, null)))
+                new com.allergyllm.platform.admin.dto.IngredientUpsertRequest("青霉素", "Penicillin", "ACTIVE", null, 1, null)))
                 .isInstanceOf(BizException.class)
                 .extracting(ex -> ((BizException) ex).getErrorCode())
                 .isEqualTo(ErrorCode.CONFLICT);
-        verify(ingredientMapper, never()).insert(any(com.hnucm.allergy.knowledge.Ingredient.class));
+        verify(ingredientMapper, never()).insert(any(com.allergyllm.platform.knowledge.Ingredient.class));
     }
 
     @Test
@@ -270,7 +270,7 @@ class AdminKnowledgeServiceTest {
         when(allergenMapper.selectCount(any())).thenReturn(0L);
 
         assertThatThrownBy(() -> service.createAllergen(9L,
-                new com.hnucm.allergy.admin.dto.AllergenUpsertRequest("花粉", "PLANT", null, null, 1, null)))
+                new com.allergyllm.platform.admin.dto.AllergenUpsertRequest("花粉", "PLANT", null, null, 1, null)))
                 .isInstanceOf(BizException.class)
                 .extracting(ex -> ((BizException) ex).getErrorCode())
                 .isEqualTo(ErrorCode.VALIDATION);
@@ -281,7 +281,7 @@ class AdminKnowledgeServiceTest {
         when(allergenMapper.selectById(77L)).thenReturn(null);
 
         assertThatThrownBy(() -> service.updateAllergen(9L, 77L,
-                new com.hnucm.allergy.admin.dto.AllergenUpsertRequest("花粉", "DRUG", null, null, 1, null)))
+                new com.allergyllm.platform.admin.dto.AllergenUpsertRequest("花粉", "DRUG", null, null, 1, null)))
                 .isInstanceOf(BizException.class)
                 .extracting(ex -> ((BizException) ex).getErrorCode())
                 .isEqualTo(ErrorCode.NOT_FOUND);
@@ -289,7 +289,7 @@ class AdminKnowledgeServiceTest {
 
     @Test
     void removeDrugIngredientShouldRejectMismatchedDrug() {
-        com.hnucm.allergy.knowledge.DrugIngredient link = new com.hnucm.allergy.knowledge.DrugIngredient();
+        com.allergyllm.platform.knowledge.DrugIngredient link = new com.allergyllm.platform.knowledge.DrugIngredient();
         link.setDrugIngredientId(7L);
         link.setDrugId(2L);
         when(drugIngredientMapper.selectById(7L)).thenReturn(link);
@@ -323,12 +323,12 @@ class AdminKnowledgeServiceTest {
         when(ingredientMapper.selectCount(any())).thenReturn(0L);
 
         assertThatThrownBy(() -> service.createIngredient(9L,
-                new com.hnucm.allergy.admin.dto.IngredientUpsertRequest("青霉素V", null, "ACTIVE", null, 1, aliases)))
+                new com.allergyllm.platform.admin.dto.IngredientUpsertRequest("青霉素V", null, "ACTIVE", null, 1, aliases)))
                 .isInstanceOf(BizException.class)
                 .extracting(ex -> ((BizException) ex).getErrorCode())
                 .isEqualTo(ErrorCode.VALIDATION);
         verify(ingredientMapper, never()).insert(any(Ingredient.class));
-        verify(ingredientAliasMapper, never()).insert(any(com.hnucm.allergy.rag.IngredientAlias.class));
+        verify(ingredientAliasMapper, never()).insert(any(com.allergyllm.platform.rag.IngredientAlias.class));
     }
 
     @Test
@@ -434,7 +434,7 @@ class AdminKnowledgeServiceTest {
         assertThat(result.sourceLinkCreated()).isTrue();
         verify(drugIngestionService).importCandidate(candidate, 0);
         verify(knowledgeSourceMapper).insert(any(KnowledgeSource.class));
-        verify(drugSourceMapper).insert(any(com.hnucm.allergy.knowledge.DrugSource.class));
+        verify(drugSourceMapper).insert(any(com.allergyllm.platform.knowledge.DrugSource.class));
         verify(auditLogMapper, times(3)).insert(any(KnowledgeAuditLog.class));
     }
 

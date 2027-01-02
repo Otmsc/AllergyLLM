@@ -1,36 +1,36 @@
-package com.hnucm.allergy.user;
+package com.allergyllm.platform.user;
 
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
-import com.hnucm.allergy.agent.AgentPendingWrite;
-import com.hnucm.allergy.ai.AiAdviceRecord;
-import com.hnucm.allergy.consent.UserConsent;
-import com.hnucm.allergy.conversation.AiConversation;
-import com.hnucm.allergy.conversation.AiConversationMessage;
-import com.hnucm.allergy.family.FamilyInvitation;
-import com.hnucm.allergy.mapper.AdverseReactionMapper;
-import com.hnucm.allergy.mapper.AgentPendingWriteMapper;
-import com.hnucm.allergy.mapper.AiAdviceRecordMapper;
-import com.hnucm.allergy.mapper.AiConversationMapper;
-import com.hnucm.allergy.mapper.AiConversationMessageMapper;
-import com.hnucm.allergy.mapper.AiLlmUsageMapper;
-import com.hnucm.allergy.mapper.AiToolCallLogMapper;
-import com.hnucm.allergy.mapper.AiWebSearchUsageMapper;
-import com.hnucm.allergy.mapper.FamilyInvitationMapper;
-import com.hnucm.allergy.mapper.MedicationRecordMapper;
-import com.hnucm.allergy.mapper.ProfileAccessMapper;
-import com.hnucm.allergy.mapper.ProfileAllergyMapper;
-import com.hnucm.allergy.mapper.ScreeningDetailMapper;
-import com.hnucm.allergy.mapper.ScreeningRecordMapper;
-import com.hnucm.allergy.mapper.SysUserMapper;
-import com.hnucm.allergy.mapper.UserConsentMapper;
-import com.hnucm.allergy.mapper.UserProfileMapper;
-import com.hnucm.allergy.medication.AdverseReaction;
-import com.hnucm.allergy.medication.MedicationRecord;
-import com.hnucm.allergy.profile.ProfileAccess;
-import com.hnucm.allergy.profile.ProfileAllergy;
-import com.hnucm.allergy.profile.UserProfile;
-import com.hnucm.allergy.screening.ScreeningDetail;
-import com.hnucm.allergy.screening.ScreeningRecord;
+import com.allergyllm.platform.agent.AgentPendingWrite;
+import com.allergyllm.platform.ai.AiAdviceRecord;
+import com.allergyllm.platform.consent.UserConsent;
+import com.allergyllm.platform.conversation.AiConversation;
+import com.allergyllm.platform.conversation.AiConversationMessage;
+import com.allergyllm.platform.family.FamilyInvitation;
+import com.allergyllm.platform.mapper.AdverseReactionMapper;
+import com.allergyllm.platform.mapper.AgentPendingWriteMapper;
+import com.allergyllm.platform.mapper.AiAdviceRecordMapper;
+import com.allergyllm.platform.mapper.AiConversationMapper;
+import com.allergyllm.platform.mapper.AiConversationMessageMapper;
+import com.allergyllm.platform.mapper.AiLlmUsageMapper;
+import com.allergyllm.platform.mapper.AiToolCallLogMapper;
+import com.allergyllm.platform.mapper.AiWebSearchUsageMapper;
+import com.allergyllm.platform.mapper.FamilyInvitationMapper;
+import com.allergyllm.platform.mapper.MedicationRecordMapper;
+import com.allergyllm.platform.mapper.ProfileAccessMapper;
+import com.allergyllm.platform.mapper.ProfileAllergyMapper;
+import com.allergyllm.platform.mapper.ScreeningDetailMapper;
+import com.allergyllm.platform.mapper.ScreeningRecordMapper;
+import com.allergyllm.platform.mapper.SysUserMapper;
+import com.allergyllm.platform.mapper.UserConsentMapper;
+import com.allergyllm.platform.mapper.UserProfileMapper;
+import com.allergyllm.platform.medication.AdverseReaction;
+import com.allergyllm.platform.medication.MedicationRecord;
+import com.allergyllm.platform.profile.ProfileAccess;
+import com.allergyllm.platform.profile.ProfileAllergy;
+import com.allergyllm.platform.profile.UserProfile;
+import com.allergyllm.platform.screening.ScreeningDetail;
+import com.allergyllm.platform.screening.ScreeningRecord;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -135,13 +135,13 @@ public class UserDataService {
                     .in(AiConversationMessage::getConversationId, conversationIds));
         }
         conversationMapper.delete(Wrappers.<AiConversation>lambdaQuery().eq(AiConversation::getUserId, userId));
-        toolLogMapper.delete(Wrappers.<com.hnucm.allergy.agent.AiToolCallLog>lambdaQuery()
-                .eq(com.hnucm.allergy.agent.AiToolCallLog::getUserId, userId));
-        usageMapper.delete(Wrappers.<com.hnucm.allergy.llm.AiLlmUsage>lambdaQuery()
-                .eq(com.hnucm.allergy.llm.AiLlmUsage::getUserId, userId));
+        toolLogMapper.delete(Wrappers.<com.allergyllm.platform.agent.AiToolCallLog>lambdaQuery()
+                .eq(com.allergyllm.platform.agent.AiToolCallLog::getUserId, userId));
+        usageMapper.delete(Wrappers.<com.allergyllm.platform.llm.AiLlmUsage>lambdaQuery()
+                .eq(com.allergyllm.platform.llm.AiLlmUsage::getUserId, userId));
         pendingMapper.delete(Wrappers.<AgentPendingWrite>lambdaQuery().eq(AgentPendingWrite::getUserId, userId));
-        webSearchMapper.delete(Wrappers.<com.hnucm.allergy.agent.websearch.AiWebSearchUsage>lambdaQuery()
-                .eq(com.hnucm.allergy.agent.websearch.AiWebSearchUsage::getUserId, userId));
+        webSearchMapper.delete(Wrappers.<com.allergyllm.platform.agent.websearch.AiWebSearchUsage>lambdaQuery()
+                .eq(com.allergyllm.platform.agent.websearch.AiWebSearchUsage::getUserId, userId));
 
         if (!screeningIds.isEmpty()) {
             detailMapper.delete(Wrappers.<ScreeningDetail>lambdaQuery()

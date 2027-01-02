@@ -1,13 +1,13 @@
-package com.hnucm.allergy.rag.query;
+package com.allergyllm.platform.rag.query;
 
-import com.hnucm.allergy.allergen.Allergen;
-import com.hnucm.allergy.common.BizException;
-import com.hnucm.allergy.common.ErrorCode;
-import com.hnucm.allergy.knowledge.Drug;
-import com.hnucm.allergy.knowledge.Ingredient;
-import com.hnucm.allergy.rag.RagProperties;
-import com.hnucm.allergy.rag.dto.RagViews;
-import com.hnucm.allergy.rag.support.TextNormalizer;
+import com.allergyllm.platform.allergen.Allergen;
+import com.allergyllm.platform.common.BizException;
+import com.allergyllm.platform.common.ErrorCode;
+import com.allergyllm.platform.knowledge.Drug;
+import com.allergyllm.platform.knowledge.Ingredient;
+import com.allergyllm.platform.rag.RagProperties;
+import com.allergyllm.platform.rag.dto.RagViews;
+import com.allergyllm.platform.rag.support.TextNormalizer;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;

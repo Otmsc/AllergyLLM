@@ -1,6 +1,6 @@
-package com.hnucm.allergy.screening.dto;
+package com.allergyllm.platform.screening.dto;
 
-import com.hnucm.allergy.knowledge.Drug;
+import com.allergyllm.platform.knowledge.Drug;
 
 public record ScreeningCandidateView(Long drugId, String genericName, String brandName,
                                      String manufacturer, String strength) {

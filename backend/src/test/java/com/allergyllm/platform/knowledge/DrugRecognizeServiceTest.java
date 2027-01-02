@@ -1,12 +1,12 @@
-package com.hnucm.allergy.knowledge;
+package com.allergyllm.platform.knowledge;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.hnucm.allergy.common.BizException;
-import com.hnucm.allergy.knowledge.dto.DrugRecognizeView;
-import com.hnucm.allergy.llm.LlmProperties;
-import com.hnucm.allergy.mapper.DrugAliasMapper;
-import com.hnucm.allergy.mapper.DrugImageJobMapper;
-import com.hnucm.allergy.mapper.DrugMapper;
+import com.allergyllm.platform.common.BizException;
+import com.allergyllm.platform.knowledge.dto.DrugRecognizeView;
+import com.allergyllm.platform.llm.LlmProperties;
+import com.allergyllm.platform.mapper.DrugAliasMapper;
+import com.allergyllm.platform.mapper.DrugImageJobMapper;
+import com.allergyllm.platform.mapper.DrugMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

@@ -1,28 +1,28 @@
-package com.hnucm.allergy.agent;
+package com.allergyllm.platform.agent;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.hnucm.allergy.agent.dto.AgentViews;
-import com.hnucm.allergy.agent.tool.DrugLookupTool;
-import com.hnucm.allergy.agent.tool.IngredientLookupTool;
-import com.hnucm.allergy.agent.tool.KnowledgeSearchTool;
-import com.hnucm.allergy.agent.tool.MedicationDraftTool;
-import com.hnucm.allergy.agent.tool.ReactionDraftTool;
-import com.hnucm.allergy.agent.tool.RiskScreeningTool;
-import com.hnucm.allergy.agent.tool.SymptomAnalysisTool;
-import com.hnucm.allergy.symptom.dto.SymptomAnalysisView;
-import com.hnucm.allergy.agent.websearch.WebSearchProvider;
-import com.hnucm.allergy.agent.websearch.WebSearchService;
-import com.hnucm.allergy.common.BizException;
-import com.hnucm.allergy.common.ErrorCode;
-import com.hnucm.allergy.conversation.ConversationService;
-import com.hnucm.allergy.conversation.dto.ConversationViews;
-import com.hnucm.allergy.llm.LlmReply;
-import com.hnucm.allergy.llm.LlmService;
-import com.hnucm.allergy.llm.LlmTurn;
-import com.hnucm.allergy.llm.PromptRegistry;
-import com.hnucm.allergy.rag.dto.RagViews;
-import com.hnucm.allergy.rag.query.EntityRecognizer;
-import com.hnucm.allergy.security.AuthUser;
+import com.allergyllm.platform.agent.dto.AgentViews;
+import com.allergyllm.platform.agent.tool.DrugLookupTool;
+import com.allergyllm.platform.agent.tool.IngredientLookupTool;
+import com.allergyllm.platform.agent.tool.KnowledgeSearchTool;
+import com.allergyllm.platform.agent.tool.MedicationDraftTool;
+import com.allergyllm.platform.agent.tool.ReactionDraftTool;
+import com.allergyllm.platform.agent.tool.RiskScreeningTool;
+import com.allergyllm.platform.agent.tool.SymptomAnalysisTool;
+import com.allergyllm.platform.symptom.dto.SymptomAnalysisView;
+import com.allergyllm.platform.agent.websearch.WebSearchProvider;
+import com.allergyllm.platform.agent.websearch.WebSearchService;
+import com.allergyllm.platform.common.BizException;
+import com.allergyllm.platform.common.ErrorCode;
+import com.allergyllm.platform.conversation.ConversationService;
+import com.allergyllm.platform.conversation.dto.ConversationViews;
+import com.allergyllm.platform.llm.LlmReply;
+import com.allergyllm.platform.llm.LlmService;
+import com.allergyllm.platform.llm.LlmTurn;
+import com.allergyllm.platform.llm.PromptRegistry;
+import com.allergyllm.platform.rag.dto.RagViews;
+import com.allergyllm.platform.rag.query.EntityRecognizer;
+import com.allergyllm.platform.security.AuthUser;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -329,7 +329,7 @@ class AgentOrchestratorTest {
 
     @Test
     void noPermissionToReadProfileIsDenied() {
-        when(toolRegistry.call(eq(com.hnucm.allergy.agent.tool.ProfileAllergyTool.NAME), any(), any()))
+        when(toolRegistry.call(eq(com.allergyllm.platform.agent.tool.ProfileAllergyTool.NAME), any(), any()))
                 .thenThrow(new BizException(ErrorCode.FORBIDDEN, "无权访问该资源"));
 
         AgentViews.AgentReplyView reply =
@@ -338,7 +338,7 @@ class AgentOrchestratorTest {
         assertThat(reply.toolCalls().get(0).status()).isEqualTo(ToolAuditService.DENIED);
         assertThat(reply.answer()).doesNotContain("青霉素");
         verify(auditService).record(eq(2L), any(),
-                eq(com.hnucm.allergy.agent.tool.ProfileAllergyTool.NAME), any(),
+                eq(com.allergyllm.platform.agent.tool.ProfileAllergyTool.NAME), any(),
                 eq(ToolAuditService.DENIED), any(), anyLong());
     }
 
@@ -624,14 +624,14 @@ class AgentOrchestratorTest {
     @Test
     void myAllergenListRoutesToProfileTool() {
         String question = "我的过敏原有哪些";
-        when(toolRegistry.call(eq(com.hnucm.allergy.agent.tool.ProfileAllergyTool.NAME), any(), any()))
-                .thenReturn(ToolResult.ok(com.hnucm.allergy.agent.tool.ProfileAllergyTool.NAME,
+        when(toolRegistry.call(eq(com.allergyllm.platform.agent.tool.ProfileAllergyTool.NAME), any(), any()))
+                .thenReturn(ToolResult.ok(com.allergyllm.platform.agent.tool.ProfileAllergyTool.NAME,
                         Map.of("profileName", "默认档案", "allergies", List.of())));
 
         AgentViews.AgentReplyView reply = orchestrator.chat(user, request(question, null, 7L, null));
 
         assertThat(reply.toolCalls()).extracting(AgentViews.ToolCallView::toolName)
-                .containsExactly(com.hnucm.allergy.agent.tool.ProfileAllergyTool.NAME);
+                .containsExactly(com.allergyllm.platform.agent.tool.ProfileAllergyTool.NAME);
         verify(toolRegistry, never()).call(eq(KnowledgeSearchTool.NAME), any(), any());
     }
 
@@ -650,7 +650,7 @@ class AgentOrchestratorTest {
         assertThat(reply.toolCalls()).extracting(AgentViews.ToolCallView::toolName)
                 .containsExactly(KnowledgeSearchTool.NAME);
         verify(toolRegistry, never()).call(
-                eq(com.hnucm.allergy.agent.tool.ProfileAllergyTool.NAME), any(), any());
+                eq(com.allergyllm.platform.agent.tool.ProfileAllergyTool.NAME), any(), any());
     }
 
     @Test

@@ -1,4 +1,4 @@
-package com.hnucm.allergy.common;
+package com.allergyllm.platform.common;
 
 import java.util.List;
 

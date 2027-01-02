@@ -1,14 +1,14 @@
-package com.hnucm.allergy.agent;
+package com.allergyllm.platform.agent;
 
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.hnucm.allergy.common.BizException;
-import com.hnucm.allergy.common.ErrorCode;
-import com.hnucm.allergy.mapper.AgentPendingWriteMapper;
-import com.hnucm.allergy.medication.MedicationService;
-import com.hnucm.allergy.medication.dto.MedicationRequest;
-import com.hnucm.allergy.medication.dto.ReactionRequest;
-import com.hnucm.allergy.profile.ProfileService;
+import com.allergyllm.platform.common.BizException;
+import com.allergyllm.platform.common.ErrorCode;
+import com.allergyllm.platform.mapper.AgentPendingWriteMapper;
+import com.allergyllm.platform.medication.MedicationService;
+import com.allergyllm.platform.medication.dto.MedicationRequest;
+import com.allergyllm.platform.medication.dto.ReactionRequest;
+import com.allergyllm.platform.profile.ProfileService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 

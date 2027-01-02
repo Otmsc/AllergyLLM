@@ -1,4 +1,4 @@
-package com.hnucm.allergy.ai;
+package com.allergyllm.platform.ai;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.stereotype.Component;

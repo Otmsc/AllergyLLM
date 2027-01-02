@@ -1,9 +1,9 @@
-package com.hnucm.allergy.rag;
+package com.allergyllm.platform.rag;
 
-import com.hnucm.allergy.common.ApiResponse;
-import com.hnucm.allergy.rag.dto.RagSearchRequest;
-import com.hnucm.allergy.rag.dto.RagViews;
-import com.hnucm.allergy.security.SecurityUtils;
+import com.allergyllm.platform.common.ApiResponse;
+import com.allergyllm.platform.rag.dto.RagSearchRequest;
+import com.allergyllm.platform.rag.dto.RagViews;
+import com.allergyllm.platform.security.SecurityUtils;
 import io.swagger.v3.oas.annotations.Operation;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.GetMapping;

@@ -1,9 +1,9 @@
-package com.hnucm.allergy.profile;
+package com.allergyllm.platform.profile;
 
-import com.hnucm.allergy.common.ApiResponse;
-import com.hnucm.allergy.profile.dto.AllergyRequest;
-import com.hnucm.allergy.profile.dto.AllergyView;
-import com.hnucm.allergy.security.SecurityUtils;
+import com.allergyllm.platform.common.ApiResponse;
+import com.allergyllm.platform.profile.dto.AllergyRequest;
+import com.allergyllm.platform.profile.dto.AllergyView;
+import com.allergyllm.platform.security.SecurityUtils;
 import io.swagger.v3.oas.annotations.Operation;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.DeleteMapping;

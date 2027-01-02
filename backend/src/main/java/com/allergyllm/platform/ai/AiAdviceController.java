@@ -1,8 +1,8 @@
-package com.hnucm.allergy.ai;
+package com.allergyllm.platform.ai;
 
-import com.hnucm.allergy.ai.dto.AiAdviceView;
-import com.hnucm.allergy.common.ApiResponse;
-import com.hnucm.allergy.security.SecurityUtils;
+import com.allergyllm.platform.ai.dto.AiAdviceView;
+import com.allergyllm.platform.common.ApiResponse;
+import com.allergyllm.platform.security.SecurityUtils;
 import io.swagger.v3.oas.annotations.Operation;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;

@@ -1,12 +1,12 @@
-package com.hnucm.allergy.rag;
+package com.allergyllm.platform.rag;
 
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
-import com.hnucm.allergy.mapper.RagChunkMapper;
-import com.hnucm.allergy.mapper.RagDocumentMapper;
-import com.hnucm.allergy.rag.document.RagDocumentService;
-import com.hnucm.allergy.rag.dto.RagViews;
-import com.hnucm.allergy.rag.embedding.EmbeddingService;
-import com.hnucm.allergy.rag.query.KnowledgeDictionary;
+import com.allergyllm.platform.mapper.RagChunkMapper;
+import com.allergyllm.platform.mapper.RagDocumentMapper;
+import com.allergyllm.platform.rag.document.RagDocumentService;
+import com.allergyllm.platform.rag.dto.RagViews;
+import com.allergyllm.platform.rag.embedding.EmbeddingService;
+import com.allergyllm.platform.rag.query.KnowledgeDictionary;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;

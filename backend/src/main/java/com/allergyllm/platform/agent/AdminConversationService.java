@@ -1,4 +1,4 @@
-package com.hnucm.allergy.agent;
+package com.allergyllm.platform.agent;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
@@ -6,17 +6,17 @@ import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.hnucm.allergy.agent.dto.AgentViews;
-import com.hnucm.allergy.common.BizException;
-import com.hnucm.allergy.common.ErrorCode;
-import com.hnucm.allergy.common.PageView;
-import com.hnucm.allergy.conversation.AiConversation;
-import com.hnucm.allergy.conversation.AiConversationMessage;
-import com.hnucm.allergy.conversation.dto.ConversationViews;
-import com.hnucm.allergy.mapper.AiConversationMapper;
-import com.hnucm.allergy.mapper.AiConversationMessageMapper;
-import com.hnucm.allergy.mapper.SysUserMapper;
-import com.hnucm.allergy.user.SysUser;
+import com.allergyllm.platform.agent.dto.AgentViews;
+import com.allergyllm.platform.common.BizException;
+import com.allergyllm.platform.common.ErrorCode;
+import com.allergyllm.platform.common.PageView;
+import com.allergyllm.platform.conversation.AiConversation;
+import com.allergyllm.platform.conversation.AiConversationMessage;
+import com.allergyllm.platform.conversation.dto.ConversationViews;
+import com.allergyllm.platform.mapper.AiConversationMapper;
+import com.allergyllm.platform.mapper.AiConversationMessageMapper;
+import com.allergyllm.platform.mapper.SysUserMapper;
+import com.allergyllm.platform.user.SysUser;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;

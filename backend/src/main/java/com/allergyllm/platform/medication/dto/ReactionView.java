@@ -1,6 +1,6 @@
-package com.hnucm.allergy.medication.dto;
+package com.allergyllm.platform.medication.dto;
 
-import com.hnucm.allergy.medication.AdverseReaction;
+import com.allergyllm.platform.medication.AdverseReaction;
 
 import java.time.LocalDateTime;
 

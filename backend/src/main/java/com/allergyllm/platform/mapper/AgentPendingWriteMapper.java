@@ -1,7 +1,7 @@
-package com.hnucm.allergy.mapper;
+package com.allergyllm.platform.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
-import com.hnucm.allergy.agent.AgentPendingWrite;
+import com.allergyllm.platform.agent.AgentPendingWrite;
 import org.apache.ibatis.annotations.Mapper;
 
 @Mapper

@@ -1,6 +1,6 @@
-package com.hnucm.allergy.family.dto;
+package com.allergyllm.platform.family.dto;
 
-import com.hnucm.allergy.profile.ProfileAccess;
+import com.allergyllm.platform.profile.ProfileAccess;
 
 import java.time.LocalDateTime;
 

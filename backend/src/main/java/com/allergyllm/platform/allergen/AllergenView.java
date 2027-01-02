@@ -1,4 +1,4 @@
-package com.hnucm.allergy.allergen;
+package com.allergyllm.platform.allergen;
 
 public record AllergenView(Long allergenId, String standardName, String categoryCode, String description) {
 

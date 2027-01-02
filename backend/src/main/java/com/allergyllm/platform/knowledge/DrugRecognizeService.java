@@ -1,16 +1,16 @@
-package com.hnucm.allergy.knowledge;
+package com.allergyllm.platform.knowledge;
 
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.hnucm.allergy.common.BizException;
-import com.hnucm.allergy.common.ErrorCode;
-import com.hnucm.allergy.knowledge.dto.DrugRecognizeView;
-import com.hnucm.allergy.mapper.DrugAliasMapper;
-import com.hnucm.allergy.mapper.DrugImageJobMapper;
-import com.hnucm.allergy.mapper.DrugMapper;
-import com.hnucm.allergy.llm.LlmProperties;
+import com.allergyllm.platform.common.BizException;
+import com.allergyllm.platform.common.ErrorCode;
+import com.allergyllm.platform.knowledge.dto.DrugRecognizeView;
+import com.allergyllm.platform.mapper.DrugAliasMapper;
+import com.allergyllm.platform.mapper.DrugImageJobMapper;
+import com.allergyllm.platform.mapper.DrugMapper;
+import com.allergyllm.platform.llm.LlmProperties;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;

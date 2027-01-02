@@ -1,8 +1,8 @@
-package com.hnucm.allergy.agent;
+package com.allergyllm.platform.agent;
 
-import com.hnucm.allergy.common.BizException;
-import com.hnucm.allergy.common.ErrorCode;
-import com.hnucm.allergy.security.AuthUser;
+import com.allergyllm.platform.common.BizException;
+import com.allergyllm.platform.common.ErrorCode;
+import com.allergyllm.platform.security.AuthUser;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;

@@ -1,4 +1,4 @@
-package com.hnucm.allergy.conversation;
+package com.allergyllm.platform.conversation;
 
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;

@@ -1,4 +1,4 @@
-package com.hnucm.allergy.family.dto;
+package com.allergyllm.platform.family.dto;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;

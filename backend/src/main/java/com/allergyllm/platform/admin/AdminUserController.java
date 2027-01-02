@@ -1,11 +1,11 @@
-package com.hnucm.allergy.admin;
+package com.allergyllm.platform.admin;
 
-import com.hnucm.allergy.admin.dto.AdminUserView;
-import com.hnucm.allergy.admin.dto.UserPasswordResetRequest;
-import com.hnucm.allergy.admin.dto.UserStatusRequest;
-import com.hnucm.allergy.common.ApiResponse;
-import com.hnucm.allergy.common.PageView;
-import com.hnucm.allergy.security.SecurityUtils;
+import com.allergyllm.platform.admin.dto.AdminUserView;
+import com.allergyllm.platform.admin.dto.UserPasswordResetRequest;
+import com.allergyllm.platform.admin.dto.UserStatusRequest;
+import com.allergyllm.platform.common.ApiResponse;
+import com.allergyllm.platform.common.PageView;
+import com.allergyllm.platform.security.SecurityUtils;
 import io.swagger.v3.oas.annotations.Operation;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.GetMapping;

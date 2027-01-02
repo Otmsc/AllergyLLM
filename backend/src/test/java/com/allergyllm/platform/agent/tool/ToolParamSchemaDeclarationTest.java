@@ -1,7 +1,7 @@
-package com.hnucm.allergy.agent.tool;
+package com.allergyllm.platform.agent.tool;
 
-import com.hnucm.allergy.agent.AgentTool;
-import com.hnucm.allergy.agent.ToolParamSpec;
+import com.allergyllm.platform.agent.AgentTool;
+import com.allergyllm.platform.agent.ToolParamSpec;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;

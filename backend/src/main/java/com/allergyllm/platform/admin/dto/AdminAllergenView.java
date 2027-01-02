@@ -1,6 +1,6 @@
-package com.hnucm.allergy.admin.dto;
+package com.allergyllm.platform.admin.dto;
 
-import com.hnucm.allergy.allergen.Allergen;
+import com.allergyllm.platform.allergen.Allergen;
 
 import java.util.List;
 

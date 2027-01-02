@@ -1,6 +1,6 @@
-package com.hnucm.allergy.rag.retrieval;
+package com.allergyllm.platform.rag.retrieval;
 
-import com.hnucm.allergy.rag.RagProperties;
+import com.allergyllm.platform.rag.RagProperties;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 

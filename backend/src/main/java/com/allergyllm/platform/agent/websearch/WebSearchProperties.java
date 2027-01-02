@@ -1,4 +1,4 @@
-package com.hnucm.allergy.agent.websearch;
+package com.allergyllm.platform.agent.websearch;
 
 import lombok.Data;
 import org.springframework.boot.context.properties.ConfigurationProperties;

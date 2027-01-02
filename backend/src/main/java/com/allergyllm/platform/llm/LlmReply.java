@@ -1,4 +1,4 @@
-package com.hnucm.allergy.llm;
+package com.allergyllm.platform.llm;
 
 public record LlmReply(String content, String finishReason, String model, LlmUsage usage) {
 

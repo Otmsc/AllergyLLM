@@ -1,4 +1,4 @@
-package com.hnucm.allergy.admin.dto;
+package com.allergyllm.platform.admin.dto;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;

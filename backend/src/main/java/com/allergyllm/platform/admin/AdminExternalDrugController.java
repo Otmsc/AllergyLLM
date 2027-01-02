@@ -1,10 +1,10 @@
-package com.hnucm.allergy.admin;
+package com.allergyllm.platform.admin;
 
-import com.hnucm.allergy.admin.dto.ExternalImportRequest;
-import com.hnucm.allergy.admin.dto.ExternalImportResult;
-import com.hnucm.allergy.admin.dto.ExternalPreviewView;
-import com.hnucm.allergy.common.ApiResponse;
-import com.hnucm.allergy.security.SecurityUtils;
+import com.allergyllm.platform.admin.dto.ExternalImportRequest;
+import com.allergyllm.platform.admin.dto.ExternalImportResult;
+import com.allergyllm.platform.admin.dto.ExternalPreviewView;
+import com.allergyllm.platform.common.ApiResponse;
+import com.allergyllm.platform.security.SecurityUtils;
 import io.swagger.v3.oas.annotations.Operation;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.GetMapping;

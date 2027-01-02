@@ -1,9 +1,9 @@
-package com.hnucm.allergy.rag.document;
+package com.allergyllm.platform.rag.document;
 
-import com.hnucm.allergy.mapper.RagChunkMapper;
-import com.hnucm.allergy.mapper.RagDocumentMapper;
-import com.hnucm.allergy.rag.RagChunk;
-import com.hnucm.allergy.rag.RagDocument;
+import com.allergyllm.platform.mapper.RagChunkMapper;
+import com.allergyllm.platform.mapper.RagDocumentMapper;
+import com.allergyllm.platform.rag.RagChunk;
+import com.allergyllm.platform.rag.RagDocument;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 

@@ -1,16 +1,16 @@
-package com.hnucm.allergy.admin;
+package com.allergyllm.platform.admin;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.hnucm.allergy.admin.dto.AdminUserView;
-import com.hnucm.allergy.common.BizException;
+import com.allergyllm.platform.admin.dto.AdminUserView;
+import com.allergyllm.platform.common.BizException;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import com.hnucm.allergy.common.ErrorCode;
-import com.hnucm.allergy.common.PageView;
-import com.hnucm.allergy.mapper.SysUserMapper;
-import com.hnucm.allergy.user.SysUser;
+import com.allergyllm.platform.common.ErrorCode;
+import com.allergyllm.platform.common.PageView;
+import com.allergyllm.platform.mapper.SysUserMapper;
+import com.allergyllm.platform.user.SysUser;
 import java.util.Objects;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

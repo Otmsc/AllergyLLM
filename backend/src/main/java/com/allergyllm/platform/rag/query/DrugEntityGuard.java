@@ -1,7 +1,7 @@
-package com.hnucm.allergy.rag.query;
+package com.allergyllm.platform.rag.query;
 
-import com.hnucm.allergy.rag.dto.RagViews;
-import com.hnucm.allergy.rag.support.TextNormalizer;
+import com.allergyllm.platform.rag.dto.RagViews;
+import com.allergyllm.platform.rag.support.TextNormalizer;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;

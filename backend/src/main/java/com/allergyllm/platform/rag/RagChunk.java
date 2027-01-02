@@ -1,4 +1,4 @@
-package com.hnucm.allergy.rag;
+package com.allergyllm.platform.rag;
 
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;

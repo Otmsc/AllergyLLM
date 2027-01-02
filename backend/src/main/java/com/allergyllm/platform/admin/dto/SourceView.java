@@ -1,6 +1,6 @@
-package com.hnucm.allergy.admin.dto;
+package com.allergyllm.platform.admin.dto;
 
-import com.hnucm.allergy.knowledge.KnowledgeSource;
+import com.allergyllm.platform.knowledge.KnowledgeSource;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;

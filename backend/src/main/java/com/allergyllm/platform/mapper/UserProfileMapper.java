@@ -1,7 +1,7 @@
-package com.hnucm.allergy.mapper;
+package com.allergyllm.platform.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
-import com.hnucm.allergy.profile.UserProfile;
+import com.allergyllm.platform.profile.UserProfile;
 
 public interface UserProfileMapper extends BaseMapper<UserProfile> {
 }

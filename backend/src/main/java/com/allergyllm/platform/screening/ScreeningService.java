@@ -1,37 +1,37 @@
-package com.hnucm.allergy.screening;
+package com.allergyllm.platform.screening;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.hnucm.allergy.allergen.Allergen;
-import com.hnucm.allergy.common.BizException;
-import com.hnucm.allergy.common.ErrorCode;
-import com.hnucm.allergy.common.PageView;
-import com.hnucm.allergy.knowledge.Drug;
-import com.hnucm.allergy.knowledge.DrugAlias;
-import com.hnucm.allergy.knowledge.DrugIngredient;
-import com.hnucm.allergy.knowledge.Ingredient;
-import com.hnucm.allergy.knowledge.IngredientAllergen;
-import com.hnucm.allergy.knowledge.KnowledgeSource;
-import com.hnucm.allergy.mapper.AllergenMapper;
-import com.hnucm.allergy.mapper.DrugAliasMapper;
-import com.hnucm.allergy.mapper.DrugIngredientMapper;
-import com.hnucm.allergy.mapper.DrugMapper;
-import com.hnucm.allergy.mapper.IngredientAllergenMapper;
-import com.hnucm.allergy.mapper.IngredientMapper;
-import com.hnucm.allergy.mapper.KnowledgeSourceMapper;
-import com.hnucm.allergy.mapper.ProfileAllergyMapper;
-import com.hnucm.allergy.mapper.ScreeningDetailMapper;
-import com.hnucm.allergy.mapper.ScreeningRecordMapper;
-import com.hnucm.allergy.mapper.SysUserMapper;
-import com.hnucm.allergy.user.SysUser;
-import com.hnucm.allergy.profile.ProfileAllergy;
-import com.hnucm.allergy.profile.ProfileService;
-import com.hnucm.allergy.profile.dto.ProfileView;
-import com.hnucm.allergy.screening.dto.ScreeningCandidateView;
-import com.hnucm.allergy.screening.dto.ScreeningDetailView;
-import com.hnucm.allergy.screening.dto.ScreeningRequest;
-import com.hnucm.allergy.screening.dto.ScreeningView;
+import com.allergyllm.platform.allergen.Allergen;
+import com.allergyllm.platform.common.BizException;
+import com.allergyllm.platform.common.ErrorCode;
+import com.allergyllm.platform.common.PageView;
+import com.allergyllm.platform.knowledge.Drug;
+import com.allergyllm.platform.knowledge.DrugAlias;
+import com.allergyllm.platform.knowledge.DrugIngredient;
+import com.allergyllm.platform.knowledge.Ingredient;
+import com.allergyllm.platform.knowledge.IngredientAllergen;
+import com.allergyllm.platform.knowledge.KnowledgeSource;
+import com.allergyllm.platform.mapper.AllergenMapper;
+import com.allergyllm.platform.mapper.DrugAliasMapper;
+import com.allergyllm.platform.mapper.DrugIngredientMapper;
+import com.allergyllm.platform.mapper.DrugMapper;
+import com.allergyllm.platform.mapper.IngredientAllergenMapper;
+import com.allergyllm.platform.mapper.IngredientMapper;
+import com.allergyllm.platform.mapper.KnowledgeSourceMapper;
+import com.allergyllm.platform.mapper.ProfileAllergyMapper;
+import com.allergyllm.platform.mapper.ScreeningDetailMapper;
+import com.allergyllm.platform.mapper.ScreeningRecordMapper;
+import com.allergyllm.platform.mapper.SysUserMapper;
+import com.allergyllm.platform.user.SysUser;
+import com.allergyllm.platform.profile.ProfileAllergy;
+import com.allergyllm.platform.profile.ProfileService;
+import com.allergyllm.platform.profile.dto.ProfileView;
+import com.allergyllm.platform.screening.dto.ScreeningCandidateView;
+import com.allergyllm.platform.screening.dto.ScreeningDetailView;
+import com.allergyllm.platform.screening.dto.ScreeningRequest;
+import com.allergyllm.platform.screening.dto.ScreeningView;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -73,7 +73,7 @@ public class ScreeningService {
     private final ScreeningRecordMapper screeningRecordMapper;
     private final ScreeningDetailMapper screeningDetailMapper;
     private final SysUserMapper userMapper;
-    private final com.hnucm.allergy.family.FamilyActivityService activityService;
+    private final com.allergyllm.platform.family.FamilyActivityService activityService;
 
     public ScreeningService(ProfileService profileService, DrugMapper drugMapper,
                             DrugAliasMapper drugAliasMapper, DrugIngredientMapper drugIngredientMapper,
@@ -83,7 +83,7 @@ public class ScreeningService {
                             ScreeningRecordMapper screeningRecordMapper,
                             ScreeningDetailMapper screeningDetailMapper,
                             SysUserMapper userMapper,
-                            com.hnucm.allergy.family.FamilyActivityService activityService) {
+                            com.allergyllm.platform.family.FamilyActivityService activityService) {
         this.profileService = profileService;
         this.drugMapper = drugMapper;
         this.drugAliasMapper = drugAliasMapper;

@@ -1,4 +1,4 @@
-package com.hnucm.allergy.family.dto;
+package com.allergyllm.platform.family.dto;
 
 import java.time.LocalDateTime;
 

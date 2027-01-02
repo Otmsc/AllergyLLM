@@ -1,4 +1,4 @@
-package com.hnucm.allergy;
+package com.allergyllm.platform;
 
 import android.content.Context;
 import android.content.Intent;

@@ -1,14 +1,14 @@
-package com.hnucm.allergy.user;
+package com.allergyllm.platform.user;
 
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
-import com.hnucm.allergy.common.BizException;
-import com.hnucm.allergy.common.ErrorCode;
-import com.hnucm.allergy.mapper.SysUserMapper;
-import com.hnucm.allergy.security.JwtUtil;
-import com.hnucm.allergy.user.dto.LoginRequest;
-import com.hnucm.allergy.user.dto.LoginResponse;
-import com.hnucm.allergy.user.dto.RegisterRequest;
-import com.hnucm.allergy.user.dto.UserView;
+import com.allergyllm.platform.common.BizException;
+import com.allergyllm.platform.common.ErrorCode;
+import com.allergyllm.platform.mapper.SysUserMapper;
+import com.allergyllm.platform.security.JwtUtil;
+import com.allergyllm.platform.user.dto.LoginRequest;
+import com.allergyllm.platform.user.dto.LoginResponse;
+import com.allergyllm.platform.user.dto.RegisterRequest;
+import com.allergyllm.platform.user.dto.UserView;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -21,10 +21,10 @@ public class AuthService {
     private final SysUserMapper userMapper;
     private final PasswordEncoder passwordEncoder;
     private final JwtUtil jwtUtil;
-    private final com.hnucm.allergy.security.RateLimitService rateLimitService;
+    private final com.allergyllm.platform.security.RateLimitService rateLimitService;
 
     public AuthService(SysUserMapper userMapper, PasswordEncoder passwordEncoder, JwtUtil jwtUtil,
-                       com.hnucm.allergy.security.RateLimitService rateLimitService) {
+                       com.allergyllm.platform.security.RateLimitService rateLimitService) {
         this.userMapper = userMapper;
         this.passwordEncoder = passwordEncoder;
         this.jwtUtil = jwtUtil;

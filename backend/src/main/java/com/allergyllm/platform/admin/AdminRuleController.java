@@ -1,15 +1,15 @@
-package com.hnucm.allergy.admin;
+package com.allergyllm.platform.admin;
 
-import com.hnucm.allergy.admin.dto.AdminRuleView;
-import com.hnucm.allergy.admin.dto.RuleCreateRequest;
-import com.hnucm.allergy.admin.dto.GovernanceViews;
-import com.hnucm.allergy.admin.dto.RuleRevertRequest;
-import com.hnucm.allergy.admin.dto.RuleReviewRequest;
-import com.hnucm.allergy.admin.dto.RuleEvidenceRequest;
-import com.hnucm.allergy.admin.dto.RuleAiPreReviewView;
-import com.hnucm.allergy.common.ApiResponse;
-import com.hnucm.allergy.common.PageView;
-import com.hnucm.allergy.security.SecurityUtils;
+import com.allergyllm.platform.admin.dto.AdminRuleView;
+import com.allergyllm.platform.admin.dto.RuleCreateRequest;
+import com.allergyllm.platform.admin.dto.GovernanceViews;
+import com.allergyllm.platform.admin.dto.RuleRevertRequest;
+import com.allergyllm.platform.admin.dto.RuleReviewRequest;
+import com.allergyllm.platform.admin.dto.RuleEvidenceRequest;
+import com.allergyllm.platform.admin.dto.RuleAiPreReviewView;
+import com.allergyllm.platform.common.ApiResponse;
+import com.allergyllm.platform.common.PageView;
+import com.allergyllm.platform.security.SecurityUtils;
 import io.swagger.v3.oas.annotations.Operation;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.GetMapping;

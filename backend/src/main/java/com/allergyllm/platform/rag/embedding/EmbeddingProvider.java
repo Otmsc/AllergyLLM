@@ -1,4 +1,4 @@
-package com.hnucm.allergy.rag.embedding;
+package com.allergyllm.platform.rag.embedding;
 
 import java.util.List;
 

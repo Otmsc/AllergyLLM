@@ -38,7 +38,7 @@ jobs:
         working-directory: frontend
         run: npm run build
 
-  # DEC-076：真实 MySQL + 真实后端 + Playwright E2E + 集成冒烟（评审 P1：测试自证闭环整改）
+  # 真实 MySQL + 真实后端 + Playwright E2E + 集成冒烟
   integration:
     runs-on: ubuntu-latest
     services:
@@ -68,7 +68,7 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
       - name: Init schema + migrations + knowledge seed
         run: |
-          mysql -h127.0.0.1 -uroot -proot < docs/design/schema.sql
+          mysql -h127.0.0.1 -uroot -proot < deploy/init/01-schema.sql
           for f in deploy/migrations/V*.sql; do
             mysql -h127.0.0.1 -uroot -proot allergy_llm < "$f"
           done

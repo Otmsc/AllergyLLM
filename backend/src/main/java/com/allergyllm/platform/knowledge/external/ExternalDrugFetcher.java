@@ -1,4 +1,4 @@
-package com.hnucm.allergy.knowledge.external;
+package com.allergyllm.platform.knowledge.external;
 
 import java.util.List;
 

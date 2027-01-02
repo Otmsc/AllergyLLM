@@ -1,4 +1,4 @@
-package com.hnucm.allergy.symptom.dto;
+package com.allergyllm.platform.symptom.dto;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;

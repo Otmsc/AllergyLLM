@@ -1,18 +1,18 @@
-package com.hnucm.allergy.admin;
+package com.allergyllm.platform.admin;
 
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
-import com.hnucm.allergy.admin.dto.AdminStatsView;
-import com.hnucm.allergy.knowledge.Drug;
-import com.hnucm.allergy.knowledge.IngredientAllergen;
-import com.hnucm.allergy.mapper.AllergenMapper;
-import com.hnucm.allergy.mapper.DrugMapper;
-import com.hnucm.allergy.mapper.IngredientAllergenMapper;
-import com.hnucm.allergy.mapper.IngredientMapper;
-import com.hnucm.allergy.mapper.ScreeningRecordMapper;
-import com.hnucm.allergy.mapper.SysUserMapper;
-import com.hnucm.allergy.mapper.UserProfileMapper;
-import com.hnucm.allergy.screening.ScreeningRecord;
-import com.hnucm.allergy.user.SysUser;
+import com.allergyllm.platform.admin.dto.AdminStatsView;
+import com.allergyllm.platform.knowledge.Drug;
+import com.allergyllm.platform.knowledge.IngredientAllergen;
+import com.allergyllm.platform.mapper.AllergenMapper;
+import com.allergyllm.platform.mapper.DrugMapper;
+import com.allergyllm.platform.mapper.IngredientAllergenMapper;
+import com.allergyllm.platform.mapper.IngredientMapper;
+import com.allergyllm.platform.mapper.ScreeningRecordMapper;
+import com.allergyllm.platform.mapper.SysUserMapper;
+import com.allergyllm.platform.mapper.UserProfileMapper;
+import com.allergyllm.platform.screening.ScreeningRecord;
+import com.allergyllm.platform.user.SysUser;
 import org.springframework.stereotype.Service;
 
 /**

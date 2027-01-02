@@ -37,7 +37,7 @@ try {
   npx cap sync android
   if ($LASTEXITCODE -ne 0) { throw 'cap sync 失败' }
 
-  # 3) 构建 debug APK（演示包：放行服务器自签证书，仅答辩演示）
+  # 3) 构建 debug APK（演示包：放行服务器自签证书，仅验收演示）
   Push-Location (Join-Path $frontend 'android')
   try {
     .\gradlew.bat assembleDebug --no-daemon

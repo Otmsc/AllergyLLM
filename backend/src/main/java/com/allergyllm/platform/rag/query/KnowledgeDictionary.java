@@ -1,21 +1,21 @@
-package com.hnucm.allergy.rag.query;
+package com.allergyllm.platform.rag.query;
 
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
-import com.hnucm.allergy.allergen.Allergen;
-import com.hnucm.allergy.knowledge.Drug;
-import com.hnucm.allergy.knowledge.DrugAlias;
-import com.hnucm.allergy.knowledge.Ingredient;
-import com.hnucm.allergy.kg.DrugCategory;
-import com.hnucm.allergy.mapper.AllergenAliasMapper;
-import com.hnucm.allergy.mapper.AllergenMapper;
-import com.hnucm.allergy.mapper.DrugAliasMapper;
-import com.hnucm.allergy.mapper.DrugCategoryMapper;
-import com.hnucm.allergy.mapper.DrugMapper;
-import com.hnucm.allergy.mapper.IngredientAliasMapper;
-import com.hnucm.allergy.mapper.IngredientMapper;
-import com.hnucm.allergy.rag.AllergenAlias;
-import com.hnucm.allergy.rag.IngredientAlias;
-import com.hnucm.allergy.rag.support.TextNormalizer;
+import com.allergyllm.platform.allergen.Allergen;
+import com.allergyllm.platform.knowledge.Drug;
+import com.allergyllm.platform.knowledge.DrugAlias;
+import com.allergyllm.platform.knowledge.Ingredient;
+import com.allergyllm.platform.kg.DrugCategory;
+import com.allergyllm.platform.mapper.AllergenAliasMapper;
+import com.allergyllm.platform.mapper.AllergenMapper;
+import com.allergyllm.platform.mapper.DrugAliasMapper;
+import com.allergyllm.platform.mapper.DrugCategoryMapper;
+import com.allergyllm.platform.mapper.DrugMapper;
+import com.allergyllm.platform.mapper.IngredientAliasMapper;
+import com.allergyllm.platform.mapper.IngredientMapper;
+import com.allergyllm.platform.rag.AllergenAlias;
+import com.allergyllm.platform.rag.IngredientAlias;
+import com.allergyllm.platform.rag.support.TextNormalizer;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;

@@ -1,6 +1,6 @@
-package com.hnucm.allergy.admin.dto;
+package com.allergyllm.platform.admin.dto;
 
-import com.hnucm.allergy.knowledge.external.FetchedDrug;
+import com.allergyllm.platform.knowledge.external.FetchedDrug;
 
 /**
  * 外部数据源候选药品（只读预览，不落库）。

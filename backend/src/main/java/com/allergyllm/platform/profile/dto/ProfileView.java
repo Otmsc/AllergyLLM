@@ -1,6 +1,6 @@
-package com.hnucm.allergy.profile.dto;
+package com.allergyllm.platform.profile.dto;
 
-import com.hnucm.allergy.profile.UserProfile;
+import com.allergyllm.platform.profile.UserProfile;
 
 public record ProfileView(Long profileId, Long ownerUserId, String profileName, String relationToOwner,
                           String remark, Integer isDefault, Integer profileStatus, String permission) {

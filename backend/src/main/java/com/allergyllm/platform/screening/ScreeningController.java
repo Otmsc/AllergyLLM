@@ -1,11 +1,11 @@
-package com.hnucm.allergy.screening;
+package com.allergyllm.platform.screening;
 
-import com.hnucm.allergy.common.ApiResponse;
-import com.hnucm.allergy.common.PageView;
-import com.hnucm.allergy.screening.dto.ScreeningEvidenceView;
-import com.hnucm.allergy.screening.dto.ScreeningRequest;
-import com.hnucm.allergy.screening.dto.ScreeningView;
-import com.hnucm.allergy.security.SecurityUtils;
+import com.allergyllm.platform.common.ApiResponse;
+import com.allergyllm.platform.common.PageView;
+import com.allergyllm.platform.screening.dto.ScreeningEvidenceView;
+import com.allergyllm.platform.screening.dto.ScreeningRequest;
+import com.allergyllm.platform.screening.dto.ScreeningView;
+import com.allergyllm.platform.security.SecurityUtils;
 import io.swagger.v3.oas.annotations.Operation;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.GetMapping;

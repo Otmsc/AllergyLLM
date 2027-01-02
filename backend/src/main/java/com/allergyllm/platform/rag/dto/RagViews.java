@@ -1,4 +1,4 @@
-package com.hnucm.allergy.rag.dto;
+package com.allergyllm.platform.rag.dto;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;

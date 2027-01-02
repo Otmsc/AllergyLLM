@@ -1,4 +1,4 @@
-package com.hnucm.allergy.ai;
+package com.allergyllm.platform.ai;
 
 import java.util.List;
 

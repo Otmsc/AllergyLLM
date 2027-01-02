@@ -1,4 +1,4 @@
-package com.hnucm.allergy.consent;
+package com.allergyllm.platform.consent;
 
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;

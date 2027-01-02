@@ -1,7 +1,7 @@
-package com.hnucm.allergy.agent;
+package com.allergyllm.platform.agent;
 
-import com.hnucm.allergy.common.BizException;
-import com.hnucm.allergy.common.ErrorCode;
+import com.allergyllm.platform.common.BizException;
+import com.allergyllm.platform.common.ErrorCode;
 import org.springframework.stereotype.Component;
 
 import java.util.LinkedHashMap;

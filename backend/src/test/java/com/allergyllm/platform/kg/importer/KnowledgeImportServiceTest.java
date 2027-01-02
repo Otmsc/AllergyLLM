@@ -1,26 +1,26 @@
-package com.hnucm.allergy.kg.importer;
+package com.allergyllm.platform.kg.importer;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.hnucm.allergy.kg.KnowledgeImportBatch;
-import com.hnucm.allergy.kg.KnowledgeImportError;
-import com.hnucm.allergy.kg.dto.KnowledgeViews;
-import com.hnucm.allergy.mapper.AllergenMapper;
-import com.hnucm.allergy.mapper.AllergenReactionMapper;
-import com.hnucm.allergy.mapper.DrugCategoryMapper;
-import com.hnucm.allergy.mapper.DrugIngredientMapper;
-import com.hnucm.allergy.mapper.DrugInstructionMapper;
-import com.hnucm.allergy.mapper.DrugMapper;
-import com.hnucm.allergy.mapper.DrugSourceMapper;
-import com.hnucm.allergy.mapper.IngredientAllergenMapper;
-import com.hnucm.allergy.mapper.IngredientCategoryMapper;
-import com.hnucm.allergy.mapper.IngredientMapper;
-import com.hnucm.allergy.mapper.IngredientSourceMapper;
-import com.hnucm.allergy.mapper.KnowledgeAuditLogMapper;
-import com.hnucm.allergy.mapper.KnowledgeImportBatchMapper;
-import com.hnucm.allergy.mapper.KnowledgeImportErrorMapper;
-import com.hnucm.allergy.mapper.KnowledgeReactionMapper;
-import com.hnucm.allergy.mapper.KnowledgeSourceMapper;
-import com.hnucm.allergy.mapper.SysUserMapper;
+import com.allergyllm.platform.kg.KnowledgeImportBatch;
+import com.allergyllm.platform.kg.KnowledgeImportError;
+import com.allergyllm.platform.kg.dto.KnowledgeViews;
+import com.allergyllm.platform.mapper.AllergenMapper;
+import com.allergyllm.platform.mapper.AllergenReactionMapper;
+import com.allergyllm.platform.mapper.DrugCategoryMapper;
+import com.allergyllm.platform.mapper.DrugIngredientMapper;
+import com.allergyllm.platform.mapper.DrugInstructionMapper;
+import com.allergyllm.platform.mapper.DrugMapper;
+import com.allergyllm.platform.mapper.DrugSourceMapper;
+import com.allergyllm.platform.mapper.IngredientAllergenMapper;
+import com.allergyllm.platform.mapper.IngredientCategoryMapper;
+import com.allergyllm.platform.mapper.IngredientMapper;
+import com.allergyllm.platform.mapper.IngredientSourceMapper;
+import com.allergyllm.platform.mapper.KnowledgeAuditLogMapper;
+import com.allergyllm.platform.mapper.KnowledgeImportBatchMapper;
+import com.allergyllm.platform.mapper.KnowledgeImportErrorMapper;
+import com.allergyllm.platform.mapper.KnowledgeReactionMapper;
+import com.allergyllm.platform.mapper.KnowledgeSourceMapper;
+import com.allergyllm.platform.mapper.SysUserMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -103,7 +103,7 @@ class KnowledgeImportServiceTest {
         assertThat(result.status()).isEqualTo("FAILED");
         assertThat(result.errors()).anyMatch(error -> "MISSING_FIELD".equals(error.errorCode())
                 && "ingredient_name".equals(error.columnName()));
-        verify(drugMapper, never()).insert(any(com.hnucm.allergy.knowledge.Drug.class));
+        verify(drugMapper, never()).insert(any(com.allergyllm.platform.knowledge.Drug.class));
     }
 
     @Test
@@ -115,7 +115,7 @@ class KnowledgeImportServiceTest {
 
         assertThat(result.status()).isEqualTo("FAILED");
         assertThat(result.errors()).anyMatch(error -> "SOURCE_REQUIRED".equals(error.errorCode()));
-        verify(ingredientAllergenMapper, never()).insert(any(com.hnucm.allergy.knowledge.IngredientAllergen.class));
+        verify(ingredientAllergenMapper, never()).insert(any(com.allergyllm.platform.knowledge.IngredientAllergen.class));
     }
 
     @Test
@@ -125,15 +125,15 @@ class KnowledgeImportServiceTest {
         when(ingredientMapper.selectOne(any())).thenReturn(null);
         when(drugIngredientMapper.selectOne(any())).thenReturn(null);
         doAnswer(invocation -> {
-            com.hnucm.allergy.knowledge.Drug drug = invocation.getArgument(0);
+            com.allergyllm.platform.knowledge.Drug drug = invocation.getArgument(0);
             drug.setDrugId(100L);
             return 1;
-        }).when(drugMapper).insert(any(com.hnucm.allergy.knowledge.Drug.class));
+        }).when(drugMapper).insert(any(com.allergyllm.platform.knowledge.Drug.class));
         doAnswer(invocation -> {
-            com.hnucm.allergy.knowledge.Ingredient ingredient = invocation.getArgument(0);
+            com.allergyllm.platform.knowledge.Ingredient ingredient = invocation.getArgument(0);
             ingredient.setIngredientId(200L);
             return 1;
-        }).when(ingredientMapper).insert(any(com.hnucm.allergy.knowledge.Ingredient.class));
+        }).when(ingredientMapper).insert(any(com.allergyllm.platform.knowledge.Ingredient.class));
 
         KnowledgeViews.ImportBatchView result = importCsv(csv);
 
@@ -170,9 +170,9 @@ class KnowledgeImportServiceTest {
         when(batchMapper.selectById(9L)).thenReturn(batch);
 
         org.assertj.core.api.Assertions.assertThatThrownBy(() -> service.retryBatch(2L, 9L))
-                .isInstanceOf(com.hnucm.allergy.common.BizException.class)
-                .extracting(ex -> ((com.hnucm.allergy.common.BizException) ex).getErrorCode())
-                .isEqualTo(com.hnucm.allergy.common.ErrorCode.VALIDATION);
+                .isInstanceOf(com.allergyllm.platform.common.BizException.class)
+                .extracting(ex -> ((com.allergyllm.platform.common.BizException) ex).getErrorCode())
+                .isEqualTo(com.allergyllm.platform.common.ErrorCode.VALIDATION);
     }
 
     @Test
@@ -212,7 +212,7 @@ class KnowledgeImportServiceTest {
         page.setRecords(List.of(batch));
         page.setTotal(1);
         when(batchMapper.selectPage(any(), any())).thenReturn(page);
-        com.hnucm.allergy.user.SysUser user = new com.hnucm.allergy.user.SysUser();
+        com.allergyllm.platform.user.SysUser user = new com.allergyllm.platform.user.SysUser();
         user.setUserId(9L);
         user.setUsername("admin");
         when(userMapper.selectBatchIds(any())).thenReturn(List.of(user));

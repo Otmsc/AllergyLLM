@@ -1,9 +1,9 @@
-package com.hnucm.allergy.agent.websearch;
+package com.allergyllm.platform.agent.websearch;
 
-import com.hnucm.allergy.agent.ToolAuditService;
-import com.hnucm.allergy.agent.websearch.WebSearchProvider.WebResult;
-import com.hnucm.allergy.agent.websearch.WebSearchProvider.WebSearchException;
-import com.hnucm.allergy.security.AuthUser;
+import com.allergyllm.platform.agent.ToolAuditService;
+import com.allergyllm.platform.agent.websearch.WebSearchProvider.WebResult;
+import com.allergyllm.platform.agent.websearch.WebSearchProvider.WebSearchException;
+import com.allergyllm.platform.security.AuthUser;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;

@@ -1,4 +1,4 @@
-package com.hnucm.allergy.rag;
+package com.allergyllm.platform.rag;
 
 import lombok.Data;
 import org.springframework.boot.context.properties.ConfigurationProperties;

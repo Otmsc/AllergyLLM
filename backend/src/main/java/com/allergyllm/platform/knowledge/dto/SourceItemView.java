@@ -1,4 +1,4 @@
-package com.hnucm.allergy.knowledge.dto;
+package com.allergyllm.platform.knowledge.dto;
 
 import java.time.LocalDate;
 

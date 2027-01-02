@@ -1,4 +1,4 @@
-package com.hnucm.allergy.agent;
+package com.allergyllm.platform.agent;
 
 import java.util.List;
 

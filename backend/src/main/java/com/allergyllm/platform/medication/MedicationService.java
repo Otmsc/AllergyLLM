@@ -1,20 +1,20 @@
-package com.hnucm.allergy.medication;
+package com.allergyllm.platform.medication;
 
 import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.hnucm.allergy.common.BizException;
-import com.hnucm.allergy.common.ErrorCode;
-import com.hnucm.allergy.common.PageView;
-import com.hnucm.allergy.mapper.AdverseReactionMapper;
-import com.hnucm.allergy.mapper.DrugMapper;
-import com.hnucm.allergy.mapper.MedicationRecordMapper;
-import com.hnucm.allergy.medication.dto.MedicationRequest;
-import com.hnucm.allergy.medication.dto.MedicationView;
-import com.hnucm.allergy.medication.dto.ReactionRequest;
-import com.hnucm.allergy.medication.dto.ReactionView;
-import com.hnucm.allergy.profile.ProfileService;
+import com.allergyllm.platform.common.BizException;
+import com.allergyllm.platform.common.ErrorCode;
+import com.allergyllm.platform.common.PageView;
+import com.allergyllm.platform.mapper.AdverseReactionMapper;
+import com.allergyllm.platform.mapper.DrugMapper;
+import com.allergyllm.platform.mapper.MedicationRecordMapper;
+import com.allergyllm.platform.medication.dto.MedicationRequest;
+import com.allergyllm.platform.medication.dto.MedicationView;
+import com.allergyllm.platform.medication.dto.ReactionRequest;
+import com.allergyllm.platform.medication.dto.ReactionView;
+import com.allergyllm.platform.profile.ProfileService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -35,13 +35,13 @@ public class MedicationService {
     private final MedicationRecordMapper medicationMapper;
     private final AdverseReactionMapper reactionMapper;
     private final DrugMapper drugMapper;
-    private final com.hnucm.allergy.consent.ConsentService consentService;
-    private final com.hnucm.allergy.family.FamilyActivityService activityService;
+    private final com.allergyllm.platform.consent.ConsentService consentService;
+    private final com.allergyllm.platform.family.FamilyActivityService activityService;
 
     public MedicationService(ProfileService profileService, MedicationRecordMapper medicationMapper,
                              AdverseReactionMapper reactionMapper, DrugMapper drugMapper,
-                             com.hnucm.allergy.consent.ConsentService consentService,
-                             com.hnucm.allergy.family.FamilyActivityService activityService) {
+                             com.allergyllm.platform.consent.ConsentService consentService,
+                             com.allergyllm.platform.family.FamilyActivityService activityService) {
         this.profileService = profileService;
         this.medicationMapper = medicationMapper;
         this.reactionMapper = reactionMapper;

@@ -1,11 +1,11 @@
-package com.hnucm.allergy.agent;
+package com.allergyllm.platform.agent;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.hnucm.allergy.common.PageView;
-import com.hnucm.allergy.mapper.AiToolCallLogMapper;
+import com.allergyllm.platform.common.PageView;
+import com.allergyllm.platform.mapper.AiToolCallLogMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;

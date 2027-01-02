@@ -1,7 +1,7 @@
-package com.hnucm.allergy.rag.document;
+package com.allergyllm.platform.rag.document;
 
-import com.hnucm.allergy.common.BizException;
-import com.hnucm.allergy.common.ErrorCode;
+import com.allergyllm.platform.common.BizException;
+import com.allergyllm.platform.common.ErrorCode;
 import org.springframework.stereotype.Service;
 
 import java.util.List;

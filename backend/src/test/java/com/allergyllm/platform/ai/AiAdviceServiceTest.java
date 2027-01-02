@@ -1,13 +1,13 @@
-package com.hnucm.allergy.ai;
+package com.allergyllm.platform.ai;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.hnucm.allergy.ai.dto.AiAdviceView;
-import com.hnucm.allergy.common.BizException;
-import com.hnucm.allergy.common.ErrorCode;
-import com.hnucm.allergy.mapper.AiAdviceRecordMapper;
-import com.hnucm.allergy.screening.ScreeningService;
-import com.hnucm.allergy.screening.dto.ScreeningDetailView;
-import com.hnucm.allergy.screening.dto.ScreeningView;
+import com.allergyllm.platform.ai.dto.AiAdviceView;
+import com.allergyllm.platform.common.BizException;
+import com.allergyllm.platform.common.ErrorCode;
+import com.allergyllm.platform.mapper.AiAdviceRecordMapper;
+import com.allergyllm.platform.screening.ScreeningService;
+import com.allergyllm.platform.screening.dto.ScreeningDetailView;
+import com.allergyllm.platform.screening.dto.ScreeningView;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

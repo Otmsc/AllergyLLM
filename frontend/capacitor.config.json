@@ -1,5 +1,5 @@
 {
-  "appId": "com.hnucm.allergy",
+  "appId": "com.allergyllm.platform",
   "appName": "安全用药平台",
   "webDir": "dist-android",
   "android": {

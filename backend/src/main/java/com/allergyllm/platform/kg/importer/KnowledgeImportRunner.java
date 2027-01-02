@@ -1,6 +1,6 @@
-package com.hnucm.allergy.kg.importer;
+package com.allergyllm.platform.kg.importer;
 
-import com.hnucm.allergy.kg.dto.KnowledgeViews;
+import com.allergyllm.platform.kg.dto.KnowledgeViews;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;

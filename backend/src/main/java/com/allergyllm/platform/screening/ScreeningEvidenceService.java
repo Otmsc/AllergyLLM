@@ -1,21 +1,21 @@
-package com.hnucm.allergy.screening;
+package com.allergyllm.platform.screening;
 
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
-import com.hnucm.allergy.common.BizException;
-import com.hnucm.allergy.common.ErrorCode;
-import com.hnucm.allergy.knowledge.IngredientAllergen;
-import com.hnucm.allergy.knowledge.KnowledgeSource;
-import com.hnucm.allergy.kg.IngredientSource;
-import com.hnucm.allergy.mapper.IngredientAllergenMapper;
-import com.hnucm.allergy.mapper.IngredientSourceMapper;
-import com.hnucm.allergy.mapper.KnowledgeSourceMapper;
-import com.hnucm.allergy.mapper.ScreeningDetailMapper;
-import com.hnucm.allergy.mapper.ScreeningRecordMapper;
-import com.hnucm.allergy.mapper.SysUserMapper;
-import com.hnucm.allergy.profile.ProfileService;
-import com.hnucm.allergy.profile.dto.ProfileView;
-import com.hnucm.allergy.screening.dto.ScreeningEvidenceView;
-import com.hnucm.allergy.user.SysUser;
+import com.allergyllm.platform.common.BizException;
+import com.allergyllm.platform.common.ErrorCode;
+import com.allergyllm.platform.knowledge.IngredientAllergen;
+import com.allergyllm.platform.knowledge.KnowledgeSource;
+import com.allergyllm.platform.kg.IngredientSource;
+import com.allergyllm.platform.mapper.IngredientAllergenMapper;
+import com.allergyllm.platform.mapper.IngredientSourceMapper;
+import com.allergyllm.platform.mapper.KnowledgeSourceMapper;
+import com.allergyllm.platform.mapper.ScreeningDetailMapper;
+import com.allergyllm.platform.mapper.ScreeningRecordMapper;
+import com.allergyllm.platform.mapper.SysUserMapper;
+import com.allergyllm.platform.profile.ProfileService;
+import com.allergyllm.platform.profile.dto.ProfileView;
+import com.allergyllm.platform.screening.dto.ScreeningEvidenceView;
+import com.allergyllm.platform.user.SysUser;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;

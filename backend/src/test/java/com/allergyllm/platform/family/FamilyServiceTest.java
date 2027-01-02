@@ -29,6 +29,7 @@ import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.never;
@@ -51,6 +52,8 @@ class FamilyServiceTest {
     void setUp() {
         familyService = new FamilyService(profileService, accessMapper, profileMapper, userMapper,
                 invitationMapper, activityService);
+        // 邀请码原子消费 update 默认成功；个别用例可覆盖为 0 模拟并发已被他人消费
+        lenient().when(invitationMapper.update(any(), any())).thenReturn(1);
     }
 
     private static String sha256(String value) {
@@ -125,8 +128,12 @@ class FamilyServiceTest {
         issuedInvite(5L, 8L, "VIEW");
         assertThatThrownBy(() -> familyService.acceptInvitation(5L, new AcceptInvitationRequest(lastCode)))
                 .isInstanceOf(BizException.class)
+                .hasMessageContaining("不能使用自己生成的邀请码")
                 .extracting(ex -> ((BizException) ex).getErrorCode())
                 .isEqualTo(ErrorCode.VALIDATION);
+        // 自邀被拒时不得消费邀请码、不得写入授权
+        verify(invitationMapper, never()).update(any(), any());
+        verify(accessMapper, never()).insert(any(ProfileAccess.class));
     }
 
     @Test
@@ -144,10 +151,53 @@ class FamilyServiceTest {
         assertThat(saved.getPermissionCode()).isEqualTo("VIEW");
         assertThat(saved.getGrantedByUserId()).isEqualTo(2L);
         assertThat(saved.getAccessStatus()).isEqualTo(1);
-        ArgumentCaptor<FamilyInvitation> invCaptor = ArgumentCaptor.forClass(FamilyInvitation.class);
-        verify(invitationMapper).updateById(invCaptor.capture());
-        assertThat(invCaptor.getValue().getAcceptedAt()).isNotNull();
-        assertThat(invCaptor.getValue().getAcceptedByUserId()).isEqualTo(5L);
+        @SuppressWarnings("unchecked")
+        ArgumentCaptor<com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper<FamilyInvitation>> invCaptor =
+                ArgumentCaptor.forClass(com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper.class);
+        verify(invitationMapper).update(isNull(), invCaptor.capture());
+        assertThat(invCaptor.getValue().getSqlSet())
+                .contains("accepted_at")
+                .contains("accepted_by_user_id");
+    }
+
+    @Test
+    void acceptAsActiveMemberShouldBeRejectedWithoutConsumingInvite() {
+        issuedInvite(2L, 7L, "VIEW");
+        ProfileAccess active = new ProfileAccess();
+        active.setAccessId(20L);
+        active.setProfileId(7L);
+        active.setUserId(5L);
+        active.setPermissionCode("VIEW");
+        active.setAccessStatus(1);
+        when(accessMapper.selectOne(any())).thenReturn(active);
+
+        assertThatThrownBy(() -> familyService.acceptInvitation(5L, new AcceptInvitationRequest(lastCode)))
+                .isInstanceOf(BizException.class)
+                .hasMessageContaining("已经是该档案的家庭成员")
+                .extracting(ex -> ((BizException) ex).getErrorCode())
+                .isEqualTo(ErrorCode.VALIDATION);
+        verify(invitationMapper, never()).update(any(), any());
+        verify(accessMapper, never()).insert(any(ProfileAccess.class));
+        verify(accessMapper, never()).updateById(any(ProfileAccess.class));
+    }
+
+    @Test
+    void acceptWhenConcurrentClaimLostShouldBeRejected() {
+        issuedInvite(2L, 7L, "VIEW");
+        when(accessMapper.selectOne(any())).thenReturn(null);
+        when(invitationMapper.update(any(), any())).thenReturn(0);
+        FamilyInvitation latest = new FamilyInvitation();
+        latest.setInvitationId(1L);
+        latest.setAcceptedAt(LocalDateTime.now());
+        when(invitationMapper.selectById(1L)).thenReturn(latest);
+
+        assertThatThrownBy(() -> familyService.acceptInvitation(5L, new AcceptInvitationRequest(lastCode)))
+                .isInstanceOf(BizException.class)
+                .hasMessageContaining("已被使用")
+                .extracting(ex -> ((BizException) ex).getErrorCode())
+                .isEqualTo(ErrorCode.VALIDATION);
+        verify(accessMapper, never()).insert(any(ProfileAccess.class));
+        verify(accessMapper, never()).updateById(any(ProfileAccess.class));
     }
 
     @Test

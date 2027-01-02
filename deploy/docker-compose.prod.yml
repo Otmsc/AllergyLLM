@@ -47,8 +47,8 @@ services:
     build:
       context: ./backend
       args:
-        APP_VERSION: ${APP_VERSION:-0.12.4}
-    image: yaoanjian-backend:${APP_VERSION:-0.12.4}
+        APP_VERSION: ${APP_VERSION:-0.12.5}
+    image: yaoanjian-backend:${APP_VERSION:-0.12.5}
     environment:
       SPRING_PROFILES_ACTIVE: prod
       DB_URL: jdbc:mysql://mysql:3306/allergy_llm?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai
@@ -104,7 +104,7 @@ services:
 
   nginx:
     build: ./frontend
-    image: yaoanjian-frontend:${APP_VERSION:-0.12.4}
+    image: yaoanjian-frontend:${APP_VERSION:-0.12.5}
     ports:
       - "127.0.0.1:8090:80"
     volumes:

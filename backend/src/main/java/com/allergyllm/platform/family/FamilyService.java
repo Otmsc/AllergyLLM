@@ -107,13 +107,14 @@ public class FamilyService {
         if (invitation == null) {
             throw new BizException(ErrorCode.VALIDATION, "邀请码无效");
         }
+        LocalDateTime now = LocalDateTime.now();
         if (invitation.getRevokedAt() != null) {
             throw new BizException(ErrorCode.VALIDATION, "邀请码已失效（共享已被撤销），请联系持有人重新邀请");
         }
         if (invitation.getAcceptedAt() != null) {
             throw new BizException(ErrorCode.VALIDATION, "邀请码已被使用（一次性），请联系持有人重新生成");
         }
-        if (invitation.getExpiresAt().isBefore(LocalDateTime.now())) {
+        if (invitation.getExpiresAt().isBefore(now)) {
             throw new BizException(ErrorCode.VALIDATION, "邀请码已过期，请联系持有人重新生成");
         }
         Long issuerUserId = invitation.getOwnerUserId();
@@ -122,7 +123,7 @@ public class FamilyService {
 
         // 不能接受自己发出的邀请 / 不能加入自己就是 owner 的档案
         if (issuerUserId.equals(userId)) {
-            throw new BizException(ErrorCode.VALIDATION, "不能加入自己拥有的档案");
+            throw new BizException(ErrorCode.VALIDATION, "不能使用自己生成的邀请码（不能加入自己拥有的档案）");
         }
         UserProfile profile = profileMapper.selectById(profileId);
         if (profile == null) {
@@ -131,14 +132,41 @@ public class FamilyService {
         if (!profile.getOwnerUserId().equals(issuerUserId)) {
             throw new BizException(ErrorCode.VALIDATION, "邀请码已失效（持有人已不再是档案所有者）");
         }
+        if (profile.getOwnerUserId().equals(userId)) {
+            throw new BizException(ErrorCode.VALIDATION, "不能使用自己生成的邀请码（不能加入自己拥有的档案）");
+        }
 
         ProfileAccess existing = accessMapper.selectOne(Wrappers.<ProfileAccess>lambdaQuery()
                 .eq(ProfileAccess::getProfileId, profileId)
                 .eq(ProfileAccess::getUserId, userId));
+        // 同一人对同一档案只允许保留一条有效授权：已是有效成员时不允许凭新邀请码重复加入
+        if (existing != null && existing.getAccessStatus() != null && existing.getAccessStatus() == 1
+                && (existing.getExpiresAt() == null || existing.getExpiresAt().isAfter(now))) {
+            throw new BizException(ErrorCode.VALIDATION, "你已经是该档案的家庭成员，无需重复使用邀请码");
+        }
+
+        // 原子消费邀请码：仅当仍未接受、未撤销且未过期时才置位；并发/重复提交只有一个请求能成功
+        int claimed = invitationMapper.update(null,
+                new com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper<FamilyInvitation>()
+                        .eq("invitation_id", invitation.getInvitationId())
+                        .isNull("accepted_at")
+                        .isNull("revoked_at")
+                        .gt("expires_at", now)
+                        .set("accepted_at", now)
+                        .set("accepted_by_user_id", userId));
+        if (claimed == 0) {
+            FamilyInvitation latest = invitationMapper.selectById(invitation.getInvitationId());
+            if (latest != null && latest.getRevokedAt() != null) {
+                throw new BizException(ErrorCode.VALIDATION, "邀请码已失效（共享已被撤销），请联系持有人重新邀请");
+            }
+            throw new BizException(ErrorCode.VALIDATION, "邀请码已被使用（一次性），请联系持有人重新生成");
+        }
+        invitation.setAcceptedAt(now);
+        invitation.setAcceptedByUserId(userId);
 
         ProfileAccess access;
         if (existing != null) {
-            // 曾被撤销的成员凭持有人新发出的一次性邀请可重新加入（新授权意图）
+            // 曾被撤销或已过期的成员凭持有人新发出的一次性邀请可重新加入（新授权意图）
             access = existing;
             access.setPermissionCode(permission);
             access.setAccessStatus(1);
@@ -156,9 +184,6 @@ public class FamilyService {
             access.setExpiresAt(invitation.getExpiresAt());
             accessMapper.insert(access);
         }
-        invitation.setAcceptedAt(LocalDateTime.now());
-        invitation.setAcceptedByUserId(userId);
-        invitationMapper.updateById(invitation);
         activityService.record(profileId, userId, permission, "FAMILY_ACCEPT", "MEMBER",
                 access.getAccessId(), "接受家庭共享邀请（" + permissionLabel(permission) + "，"
                         + (invitation.getExpiresAt() == null ? "长期有效"

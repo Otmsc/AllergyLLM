@@ -531,7 +531,7 @@ function jumpActivityPage() {
 }
 
 async function joinByInvite() {
-  if (!acceptCode.value) return
+  if (accepting.value || !acceptCode.value) return
   accepting.value = true
   try {
     await acceptFamilyInvite({ inviteCode: acceptCode.value })

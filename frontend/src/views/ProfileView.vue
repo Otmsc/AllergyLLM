@@ -646,6 +646,7 @@ async function copyInviteCode() {
 }
 
 async function doAcceptInvite() {
+  if (accepting.value) return
   if (!acceptCode.value?.trim()) {
     ElMessage.warning('请粘贴邀请码')
     return

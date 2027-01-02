@@ -14,12 +14,12 @@ $jar = "backend/target/allergy-platform-$Version.jar"
 if (-not (Test-Path $jar)) { throw "missing $jar; run mvn package first" }
 if (-not (Test-Path "frontend/dist/index.html")) { throw "missing frontend/dist; run npm run build first" }
 if (-not (Select-String -Path "frontend/dist/index.html" -Pattern 'src="/yaoanjian/assets/' -Quiet)) {
-    throw "dist was not built with VITE_BASE=/yaoanjian/ (quote-anchored check; DEC-079 MSYS env mangling guard)"
+    throw "dist was not built with VITE_BASE=/yaoanjian/ (quote-anchored check; MSYS env mangling guard)"
 }
 
 $remote = "${Server}:/opt/yaoanjian"
 ssh $Server "mkdir -p /opt/yaoanjian/{backend/target,frontend/dist,init,migrations,seed,scripts,nginx,backups,logs}"
-# 清理旧构建产物：残留多版本 jar 会让通配符 COPY 选错文件；dist 旧哈希资源无引用但占磁盘（DEC-052）
+# 清理旧构建产物：残留多版本 jar 会让通配符 COPY 选错文件；dist 旧哈希资源无引用但占磁盘
 ssh $Server "rm -f /opt/yaoanjian/backend/target/allergy-platform-*.jar && rm -rf /opt/yaoanjian/frontend/dist && mkdir -p /opt/yaoanjian/frontend/dist"
 
 scp "$jar" "$remote/backend/target/"

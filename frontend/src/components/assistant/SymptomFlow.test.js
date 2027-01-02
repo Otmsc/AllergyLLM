@@ -1,4 +1,4 @@
-// DEC-106 症状追问卡片与症状分析结果卡片
+// 症状追问卡片与症状分析结果卡片
 import { describe, expect, it } from 'vitest'
 import { mount } from '@vue/test-utils'
 import ClarifyCard from './ClarifyCard.vue'
@@ -78,7 +78,7 @@ describe('ClarifyCard', () => {
     expect(wrapper.emitted('submit')[0][0]).toEqual([{ questionId: 'q1_1', optionId: 'unknown' }])
   })
 
-  it('DEC-107：「以上都没有」与具体症状互斥，单独选没有也能提交', async () => {
+  it('「以上都没有」与具体症状互斥，单独选没有也能提交', async () => {
     const submitBtn = (w) => w.findAll('button').find((b) => b.text() === '提交并继续分析')
     const lastUnknown = (w) => w.findAll('button').filter((b) => b.text() === '不知道 / 说不清').pop()
 

@@ -21,7 +21,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * 服务端同意（DEC-076）：落库、撤回、健康写操作强校验。
+ * 服务端同意：落库、撤回、健康写操作强校验。
  */
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)

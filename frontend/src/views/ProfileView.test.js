@@ -1,4 +1,4 @@
-// DEC-057 回归：BUG-056 建档入口缺失/import 缺失被静默吞掉；BUG-057 邀请抽屉模板缺失
+// 回归：BUG-056 建档入口缺失/import 缺失被静默吞掉；BUG-057 邀请抽屉模板缺失
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 
@@ -191,7 +191,7 @@ describe('ProfileView 家属邀请抽屉（BUG-057）', () => {
   })
 })
 
-// DEC-058：BUG-059 HTTP 非安全上下文 clipboard 缺失导致一键复制失效；家属备注
+// BUG-059 HTTP 非安全上下文 clipboard 缺失导致一键复制失效；家属备注
 describe('ProfileView 邀请码复制降级（BUG-059）', () => {
   async function openDrawerWithCode(wrapper) {
     createFamilyInvite.mockResolvedValue({ inviteCode: 'COPY-CODE', expireSeconds: 86400 })
@@ -244,7 +244,7 @@ describe('ProfileView 邀请码复制降级（BUG-059）', () => {
   })
 })
 
-describe('ProfileView 家属备注（DEC-058）', () => {
+describe('ProfileView 家属备注', () => {
   const member = {
     accessId: 10,
     userId: 5,
@@ -290,7 +290,7 @@ describe('ProfileView 家属备注（DEC-058）', () => {
   })
 })
 
-describe('ProfileView 过敏记录状态（DEC-080 RULED_OUT 展示）', () => {
+describe('ProfileView 过敏记录状态（RULED_OUT 展示）', () => {
   it('已排除记录显示「已排除 · 不参与筛查」且不计入已核验数量', async () => {
     listAllergies.mockResolvedValue([
       {

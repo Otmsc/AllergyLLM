@@ -4,7 +4,7 @@ import com.allergyllm.platform.knowledge.Drug;
 
 import java.time.LocalDateTime;
 
-/** 拍照识药结果（DEC-104）：只给候选药品与识别依据，不做任何风险结论。 */
+/** 拍照识药结果：只给候选药品与识别依据，不做任何风险结论。 */
 public record DrugRecognizeView(
         Long jobId,
         String status,
@@ -26,7 +26,7 @@ public record DrugRecognizeView(
         }
     }
 
-    /** DEC-107：历史识别记录（只返回有候选药品的作业，供识药页回看与还原）。 */
+ /** 历史识别记录（只返回有候选药品的作业，供识药页回看与还原）。 */
     public record HistoryItem(Long jobId, String status, String provider, LocalDateTime createdAt,
                               Long chosenDrugId, String chosenDrugName, int candidateCount,
                               java.util.List<Candidate> candidates) {

@@ -4,7 +4,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 /**
- * 知识治理工作台返回结构（DEC-083 方案 6）。
+ * 知识治理工作台返回结构。
  * 只读统计与列表；写操作沿用现有规则审核/来源核验接口与审计留痕。
  */
 public final class GovernanceViews {

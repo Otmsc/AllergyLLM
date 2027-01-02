@@ -122,7 +122,7 @@ class EmbeddingServiceTest {
         assertThat(service.embedDocumentsStrict(null)).isEmpty();
     }
 
-    /** DEC-067 T3：相同查询文本命中缓存，不再重复调用远程 Embedding。 */
+ /** T3：相同查询文本命中缓存，不再重复调用远程 Embedding。 */
     @Test
     void queryCacheAvoidsRepeatedRemoteCalls() {
         remoteAvailable(true);
@@ -136,7 +136,7 @@ class EmbeddingServiceTest {
         verify(remoteProvider, times(1)).embedBatch(anyList());
     }
 
-    /** DEC-067 T3：远程失败降级的哈希向量不入缓存，下次查询仍尝试远程。 */
+ /** T3：远程失败降级的哈希向量不入缓存，下次查询仍尝试远程。 */
     @Test
     void queryCacheDoesNotStoreFallbackVectors() {
         remoteAvailable(true);
@@ -155,7 +155,7 @@ class EmbeddingServiceTest {
         verify(remoteProvider, times(4)).embedBatch(anyList());
     }
 
-    /** DEC-067 T3：未配置远程时本地哈希路径行为不变（不走缓存）。 */
+ /** T3：未配置远程时本地哈希路径行为不变（不走缓存）。 */
     @Test
     void queryWithoutRemoteStillUsesLocalHash() {
         remoteAvailable(false);

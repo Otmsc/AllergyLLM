@@ -71,7 +71,7 @@ public class RagSearchService {
 
         QueryUnderstandingService.QueryUnderstanding query =
                 queryUnderstandingService.understand(request.query());
-        // DEC-069 消融评测：向量通道关闭时不发起 Embedding 调用，占位结果标记 DISABLED
+ // 消融评测：向量通道关闭时不发起 Embedding 调用，占位结果标记 DISABLED
         EmbeddingResult queryEmbedding = vectorEnabled
                 ? embeddingService.embedQuery(query.rewritten())
                 : new EmbeddingResult(new float[0], "disabled", "disabled", 0, "DISABLED", false);

@@ -1,7 +1,7 @@
 package com.allergyllm.platform.llm;
 
 /**
- * LLM 用量归属上下文（DEC-069）。调用方在发起请求的线程上 set，
+ * LLM 用量归属上下文。调用方在发起请求的线程上 set，
  * LlmService 在调用时捕获；流式回调线程不再依赖 ThreadLocal。
  * 使用方必须 try/finally 清理，避免线程池复用导致归属串线。
  */

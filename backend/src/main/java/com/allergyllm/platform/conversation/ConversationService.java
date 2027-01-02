@@ -105,7 +105,7 @@ public class ConversationService {
     }
 
     /**
-     * DEC-076：上一条助手回复是否携带成功的草稿工具（确认写入的紧邻性校验）。
+ * 上一条助手回复是否携带成功的草稿工具（确认写入的紧邻性校验）。
      * 防止旧草稿跨话题后被一句孤立的肯定词触发写入。
      */
     public boolean lastAssistantHasDraftTool(Long userId, Long conversationId) {

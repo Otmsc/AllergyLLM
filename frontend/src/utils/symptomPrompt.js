@@ -1,5 +1,5 @@
 /**
- * 拍照识药 → 描述服后症状 → 跳转 AI 助手的提示词拼装（DEC-106）。
+ * 拍照识药 → 描述服后症状 → 跳转 AI 助手的提示词拼装。
  * 场景固定为「用户服用了刚确认的药品之后出现症状」，拼好的句子会作为用户消息发给 AI 助手。
  */
 export const ASSISTANT_DRAFT_KEY = 'allergy.assistantDraft'

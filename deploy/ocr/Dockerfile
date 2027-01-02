@@ -1,4 +1,4 @@
-# DEC-104 拍照识药 OCR 运行时镜像（python:3.11 + RapidOCR / onnxruntime）
+# 拍照识药 OCR 运行时镜像（python:3.11 + RapidOCR / onnxruntime）
 # 构建：docker build -t yaoanjian-ocr:1 deploy/ocr
 # 宿主机 ./ocr 目录挂载到 /opt/ocr，执行：python /opt/ocr/ocr_image_prod.py <图片路径>
 FROM python:3.11-slim-bookworm

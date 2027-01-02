@@ -26,7 +26,7 @@ public class IngredientAllergen {
 
     private Long sourceId;
 
-    /** 证据等级 A/B/C/D、原文摘录、定位（DEC-103 证据链） */
+ /** 证据等级 A/B/C/D、原文摘录、定位（证据链） */
     private String evidenceLevel;
 
     private String evidenceQuote;

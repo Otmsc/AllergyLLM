@@ -25,7 +25,7 @@ describe('markdown 渲染', () => {
     expect(renderMarkdown('')).toBe('')
   })
 
-  it('DEC-107：隐藏 <think> 思考过程，只渲染最终回答', () => {
+  it('隐藏 <think> 思考过程，只渲染最终回答', () => {
     const raw = '<think>先分析症状，再组织语言。\n用户可能对青霉素过敏。</think>\n\n建议尽快到皮肤科就诊。'
     expect(stripReasoning(raw)).toBe('建议尽快到皮肤科就诊。')
     const html = renderMarkdown(raw)
@@ -34,7 +34,7 @@ describe('markdown 渲染', () => {
     expect(html).toContain('建议尽快到皮肤科就诊')
   })
 
-  it('DEC-107：流式未闭合的思考块后续内容先隐藏', () => {
+  it('流式未闭合的思考块后续内容先隐藏', () => {
     expect(stripReasoning('正在思考…<think>还没想完，暂时不应展示')).toBe('正在思考…')
     expect(stripReasoning('正常内容</think>继续')).toBe('正常内容继续')
     expect(stripReasoning('普通回答没有思考标签')).toBe('普通回答没有思考标签')

@@ -132,7 +132,7 @@
       </div>
     </section>
 
-    <!-- 历史识别记录（DEC-107）：点击任一条可还原候选，继续查看或比对 -->
+ <!-- 历史识别记录：点击任一条可还原候选，继续查看或比对 -->
     <section v-if="history.length" class="sheet scan__card scan-history">
       <div class="scan__step-head">
         <h2>历史识别记录</h2>
@@ -170,7 +170,7 @@ const candidates = ref([])
 const fileInput = ref(null)
 const history = ref([])
 
-// ---------- DEC-107：保留上次识别结果（切换页面/刷新回来不丢失） ----------
+// ---------- 保留上次识别结果（切换页面/刷新回来不丢失） ----------
 function lastResultKey() {
   const uid = auth.user?.userId ?? auth.user?.id ?? 'guest'
   return `allergy.scan.lastResult.${uid}`
@@ -208,7 +208,7 @@ function restoreLastResult() {
   }
 }
 
-// ---------- DEC-107：历史识别记录 ----------
+// ---------- 历史识别记录 ----------
 async function loadHistory() {
   try {
     const res = await getRecognizeHistory(5)
@@ -325,7 +325,7 @@ function manualSearch() {
   router.push('/search')
 }
 
-// ---------- DEC-106：服后症状描述 → 交给 AI 助手 ----------
+// ---------- 服后症状描述 → 交给 AI 助手 ----------
 const symptomFor = ref(null)
 const symptomText = ref('')
 const symptomTags = ['皮疹 / 红点', '瘙痒', '嘴唇或眼皮肿', '呼吸不畅', '腹痛呕吐', '头晕', '发热']
@@ -510,7 +510,7 @@ onMounted(() => {
   flex-shrink: 0;
 }
 
-/* DEC-106：服后症状描述面板 */
+/* 服后症状描述面板 */
 .symptom-panel {
   margin-top: 14px;
   padding: 14px 16px;
@@ -595,7 +595,7 @@ onMounted(() => {
   overflow: auto;
 }
 
-/* DEC-107：历史识别记录 */
+/* 历史识别记录 */
 .scan-history__list {
   list-style: none;
   margin: 0;

@@ -106,7 +106,7 @@ public class KnowledgeQueryService {
     }
 
     /**
-     * 知识图谱可视化数据（DEC-083 方案 2）：围绕单个药品展开 药品→成分→过敏原 子图。
+ * 知识图谱可视化数据：围绕单个药品展开 药品→成分→过敏原 子图。
      * 默认仅包含 APPROVED 规则；管理员可 includePending=true 查看待审核/驳回规则（formal=false）。
      * 传入 screeningId 时返回命中路径（hitEdgeIds/hitNodeIds）用于高亮。
      */

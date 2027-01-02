@@ -1,7 +1,7 @@
 #!/bin/bash
 # 用药安全平台服务器一次性初始化（Alibaba Cloud Linux 3，2C/1.8G）
 # 内容：2GB swap、Docker CE + compose 插件（阿里云镜像源）、应用目录
-# 幂等：重复执行安全；不触碰 MiShop / TCM / 宿主 nginx / 宿主 MySQL
+# 幂等：重复执行安全；不改动宿主机既有 Nginx 与 MySQL 配置
 set -euo pipefail
 
 echo "== swap =="

@@ -26,7 +26,7 @@
       </div>
     </header>
 
-    <!-- DEC-105：网站端用药提醒采用系统通知，首次进入提示授权；被拒绝时提示会降级为页内提醒 -->
+ <!-- 网站端用药提醒采用系统通知，首次进入提示授权；被拒绝时提示会降级为页内提醒 -->
     <div v-if="profileId && notifyPerm !== 'granted' && notifyPerm !== 'unsupported'" class="remind-banner">
       <p>
         <b>开启用药提醒</b>
@@ -333,7 +333,7 @@
       </template>
     </el-dialog>
 
-    <!-- DEC-105：保存用药计划后询问是否设置手机闹钟（三选） -->
+ <!-- 保存用药计划后询问是否设置手机闹钟（三选） -->
     <div v-if="alarmPrompt.open" class="alarm-mask" role="dialog" aria-modal="true" aria-labelledby="alarm-title">
       <div class="alarm-modal">
         <h3 id="alarm-title">设置手机闹钟？</h3>
@@ -452,7 +452,7 @@ const emptyForm = () => ({
 })
 const form = reactive(emptyForm())
 
-// ---------------- DEC-105：提醒 / 闹钟 ----------------
+// ---------------- 提醒 / 闹钟 ----------------
 const ALARM_DISMISS_KEY = 'allergy.alarmPromptDismissed'
 /** 计划变更后通知全局（安卓端据此重排本地通知） */
 function notifyPlansChanged() {
@@ -752,7 +752,7 @@ async function submitPlan() {
     dialogOpen.value = false
     await loadAll()
     notifyPlansChanged()
-    // DEC-105：保存后询问是否把这次的用药安排设为手机闹钟
+ // 保存后询问是否把这次的用药安排设为手机闹钟
     const savedTimes = saved?.scheduleTimes || parsedTimes
     askAlarmPrompt(payload.drugName, savedTimes, saved?.planId || editing.value?.planId || null)
   } catch (err) {
@@ -1041,7 +1041,7 @@ onMounted(reloadProfiles)
   align-items: center;
 }
 
-/* DEC-105：提醒开关与闹钟徽标 / 通知授权横幅 / 闹钟三选弹窗 */
+/* 提醒开关与闹钟徽标 / 通知授权横幅 / 闹钟三选弹窗 */
 .plan-manage-row__remind {
   display: flex;
   align-items: center;

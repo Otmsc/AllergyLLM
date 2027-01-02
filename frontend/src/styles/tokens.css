@@ -33,13 +33,13 @@
   --f-sans: "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", system-ui, sans-serif;
   --f-mono: "IBM Plex Mono", "Consolas", "Courier New", monospace;
 
-  /* 字号缩放（DEC-103：整体字体 ×1.5） */
+ /* 字号缩放（整体字体 ×1.5） */
   --fs-scale: 1.5;
 
   /* 字号 */
-  /* DEC-105：模块最大标题（lede）缩小到 3/4 */
+ /* 模块最大标题（lede）缩小到 3/4 */
   --t-display: clamp(2.3625rem, 4.275vw, 3.7125rem);
-  /* DEC-105：页面主标题（如「问药之前，先问清楚。」）缩小到 3/4 */
+ /* 页面主标题（如「问药之前，先问清楚。」）缩小到 3/4 */
   --t-h1: clamp(1.9125rem, 2.7vw, 2.5875rem);
   --t-h2: 1.95rem;
   --t-body: 1.40625rem;

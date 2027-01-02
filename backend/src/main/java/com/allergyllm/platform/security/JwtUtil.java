@@ -34,7 +34,7 @@ public class JwtUtil {
                 .setSubject(String.valueOf(userId))
                 .claim("username", username)
                 .claim("role", roleCode)
-                // DEC-076：令牌类型分离，邀请等其他凭证不得混用为登录 Bearer
+ // 令牌类型分离，邀请等其他凭证不得混用为登录 Bearer
                 .claim("typ", "access")
                 .setIssuedAt(Date.from(now))
                 .setExpiration(Date.from(now.plusSeconds(expireSeconds)))

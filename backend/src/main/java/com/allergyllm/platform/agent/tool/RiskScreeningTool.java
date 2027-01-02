@@ -82,7 +82,7 @@ public class RiskScreeningTool implements AgentTool {
         String state;
         String stateText;
         if ("MATCHED".equals(result.matchStatus()) && !hits.isEmpty()) {
-            // DEC-076：CONFIRMED_MATCH 必须有真实 HIT 明细；MATCHED+0 命中（无已审核规则）
+ // CONFIRMED_MATCH 必须有真实 HIT 明细；MATCHED+0 命中（无已审核规则）
             // 不得输出「已发现明确匹配」（F-03 根因修复）
             if (allCrossReactivity) {
                 state = NEEDS_VERIFICATION;
@@ -117,7 +117,7 @@ public class RiskScreeningTool implements AgentTool {
             Map<String, Object> item = new LinkedHashMap<>();
             item.put("ingredientName", detail.ingredientName());
             item.put("allergenName", detail.allergenName());
-            // DEC-076 LLM 外发最小化：不发送过敏反应描述/备注原文，仅结构化严重度与确认状态
+ // LLM 外发最小化：不发送过敏反应描述/备注原文，仅结构化严重度与确认状态
             item.put("allergySeverity", detail.severityCode());
             item.put("allergyRecordStatus", detail.recordStatus());
             item.put("matchType", detail.matchType());

@@ -37,7 +37,7 @@ import java.util.Set;
 import java.util.regex.Pattern;
 
 /**
- * 过敏症状分析（DEC-104 起，DEC-106 升级为「模型按需追问 + 如实说明」）。
+ * 过敏症状分析（起，升级为「模型按需追问 + 如实说明」）。
  *
  * 红线：
  * 1) 紧急症状先短路：命中关键词直接返回 EMERGENCY 就医警示，**不调用 LLM、不追问**；
@@ -59,7 +59,7 @@ public class SymptomAnalysisService {
 
     private static final String UNKNOWN_OPTION_ID = "unknown";
     private static final String UNKNOWN_OPTION_LABEL = "不知道 / 说不清";
-    /** DEC-107：否定选项（没有 / 以上都没有），避免用户只能选某个症状或「不知道」导致误判。 */
+ /** 否定选项（没有 / 以上都没有），避免用户只能选某个症状或「不知道」导致误判。 */
     private static final String NONE_OPTION_ID = "none";
     private static final String NONE_OPTION_LABEL_SINGLE = "没有";
     private static final String NONE_OPTION_LABEL_MULTI = "以上都没有";
@@ -176,7 +176,7 @@ public class SymptomAnalysisService {
     }
 
     /**
-     * 症状分析/追问入口（DEC-106）。
+ * 症状分析/追问入口。
      *
      * @param drugId       用户确认刚服用的药品（可为空）
      * @param drugName     药品名称（可为空；为空时尝试按 drugId 取库内名称）
@@ -400,7 +400,7 @@ public class SymptomAnalysisService {
             if (qText.length() > MAX_QUESTION_LEN) qText = qText.substring(0, MAX_QUESTION_LEN);
             if (seenLabels.contains(qText)) continue;
             boolean multi = q.path("multi").asBoolean(false);
-            // DEC-107：多选题或「有没有 / 是否 / 还有其他」类题必须有否定选项（没有 / 以上都没有）
+ // 多选题或「有没有 / 是否 / 还有其他」类题必须有否定选项（没有 / 以上都没有）
             boolean needNone = multi || NONE_QUESTION_HINT.matcher(qText).find();
             // 预留 unknown + （必要时）none 的位置，普通选项最多 MAX_OPTIONS - 预留
             int maxRegular = MAX_OPTIONS - 1 - (needNone ? 1 : 0);
@@ -723,7 +723,7 @@ public class SymptomAnalysisService {
         if (content == null) {
             return "";
         }
-        // DEC-107：先剥离模型可能输出的 <think> 段，再去除 JSON 代码围栏
+ // 先剥离模型可能输出的 <think> 段，再去除 JSON 代码围栏
         String noThink = content.replaceAll("(?is)<think(?:ing)?>.*?</think(?:ing)?>", "")
                 .replaceAll("(?is)<think(?:ing)?>.*$", "")
                 .replaceAll("(?i)</think(?:ing)?>", "");

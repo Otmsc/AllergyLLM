@@ -3,7 +3,7 @@ package com.allergyllm.platform.kg.dto;
 import java.util.List;
 
 /**
- * 知识图谱可视化返回结构（DEC-083）。
+ * 知识图谱可视化返回结构。
  * 节点分药品 / 成分 / 过敏原三层，边分“药品-成分（含辅料）”与“成分-过敏原规则”；
  * 规则边携带审核状态与 formal 标记，只有 APPROVED 规则进入正式结论。
  */

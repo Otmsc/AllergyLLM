@@ -374,7 +374,7 @@ const isAdmin = computed(() => auth.user?.roleCode === 'ADMIN')
 const RISK_LABEL = { HIGH: '高风险', MEDIUM: '中风险', LOW: '低风险', UNKNOWN: '未知' }
 const REVIEW_LABEL = { PENDING: '待审核', APPROVED: '已通过', REJECTED: '已驳回' }
 const MATCH_SHORT = { DIRECT: '直接匹配', CROSS_REACTIVITY: '交叉反应', RELATED: '相关', UNCERTAIN: '不确定' }
-// DEC-105：三列统一 408×148，布局按「实测文本宽度」计算列距与行距，避免字号 ×1.5 后拥挤
+// 三列统一 408×148，布局按「实测文本宽度」计算列距与行距，避免字号 ×1.5 后拥挤
 const NODE_SIZES = {
   DRUG: { w: 408, h: 148 },
   INGREDIENT: { w: 408, h: 148 },
@@ -536,7 +536,7 @@ const layout = computed(() => {
     INGREDIENT: g.nodes.filter((n) => n.type === 'INGREDIENT'),
     ALLERGEN: g.nodes.filter((n) => n.type === 'ALLERGEN')
   }
-  // DEC-105：列距不再写死——按连线标签的实际文本宽度留出「标签走廊」，保证标签不压节点
+ // 列距不再写死——按连线标签的实际文本宽度留出「标签走廊」，保证标签不压节点
   const labeled = g.edges.filter((e) => e.type === 'RULE' || e.label === '辅料')
   const corridor = Math.max(240, ...labeled.map((e) => labelWidth(e))) + KG_LAYOUT.labelGap
   const nodeW = NODE_SIZES.DRUG.w

@@ -32,7 +32,7 @@ test('未登录访问受保护页：重定向登录页并携带 redirect', async
   expect(url.searchParams.get('redirect')).toBe('/records')
 })
 
-test('失效 token：清态跳回登录页（DEC-055 回归）', async ({ page, request }) => {
+test('失效 token：清态跳回登录页（回归）', async ({ page, request }) => {
   const session = await apiLogin(request, 'user')
   // 不能用 injectAuth（addInitScript 每次导航都会重新注入，401 清态后又被写回）。
   // 先加载同源文档，再一次性写入失效 token，随后导航触发 401 清态。

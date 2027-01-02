@@ -42,7 +42,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
- * 规则 AI 预审（DEC-105）：新规则/编辑/回滚/证据变更后自动入队，
+ * 规则 AI 预审：新规则/编辑/回滚/证据变更后自动入队，
  * 先确定性检查，再调用 LLM 输出结构化审核意见；AI 未完成前规则不可被人工审核通过，
  * AI 失败时可由管理员带原因强制人工审核（留痕）。
  */

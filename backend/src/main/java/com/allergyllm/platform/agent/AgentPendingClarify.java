@@ -7,7 +7,7 @@ import lombok.Data;
 
 import java.time.LocalDateTime;
 
-/** 症状追问待回答状态（DEC-106）：一次会话只保留最新一条，30 分钟有效。 */
+/** 症状追问待回答状态：一次会话只保留最新一条，30 分钟有效。 */
 @Data
 @TableName("agent_pending_clarify")
 public class AgentPendingClarify {

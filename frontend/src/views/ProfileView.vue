@@ -935,7 +935,7 @@ function formatMemberDate(value) {
   background: var(--paper-2);
 }
 
-/* ---------- 家庭档案成员列表（DEC-058 补齐 DEC-057 遗漏的样式） ---------- */
+/* ---------- 家庭档案成员列表（补齐 遗漏的样式） ---------- */
 .family-tools {
   display: flex;
   flex-wrap: wrap;

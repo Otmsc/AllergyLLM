@@ -18,7 +18,7 @@ public class EmbeddingService {
 
     private static final Logger log = LoggerFactory.getLogger(EmbeddingService.class);
 
-    /** DEC-067 T3：查询向量有界 LRU 缓存。只缓存 REMOTE 成功结果；
+ /** T3：查询向量有界 LRU 缓存。只缓存 REMOTE 成功结果；
      *  降级哈希向量不入缓存，避免与语义库向量混检（BUG-060 口径）。
      *  1024 条 × 1024 维 float ≈ 4MB 上限；模型配置进程内固定，无需失效。 */
     private static final int QUERY_CACHE_MAX = 1024;

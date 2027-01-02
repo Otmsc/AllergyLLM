@@ -89,7 +89,7 @@ public class FamilyController {
 
     public record RemarkUpdateRequest(String remark) {}
 
-    @Operation(summary = "设置/清除家属授权有效期（档案所有者，DEC-082）")
+    @Operation(summary = "设置/清除家属授权有效期（档案所有者，）")
     @PutMapping("/members/{accessId}/expiry")
     public ApiResponse<FamilyMemberView> updateExpiry(@RequestParam Long profileId,
                                                       @PathVariable Long accessId,
@@ -100,7 +100,7 @@ public class FamilyController {
 
     public record ExpiryUpdateRequest(Long expireHours) {}
 
-    @Operation(summary = "家庭照护操作日志（谁在何时改了什么，DEC-082）")
+    @Operation(summary = "家庭照护操作日志（谁在何时改了什么，）")
     @GetMapping("/activity")
     public ApiResponse<PageView<FamilyActivityView>> activity(@RequestParam Long profileId,
                                                              @RequestParam(required = false) String category,

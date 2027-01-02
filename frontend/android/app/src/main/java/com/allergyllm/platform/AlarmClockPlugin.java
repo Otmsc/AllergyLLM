@@ -16,7 +16,7 @@ import java.util.ArrayList;
 import java.util.Calendar;
 
 /**
- * 一键设置手机闹钟（DEC-105 安卓端）。
+ * 一键设置手机闹钟（安卓端）。
  * <p>
  * 使用系统时钟的公开 Intent（AlarmClock.ACTION_SET_ALARM）：
  * - EXTRA_SKIP_UI=true 时尽量不进入时钟界面直接创建闹钟；

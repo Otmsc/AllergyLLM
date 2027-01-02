@@ -17,7 +17,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 症状追问待回答状态（DEC-106）：一次会话只保留最新一条，30 分钟有效；
+ * 症状追问待回答状态：一次会话只保留最新一条，30 分钟有效；
  * 用户回答后合并为「既往问答」，由 {@link SymptomAnalysisService} 继续处理。
  */
 @Service
@@ -149,7 +149,7 @@ public class SymptomClarifyService {
         for (Map.Entry<String, List<String>> entry : pickedIds.entrySet()) {
             SymptomClarifyView.Question q = byId.get(entry.getKey());
             List<String> ids = entry.getValue();
-            // DEC-107：「不知道 / 没有」与具体症状互斥；若异常同时提交，只保留先出现的特殊选项
+ // 「不知道 / 没有」与具体症状互斥；若异常同时提交，只保留先出现的特殊选项
             String special = ids.stream().filter(id -> "unknown".equals(id) || "none".equals(id)).findFirst().orElse(null);
             if (special != null) {
                 ids = List.of(special);

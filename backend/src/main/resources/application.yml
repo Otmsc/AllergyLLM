@@ -12,7 +12,7 @@ spring:
     password: ${DB_PASSWORD:}
     driver-class-name: com.mysql.cj.jdbc.Driver
     hikari:
-      # DEC-069 T3：断库时快速失败（Hikari 默认 30s 会拖挂 health 与对话请求），5s 内干净报错
+ # T3：断库时快速失败（Hikari 默认 30s 会拖挂 health 与对话请求），5s 内干净报错
       connection-timeout: ${DB_CONNECTION_TIMEOUT_MS:5000}
   jackson:
     time-zone: Asia/Shanghai
@@ -51,9 +51,9 @@ app:
     temperature: 0.3
     max-tokens: ${LLM_MAX_TOKENS:1024}
     stream-read-timeout-ms: ${LLM_STREAM_READ_TIMEOUT_MS:30000}
-    # DEC-108：流式对话请求思考过程（DeepSeek 兼容 thinking.type=enabled），失败时可置 false
+ # 流式对话请求思考过程（DeepSeek 兼容 thinking.type=enabled），失败时可置 false
     thinking-enabled: ${LLM_THINKING_ENABLED:true}
-    # DEC-069 成本估算单价（元/百万 token）：仅用于管理端估算展示，非账单实扣
+ # 成本估算单价（元/百万 token）：仅用于管理端估算展示，非账单实扣
     price-prompt-per-m: ${LLM_PRICE_PROMPT_PER_M:2.0}
     price-completion-per-m: ${LLM_PRICE_COMPLETION_PER_M:3.0}
   agent:
@@ -69,10 +69,10 @@ app:
     cleanup-enabled: ${AI_AUDIT_CLEANUP_ENABLED:true}
     cleanup-cron: ${AI_AUDIT_CLEANUP_CRON:0 30 3 * * ?}
   knowledge:
-    # 外部候选药品（openFDA）仅在管理端显式预览/导入；默认关闭，用户查询链路永不触发外部抓取（DEC-076）
+ # 外部候选药品（openFDA）仅在管理端显式预览/导入；默认关闭，用户查询链路永不触发外部抓取
     external-drug:
       enabled: ${EXTERNAL_DRUG_IMPORT_ENABLED:false}
-  # DEC-104 拍照识药：默认走本地 OCR 命令；未配置命令时明确提示手动输入，不静默给结论
+ # 拍照识药：默认走本地 OCR 命令；未配置命令时明确提示手动输入，不静默给结论
   drug-recognize:
     ocr-enabled: ${DRUG_OCR_ENABLED:true}
     ocr-command: ${DRUG_OCR_COMMAND:}
@@ -118,7 +118,7 @@ app:
     fusion:
       bm25-weight: ${RAG_BM25_WEIGHT:1.2}
       vector-weight: ${RAG_VECTOR_WEIGHT:1.0}
-      # DEC-069 消融评测开关（生产默认双开；仅评测时通过环境变量关闭单通道）
+ # 消融评测开关（生产默认双开；仅评测时通过环境变量关闭单通道）
       bm25-enabled: ${RAG_BM25_ENABLED:true}
       vector-enabled: ${RAG_VECTOR_ENABLED:true}
       rrf-k: 60
@@ -143,7 +143,7 @@ springdoc:
   swagger-ui:
     path: /swagger-ui.html
 
-# DEC-067 T3：默认仅暴露 health（生产行为不变）；压测进程注入 MANAGEMENT_ENDPOINTS=health,metrics
+# T3：默认仅暴露 health（生产行为不变）；压测进程注入 MANAGEMENT_ENDPOINTS=health,metrics
 management:
   endpoints:
     web:

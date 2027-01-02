@@ -1,5 +1,5 @@
 #!/bin/bash
-# 用药安全平台数据库每日备份：mysqldump --single-transaction + gzip + AES-256 加密（DEC-076）
+# 用药安全平台数据库每日备份：mysqldump --single-transaction + gzip + AES-256 加密
 # 加密口令仅存服务器 .env 的 BACKUP_PASSPHRASE（600），不入仓库；备份文件仅存密文。
 # 保留策略：最近 7 份每日备份 + 最近 4 份每周日备份；日志追加写入 backup.log
 set -euo pipefail

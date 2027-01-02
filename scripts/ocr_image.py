@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""药品包装图片 OCR 提取脚本（DEC-104，供 app.drug-recognize.ocr-command 调用）。
+"""药品包装图片 OCR 提取脚本（，供 app.drug-recognize.ocr-command 调用）。
 
 用法：
     python scripts/ocr_image.py <图片路径>

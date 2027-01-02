@@ -1,6 +1,6 @@
--- DEC-106：AI 助手用药后症状追问（模型按需出选项题，至多 2 轮、每轮至多 3 题）
+-- AI 助手用药后症状追问（模型按需出选项题，至多 2 轮、每轮至多 3 题）
 ALTER TABLE ai_conversation_message
-  ADD COLUMN clarify_json TEXT NULL COMMENT '症状追问卡片（问题组 + 轮次，DEC-106）';
+  ADD COLUMN clarify_json TEXT NULL COMMENT '症状追问卡片（问题组 + 轮次，）';
 
 CREATE TABLE IF NOT EXISTS agent_pending_clarify (
   clarify_id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -14,4 +14,4 @@ CREATE TABLE IF NOT EXISTS agent_pending_clarify (
   PRIMARY KEY (clarify_id),
   KEY idx_pending_clarify_conv (conversation_id, user_id),
   KEY idx_pending_clarify_expires (expires_at)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='症状追问待回答状态（DEC-106）';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='症状追问待回答状态';

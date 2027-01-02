@@ -1,5 +1,5 @@
 -- =====================================================================
--- LLM 调用用量统计迁移 V010（DEC-069 阶段四）
+-- LLM 调用用量统计迁移 V010（阶段四）
 -- 背景：AI 工程化需要 token 消耗、调用延迟与成本估算的可观测数据；
 --       新增 ai_llm_usage 表记录每次大模型调用（含流式首 token 延迟）。
 -- 原则：只新增表，不修改现有数据；脚本可重复执行（幂等）；
@@ -26,9 +26,9 @@ CREATE TABLE IF NOT EXISTS ai_llm_usage (
     KEY idx_llm_usage_conversation (conversation_id),
     KEY idx_llm_usage_user (user_id)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci
-  COMMENT = 'LLM 调用用量与延迟统计（DEC-069，定期清理随审计保留策略）';
+  COMMENT = 'LLM 调用用量与延迟统计（，定期清理随审计保留策略）';
 
 -- 版本登记（幂等）
 INSERT INTO knowledge_schema_version (version, description)
-VALUES ('V010', 'LLM 调用用量统计 ai_llm_usage（DEC-069）')
+VALUES ('V010', 'LLM 调用用量统计 ai_llm_usage')
 ON DUPLICATE KEY UPDATE description = VALUES(description);

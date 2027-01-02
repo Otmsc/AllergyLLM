@@ -4,7 +4,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
-/** 统一证据包（DEC-103）：筛查结论 + 判定链 + 来源原文 + 数据缺口，供前端证据抽屉只读展示。 */
+/** 统一证据包：筛查结论 + 判定链 + 来源原文 + 数据缺口，供前端证据抽屉只读展示。 */
 public record ScreeningEvidenceView(
         Long screeningId,
         Long profileId,

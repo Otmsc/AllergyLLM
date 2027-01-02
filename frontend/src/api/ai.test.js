@@ -18,7 +18,7 @@ describe('SSE 数据块解析（handleChunk）', () => {
     expect(onDelta).toHaveBeenCalledWith('你好')
   })
 
-  it('DEC-108：解析 reasoning 思考事件', () => {
+  it('解析 reasoning 思考事件', () => {
     const onReasoning = vi.fn()
     const onDelta = vi.fn()
     handleChunk('event:reasoning\ndata:{"text":"先想想…"}\n\n', { onReasoning, onDelta })

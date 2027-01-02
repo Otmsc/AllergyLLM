@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-/** 过敏症状分析（DEC-104）：描述症状 → 分诊级别 + 可能过敏原/药物 + 就诊建议。 */
+/** 过敏症状分析：描述症状 → 分诊级别 + 可能过敏原/药物 + 就诊建议。 */
 @RestController
 @RequestMapping("/api/symptom-analysis")
 public class SymptomController {

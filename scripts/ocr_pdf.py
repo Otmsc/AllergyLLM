@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""扫描版 PDF OCR 提取脚本（DEC-047，供 app.rag.ocr.command 调用）。
+"""扫描版 PDF OCR 提取脚本（，供 app.rag.ocr.command 调用）。
 
 用法：
     python scripts/ocr_pdf.py <pdf 路径>

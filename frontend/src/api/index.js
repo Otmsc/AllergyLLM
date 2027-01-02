@@ -4,7 +4,7 @@ export const login = (data) => http.post('/auth/login', data)
 export const register = (data) => http.post('/auth/register', data)
 export const fetchMe = () => http.get('/users/me')
 
-// ------------------------------ 同意与数据权利（评审 P0-4 / DEC-076） ------------------------------
+// ------------------------------ 同意与数据权利（评审 P0-4 /） ------------------------------
 // 服务端为同意唯一事实来源；localStorage 键 allergy.consent.v1 仅作离线兜底镜像。
 export const CONSENT_VERSION = 'v2.0'
 export const getConsent = () => http.get('/users/me/consent')
@@ -35,7 +35,7 @@ export const listDrugRegistry = (keyword, page = 1, size = 20) =>
   http.get('/drugs/registry', { params: { keyword, page, size } })
 export const getDrug = (drugId) => http.get(`/drugs/${drugId}`)
 
-// 拍照识药（DEC-104）：上传图片返回候选药品，确认后回写 chosenDrugId 供追溯
+// 拍照识药：上传图片返回候选药品，确认后回写 chosenDrugId 供追溯
 export const recognizeDrug = (file) => {
   const form = new FormData()
   form.append('image', file)
@@ -47,17 +47,17 @@ export const recognizeDrug = (file) => {
 export const confirmRecognizedDrug = (jobId, drugId) =>
   http.post(`/drugs/recognize/${jobId}/confirm`, { drugId })
 
-// DEC-107：历史识别记录（最近 N 条有候选药品的识别作业）
+// 历史识别记录（最近 N 条有候选药品的识别作业）
 export const getRecognizeHistory = (limit = 5) =>
   http.get('/drugs/recognize/history', { params: { limit } })
 
-// 过敏症状分析（DEC-104）：确定性分诊 + 可能过敏原/药物 + 就诊建议（非诊断）
+// 过敏症状分析：确定性分诊 + 可能过敏原/药物 + 就诊建议（非诊断）
 export const analyzeSymptom = (data) => http.post('/symptom-analysis', data, { timeout: 60000 })
 
 // 知识图谱公开查询：成分关联的过敏原（含审核状态），供药品详情页关系图使用
 export const listIngredientAllergens = (ingredientId, page = 1, size = 50) =>
   http.get(`/knowledge/ingredients/${ingredientId}/allergens`, { params: { page, size } })
-// 知识图谱可视化（DEC-083 方案 2）
+// 知识图谱可视化
 export const getKnowledgeGraph = (params) => http.get('/knowledge/graph', { params })
 export const searchKnowledgeDrugs = (keyword, page = 1, size = 10) =>
   http.get('/knowledge/drugs', { params: { keyword, page, size } })
@@ -106,13 +106,13 @@ export const updateFamilyPermission = (profileId, accessId, permissionCode) =>
 export const updateFamilyRemark = (profileId, accessId, remark) =>
   http.put(`/family/members/${accessId}/remark`, { remark }, { params: { profileId } })
 
-// 家庭照护协同增强（DEC-082 方案 4）
+// 家庭照护协同增强
 export const updateFamilyExpiry = (profileId, accessId, expireHours) =>
   http.put(`/family/members/${accessId}/expiry`, { expireHours }, { params: { profileId } })
 export const listFamilyActivity = (profileId, params = {}) =>
   http.get('/family/activity', { params: { profileId, ...params } })
 
-// 用药计划 / 随访提醒（DEC-082 方案 1）
+// 用药计划 / 随访提醒
 export const listMedicationPlans = (profileId, params = {}) =>
   http.get(`/profiles/${profileId}/medication-plans`, { params })
 export const createMedicationPlan = (profileId, data) =>
@@ -133,7 +133,7 @@ export const undoPlanDose = (profileId, planId, date, slotTime) =>
   })
 export const getPlanAdherence = (profileId, days = 7) =>
   http.get(`/profiles/${profileId}/medication-plans/adherence`, { params: { days } })
-// DEC-105 用药提醒排期与提醒偏好（Web 系统通知 / 安卓本地通知共用）
+// 用药提醒排期与提醒偏好（Web 系统通知 / 安卓本地通知共用）
 export const getReminderSchedule = (profileId, days = 7) =>
   http.get(`/profiles/${profileId}/medication-plans/reminder-schedule`, { params: { days } })
 export const updatePlanReminderPreference = (profileId, planId, data) =>
@@ -145,7 +145,7 @@ export const getFollowUpSummary = (profileId) =>
   http.get(`/profiles/${profileId}/follow-up-summary`)
 
 // ------------------------------ AI 助手 ------------------------------
-// DEC-076：旧 /api/assistant/* 模板栈已下线（后端同步删除），统一走 /api/ai/* Agent 链路
+// 旧 /api/assistant/* 模板栈已下线（后端同步删除），统一走 /api/ai/* Agent 链路
 
 // ------------------------------ 管理端 ------------------------------
 export const adminGetStats = () => http.get('/admin/stats')
@@ -180,7 +180,7 @@ export const adminGetRulePreReview = (relationId) => http.get(`/admin/rules/${re
 export const adminRetryRulePreReview = (relationId) => http.post(`/admin/rules/${relationId}/ai-pre-review/retry`)
 export const adminBatchRulePreReview = () => http.post('/admin/rules/ai-pre-review/batch')
 
-// 知识治理工作台（DEC-083 方案 6）
+// 知识治理工作台
 export const adminGetGovernanceOverview = () => http.get('/admin/governance/overview')
 export const adminListGovernanceSourceLinks = (params) =>
   http.get('/admin/governance/source-links', { params })
@@ -202,7 +202,7 @@ export const adminImportKnowledge = (file, type = 'GRAPH') => {
 export const adminDownloadImportErrors = (batchId) =>
   http.get(`/admin/knowledge/import/batches/${batchId}/errors.csv`, { responseType: 'text' })
 
-// 知识来源维护（DEC-076 整改）
+// 知识来源维护（整改）
 export const adminListSources = (params) => http.get('/admin/sources', { params })
 export const adminCreateSource = (data) => http.post('/admin/sources', data)
 export const adminUpdateSource = (sourceId, data) => http.put(`/admin/sources/${sourceId}`, data)

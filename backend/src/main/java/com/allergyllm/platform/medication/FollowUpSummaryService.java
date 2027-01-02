@@ -25,7 +25,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /**
- * 复诊摘要（DEC-082 方案 1）：只汇总用户已录入/已产生的信息，供就诊沟通与打印，
+ * 复诊摘要：只汇总用户已录入/已产生的信息，供就诊沟通与打印，
  * 不新增诊断、不调整用药，所有结论仍以医生/药师意见为准。
  */
 @Service

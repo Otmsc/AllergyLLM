@@ -8,7 +8,7 @@ import lombok.Data;
 import java.time.LocalDateTime;
 
 /**
- * LLM 调用用量与延迟统计（DEC-069，V010）。
+ * LLM 调用用量与延迟统计（，V010）。
  * 只记录用量/延迟/归属，不记录问题与回答正文，避免敏感信息扩散。
  */
 @Data

@@ -1,5 +1,5 @@
 -- =====================================================================
--- 用药计划 / 随访提醒 + 家庭照护协同 迁移 V014（DEC-082）
+-- 用药计划 / 随访提醒 + 家庭照护协同 迁移 V014
 -- 背景：方案 1（用药计划与随访提醒）新增用药计划、打卡日志与照护操作日志；
 --       方案 4（家庭照护协同增强）为共享授权增加有效期 expires_at。
 -- 原则：只新增表与可空列，不修改历史数据；脚本可重复执行（幂等）。
@@ -78,5 +78,5 @@ PREPARE stmt FROM @ddl; EXECUTE stmt; DEALLOCATE PREPARE stmt;
 
 -- 版本登记（幂等）
 INSERT INTO knowledge_schema_version (version, description)
-VALUES ('V014', '用药计划/打卡日志/家庭照护操作日志 + profile_access.expires_at（DEC-082）')
+VALUES ('V014', '用药计划/打卡日志/家庭照护操作日志 + profile_access.expires_at')
 ON DUPLICATE KEY UPDATE description = VALUES(description);

@@ -23,7 +23,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * DEC-076 外部评审整改回归：用户端药品搜索只查本地库，未命中直接返回空页，
+ * 外部评审整改回归：用户端药品搜索只查本地库，未命中直接返回空页，
  * 不触发任何外部抓取（DrugService 不再依赖 DrugIngestionService / ExternalDrugFetcher）。
  */
 @ExtendWith(MockitoExtension.class)

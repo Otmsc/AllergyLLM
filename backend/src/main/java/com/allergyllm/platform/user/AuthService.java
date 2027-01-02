@@ -52,7 +52,7 @@ public class AuthService {
     }
 
     public LoginResponse login(LoginRequest request) {
-        // DEC-076：15 分钟内失败 5 次锁定，防口令爆破
+ // 15 分钟内失败 5 次锁定，防口令爆破
         if (rateLimitService.isLocked(request.username())) {
             throw new BizException(ErrorCode.TOO_MANY_REQUESTS, "登录失败次数过多，请 15 分钟后再试");
         }

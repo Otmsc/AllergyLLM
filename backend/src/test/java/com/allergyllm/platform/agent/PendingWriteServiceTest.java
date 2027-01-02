@@ -59,7 +59,7 @@ class PendingWriteServiceTest {
         service = new PendingWriteService(pendingMapper, medicationService, profileService,
                 new ObjectMapper());
         when(pendingMapper.selectList(any())).thenReturn(List.of());
-        // DEC-076：CAS 认领条件更新默认成功
+ // CAS 认领条件更新默认成功
         when(pendingMapper.update(any(), any())).thenReturn(1);
     }
 
@@ -110,7 +110,7 @@ class PendingWriteServiceTest {
         assertThat(captor.getValue().drugName()).isEqualTo("阿莫西林胶囊");
         assertThat(captor.getValue().frequencyDesc()).isEqualTo("每日两次");
         assertThat(captor.getValue().startDate().toString()).isEqualTo("2026-12-01");
-        // DEC-076：状态经 CAS 条件更新落库（不再 updateById 整行）
+ // 状态经 CAS 条件更新落库（不再 updateById 整行）
         verify(pendingMapper).update(any(), any());
     }
 
@@ -133,7 +133,7 @@ class PendingWriteServiceTest {
 
     @Test
     void casConflictMustNotDoubleWrite() {
-        // DEC-076 并发回归：认领失败（已被其他请求执行）时绝不写业务表
+ // 并发回归：认领失败（已被其他请求执行）时绝不写业务表
         AgentPendingWrite pending = draft(PendingWriteService.MEDICATION,
                 "{\"profileId\":7,\"drugId\":1,\"drugName\":\"阿莫西林胶囊\",\"doseDesc\":null,"
                         + "\"frequencyDesc\":null,\"startDate\":null,\"endDate\":null,"

@@ -1,5 +1,5 @@
 -- =====================================================================
--- 服务端同意记录与不透明家属邀请码迁移 V011（DEC-076 批次 1/2）
+-- 服务端同意记录与不透明家属邀请码迁移 V011（批次 1/2）
 -- 背景：外部评审 P0-1（邀请 JWT 与登录同钥可当 Bearer 登录）、P0-4（同意仅存
 --       localStorage、无服务端记录/撤回）。本迁移新增两张表支撑修复。
 -- 原则：只新增表，不修改现有数据；脚本可重复执行（幂等）；
@@ -20,7 +20,7 @@ CREATE TABLE IF NOT EXISTS user_consent (
     PRIMARY KEY (consent_id),
     KEY idx_consent_user (user_id, purpose_code, withdrawn_at),
     CONSTRAINT fk_consent_user FOREIGN KEY (user_id) REFERENCES sys_user (user_id)
-) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '敏感个人信息处理同意记录（DEC-076）';
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '敏感个人信息处理同意记录';
 
 -- 2. 家属邀请：不透明随机 token 哈希存储，一次性接受、可撤销、可过期
 CREATE TABLE IF NOT EXISTS family_invitation (
@@ -39,9 +39,9 @@ CREATE TABLE IF NOT EXISTS family_invitation (
     KEY idx_invitation_profile (profile_id, accepted_at, revoked_at),
     CONSTRAINT fk_invitation_owner FOREIGN KEY (owner_user_id) REFERENCES sys_user (user_id),
     CONSTRAINT fk_invitation_profile FOREIGN KEY (profile_id) REFERENCES user_profile (profile_id)
-) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '家属邀请（不透明一次性可撤销 token，DEC-076）';
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '家属邀请（不透明一次性可撤销 token，）';
 
 -- 版本登记（幂等）
 INSERT INTO knowledge_schema_version (version, description)
-VALUES ('V011', '服务端同意记录 user_consent + 不透明家属邀请 family_invitation（DEC-076）')
+VALUES ('V011', '服务端同意记录 user_consent + 不透明家属邀请 family_invitation')
 ON DUPLICATE KEY UPDATE description = VALUES(description);

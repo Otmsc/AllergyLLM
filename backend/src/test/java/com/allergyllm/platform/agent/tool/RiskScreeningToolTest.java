@@ -107,7 +107,7 @@ class RiskScreeningToolTest {
 
     @Test
     void matchedWithZeroHitsMustNotClaimConfirmedMatch() {
-        // DEC-076 契约回归（F-03 根因）：引擎 MATCHED+UNKNOWN+0 命中 ⇒ NO_KNOWN_MATCH，
+ // 契约回归（F-03 根因）：引擎 MATCHED+UNKNOWN+0 命中 ⇒ NO_KNOWN_MATCH，
         // 禁止输出「已发现明确匹配」；与 ScreeningServiceTest 的无规则预期构成 Service→Tool 契约闭环
         when(screeningService.evaluate(eq(2L), eq(7L), eq(1L), isNull()))
                 .thenReturn(screening("MATCHED", "UNKNOWN", "未命中已知规则，不代表确认安全", List.of()));
@@ -123,7 +123,7 @@ class RiskScreeningToolTest {
 
     @Test
     void toolPayloadMustNotLeakReactionFreeText() {
-        // DEC-076 LLM 外发最小化：hits 仅结构化字段，不含过敏记录原文
+ // LLM 外发最小化：hits 仅结构化字段，不含过敏记录原文
         when(screeningService.evaluate(eq(2L), eq(7L), eq(1L), isNull()))
                 .thenReturn(screening("MATCHED", "HIGH", "命中青霉素类过敏规则",
                         List.of(hit("DIRECT"))));

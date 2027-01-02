@@ -8,7 +8,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * 进程内限流与登录失败锁定（DEC-076，评审 P1：登录/注册/AI 无限流）。
+ * 进程内限流与登录失败锁定（，评审 P1：登录/注册/AI 无限流）。
  * 单实例部署口径；多实例时需外置（Redis 等），已在文档登记为已知限制。
  */
 @Service

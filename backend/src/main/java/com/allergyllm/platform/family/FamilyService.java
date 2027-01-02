@@ -61,7 +61,7 @@ public class FamilyService {
     }
 
     /**
-     * 档案持有人生成邀请码（DEC-076）：不透明随机 token，库内仅存 SHA-256 哈希；
+ * 档案持有人生成邀请码：不透明随机 token，库内仅存 SHA-256 哈希；
      * 一次性接受、可撤销、可过期。邀请码不再是 JWT，不能用作登录 Bearer。
      */
     public InvitationView createInvitation(Long userId, Long profileId, InvitationRequest request) {
@@ -97,7 +97,7 @@ public class FamilyService {
     }
 
     /**
-     * 被邀请人输入邀请码接受共享（DEC-076）：一次性；已接受/已撤销/过期一律拒绝；
+ * 被邀请人输入邀请码接受共享：一次性；已接受/已撤销/过期一律拒绝；
      * 持有人撤销成员后未使用的邀请同步作废，撤销后重放旧码无效。
      */
     @Transactional
@@ -171,7 +171,7 @@ public class FamilyService {
             access.setPermissionCode(permission);
             access.setAccessStatus(1);
             access.setGrantedByUserId(issuerUserId);
-            // DEC-082：共享授权继承本次邀请的有效期（到期自动失效）
+ // 共享授权继承本次邀请的有效期（到期自动失效）
             access.setExpiresAt(invitation.getExpiresAt());
             accessMapper.updateById(access);
         } else {
@@ -264,7 +264,7 @@ public class FamilyService {
         accessMapper.update(null, new com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper<ProfileAccess>()
                 .eq("access_id", accessId)
                 .set("access_status", 0));
-        // DEC-076：撤销共享同步作废该档案未使用的邀请，防旧码重放重新授权
+ // 撤销共享同步作废该档案未使用的邀请，防旧码重放重新授权
         invitationMapper.update(null, new com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper<FamilyInvitation>()
                 .eq("profile_id", access.getProfileId())
                 .isNull("accepted_at")
@@ -278,7 +278,7 @@ public class FamilyService {
     }
 
     /**
-     * 持有人为家属成员设置/清除备注（DEC-058）。空串或空白视为清除。
+ * 持有人为家属成员设置/清除备注。空串或空白视为清除。
      */
     @Transactional
     public FamilyMemberView updateRemark(Long userId, Long profileId, Long accessId, String remark) {
@@ -326,7 +326,7 @@ public class FamilyService {
     }
 
     /**
-     * DEC-082：档案所有者设置/清除家属授权有效期。
+ * 档案所有者设置/清除家属授权有效期。
      * expireHours 为空或 0 表示长期有效；上限 8760 小时（365 天）；到期后 requireAccess 自动拒绝。
      */
     @Transactional

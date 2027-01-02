@@ -65,7 +65,7 @@ function isSelected(questionId, optionId) {
 function toggle(question, option) {
   if (props.disabled) return
   const current = selected[question.id] || []
-  // DEC-107：「不知道」「没有 / 以上都没有」与具体选项互斥
+ // 「不知道」「没有 / 以上都没有」与具体选项互斥
   const isSpecial = option.id === 'unknown' || option.id === 'none'
   if (question.multi) {
     if (current.includes(option.id)) {

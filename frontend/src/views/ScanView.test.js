@@ -1,4 +1,4 @@
-// DEC-106 拍照识药（含「服后不舒服？描述症状」出口 → 跳 AI 助手）
+// 拍照识药（含「服后不舒服？描述症状」出口 → 跳 AI 助手）
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 
@@ -63,7 +63,7 @@ describe('ScanView 拍照识药', () => {
     expect(text).toContain('服后不舒服？描述症状')
     // 旧的独立「过敏症状分析」页签已下线
     expect(text).not.toContain('过敏症状分析')
-    // DEC-107：模板不再堆叠解释性提示
+ // 模板不再堆叠解释性提示
     expect(text).not.toContain('识别结果只是候选')
     expect(text).not.toContain('识别依据')
     expect(text).not.toContain('AI 助手可能先问')
@@ -115,7 +115,7 @@ describe('ScanView 拍照识药', () => {
     expect(pushMock).toHaveBeenCalledWith('/assistant')
   })
 
-  it('DEC-107：切换页面回来仍保留上次识别结果，且可重新上传', async () => {
+  it('切换页面回来仍保留上次识别结果，且可重新上传', async () => {
     recognizeDrug.mockResolvedValue(recognized)
     const first = mount(ScanView, { global: { stubs } })
     await pickFile(first)
@@ -131,7 +131,7 @@ describe('ScanView 拍照识药', () => {
     expect(second.find('input[type=file]').exists()).toBe(true)
   })
 
-  it('DEC-107：展示历史识别记录并可点击还原候选', async () => {
+  it('展示历史识别记录并可点击还原候选', async () => {
     getRecognizeHistory.mockResolvedValue([
       {
         jobId: 21, status: 'DONE', provider: 'OCR', createdAt: '2026-12-26 12:00:00',

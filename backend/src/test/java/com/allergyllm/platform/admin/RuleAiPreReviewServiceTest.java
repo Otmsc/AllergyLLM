@@ -31,7 +31,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-/** 规则 AI 预审（DEC-103）：确定性检查、LLM 解析、人工审核门禁与强制人工留痕。 */
+/** 规则 AI 预审：确定性检查、LLM 解析、人工审核门禁与强制人工留痕。 */
 @ExtendWith(MockitoExtension.class)
 class RuleAiPreReviewServiceTest {
 

@@ -50,13 +50,13 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(org.springframework.web.servlet.resource.NoResourceFoundException.class)
     public ResponseEntity<ApiResponse<Void>> handleNoResource(
             org.springframework.web.servlet.resource.NoResourceFoundException ex) {
-        // DEC-078：未知路径（含已下线接口）应 404，而非被 catch-all 映射为 500
+ // 未知路径（含已下线接口）应 404，而非被 catch-all 映射为 500
         return ResponseEntity.status(ErrorCode.NOT_FOUND.status())
                 .body(ApiResponse.error(ErrorCode.NOT_FOUND.code(), "资源不存在"));
     }
 
     /**
-     * DEC-109：请求方法不支持（如用 GET 探测只支持 POST 的接口）属于客户端 405，
+ * 请求方法不支持（如用 GET 探测只支持 POST 的接口）属于客户端 405，
      * 不应被 catch-all 当作未处理异常返回 500（曾导致启动探测日志误报系统内部错误）。
      */
     @ExceptionHandler(HttpRequestMethodNotSupportedException.class)

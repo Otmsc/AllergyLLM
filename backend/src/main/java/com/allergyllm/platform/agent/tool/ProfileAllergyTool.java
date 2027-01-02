@@ -61,7 +61,7 @@ public class ProfileAllergyTool implements AgentTool {
         data.put("allergies", allergies.stream().map(allergy -> {
             Map<String, Object> item = new LinkedHashMap<>();
             item.put("allergenName", allergy.allergenName());
-            // DEC-076 LLM 外发最小化：不发送反应描述/备注原文，仅结构化字段
+ // LLM 外发最小化：不发送反应描述/备注原文，仅结构化字段
             item.put("severityCode", allergy.severityCode());
             item.put("recordStatus", allergy.recordStatus());
             item.put("sourceType", allergy.sourceType());

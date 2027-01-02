@@ -10,7 +10,7 @@ import org.springframework.web.filter.OncePerRequestFilter;
 import java.io.IOException;
 
 /**
- * 入口限流（DEC-076）：登录 20 次/分/IP、注册 5 次/时/IP、AI 60 次/分/IP
+ * 入口限流：登录 20 次/分/IP、注册 5 次/时/IP、AI 60 次/分/IP
  * + AI 每用户 100 次/日 + 全局 2000 次/日（LLM 费用熔断）。超限返回 42901。
  */
 @Component

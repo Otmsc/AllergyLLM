@@ -8,7 +8,7 @@ import org.springframework.stereotype.Component;
 import java.time.LocalDateTime;
 
 /**
- * LLM 用量落库（DEC-069 阶段四）。旁路审计能力：
+ * LLM 用量落库（阶段四）。旁路审计能力：
  * 任何落库失败只告警，绝不影响问答主链路；disabled() 供旧构造器与测试使用。
  */
 @Component

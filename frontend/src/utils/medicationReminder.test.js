@@ -1,4 +1,4 @@
-// DEC-105 用药提醒引擎：到点判定、去重、失败不抛
+// 用药提醒引擎：到点判定、去重、失败不抛
 import { describe, expect, it, vi } from 'vitest'
 import {
   createReminderEngine,

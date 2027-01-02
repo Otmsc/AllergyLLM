@@ -32,7 +32,7 @@ public interface LlmProvider {
 
         void onDelta(String text);
 
-        /** DEC-108：模型思考过程（reasoning_content）；不支持的模型不会回调。 */
+ /** 模型思考过程（reasoning_content）；不支持的模型不会回调。 */
         default void onReasoning(String text) {
         }
 
@@ -40,7 +40,7 @@ public interface LlmProvider {
 
         void onError(LlmException exception);
 
-        /** 流式 usage chunk 回调（DEC-069）；不支持的提供方可不回调。 */
+ /** 流式 usage chunk 回调；不支持的提供方可不回调。 */
         default void onUsage(LlmUsage usage) {
         }
     }

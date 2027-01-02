@@ -1,8 +1,8 @@
 import { defineConfig } from '@playwright/test'
 
-// DEC-067 T5：E2E 全部跑隔离测试栈（vite 5174 → 后端 8082 → MySQL 3307）。
+// T5：E2E 全部跑隔离测试栈（vite 5174 → 后端 8082 → MySQL 3307）。
 // MySQL 与后端由 scripts/teststack/teststack.ps1 先行启动；此处仅自动起/复用 vite。
-// channel: 'chrome' 复用本机 Chrome，零浏览器下载（DEC-054 先例）。
+// channel: 'chrome' 复用本机 Chrome，零浏览器下载（先例）。
 export default defineConfig({
   testDir: './e2e',
   fullyParallel: false,

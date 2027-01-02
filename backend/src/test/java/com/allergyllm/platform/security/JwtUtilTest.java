@@ -36,7 +36,7 @@ class JwtUtilTest {
 
     @Test
     void tokenWithoutTypShouldBeRejected() {
-        // DEC-076 回归：旧式无 typ 令牌（含历史邀请码形态）不得作为登录 Bearer
+ // 回归：旧式无 typ 令牌（含历史邀请码形态）不得作为登录 Bearer
         String legacy = io.jsonwebtoken.Jwts.builder()
                 .setSubject("42")
                 .claim("profileId", 7L)

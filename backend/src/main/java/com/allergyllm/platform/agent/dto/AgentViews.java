@@ -29,7 +29,7 @@ public final class AgentViews {
             Long profileId,
             Long drugId,
 
-            /** DEC-106：回答上一轮症状追问卡片（clarifyId + 所选选项）；answers 为空表示「跳过，直接分析」。 */
+ /** 回答上一轮症状追问卡片（clarifyId + 所选选项）；answers 为空表示「跳过，直接分析」。 */
             ClarifyAnswerRequest clarify) {
 
         /** 兼容旧调用：不带追问回答。 */

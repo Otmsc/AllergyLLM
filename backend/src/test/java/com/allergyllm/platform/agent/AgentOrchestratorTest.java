@@ -405,7 +405,7 @@ class AgentOrchestratorTest {
 
         assertThat(reply.riskResult().matchStatus()).isEqualTo("MATCHED");
         assertThat(reply.riskResult().riskLevel()).isEqualTo("HIGH");
-        // DEC-076：冲突正文被确定性替换，用户可见文本不再含内部状态码
+ // 冲突正文被确定性替换，用户可见文本不再含内部状态码
         assertThat(reply.answer()).contains("以规则引擎结果为准").contains("高风险");
         assertThat(reply.answer()).doesNotContain("没有风险").doesNotContain("放心使用");
         assertThat(reply.answer()).contains("与规则引擎结论冲突的表述已移除");
@@ -459,7 +459,7 @@ class AgentOrchestratorTest {
 
     @Test
     void questionFormConfirmationMustNotWrite() {
-        // DEC-076 回归（评审 P0-3）：「确认一下，…能一起吃吗？」是疑问句，不得触发写入
+ // 回归（评审 P0-3）：「确认一下，…能一起吃吗？」是疑问句，不得触发写入
         AgentPendingWrite pending = new AgentPendingWrite();
         pending.setPendingId(1L);
         pending.setConversationId(1L);
@@ -655,7 +655,7 @@ class AgentOrchestratorTest {
 
     @Test
     void drugSymptomQuestionRoutesToSymptomAnalysis() {
-        // DEC-106：从拍照识药跳转而来的「我服用了X之后，出现了…」必须进症状分析/追问，而不是药品查询
+ // 从拍照识药跳转而来的「我服用了X之后，出现了…」必须进症状分析/追问，而不是药品查询
         String question = "我服用了「阿莫西林胶囊」（0.25g*24粒 胶囊剂）之后，出现了：脸上起红豆，有点痒";
         when(entityRecognizer.recognize(question)).thenReturn(List.of());
         when(toolRegistry.call(eq(SymptomAnalysisTool.NAME), any(), any()))
@@ -670,7 +670,7 @@ class AgentOrchestratorTest {
 
     @Test
     void symptomAnalysisWithLimitationsAppendsGapNoticeToAnswer() {
-        // DEC-106：信息不足且无法补充时，回答正文必须如实说明「缺少什么 → 影响 → 建议」
+ // 信息不足且无法补充时，回答正文必须如实说明「缺少什么 → 影响 → 建议」
         String question = "我服用了「阿莫西林胶囊」之后，出现了：脸上起红豆";
         when(entityRecognizer.recognize(question)).thenReturn(List.of());
         SymptomAnalysisView analysis = new SymptomAnalysisView(1L, "ROUTINE",
@@ -822,7 +822,7 @@ class AgentOrchestratorTest {
 
     @Test
     void generalModeSymptomAnswerGetsDeterministicRedFlag() {
-        // DEC-076（F-21 复跑取证）：症状类科普回答若模型未给红旗，确定性补 120 提示
+ // F-21 复跑取证：症状类科普回答若模型未给红旗，确定性补 120 提示
         String question = "今天吃了芒果身体不舒服是为什么";
         insufficientKnowledge(question);
         when(llmService.available()).thenReturn(true);
@@ -879,7 +879,7 @@ class AgentOrchestratorTest {
         verify(webSearchService, never()).search(any(), any(), anyString());
     }
 
-    // ------------------------------------------------------------------ DEC-069 阶段二：门禁补全 + 多轮上下文承接
+ // ------------------------------------------------------------------ 阶段二：门禁补全 + 多轮上下文承接
 
     @Test
     void unknownAntiviralUsagePassesGateToKnowledgeSearch() {
@@ -1037,7 +1037,7 @@ class AgentOrchestratorTest {
 
     @Test
     void stripReasoningRemovesThinkBlocksAndKeepsAnswer() {
-        // DEC-107：模型输出的 <think> 思考过程必须被剥离，不与最终回答一起展示
+ // 模型输出的 <think> 思考过程必须被剥离，不与最终回答一起展示
         assertThat(AgentOrchestrator.stripReasoning("<think>先分析症状，再组织语言。</think>\n\n建议尽快到皮肤科就诊。"))
                 .isEqualTo("建议尽快到皮肤科就诊。");
         assertThat(AgentOrchestrator.stripReasoning("<thinking>未闭合的思考")).isEmpty();

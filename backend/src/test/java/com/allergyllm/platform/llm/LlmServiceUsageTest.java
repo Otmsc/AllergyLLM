@@ -16,7 +16,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * DEC-069 阶段四：LlmService 用量落库。
+ * 阶段四：LlmService 用量落库。
  * 关键约束：流式回调发生在 llm-stream 线程，上下文必须在调用线程捕获；
  * 落库失败不能影响正常回答；旧两参构造器保持可用（不记录）。
  */

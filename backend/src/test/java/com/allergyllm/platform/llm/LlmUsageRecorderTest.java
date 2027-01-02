@@ -12,7 +12,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * DEC-069 阶段四：用量记录器容错。审计落库属于旁路能力，任何失败都不得影响问答主链路。
+ * 阶段四：用量记录器容错。审计落库属于旁路能力，任何失败都不得影响问答主链路。
  */
 class LlmUsageRecorderTest {
 

@@ -35,7 +35,7 @@ public class SecurityConfig {
         return new BCryptPasswordEncoder();
     }
 
-    /** DEC-076：限流过滤器仅挂在安全链内一次，禁用 Spring Boot 自动 servlet 注册（防双重计数）。 */
+ /** 限流过滤器仅挂在安全链内一次，禁用 Spring Boot 自动 servlet 注册（防双重计数）。 */
     @Bean
     public org.springframework.boot.web.servlet.FilterRegistrationBean<RateLimitFilter> rateLimitFilterRegistration(
             RateLimitFilter filter) {

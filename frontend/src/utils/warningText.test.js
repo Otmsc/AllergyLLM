@@ -9,7 +9,7 @@ describe('sanitizeWarning', () => {
       + ' 知识库证据不足：未命中不等于安全。 本次回答基于大模型通用知识，未经平台知识库审核。'
     const result = sanitizeWarning(text)
     expect(result).not.toContain('未经平台知识库审核')
-    // DEC-108：用药信息整理/未调用筛查等元说明不再展示
+ // 用药信息整理/未调用筛查等元说明不再展示
     expect(result).not.toContain('用药信息整理')
     expect(result).not.toContain('本次未调用正式风险筛查服务')
     expect(result).toContain('知识库证据不足：未命中不等于安全。')
@@ -27,7 +27,7 @@ describe('sanitizeWarning', () => {
     expect(other).toBe('')
   })
 
-  it('DEC-108：过滤本地知识模式/平台确定性规则等元说明', () => {
+  it('过滤本地知识模式/平台确定性规则等元说明', () => {
     expect(sanitizeWarning('AI 回答仅用于用药信息整理。 本次回答由平台确定性规则生成。')).toBe('')
     expect(sanitizeWarning('当前以本地知识模式回答，具体原因见下方说明。')).toBe('')
     expect(sanitizeWarning('模型服务不可用，当前回答由本地确定性模板生成。')).toBe('')

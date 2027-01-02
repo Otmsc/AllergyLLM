@@ -1,5 +1,5 @@
 /**
- * 安卓端本地通知（DEC-105）：按 reminder-schedule 逐点排程，App 关闭后仍会由系统闹钟服务触发。
+ * 安卓端本地通知：按 reminder-schedule 逐点排程，App 关闭后仍会由系统闹钟服务触发。
  * 仅原生平台生效；网页端返回 { handled: false }，由 Web 端提醒引擎（系统通知 + 页内提示）承担。
  */
 import { isNativePlatform } from './alarmBridge'

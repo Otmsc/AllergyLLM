@@ -22,7 +22,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.when;
 
-/** 拍照识药（DEC-104）：候选匹配、无 OCR 时明确提示、图片校验、确认归属。 */
+/** 拍照识药：候选匹配、无 OCR 时明确提示、图片校验、确认归属。 */
 @ExtendWith(MockitoExtension.class)
 class DrugRecognizeServiceTest {
 

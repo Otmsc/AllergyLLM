@@ -61,16 +61,16 @@ services:
       LLM_THINKING_ENABLED: ${LLM_THINKING_ENABLED:-true}
       WEB_SEARCH_API_KEY: ${WEB_SEARCH_API_KEY:-}
       AGENT_TOOL_TIMEOUT_MS: ${AGENT_TOOL_TIMEOUT_MS:-8000}
-      # 外部候选药品（openFDA）仅管理端显式预览/导入，默认关闭（DEC-080）
+ # 外部候选药品（openFDA）仅管理端显式预览/导入，默认关闭
       EXTERNAL_DRUG_IMPORT_ENABLED: ${EXTERNAL_DRUG_IMPORT_ENABLED:-false}
       AI_EMBEDDING_BASE_URL: ${AI_EMBEDDING_BASE_URL:-https://api.siliconflow.cn/v1}
       AI_EMBEDDING_API_KEY: ${AI_EMBEDDING_API_KEY:-}
       AI_EMBEDDING_MODEL: ${AI_EMBEDDING_MODEL:-BAAI/bge-m3}
       AI_EMBEDDING_DIM: ${AI_EMBEDDING_DIM:-1024}
-      # 语义向量最低余弦相似度阈值；-1=按提供方自动（远程 0.30）。DEC-061 实测后固化为选定值
+ # 语义向量最低余弦相似度阈值；-1=按提供方自动（远程 0.30）。实测后固化为选定值
       RAG_VECTOR_MIN_SCORE: ${RAG_VECTOR_MIN_SCORE:--1}
       APP_CORS_ORIGINS: ${APP_CORS_ORIGINS:-https://101.37.241.65,http://101.37.241.65}
-      # DEC-104 拍照识药 OCR（宿主机 venv + RapidOCR / onnxruntime）
+ # 拍照识药 OCR（宿主机 venv + RapidOCR / onnxruntime）
       DRUG_OCR_ENABLED: ${DRUG_OCR_ENABLED:-true}
       DRUG_OCR_COMMAND: ${DRUG_OCR_COMMAND:-}
       DRUG_OCR_TIMEOUT_MS: ${DRUG_OCR_TIMEOUT_MS:-60000}
@@ -81,7 +81,7 @@ services:
     volumes:
       - app_logs:/app/logs
       - rag_uploads:/app/data/rag/uploads
-      # DEC-104 拍照识药：backend 内没有 docker CLI/pip，由 `ocr` 作为常驻 exec 容器（python:3.11 + RapidOCR）
+ # 拍照识药：backend 内没有 docker CLI/pip，由 `ocr` 作为常驻 exec 容器（python:3.11 + RapidOCR）
       # 执行 docker exec yaoanjian-ocr python /opt/ocr/ocr_image_prod.py {file}；其数据目录挂载见 docker-compose.ocr.yml
       - /var/run/docker.sock:/var/run/docker.sock
       - /usr/bin/docker:/usr/bin/docker:ro
@@ -122,7 +122,7 @@ services:
     mem_limit: 64m
     logging: *default-logging
 
-  # DEC-104 拍照识药 OCR 常驻容器：python:3.11 + RapidOCR（onnxruntime）。
+ # 拍照识药 OCR 常驻容器：python:3.11 + RapidOCR（onnxruntime）。
   # backend 通过挂载的 docker CLI/sock 执行 `docker exec yaoanjian-ocr python /opt/ocr/ocr_image_prod.py {file}`；
   # 识别耗时约数秒，行内超时 DRUG_OCR_TIMEOUT_MS（默认 60s）。镜像需预先构建（见 deploy/ocr/Dockerfile）。
   ocr:

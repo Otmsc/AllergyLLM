@@ -11,7 +11,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 /**
- * 服务端敏感个人信息处理同意（DEC-076，评审 P0-4 修复）。
+ * 服务端敏感个人信息处理同意（，评审 P0-4 修复）。
  * 同意记录落库、版本化、可撤回；健康数据写操作强校验数据主体同意。
  */
 @Service

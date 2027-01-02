@@ -2,7 +2,7 @@ import { marked } from 'marked'
 import DOMPurify from 'dompurify'
 
 /**
- * DEC-107：隐藏模型思考过程，只保留给用户的回答。
+ * 隐藏模型思考过程，只保留给用户的回答。
  * 支持 <think>/<thinking> 成对块、流式中尚未闭合的块（其后的内容先不展示）与漏出的闭合标签。
  */
 export function stripReasoning(text) {

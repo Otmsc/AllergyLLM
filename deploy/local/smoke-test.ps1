@@ -1,6 +1,6 @@
 # 用药安全平台生产上线冒烟测试（本地 Windows -> 公网入口，pwsh 7）
 # 用法：pwsh -File deploy/local/smoke-test.ps1 -DemoPw <口令> -AdminPw <口令>
-# 输出：控制台 PASS/FAIL + docs/deployment/stage8_smoke_results.json（真实测量，禁止手工改写）
+# 输出：控制台 PASS/FAIL + smoke_results.json（真实测量结果）
 param(
     [Parameter(Mandatory)][string]$DemoPw,
     [Parameter(Mandatory)][string]$AdminPw,
@@ -85,7 +85,7 @@ Record "06_rag_search" $ok "hits=$($hits.Count) evidence=$($r.json.data.evidence
 
 # 7 Agent 工具调用
 $sw.Restart()
-$r = CurlJson POST "$BaseUrl/api/ai/conversations?title=stage8-smoke" @{} $demoToken
+$r = CurlJson POST "$BaseUrl/api/ai/conversations?title=smoke-test" @{} $demoToken
 $convId = $r.json.data.conversationId
 $r = CurlJson POST "$BaseUrl/api/ai/agent/chat" @{ conversationId = $convId; message = "帮我查询阿莫西林的成分信息" } $demoToken
 $tools = $r.json.data.toolCalls
@@ -132,7 +132,7 @@ Record "11_https" ($r -eq "200") "http=$r (self-signed IP cert, -k)" $sw.Elapsed
 # 汇总
 $passCount = ($results | Where-Object pass).Count
 Write-Host ("SUMMARY: {0}/{1} PASS" -f $passCount, $results.Count)
-$out = Join-Path (Split-Path -Parent (Split-Path -Parent $PSScriptRoot)) "docs\deployment\stage8_smoke_results.json"
+$out = Join-Path (Split-Path -Parent (Split-Path -Parent $PSScriptRoot)) "smoke_results.json"
 $results | ConvertTo-Json -Depth 5 | Set-Content -Path $out -Encoding UTF8
 Remove-Item -Recurse -Force $tmp
 if ($passCount -lt $results.Count) { exit 1 } else { exit 0 }

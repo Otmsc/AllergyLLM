@@ -1,4 +1,4 @@
-# 构建安卓演示包（DEC-105）
+# 构建安卓演示包
 # 用法（在仓库根目录）：
 #   pwsh scripts/build-android.ps1
 # 依赖：JDK 17、Android SDK（platforms;android-34 / build-tools;34.0.0 / platform-tools）
@@ -37,7 +37,7 @@ try {
   npx cap sync android
   if ($LASTEXITCODE -ne 0) { throw 'cap sync 失败' }
 
-  # 3) 构建 debug APK（演示包：放行服务器自签证书，仅验收演示）
+  # 3) 构建 debug APK（演示包：放行服务器自签证书，仅用于功能演示）
   Push-Location (Join-Path $frontend 'android')
   try {
     .\gradlew.bat assembleDebug --no-daemon

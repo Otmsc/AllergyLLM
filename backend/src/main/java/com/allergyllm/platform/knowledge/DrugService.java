@@ -54,7 +54,7 @@ public class DrugService {
 
     /**
      * 仅查询本地已入库的药品（drug_status=1）。
-     * 未命中直接返回空页，不触发外部抓取、不写库（DEC-076 / 竞品边界：不做未经审核的自动抓取）。
+ * 未命中直接返回空页，不触发外部抓取、不写库（/ 竞品边界：不做未经审核的自动抓取）。
      * 外部数据须由管理员在管理端显式预览并导入（AdminKnowledgeService.previewExternalDrugs / importExternalDrug）。
      */
     public PageView<DrugSummaryView> search(String keyword, int page, int size) {

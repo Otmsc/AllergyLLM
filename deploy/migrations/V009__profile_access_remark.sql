@@ -1,5 +1,5 @@
 -- =====================================================================
--- 家属授权备注迁移 V009（DEC-058）
+-- 家属授权备注迁移 V009
 -- 背景：家属通过邀请码绑定档案后，档案所有者需要为成员设置备注
 --       （如"妈妈""岳父"），便于区分多个家属账号。
 -- 原则：只新增可空列，不修改现有数据；脚本可重复执行（幂等）
@@ -16,5 +16,5 @@ PREPARE stmt FROM @ddl; EXECUTE stmt; DEALLOCATE PREPARE stmt;
 
 -- 版本登记（幂等）
 INSERT INTO knowledge_schema_version (version, description)
-VALUES ('V009', '家属授权备注 member_remark（DEC-058）')
+VALUES ('V009', '家属授权备注 member_remark')
 ON DUPLICATE KEY UPDATE description = VALUES(description);

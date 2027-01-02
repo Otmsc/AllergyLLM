@@ -20,7 +20,7 @@ public class AiConversationMessage {
 
     private String content;
 
-    /** DEC-108：模型思考过程（reasoning_content），前端默认收起、可点击展开 */
+ /** 模型思考过程（reasoning_content），前端默认收起、可点击展开 */
     private String reasoningContent;
 
     private String citationsJson;
@@ -48,7 +48,7 @@ public class AiConversationMessage {
     /** 回答来源：RULE_ENGINE / KNOWLEDGE_BASE / LLM_GENERAL / LOCAL_TEMPLATE / EXTERNAL_AUGMENTED。 */
     private String answerSource;
 
-    /** DEC-106：症状追问卡片（问题组 + 轮次），JSON */
+ /** 症状追问卡片（问题组 + 轮次），JSON */
     private String clarifyJson;
 
     private Integer tokenCount;

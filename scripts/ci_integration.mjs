@@ -1,4 +1,4 @@
-// DEC-076 CI 集成冒烟：真实后端 + 真实 MySQL（CI service 或隔离栈），非模拟。
+// CI 集成冒烟：真实后端 + 真实 MySQL（CI service 或隔离栈），非模拟。
 // 用法：node scripts/ci_integration.mjs [--base http://127.0.0.1:8080] [--keep-accounts]
 // 覆盖：注册/同意强校验/登录锁定口径/档案与过敏/筛查 HIGH/家属不透明邀请一次性与撤销重放/
 //       确认整句语义/草稿 TTL 口径/撤回后写拒绝/导出/注销/限流 42901/旧 assistant 栈下线。

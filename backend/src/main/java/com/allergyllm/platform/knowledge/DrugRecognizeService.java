@@ -41,7 +41,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * 拍照识药（DEC-104）：图片 → OCR 文本 → 匹配本地药库候选药品。
+ * 拍照识药：图片 → OCR 文本 → 匹配本地药库候选药品。
  *
  * 红线：
  * 1) 只产出「候选药品」，不做任何风险结论；风险判定必须由用户确认药品后走规则引擎（RiskScreeningTool）；
@@ -201,7 +201,7 @@ public class DrugRecognizeService {
     }
 
     /**
-     * DEC-107：历史识别记录（当前用户最近 N 条有候选药品的识别作业）。
+ * 历史识别记录（当前用户最近 N 条有候选药品的识别作业）。
      * 只返回候选与确认药品，不返回原图（原图识别后即删），供识药页回看与一键还原。
      */
     public List<DrugRecognizeView.HistoryItem> history(Long userId, int limit) {

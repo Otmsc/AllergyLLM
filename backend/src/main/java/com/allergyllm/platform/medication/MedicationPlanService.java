@@ -45,7 +45,7 @@ import java.util.Set;
 import java.util.TreeSet;
 
 /**
- * 用药计划与打卡（DEC-082 方案 1）。
+ * 用药计划与打卡。
  * 计划内容完全由用户/授权照护者自行录入，系统只做整理、提醒与打卡记录，不生成剂量或用药建议。
  */
 @Service
@@ -116,7 +116,7 @@ public class MedicationPlanService {
         applyFields(plan, request, true);
         plan.setProfileId(profileId);
         plan.setCreatedBy(userId);
-        // DEC-105：默认开启应用内提醒；手机闹钟由用户在保存后确认，默认未设置
+ // 默认开启应用内提醒；手机闹钟由用户在保存后确认，默认未设置
         plan.setReminderEnabled(1);
         plan.setAlarmEnabled(0);
         LocalDateTime now = LocalDateTime.now();
@@ -379,7 +379,7 @@ public class MedicationPlanService {
     }
 
     /**
-     * DEC-105：未来 N 天的用药提醒点（Web 系统通知 / 安卓本地通知共用）。
+ * 未来 N 天的用药提醒点（Web 系统通知 / 安卓本地通知共用）。
      * 只包含开启提醒且状态为 ACTIVE 的计划；不包含任何剂量建议。
      */
     public List<ReminderSlotView> reminderSchedule(Long userId, Long profileId, int days) {
@@ -416,7 +416,7 @@ public class MedicationPlanService {
         return slots;
     }
 
-    /** DEC-105：更新用药计划的提醒偏好（应用内提醒开关 / 是否已设手机闹钟）。 */
+ /** 更新用药计划的提醒偏好（应用内提醒开关 / 是否已设手机闹钟）。 */
     @Transactional
     public MedicationPlanView updateReminderPreference(Long userId, Long profileId, Long planId,
                                                        ReminderPreferenceRequest request) {

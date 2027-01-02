@@ -375,7 +375,7 @@ onMounted(() => {
   margin-top: 32px;
 }
 
-/* DEC-104 拍照识药 / 症状分析入口 */
+/* 拍照识药 / 症状分析入口 */
 .scan-entry {
   display: flex;
   flex-wrap: wrap;

@@ -8,7 +8,7 @@ import {
   slotStatusText
 } from './care'
 
-describe('用药计划与家庭照护文案（DEC-082）', () => {
+describe('用药计划与家庭照护文案', () => {
   it('计划/打卡/成员角色文案映射', () => {
     expect(planStatusText('ACTIVE')).toBe('进行中')
     expect(slotStatusText('TAKEN')).toBe('已服用')

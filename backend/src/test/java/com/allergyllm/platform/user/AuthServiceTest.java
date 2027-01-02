@@ -79,7 +79,7 @@ class AuthServiceTest {
 
     @Test
     void fiveFailuresShouldLockLoginForWindow() {
-        // DEC-076 回归：15 分钟内失败 5 次后锁定（42901）
+ // 回归：15 分钟内失败 5 次后锁定（42901）
         when(userMapper.selectOne(any())).thenReturn(null);
         for (int i = 0; i < 5; i++) {
             assertThatThrownBy(() -> authService.login(new LoginRequest("bob", "wrong")))

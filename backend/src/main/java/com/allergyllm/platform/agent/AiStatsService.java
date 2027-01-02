@@ -19,7 +19,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * 阶段四（DEC-069）：AI 质量统计，只读聚合审计表。
+ * 阶段四：AI 质量统计，只读聚合审计表。
  * 工具成功率分母 = SUCCESS + FAILED（DENIED 单列，不计入失败）；
  * 完成率 = 窗口内每会话最后一条 ASSISTANT 消息非拒答、且该会话无 FAILED 工具；
  * LLM 延迟为最近秩法 P50/P95，成本按配置单价估算，非账单实扣。

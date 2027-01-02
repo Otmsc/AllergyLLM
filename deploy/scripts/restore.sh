@@ -1,5 +1,5 @@
 #!/bin/bash
-# 用药安全平台数据库恢复（DEC-076：支持 AES-256 加密备份 .sql.gz.enc，兼容旧明文 .sql.gz）。
+# 用药安全平台数据库恢复（支持 AES-256 加密备份 .sql.gz.enc，兼容旧明文 .sql.gz）。
 # 演练模式（默认）：恢复到独立库 allergy_llm_restore_test，核对行数后自动删除，不碰生产库。
 #   ./restore.sh <backup.sql.gz.enc>
 # 生产恢复（危险，需显式确认）：

@@ -28,7 +28,7 @@ public class PendingWriteService {
     public static final String PENDING = "PENDING";
     public static final String EXECUTED = "EXECUTED";
     public static final String CANCELLED = "CANCELLED";
-    /** DEC-076：草稿保留 30 分钟，过期自动失效 */
+ /** 草稿保留 30 分钟，过期自动失效 */
     public static final long PENDING_TTL_MINUTES = 30;
 
     private final AgentPendingWriteMapper pendingMapper;
@@ -71,7 +71,7 @@ public class PendingWriteService {
         return row.getPendingId();
     }
 
-    /** 取当前会话最新一条 PENDING 草稿（DEC-076：30 分钟 TTL，过期视为不存在）；不存在返回 null。 */
+ /** 取当前会话最新一条 PENDING 草稿（30 分钟 TTL，过期视为不存在）；不存在返回 null。 */
     public AgentPendingWrite latestPending(Long userId, Long conversationId) {
         List<AgentPendingWrite> rows = pendingMapper.selectList(
                 Wrappers.<AgentPendingWrite>lambdaQuery()
@@ -84,7 +84,7 @@ public class PendingWriteService {
         return rows.isEmpty() ? null : rows.get(0);
     }
 
-    /** DEC-076：用户显式取消（取消/不记录/别写入…）时作废草稿。 */
+ /** 用户显式取消（取消/不记录/别写入…）时作废草稿。 */
     @Transactional
     public void cancelPending(Long userId, Long conversationId) {
         pendingMapper.update(null, Wrappers.<AgentPendingWrite>lambdaUpdate()
@@ -94,7 +94,7 @@ public class PendingWriteService {
                 .set(AgentPendingWrite::getStatus, CANCELLED));
     }
 
-    /** 用户确认后执行真实写入；无 PENDING 草稿时直接拒绝。DEC-076：先 CAS 认领再写业务，防并发双写。 */
+ /** 用户确认后执行真实写入；无 PENDING 草稿时直接拒绝。先 CAS 认领再写业务，防并发双写。 */
     @Transactional
     public ExecutedWrite executePending(Long userId, Long conversationId) {
         AgentPendingWrite pending = latestPending(userId, conversationId);

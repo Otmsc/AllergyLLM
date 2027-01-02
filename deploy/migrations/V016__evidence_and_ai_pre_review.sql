@@ -1,4 +1,4 @@
--- DEC-103/104/105：规则证据字段、筛查证据快照、规则 AI 预审记录
+-- 规则证据字段、筛查证据快照、规则 AI 预审记录
 ALTER TABLE ingredient_allergen
   ADD COLUMN evidence_level VARCHAR(10) NULL COMMENT '证据等级 A/B/C/D',
   ADD COLUMN evidence_quote VARCHAR(1000) NULL COMMENT '来源原文摘录',

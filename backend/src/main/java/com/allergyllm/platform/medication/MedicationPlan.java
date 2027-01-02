@@ -38,10 +38,10 @@ public class MedicationPlan {
 
     private String planStatus;
 
-    /** DEC-105：应用内提醒开关（1 开 / 0 关） */
+ /** 应用内提醒开关（1 开 / 0 关） */
     private Integer reminderEnabled;
 
-    /** DEC-105：是否已一键设置手机闹钟（安卓端） */
+ /** 是否已一键设置手机闹钟（安卓端） */
     private Integer alarmEnabled;
 
     private String note;

@@ -13,7 +13,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.lenient;
 
 /**
- * B2 库外药名守卫单测（DEC-061，BUG-045）：
+ * B2 库外药名守卫单测（，BUG-045）：
  * 库外药名拒答 / 库内药名与文档含药名放行 / 科普与口语放行三组，确保保守不误伤。
  */
 @ExtendWith(MockitoExtension.class)

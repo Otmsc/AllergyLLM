@@ -13,7 +13,7 @@ import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** 症状追问状态（DEC-106）：回答映射、防伪造、非法 JSON 容错。 */
+/** 症状追问状态：回答映射、防伪造、非法 JSON 容错。 */
 @ExtendWith(MockitoExtension.class)
 class SymptomClarifyServiceTest {
 

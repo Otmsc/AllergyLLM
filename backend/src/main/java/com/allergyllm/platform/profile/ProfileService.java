@@ -57,7 +57,7 @@ public class ProfileService {
         this.activityService = activityService;
     }
 
-    /** 档案数据主体（所有者）用户 ID，供同意校验使用（DEC-076）。 */
+ /** 档案数据主体（所有者）用户 ID，供同意校验使用。 */
     public Long ownerUserId(Long profileId) {
         UserProfile profile = profileMapper.selectById(profileId);
         return profile == null ? null : profile.getOwnerUserId();
@@ -246,7 +246,7 @@ public class ProfileService {
         if (access == null) {
             throw new BizException(ErrorCode.FORBIDDEN);
         }
-        // DEC-082：共享授权有效期到期自动失效，需持有人重新邀请/续期
+ // 共享授权有效期到期自动失效，需持有人重新邀请/续期
         if (access.getExpiresAt() != null && !access.getExpiresAt().isAfter(LocalDateTime.now())) {
             throw new BizException(ErrorCode.FORBIDDEN, "共享授权已过期，请联系档案所有者重新授权");
         }

@@ -17,7 +17,7 @@ import java.time.LocalDate;
 import java.util.List;
 
 /**
- * 知识治理工作台接口（DEC-083 方案 6）：规则覆盖率、来源核验看板、药品图片完整性、审计日志检索/导出。
+ * 知识治理工作台接口：规则覆盖率、来源核验看板、药品图片完整性、审计日志检索/导出。
  */
 @RestController
 @RequestMapping("/api/admin/governance")

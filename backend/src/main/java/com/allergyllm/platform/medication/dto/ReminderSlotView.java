@@ -3,7 +3,7 @@ package com.allergyllm.platform.medication.dto;
 import java.time.LocalDateTime;
 
 /**
- * 单条用药提醒点（DEC-105）：未来 N 天内某计划某时间点的提醒，Web 端系统通知与安卓端本地通知共用。
+ * 单条用药提醒点：未来 N 天内某计划某时间点的提醒，Web 端系统通知与安卓端本地通知共用。
  *
  * @param planId          用药计划 ID
  * @param drugName        药品名称快照

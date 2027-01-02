@@ -1,4 +1,4 @@
--- DEC-104：拍照识药作业记录、过敏症状分析记录
+-- 拍照识药作业记录、过敏症状分析记录
 CREATE TABLE IF NOT EXISTS drug_image_job (
   job_id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   user_id BIGINT UNSIGNED NOT NULL,

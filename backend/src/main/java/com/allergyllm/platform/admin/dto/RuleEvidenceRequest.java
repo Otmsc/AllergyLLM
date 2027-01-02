@@ -3,7 +3,7 @@ package com.allergyllm.platform.admin.dto;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
-/** 规则证据字段维护：证据等级 / 原文摘录 / 定位（DEC-103）。 */
+/** 规则证据字段维护：证据等级 / 原文摘录 / 定位。 */
 public record RuleEvidenceRequest(
         @Pattern(regexp = "^$|^[ABCD]$", message = "evidenceLevel 只能是 A、B、C、D 或留空")
         String evidenceLevel,

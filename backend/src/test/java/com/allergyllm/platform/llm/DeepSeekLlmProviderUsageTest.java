@@ -19,7 +19,7 @@ import java.util.concurrent.atomic.AtomicReference;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * DEC-069 阶段四：DeepSeek Provider 的 token 用量解析。
+ * 阶段四：DeepSeek Provider 的 token 用量解析。
  * 非流式解析 usage 字段；流式必须携带 stream_options.include_usage 并把 usage chunk 回调给 sink。
  */
 class DeepSeekLlmProviderUsageTest {

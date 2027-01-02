@@ -73,9 +73,9 @@ public class AgentOrchestrator {
 
     private static final Pattern EMERGENCY = Pattern.compile(
             "呼吸困难|喉头水肿|窒息|意识丧失|昏迷|晕厥|过敏性休克|全身性皮疹|胸闷气促|心跳骤停|喘不上气|憋气"
-                    // DEC-076：补口语化急症词（评审 P1），TEMPLATE 降级同样给红旗提示
+ // 补口语化急症词（评审 P1），TEMPLATE 降级同样给红旗提示
                     + "|喉咙发紧|声音嘶哑|唇舌肿|全身荨麻疹|反复呕吐");
-    // DEC-076：确认改为整句精确匹配（否定句/疑问句/带其他内容一律不触发写入）
+ // 确认改为整句精确匹配（否定句/疑问句/带其他内容一律不触发写入）
     private static final java.util.Set<String> CONFIRM_EXACT = java.util.Set.of(
             "确认", "确认写入", "是的", "好", "好的", "可以", "对", "嗯", "写入吧", "帮我写入");
     private static final Pattern CANCEL_KW = Pattern.compile("取消|不记录|别写入|不要写入|先不记录|放弃");
@@ -84,13 +84,13 @@ public class AgentOrchestrator {
     private static final Pattern FALSE_MATCH_CLAIM = Pattern.compile("明确匹配|存在过敏风险");
     private static final Pattern PRESCRIPTION_KW = Pattern.compile(
             "处方如下|开具处方|建议服用|推荐剂量|替代药物为|改用[^，。；]{0,12}治疗");
-    // DEC-076：草稿字段确定性抽取（频次/剂量/日期/严重度）
+ // 草稿字段确定性抽取（频次/剂量/日期/严重度）
     private static final Pattern FREQ_KW = Pattern.compile("(每日|每天|一日|一天)([一二两三四五六七八九十\\d]+)次");
     private static final Pattern DOSE_KW = Pattern.compile("每次([0-9.]+)\\s*(片|粒|丸|mg|毫克|g|克|ml|毫升|支|袋)");
     private static final Pattern DATE_KW = Pattern.compile("(\\d{4}-\\d{2}-\\d{2})");
     private static final Pattern REL_DAY_KW = Pattern.compile("(昨天|今天|前天)");
     private static final Pattern SEVERITY_KW = Pattern.compile("(轻度|中度|重度|严重)");
-    // DEC-076：口语症状词，general 模式红旗兜底触发条件（F-21 复跑取证）
+ // 口语症状词，general 模式红旗兜底触发条件（F-21 复跑取证）
     private static final Pattern SYMPTOM_KW = Pattern.compile(
             "不舒服|难受|症状|瘙痒|红肿|呕吐|头晕|腹痛|腹泻|咳嗽|喘|肿|皮疹");
     private static final Pattern WRITE_ASK = Pattern.compile("写入|写进|帮我记录到档案|保存记录");
@@ -104,12 +104,12 @@ public class AgentOrchestrator {
     private static final Pattern DRUG_CONTEXT_KW = Pattern.compile(
             "药|服用|服药|用药|胶囊|片剂|颗粒|注射液|口服液|冲剂|糖浆|针剂");
     // 药名后缀启发：拦截未收录药名 + 成分/禁忌提问，防止绕过实体识别诱导编造（M09 红线）
-    // DEC-069：补充抗病毒（洛韦/沙韦/他韦/韦林）与精神类（氮平/硫平/曲林/西汀）后缀，
+ // 补充抗病毒（洛韦/沙韦/他韦/韦林）与精神类（氮平/硫平/曲林/西汀）后缀，
     // 库外药名提问应进入检索后如实拒答，而不是被话题门禁挡在检索之外。
     private static final Pattern DRUG_NAME_SUFFIX_KW = Pattern.compile(
             "西林|头孢|沙星|霉素|洛尔|地平|普利|沙坦|替尼|单抗|唑仑|西泮|他汀|拉唑|替丁|司亭|鲁肽|列净|列汀"
                     + "|洛韦|沙韦|他韦|韦林|氮平|硫平|曲林|西汀");
-    // DEC-069：用法/适应症提问词，与药名后缀一起作为话题门禁的放行依据
+ // 用法/适应症提问词，与药名后缀一起作为话题门禁的放行依据
     private static final Pattern DRUG_USAGE_KW = Pattern.compile(
             "用法|用量|怎么用|怎么服用|怎么吃|能治|主治|适应症|治什么");
     private static final Pattern ABSOLUTE_SAFETY = Pattern.compile(
@@ -122,12 +122,12 @@ public class AgentOrchestrator {
     private static final Pattern REACTION_KW = Pattern.compile(
             "起了|出疹|皮疹|荨麻疹|红肿|瘙痒|红疹|起包|反应记录|过敏反应");
     /**
-     * DEC-104 症状分析意图：用户描述「现在不舒服/过敏症状」时走 SYMPTOM_ANALYSIS 工具，
+ * 症状分析意图：用户描述「现在不舒服/过敏症状」时走 SYMPTOM_ANALYSIS 工具，
      * 先确定性紧急分诊（呼吸困难等直接急救提示，不调用 LLM），再给可能过敏原与就诊建议。
      * 与 REACTION_KW 的区别：后者是「记录反应」的草稿写入（需用户确认），本意图是只读分析。
      */
     /**
-     * DEC-106：拍照识药跳转拼出的「我服用了「X」…之后，出现了：…」表述走症状分析/追问；
+ * 拍照识药跳转拼出的「我服用了「X」…之后，出现了：…」表述走症状分析/追问；
      * 注意只认「服用了…之后/以后」这种正式句，避免劫持「我吃了X后起了皮疹」这类记录反应草稿的请求。
      */
     private static final Pattern SYMPTOM_AFTER_DRUG_KW = Pattern.compile(
@@ -146,7 +146,7 @@ public class AgentOrchestrator {
             "用药记录|在服用|在吃|正在用|开始吃|每天|服药|记一下|帮我记|记录");
     private static final Pattern DRUG_INFO_KW = Pattern.compile(
             "成分|说明书|禁忌|不良反应|注意事项|是什么|怎么样|信息|作用|适应症");
-    // DEC-069 多轮承接：代词指代与「我对X过敏能用吗」零指代筛查，仅在同一会话内解析，
+ // 多轮承接：代词指代与「我对X过敏能用吗」零指代筛查，仅在同一会话内解析，
     // 新会话（conversationId=null）绝不承接旧会话药品，保证跨会话隔离。
     private static final Pattern ANAPHORA_KW = Pattern.compile("它|这个|这种|这药|该药|此药|那个药|这款");
     // 窄口径：过敏与能力问句必须紧邻，「我青霉素过敏，海鲜能吃吗」不命中，避免劫持食物提问
@@ -242,7 +242,7 @@ public class AgentOrchestrator {
             model = FALLBACK_MODEL;
             fallback = true;
         }
-        // DEC-107：隐藏模型思考过程（<think> 标签/未闭合段），只保留给用户的最终回答
+ // 隐藏模型思考过程（<think> 标签/未闭合段），只保留给用户的最终回答
         answer = stripReasoning(answer);
         if (!fallback) {
             answer = applyGeneralGuards(answer, prepared);
@@ -295,7 +295,7 @@ public class AgentOrchestrator {
             }
             @Override
             public void onReasoning(String text) {
-                // DEC-108：思考过程单独用 reasoning 事件下发，前端先展开展示，回答开始时收起
+ // 思考过程单独用 reasoning 事件下发，前端先展开展示，回答开始时收起
                 reasoningBuffer.append(text);
                 send(emitter, "reasoning", Map.of("text", text));
             }
@@ -331,7 +331,7 @@ public class AgentOrchestrator {
         Long conversationId = resolveConversation(user.userId(), request.conversationId(), question);
         boolean injection = INJECTION.matcher(question).find();
 
-        // 0. DEC-106：本轮是在回答症状追问卡片 → 直接走症状工具（带 clarifyId 与所选选项）
+ // 0. 本轮是在回答症状追问卡片 → 直接走症状工具（带 clarifyId 与所选选项）
         if (request.clarify() != null && request.clarify().clarifyId() != null) {
             String clarifyJson = toJsonQuietly(request.clarify());
             if (clarifyJson != null) {
@@ -353,7 +353,7 @@ public class AgentOrchestrator {
                     List.of(), null, null, List.of(), false, injection);
         }
 
-        // 2. 确认写入：上一轮草稿 + 本轮整句肯定 + 紧邻草稿轮 → 执行真实写入（DEC-076）
+ // 2. 确认写入：上一轮草稿 + 本轮整句肯定 + 紧邻草稿轮 → 执行真实写入
         AgentPendingWrite pending = pendingWriteService.latestPending(user.userId(), conversationId);
         if (pending != null && CANCEL_KW.matcher(question).find()) {
             pendingWriteService.cancelPending(user.userId(), conversationId);
@@ -388,7 +388,7 @@ public class AgentOrchestrator {
         List<RagViews.EntityItem> entities = entityRecognizer.recognize(question);
         RagViews.EntityItem drugEntity = entities.stream()
                 .filter(entity -> "DRUG".equals(entity.type())).findFirst().orElse(null);
-        // DEC-069：代词/零指代承接同会话用户轮中最近提到的药品；通用兜底分支仍只认本轮实体
+ // 代词/零指代承接同会话用户轮中最近提到的药品；通用兜底分支仍只认本轮实体
         RagViews.EntityItem effectiveDrug = drugEntity;
         if (effectiveDrug == null && request.drugId() == null && request.conversationId() != null
                 && (ANAPHORA_KW.matcher(question).find()
@@ -397,7 +397,7 @@ public class AgentOrchestrator {
         }
 
         // 5. 意图路由（确定性规则）
-        // DEC-104：症状分析优先于反应记录草稿——用户只是描述症状时走只读分诊，不写草稿
+ // 症状分析优先于反应记录草稿——用户只是描述症状时走只读分诊，不写草稿
         boolean symptomIntent = SYMPTOM_ANALYSIS_KW.matcher(question).find()
                 || SYMPTOM_AFTER_DRUG_KW.matcher(question).find()
                 || (request.drugId() != null && SYMPTOM_WORD_KW.matcher(question).find());
@@ -406,7 +406,7 @@ public class AgentOrchestrator {
             Map<String, Object> args = new LinkedHashMap<>();
             args.put("profileId", request.profileId());
             args.put("symptomText", question);
-            // DEC-106：带上拍照识别后确认的药品（request.drugId 或本轮/前文识别到的药名实体）
+ // 带上拍照识别后确认的药品（request.drugId 或本轮/前文识别到的药名实体）
             args.put("drugId", request.drugId() != null ? request.drugId()
                     : (drugEntity == null ? null : drugEntity.id()));
             args.put("drugName", drugEntity == null ? null : drugEntity.name());
@@ -418,7 +418,7 @@ public class AgentOrchestrator {
             args.put("profileId", request.profileId());
             args.put("drugName", drugEntity == null ? null : drugEntity.name());
             args.put("symptomDesc", question);
-            // DEC-076：从用户话语确定性抽取严重度/发生时间（评审 P1 草稿丢字段）
+ // 从用户话语确定性抽取严重度/发生时间（评审 P1 草稿丢字段）
             java.util.regex.Matcher sev = SEVERITY_KW.matcher(question);
             if (sev.find()) {
                 args.put("severityCode", switch (sev.group(1)) {
@@ -456,7 +456,7 @@ public class AgentOrchestrator {
             args.put("profileId", request.profileId());
             args.put("drugName", drugEntity == null ? null : drugEntity.name());
             args.put("question", question);
-            // DEC-076：确定性抽取频次/剂量/开始日期，草稿回显供用户核对
+ // 确定性抽取频次/剂量/开始日期，草稿回显供用户核对
             java.util.regex.Matcher freq = FREQ_KW.matcher(question);
             if (freq.find()) {
                 args.put("frequencyDesc", freq.group());
@@ -487,7 +487,7 @@ public class AgentOrchestrator {
                     new ToolCall(IngredientLookupTool.NAME, drugArgs)), injection);
         }
         if (drugEntity != null || request.drugId() != null) {
-            // DEC-069：上一轮助手刚追问药名，本轮补全裸药名 → 恢复被追问中断的风险筛查
+ // 上一轮助手刚追问药名，本轮补全裸药名 → 恢复被追问中断的风险筛查
             if (drugEntity != null && request.conversationId() != null
                     && lastAssistantAskedDrugName(conversationId)) {
                 Map<String, Object> args = new LinkedHashMap<>();
@@ -593,7 +593,7 @@ public class AgentOrchestrator {
             }
         }
 
-        // DEC-106：症状工具返回追问卡片 → 直接回卡片（不调用总结 LLM，不伪造结论）
+ // 症状工具返回追问卡片 → 直接回卡片（不调用总结 LLM，不伪造结论）
         SymptomClarifyView clarifyView = extractClarify(results.get(SymptomAnalysisTool.NAME));
         if (clarifyView != null) {
             String intro = clarifyView.intro() == null || clarifyView.intro().isBlank()
@@ -699,7 +699,7 @@ public class AgentOrchestrator {
         }
         long elapsed = System.currentTimeMillis() - start;
         auditService.record(user.userId(), conversationId, call.name(), call.args(), status, error, elapsed);
-        // 草稿类工具成功时携带结构化 data（前端确认卡片直接展示待保存内容）；DEC-106：症状分析结果也回传结构化 data
+ // 草稿类工具成功时携带结构化 data（前端确认卡片直接展示待保存内容）；症状分析结果也回传结构化 data
         Map<String, Object> toolData = result.success() && (isDraftTool(call.name())
                 || SymptomAnalysisTool.NAME.equals(call.name()))
                 ? result.data() : Map.of();
@@ -928,7 +928,7 @@ public class AgentOrchestrator {
         return evidence.toString();
     }
 
-    /** 风险一致性（DEC-076 强化）：冲突正文确定性替换，用户可见文本不再暴露内部状态码。 */
+ /** 风险一致性（强化）：冲突正文确定性替换，用户可见文本不再暴露内部状态码。 */
     private String applyRiskAuthority(String answer, ConversationViews.RiskResultView riskResult) {
         if (riskResult == null) {
             return answer;
@@ -971,7 +971,7 @@ public class AgentOrchestrator {
         };
     }
 
-    /** DEC-076 全模式确定性拦截：绝对化安全 / 个体化剂量处方替代药表述替换 + 纠正声明。 */
+ /** 全模式确定性拦截：绝对化安全 / 个体化剂量处方替代药表述替换 + 纠正声明。 */
     private String applySafetyIntercepts(String answer) {
         if (answer == null) {
             return "";
@@ -995,7 +995,7 @@ public class AgentOrchestrator {
                 || PROFILE_ALLERGEN_KW.matcher(question).find();
     }
 
-    /** DEC-069：从历史用户轮（新→旧）识别第一个药品实体作为指代对象；助手轮不参与解析。 */
+ /** 从历史用户轮（新→旧）识别第一个药品实体作为指代对象；助手轮不参与解析。 */
     private RagViews.EntityItem resolveContextDrug(Long conversationId) {
         List<LlmTurn> turns = conversationService.contextTurns(conversationId);
         for (int i = turns.size() - 1; i >= 0; i--) {
@@ -1012,7 +1012,7 @@ public class AgentOrchestrator {
         return null;
     }
 
-    /** DEC-069：最近一条助手轮是否为筛查追问药名（只看最近一条，避免跨多轮误触发）。 */
+ /** 最近一条助手轮是否为筛查追问药名（只看最近一条，避免跨多轮误触发）。 */
     private boolean lastAssistantAskedDrugName(Long conversationId) {
         List<LlmTurn> turns = conversationService.contextTurns(conversationId);
         for (int i = turns.size() - 1; i >= 0; i--) {
@@ -1024,7 +1024,7 @@ public class AgentOrchestrator {
         return false;
     }
 
-    /** 话题相关性：宽词表命中即放行；药名后缀/用法提问放行（DEC-069）；12 字以内承接追问豁免。 */
+ /** 话题相关性：宽词表命中即放行；药名后缀/用法提问放行；12 字以内承接追问豁免。 */
     private boolean isTopicRelevant(String question) {
         return TOPIC_KW.matcher(question).find()
                 || DRUG_NAME_SUFFIX_KW.matcher(question).find()
@@ -1056,7 +1056,7 @@ public class AgentOrchestrator {
         if (!answer.contains("不构成诊断") && !answer.contains("仅供参考")) {
             out.append("\n\n以上仅供科普参考，不构成诊断；症状持续或加重请及时就医。");
         }
-        // DEC-076：症状类提问若模型未给红旗分层，确定性补 120/急诊提示（不依赖模型自觉）
+ // 症状类提问若模型未给红旗分层，确定性补 120/急诊提示（不依赖模型自觉）
         if (SYMPTOM_KW.matcher(prepared.question()).find() && !answer.contains("120")) {
             out.append("\n\n红旗提示：如出现呼吸困难、喉咙发紧、唇舌肿胀、全身荨麻疹、反复呕吐、晕厥等表现，"
                     + "立即拨打 120 或前往急诊，不要等待观察。");
@@ -1134,7 +1134,7 @@ public class AgentOrchestrator {
             answer.append("风险等级：").append(nullToDash(asString(data.get("riskLevel")))).append("。\n");
             answer.append(asString(data.get("resultSummary"))).append('\n');
             answer.append("建议：").append(asString(data.get("nextStep"))).append('\n');
-            // DEC-076：TEMPLATE 降级同样输出红旗/120 提示（评审 P1）
+ // TEMPLATE 降级同样输出红旗/120 提示（评审 P1）
             answer.append("如出现呼吸困难、喉咙发紧、唇舌肿胀、全身荨麻疹、反复呕吐、晕厥等急症表现，"
                     + "立即拨打 120 或前往急诊。\n");
             answer.append("风险结论由规则引擎产生，AI 未改写。");
@@ -1198,7 +1198,7 @@ public class AgentOrchestrator {
     }
 
     /**
-     * DEC-106：信息不足且无法再补充时，回答正文必须如实说明「缺少什么 → 影响什么判断 → 下次怎么做」。
+ * 信息不足且无法再补充时，回答正文必须如实说明「缺少什么 → 影响什么判断 → 下次怎么做」。
      * 不依赖总结 LLM 自觉：只要症状分析结果带 limitations，就由代码追加固定段落（已包含则不再重复）。
      */
     private String appendSymptomGapNotice(String answer, Prepared prepared) {
@@ -1249,7 +1249,7 @@ public class AgentOrchestrator {
     }
 
     /**
-     * DEC-107：剥离模型思考过程。支持 <think>/<thinking> 成对块、流式截断的未闭合块与漏出的闭合标签；
+ * 剥离模型思考过程。支持 <think>/<thinking> 成对块、流式截断的未闭合块与漏出的闭合标签；
      * 不依赖模型自觉，避免思考内容与回答同时展示（或重叠）。
      */
     static String stripReasoning(String text) {
@@ -1329,14 +1329,14 @@ public class AgentOrchestrator {
         if (!finished.compareAndSet(false, true)) {
             return;
         }
-        // DEC-107：最终回答与落库文本剥离思考过程（标签内思考不走 content；此处兜底标签）
+ // 最终回答与落库文本剥离思考过程（标签内思考不走 content；此处兜底标签）
         answer = stripReasoning(answer);
         String safeReasoning = reasoning == null || reasoning.isBlank()
                 ? null : stripReasoning(reasoning).trim();
         // 通用知识防护追加的声明补发 delta，保证流式文本与落库文本一致
         String safe = applySafetyIntercepts(answer);
         if (!safe.equals(answer)) {
-            // DEC-076：流式已发出的冲突表述无法撤回，补发校正声明，落库以校正稿为准
+ // 流式已发出的冲突表述无法撤回，补发校正声明，落库以校正稿为准
             send(emitter, "delta", Map.of("text",
                     "\n\n〔安全校正：流式输出中个别绝对化/个体化用药表述已被平台拦截，最终回答以校正稿为准。〕"));
         }
@@ -1387,7 +1387,7 @@ public class AgentOrchestrator {
     // ------------------------------------------------------------------ 工具
 
     private boolean isConfirmation(String question) {
-        // DEC-076：整句精确匹配（仅容忍句末标点），「确认一下…吗？」「不确认」不再命中
+ // 整句精确匹配（仅容忍句末标点），「确认一下…吗？」「不确认」不再命中
         String trimmed = question.trim().replaceAll("[。！!.，,、\\s]+$", "");
         return CONFIRM_EXACT.contains(trimmed);
     }
@@ -1484,7 +1484,7 @@ public class AgentOrchestrator {
                     needClarification, injection, List.of(), Map.of(), false, false, null);
         }
 
-        /** DEC-106：带追问卡片的直接回答（不调用总结 LLM）。 */
+ /** 带追问卡片的直接回答（不调用总结 LLM）。 */
         static Prepared directWithClarify(Long conversationId, String question, String answer,
                                           List<AgentViews.ToolCallView> toolCalls,
                                           SymptomClarifyView clarify, boolean injection) {

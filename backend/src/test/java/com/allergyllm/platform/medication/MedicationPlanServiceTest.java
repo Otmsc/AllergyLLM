@@ -264,7 +264,7 @@ class MedicationPlanServiceTest {
         assertThat(ics.content()).contains("END:VCALENDAR");
     }
 
-    // ---------------- DEC-105：提醒排期与提醒偏好 ----------------
+ // ---------------- 提醒排期与提醒偏好 ----------------
 
     @Test
     void reminderScheduleShouldListFutureSlotsOfActivePlansOnly() {

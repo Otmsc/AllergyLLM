@@ -157,7 +157,7 @@
               </div>
             </div>
 
-            <!-- DEC-108：思考过程（思考中展开；开始回答 / 完成后自动收起，可点击展开查看） -->
+ <!-- 思考过程（思考中展开；开始回答 / 完成后自动收起，可点击展开查看） -->
             <div
               v-if="msg.reasoning"
               class="think"
@@ -194,7 +194,7 @@
             <!-- 用户确认交互（待确认写入 / 写入结果） -->
             <ConfirmCard :tool-calls="msg.toolCalls" :busy="confirming" @confirm="confirmWrite(msg)" />
 
-            <!-- DEC-106：症状追问卡片（模型按需出的选项题，含「不知道」与跳过） -->
+ <!-- 症状追问卡片（模型按需出的选项题，含「不知道」与跳过） -->
             <ClarifyCard
               v-if="msg.clarify"
               :clarify="msg.clarify"
@@ -203,7 +203,7 @@
               @skip="skipClarify(msg)"
             />
 
-            <!-- DEC-106：用药后症状分析结果（分诊 / 线索 / 信息不足说明 / 建议 / 红线） -->
+ <!-- 用药后症状分析结果（分诊 / 线索 / 信息不足说明 / 建议 / 红线） -->
             <SymptomResultCard :analysis="symptomAnalysis(msg)" />
 
             <p v-if="msg.warning" class="msg__note">{{ msg.warning }}</p>
@@ -375,7 +375,7 @@ function providerLabel(msg) {
   return '回复'
 }
 
-/** DEC-108：思考面板标题——思考中显示进行态，其余显示展开/收起文案 */
+/** 思考面板标题——思考中显示进行态，其余显示展开/收起文案 */
 function thinkLabel(msg) {
   if (msg.status === 'streaming' && !msg.content) return '正在思考…'
   return msg.reasoningOpen ? '收起思考过程' : '查看思考过程'
@@ -524,7 +524,7 @@ function send(text, extra = {}) {
       conversationId: conversationId.value,
       profileId: session.profileId || null,
       topK: 5,
-      // DEC-106：拍照识药确认的药品；回答追问时携带 clarifyId + 所选选项
+ // 拍照识药确认的药品；回答追问时携带 clarifyId + 所选选项
       drugId: extra.drugId ?? null,
       clarify: extra.clarify ?? null
     },
@@ -543,7 +543,7 @@ function send(text, extra = {}) {
       },
       onDelta: (delta) => {
         if (delta) {
-          // DEC-108：开始输出回答时自动收起思考过程，用户仍可点击展开
+ // 开始输出回答时自动收起思考过程，用户仍可点击展开
           if (!assistant.content && assistant.reasoning) assistant.reasoningOpen = false
           assistant.content += delta
           scrollToBottom()
@@ -591,7 +591,7 @@ function regenerate(aiMessage) {
   send(previous.content)
 }
 
-// ------------------------------------------------------------------ DEC-106 症状追问
+// ------------------------------------------------------------------ 症状追问
 
 /** 从工具结果里取症状分析结构（后端 SymptomAnalysisTool 返回的 data.analysis） */
 function symptomAnalysis(msg) {
@@ -759,7 +759,7 @@ function submitQuick() {
 
 onMounted(() => {
   scrollToBottom()
-  // DEC-106：从拍照识药页「服后不舒服？描述症状」跳转而来 → 新建会话并自动发出
+ // 从拍照识药页「服后不舒服？描述症状」跳转而来 → 新建会话并自动发出
   const pendingDraft = takeAssistantDraft()
   if (pendingDraft?.text) {
     mode.value = 'chat'
@@ -988,7 +988,7 @@ onMounted(() => {
   line-height: 1.7;
 }
 
-/* DEC-104 拍照识药 / 症状分析入口 */
+/* 拍照识药 / 症状分析入口 */
 .assist-scan {
   display: flex;
   flex-wrap: wrap;

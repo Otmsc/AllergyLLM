@@ -7,7 +7,7 @@ import lombok.Data;
 
 import java.time.LocalDateTime;
 
-/** 过敏症状分析记录（DEC-104）：只存结构化结论与用户输入摘要，不存模型原始输出。 */
+/** 过敏症状分析记录：只存结构化结论与用户输入摘要，不存模型原始输出。 */
 @Data
 @TableName("symptom_analysis")
 public class SymptomAnalysis {

@@ -79,7 +79,7 @@ public class LlmService {
             sink.onError(new LlmException("NOT_CONFIGURED", "未配置 LLM API Key"));
             return StreamHandle.none();
         }
-        // DEC-069：在调用线程捕获用量上下文；llm-stream 回调线程读不到 ThreadLocal
+ // 在调用线程捕获用量上下文；llm-stream 回调线程读不到 ThreadLocal
         LlmUsageContext.Context context = LlmUsageContext.capture();
         long start = System.nanoTime();
         AtomicLong firstDeltaAt = new AtomicLong(-1);

@@ -28,7 +28,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.when;
 
-/** 统一证据包（DEC-103）：快照回退、数据缺口标注与归属校验。 */
+/** 统一证据包：快照回退、数据缺口标注与归属校验。 */
 @ExtendWith(MockitoExtension.class)
 class ScreeningEvidenceServiceTest {
 

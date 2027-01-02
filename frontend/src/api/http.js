@@ -16,7 +16,7 @@ export const backendWait = {
   intervalMs: 1500,
   probe: async () => {
     try {
-      // DEC-109：使用专用轻量健康接口探测（不再 GET 只支持 POST 的 /auth/login，
+ // 使用专用轻量健康接口探测（不再 GET 只支持 POST 的 /auth/login，
       // 避免后端返回 405/500 日志噪音与误判）；2xx/4xx 均说明后端已监听
       const res = await probeClient.get('/health', { validateStatus: () => true })
       return res.status >= 200 && res.status < 500

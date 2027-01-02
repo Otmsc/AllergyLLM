@@ -33,7 +33,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * DEC-069 阶段一：检索通道消融开关。
+ * 阶段一：检索通道消融开关。
  * 关闭向量通道时不得发起 Embedding 调用；关闭 BM25 时不得构建/查询 BM25；
  * 双通道同时关闭属于无效配置，必须显式报错而不是静默返回空结果。
  */

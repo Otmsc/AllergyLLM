@@ -114,7 +114,7 @@ class FamilyServiceTest {
         assertThat(view.profileId()).isEqualTo(7L);
         assertThat(view.profileName()).isEqualTo("档案-7");
         assertThat(view.expireSeconds()).isEqualTo(7L * 24 * 3600);
-        // DEC-076：不透明随机码（无 JWT 三段结构），库内仅存哈希
+ // 不透明随机码（无 JWT 三段结构），库内仅存哈希
         assertThat(view.inviteCode()).doesNotContain(".");
         assertThat(view.inviteCode().length()).isGreaterThanOrEqualTo(40);
         ArgumentCaptor<FamilyInvitation> captor = ArgumentCaptor.forClass(FamilyInvitation.class);
@@ -340,7 +340,7 @@ class FamilyServiceTest {
                 .isEqualTo(ErrorCode.VALIDATION);
     }
 
-    // ---------------- DEC-058 家属备注 ----------------
+ // ---------------- 家属备注 ----------------
 
     private ProfileAccess memberAccess(Long accessId) {
         ProfileAccess access = new ProfileAccess();

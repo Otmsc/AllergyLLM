@@ -44,7 +44,7 @@ class GlobalExceptionHandlerTest {
 
     @Test
     void methodNotSupportedShouldReturn405Not500() {
-        // DEC-109：用 GET 探测只支持 POST 的接口应返回 405（避免启动探测被误判为后端 500）
+ // 用 GET 探测只支持 POST 的接口应返回 405（避免启动探测被误判为后端 500）
         org.springframework.web.HttpRequestMethodNotSupportedException ex =
                 new org.springframework.web.HttpRequestMethodNotSupportedException("GET");
 
@@ -57,7 +57,7 @@ class GlobalExceptionHandlerTest {
 
     @Test
     void noResourceShouldReturnNotFound() {
-        // DEC-078：已下线/未知路径（NoResourceFoundException）应 404 而非 catch-all 500
+ // 已下线/未知路径（NoResourceFoundException）应 404 而非 catch-all 500
         org.springframework.web.servlet.resource.NoResourceFoundException ex =
                 new org.springframework.web.servlet.resource.NoResourceFoundException(
                         org.springframework.http.HttpMethod.GET, "api/assistant/status");

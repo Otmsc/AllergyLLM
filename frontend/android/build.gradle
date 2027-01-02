@@ -3,7 +3,7 @@
 buildscript {
     
     repositories {
-        // 国内构建镜像优先（DEC-105）；不可用时回退官方仓库
+ // 国内构建镜像优先；不可用时回退官方仓库
         maven { url 'https://maven.aliyun.com/repository/google' }
         maven { url 'https://maven.aliyun.com/repository/central' }
         maven { url 'https://maven.aliyun.com/repository/gradle-plugin' }

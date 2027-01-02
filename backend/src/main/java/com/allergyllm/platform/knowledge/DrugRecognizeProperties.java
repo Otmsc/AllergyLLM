@@ -5,7 +5,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.stereotype.Component;
 
 /**
- * 拍照识药配置（DEC-104）。
+ * 拍照识药配置。
  * OCR 命令模板中的 {file} 会替换为临时图片路径，stdout 输出 UTF-8 文本；
  * 未配置时自动降级为「提示手动输入」，不影响药品查询与规则筛查主链路。
  */

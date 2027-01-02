@@ -35,7 +35,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * 过敏症状分析（DEC-106）：模型按需追问（CLARIFY）/ 直接分析（ANALYZE）、硬约束兜底、
+ * 过敏症状分析：模型按需追问（CLARIFY）/ 直接分析（ANALYZE）、硬约束兜底、
  * 信息不足如实说明（limitations）、定性档位（无百分比）。
  */
 @ExtendWith(MockitoExtension.class)

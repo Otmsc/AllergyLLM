@@ -730,7 +730,7 @@ public class AdminKnowledgeService {
     }
 
     /**
-     * 规则回滚（DEC-083）：按审计快照恢复规则内容，恢复后一律重置为 PENDING 待重新审核，
+ * 规则回滚：按审计快照恢复规则内容，恢复后一律重置为 PENDING 待重新审核，
      * 不直接恢复为 APPROVED；写审计 REVERT 并记录原因。
      */
     @Transactional
@@ -840,7 +840,7 @@ public class AdminKnowledgeService {
         return value == null || value.isNull() ? null : value.asText();
     }
 
-    /** 维护规则证据字段（DEC-103）：写审计并触发 AI 预审重新评估。 */
+ /** 维护规则证据字段：写审计并触发 AI 预审重新评估。 */
     @Transactional
     public AdminRuleView updateRuleEvidence(Long operatorUserId, Long relationId, RuleEvidenceRequest request) {
         IngredientAllergen rule = ingredientAllergenMapper.selectById(relationId);

@@ -26,13 +26,13 @@ public class UserController {
         return ApiResponse.ok(authService.me(SecurityUtils.currentUser().userId()));
     }
 
-    @Operation(summary = "导出本人健康数据与同意记录（数据可携带权，DEC-076）")
+    @Operation(summary = "导出本人健康数据与同意记录（数据可携带权，）")
     @GetMapping("/me/export")
     public ApiResponse<java.util.Map<String, Object>> export() {
         return ApiResponse.ok(userDataService.export(SecurityUtils.currentUser().userId()));
     }
 
-    @Operation(summary = "注销账号：立即删除健康数据与 AI 数据并匿名化账号（DEC-076）")
+    @Operation(summary = "注销账号：立即删除健康数据与 AI 数据并匿名化账号")
     @org.springframework.web.bind.annotation.DeleteMapping("/me")
     public ApiResponse<Void> deleteAccount() {
         userDataService.deleteAccount(SecurityUtils.currentUser().userId());

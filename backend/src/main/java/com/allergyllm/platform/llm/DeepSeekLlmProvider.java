@@ -145,7 +145,7 @@ public class DeepSeekLlmProvider implements LlmProvider {
                     missedDeltas++;
                     continue;
                 }
-                // DEC-069：末帧 usage chunk（choices 为空）单独回调，不计入内容增量
+ // 末帧 usage chunk（choices 为空）单独回调，不计入内容增量
                 if (root.path("usage").isObject()) {
                     LlmUsage usage = parseUsage(root);
                     if (usage != null) {
@@ -154,7 +154,7 @@ public class DeepSeekLlmProvider implements LlmProvider {
                 }
                 JsonNode choice = root.path("choices").path(0);
                 JsonNode deltaNode = choice.path("delta");
-                // DEC-108：思考模式先返回 reasoning_content，最终回答在 content
+ // 思考模式先返回 reasoning_content，最终回答在 content
                 String reasoning = deltaNode.path("reasoning_content").asText(null);
                 String delta = deltaNode.path("content").asText(null);
                 boolean delivered = false;
@@ -263,9 +263,9 @@ public class DeepSeekLlmProvider implements LlmProvider {
         }
         body.put("stream", stream);
         if (stream) {
-            // DEC-069：要求流式接口在末帧返回 usage，用于 token 统计
+ // 要求流式接口在末帧返回 usage，用于 token 统计
             body.put("stream_options", Map.of("include_usage", true));
-            // DEC-108：思考模式（DeepSeek V3.2 兼容）；非流式 JSON 分析不开启
+ // 思考模式（DeepSeek V3.2 兼容）；非流式 JSON 分析不开启
             if (properties.isThinkingEnabled()) {
                 body.put("thinking", Map.of("type", "enabled"));
             }
